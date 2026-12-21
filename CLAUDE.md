@@ -15,8 +15,12 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 - Tras un examen: resultado + imagen JPG compartible (canvas → Web Share API / descarga).
 - Sonido positivo al acertar y negativo al fallar (Web Audio, sin archivos).
 - En las tarjetas **no hay botones de dificultad**: solo "Mostrar traducción" y luego "Siguiente".
-- Navegación inferior de 5 pestañas: Inicio · Categorías · Repaso · Progreso · Perfil.
-- Estilo visual: limpio y colorido, cada categoría con su color, mascota 🦜 (provisional), sin sobrecargar de información. Referencia: dashboard con "Continúa aprendiendo", "Palabra del día", "Meta diaria" y cuadrícula de categorías con candado.
+- Navegación inferior de 5 pestañas: Lago · Repaso · Misiones · Axo · Perfil (progreso y certificados dentro de Perfil; las pruebas viven en el mapa).
+- **Ruta guiada como videojuego** (propuesta 2, `docs/design/propuesta-2/`): mapa del "Gran Lago" con regiones (= categorías) que se desbloquean al aprobar la prueba de la anterior (80%). Capítulo 1 gratis, capítulo 2 premium.
+- **Mascota: Axo, un ajolote** personalizable (6 colores reales de ajolote + accesorios). Nada de loro ni búho.
+- **Juego**: XP y niveles, conchas (moneda que solo se gana jugando), estrellas por prueba, misiones diarias/semanales y misión principal con historia (inspirado en la mecánica de juegos de aventura, sin copiar estética ni nombres de Nintendo). Recompensas solo estéticas y solo ganándolas aprendiendo: nunca cajas sorpresa pagadas ni ventajas compradas.
+- Cada palabra es una **carta coleccionable**.
+- Estilo visual: oscuro tipo "lago de noche", acentos jade/dorado/rosa. Evitar parecerse a Duolingo (nada de camino de círculos, botones gruesos con sombra inferior, fondo blanco/verde).
 
 ## Estado actual
 - Prototipo web desplegado en GitHub Pages: https://darkblader36.github.io/vocaflow/ (se publica solo con cada push a `main`, workflow `.github/workflows/deploy.yml`). Repo público.
@@ -25,7 +29,8 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
   - `lib/srs.js`: motor SRS con intervalos reales (SM-2 simplificado, igual que `SRSEngine.swift`). "Siguiente" y acierto en examen = respuesta correcta; repetir antes de tiempo no cuenta; fallo en examen = vuelve a repaso ya.
   - `lib/audio.js`, `lib/dates.js` (fechas locales), `lib/storage.js` (localStorage, clave `vocaflow.progress.v1`), `lib/theme.js`.
   - `hooks/useProgress.js`: estado persistente (tarjetas, racha por fecha, meta diaria por día, palabra del día, premium demo).
-  - `components/` y `screens/`: interfaz (pendiente de rediseño completo; el dueño no está conforme con la actual).
+  - `data/regions.js`: regiones del mapa y su estado (done/current/open/locked/premium). `lib/game.js`: XP, niveles, estrellas. `lib/axo.js` + `components/Axo.jsx`: dibujo de Axo.
+  - `screens/LakeMapScreen.jsx`: mapa del lago (diseño nuevo, hecho). Misiones y Axo: "Próximamente". Repaso, Perfil, lección, examen y detalle de región aún con el diseño anterior (claro).
 - `reference/ios-swiftui-draft/`: borrador anterior en SwiftUI. Solo de referencia.
 
 ## Decisiones técnicas pendientes (preguntar al dueño antes de elegir)
@@ -35,7 +40,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 4. Audio: hoy usa `speechSynthesis` del navegador. Para calidad de producción valorar audios pregrabados/TTS generado (el dueño tiene acceso a ElevenLabs).
 
 ## Cosas a mejorar del prototipo (backlog corto)
-- Rediseño de la interfaz (prioridad del dueño).
+- Siguiente en el rediseño: lección como carta coleccionable, prueba de región, pantalla de recompensa/subida de nivel, Misiones, personalizar Axo, tarjeta para compartir con el Axo del usuario.
 - Revisar cuánto tarda una palabra en quedar "dominada" (hoy ~7 repasos, varios meses) frente a las certificaciones 25/50/75/100.
 - Ampliar a ~400 palabras gratis y ~1000+ premium (ver categorías en `docs/ROADMAP.md`). Cada palabra: `en, es, phon, cat, exEn, exEs`.
 - Revisar pronunciaciones en español de `phon` con criterio consistente.

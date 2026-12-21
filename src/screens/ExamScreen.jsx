@@ -1,15 +1,20 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Sparkles, ArrowRight, X } from "lucide-react";
 import { playPositive, playNegative } from "../lib/audio";
 import ShareCanvas from "../components/ShareCanvas";
 
-export default function ExamScreen({ title, candidates, onCorrect, onFail, onClose }) {
+export default function ExamScreen({ title, candidates, onCorrect, onFail, onFinish, onClose }) {
   const [questions] = useState(() => [...candidates].sort(() => Math.random() - 0.5));
   const [idx, setIdx] = useState(0);
   const [answer, setAnswer] = useState("");
   const [showResult, setShowResult] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
+
+  // Avisa el resultado una sola vez al terminar.
+  useEffect(() => {
+    if (finished && onFinish) onFinish(Math.round((correctCount / questions.length) * 100));
+  }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (questions.length === 0) {
     return (

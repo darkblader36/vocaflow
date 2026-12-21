@@ -1,4 +1,5 @@
 import React from "react";
+import Axo from "../components/Axo";
 import { ChevronRight } from "lucide-react";
 
 export default function ProfileScreen({ store, onOpenPaywall, onResetProgress }) {
@@ -7,7 +8,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress })
     <div className="px-4 pt-5 pb-4">
       <p className="font-bold text-slate-900 text-lg mb-4">Perfil</p>
       <div className="bg-white rounded-2xl border border-stone-100 p-4 flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center text-2xl">🦜</div>
+        <div className="w-12 h-12 rounded-full bg-[#0D2131] flex items-center justify-center overflow-hidden"><Axo morph={store.axo.morph} acc={store.axo.acc} size={44} /></div>
         <div>
           <p className="font-semibold text-slate-900 text-sm">Tu cuenta</p>
           <p className="text-xs text-slate-500">{isPremium ? "Plan Premium" : "Plan Gratuito"}</p>
