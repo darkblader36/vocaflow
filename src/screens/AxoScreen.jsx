@@ -1,16 +1,19 @@
 import React, { useState } from "react";
 import { Shell, Pencil, Check, Lock, Gift } from "lucide-react";
 import Axo from "../components/Axo";
+import AxoPlayground from "../components/AxoPlayground";
 import { MORPHS } from "../lib/axo";
 import { ITEMS, SLOTS, MORPH_UNLOCKS, isOwned, itemById } from "../data/items";
 import { sfx } from "../lib/sound";
 
+const TABS = [["tricks", "Trucos"], ["style", "Estilo"]];
 const FILTERS = [["all", "Todo"], ...Object.entries(SLOTS)];
 
-// Pestaña Axo: nombre, color y accesorios. Tocar un accesorio lo prueba en Axo antes de decidir.
+// Pestaña Axo: juega con Axo (trucos = verbos en inglés), nombre, color y accesorios. Tocar un accesorio lo prueba en Axo antes de decidir.
 export default function AxoScreen({ store }) {
   const { axo, level, shells, owned } = store;
   const [filter, setFilter] = useState("all");
+  const [tab, setTab] = useState("tricks");
   const [selected, setSelected] = useState(null); // accesorio que se está probando
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(axo.name);
@@ -56,25 +59,37 @@ export default function AxoScreen({ store }) {
         </div>
       </div>
 
-      {/* Escenario */}
-      <div className="relative flex flex-col items-center pt-2">
-        <div className="absolute top-3 w-[260px] h-[210px] rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(245,184,61,.3), transparent 65%)" }} />
-        <div className="relative"><Axo morph={axo.morph} acc={preview} size={190} full live /></div>
-        {editing ? (
-          <div className="relative flex gap-2 mt-1">
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={14} autoFocus
-              onKeyDown={(e) => e.key === "Enter" && saveName()}
-              className="w-40 h-10 rounded-xl bg-black/25 border border-white/25 text-center font-bold outline-none" />
-            <button onClick={saveName} className="h-10 px-3 rounded-xl bg-[#3FD0A8] text-[#08322A] font-extrabold">OK</button>
-          </div>
-        ) : (
-          <button onClick={() => { setName(axo.name); setEditing(true); }} className="relative flex items-center gap-1.5 text-2xl font-extrabold mt-1">
-            {axo.name} <Pencil size={15} color="#9FB3C2" strokeWidth={2.4} />
-          </button>
-        )}
-        <p className="relative text-[13px] text-[#9FB3C2] font-semibold">Nivel {level.level}</p>
+      {/* Escenario: tocar a Axo hace un truco */}
+      <div className="relative">
+        <div className="absolute left-1/2 -translate-x-1/2 top-6 w-[280px] h-[230px] rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(245,184,61,.28), transparent 65%)" }} />
+        <AxoPlayground axo={{ ...axo, acc: preview }} level={level.level} size={180} showList={tab === "tricks"}
+          header={
+            <div className="flex flex-col items-center w-full">
+              {editing ? (
+                <div className="relative flex gap-2 mt-1">
+                  <input value={name} onChange={(e) => setName(e.target.value)} maxLength={14} autoFocus
+                    onKeyDown={(e) => e.key === "Enter" && saveName()}
+                    className="w-40 h-10 rounded-xl bg-black/25 border border-white/25 text-center font-bold outline-none" />
+                  <button onClick={saveName} className="h-10 px-3 rounded-xl bg-[#3FD0A8] text-[#08322A] font-extrabold">OK</button>
+                </div>
+              ) : (
+                <button onClick={() => { setName(axo.name); setEditing(true); }} className="relative flex items-center gap-1.5 text-2xl font-extrabold mt-1">
+                  {axo.name} <Pencil size={15} color="#9FB3C2" strokeWidth={2.4} />
+                </button>
+              )}
+              <p className="relative text-[13px] text-[#9FB3C2] font-semibold">Nivel {level.level}</p>
+              <div className="flex w-full mt-3 p-1 rounded-2xl bg-white/[.06] border border-white/10">
+                {TABS.map(([k, l]) => (
+                  <button key={k} onClick={() => setTab(k)}
+                    className={`flex-1 h-9 rounded-xl text-sm font-extrabold ${tab === k ? "bg-[#EAF2F7] text-[#0D2131]" : "text-[#9FB3C2]"}`}>{l}</button>
+                ))}
+              </div>
+              {tab === "tricks" && <p className="mt-3 text-[12.5px] text-[#9FB3C2] text-center">Cada truco es un verbo en inglés. Al subir de nivel aprende trucos nuevos.</p>}
+            </div>
+          } />
       </div>
 
+      {tab === "style" && <>
       {action && (
         <div className="mt-3 rounded-2xl p-3 bg-white/[.06] border border-white/10">
           <p className="text-center text-sm font-bold mb-2">{sel.name} <span className="text-[#9FB3C2] font-semibold">· {SLOTS[sel.slot]}</span></p>
@@ -142,6 +157,7 @@ export default function AxoScreen({ store }) {
           );
         })}
       </div>
+      </>}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown } from "lucide-react";
 import Axo from "../components/Axo";
-import AxoPlayground from "../components/AxoPlayground";
 import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
 import { WORDS, CERTIFICATES } from "../data/words";
@@ -60,13 +59,6 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress })
           </div>
           <p className="text-[11.5px] font-semibold text-[#9FB3C2] mt-1">{level.into} / {level.need} XP para el nivel {level.level + 1}</p>
         </div>
-      </div>
-
-      {/* Juega con Axo */}
-      <div className="mt-4 rounded-[22px] border border-white/10 p-4 bg-white/[.04]">
-        <p className="text-lg font-extrabold">Juega con {axo.name}</p>
-        <p className="text-[12.5px] text-[#9FB3C2]">Cada truco es un verbo en inglés. Subiendo de nivel aprende trucos nuevos.</p>
-        <div className="mt-2"><AxoPlayground axo={axo} level={level.level} /></div>
       </div>
 
       {/* Estadísticas */}
