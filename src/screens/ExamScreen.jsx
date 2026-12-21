@@ -30,8 +30,10 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
   const passed = pct >= PASS_PCT;
   const firstPass = passed && (prevBest === null || prevBest < PASS_PCT);
   const stars = starsFor(pct);
-  const next = firstPass ? REGIONS[REGIONS.findIndex((r) => r.cat === region?.cat) + 1] : null;
-  const nextLocked = !!next && !store.isPremium && !!CHAPTERS.find((c) => c.id === next.chapter)?.premium;
+  const next = firstPass ? (REGIONS[REGIONS.findIndex((r) => r.cat === region?.cat) + 1] || { chapter: -1 }) : null;
+  // La última región de un capítulo abre su examen final (no la siguiente región).
+  const bossNext = !!next && next.chapter !== region?.chapter;
+  const nextLocked = !!next && !bossNext && !store.isPremium && !!CHAPTERS.find((c) => c.id === next.chapter)?.premium;
   const leveledUp = store.level.level > startLevel;
   const collected = WORDS.filter((w) => store.cards[w.id].stage !== "new").length;
 
@@ -68,8 +70,9 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
           )}
           {next && (
             <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-white/[.06] text-[#C9D6E0]">
+              {bossNext ? <>⚔️ ¡Examen final desbloqueado! <b className="text-white">{CHAPTERS.find((c) => c.id === region.chapter)?.boss.name}</b></> : <>
               {nextLocked ? <Crown size={16} color="#F5B83D" /> : <MapPin size={16} color="#3FD0A8" />}
-              Nueva región: <b className="text-white">{next.name}</b>{nextLocked ? " (Premium)" : ""}
+              Nueva región: <b className="text-white">{next.name}</b>{nextLocked ? " (Premium)" : ""}</>}
             </div>
           )}
         </div>

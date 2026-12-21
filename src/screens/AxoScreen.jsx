@@ -39,6 +39,8 @@ export default function AxoScreen({ store }) {
         : { label: `Te faltan ${sel.unlock.price - shells} conchas`, style: "off" };
     } else if (sel.unlock.type === "level") {
       action = { label: `Se desbloquea en el nivel ${sel.unlock.level}`, style: "off" };
+    } else if (sel.unlock.type === "boss") {
+      action = { label: `Se gana al vencer el examen final del capítulo ${sel.unlock.chapter}`, style: "off" };
     } else {
       action = { label: "Se gana en el cofre semanal de Misiones", style: "off" };
     }
@@ -140,6 +142,7 @@ export default function AxoScreen({ store }) {
           else if (have) tag = <span className="bg-white/10 text-[#EAF2F7]">Tuyo</span>;
           else if (item.unlock.type === "shop") tag = <span className="bg-[#F5B83D] text-[#5A3E00]"><Shell size={11} strokeWidth={2.6} className="inline -mt-0.5" /> {item.unlock.price}</span>;
           else if (item.unlock.type === "level") tag = <span className="bg-white/[.08] text-[#C9D6E0]"><Lock size={10} strokeWidth={2.6} className="inline -mt-0.5" /> Nv {item.unlock.level}</span>;
+          else if (item.unlock.type === "boss") tag = <span className="bg-[#A88BFF]/20 text-[#CDBBFF]">⚔️ Cap. {item.unlock.chapter}</span>;
           else tag = <span className="bg-[#FF8FAB]/15 text-[#FF8FAB]"><Gift size={11} strokeWidth={2.6} className="inline -mt-0.5" /> Cofre</span>;
           return (
             <button key={item.id} onClick={() => setSelected(isSel ? null : item.id)}

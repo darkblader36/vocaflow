@@ -15,7 +15,7 @@ const TIPS = [
   "Mira la pronunciación escrita: te ayuda a decirla bien.",
 ];
 
-export default function StageIntro({ kind = "lesson", title, count, axo, onDone }) {
+export default function StageIntro({ kind = "lesson", title, count, axo, boss, onDone }) {
   const start = useRef(Date.now());
   const done = useRef(false);
   const finish = () => { if (!done.current) { done.current = true; onDone(); } };
@@ -28,8 +28,9 @@ export default function StageIntro({ kind = "lesson", title, count, axo, onDone 
   const tip = useMemo(() => TIPS[Math.floor(Math.random() * TIPS.length)], []);
 
   const [head, place] = (title || "").split(" · ");
-  const exam = kind === "exam";
-  const accent = exam ? "#F5B83D" : "#3FD0A8";
+  const isBoss = kind === "boss";
+  const exam = kind === "exam" || isBoss;
+  const accent = isBoss ? "#FF8FAB" : exam ? "#F5B83D" : "#3FD0A8";
 
   return (
     <div onClick={skip} className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-8 overflow-hidden vf-intro"
@@ -40,13 +41,14 @@ export default function StageIntro({ kind = "lesson", title, count, axo, onDone 
           style={{ left: `${(i * 37) % 100}%`, bottom: -20, width: 6 + (i % 4) * 5, height: 6 + (i % 4) * 5, animationDelay: `${(i % 7) * 0.12}s`, animationDuration: `${1.4 + (i % 5) * 0.25}s`, animationIterationCount: "infinite" }} />
       ))}
 
-      <div className="relative vf-swim">
+      <div className="relative vf-swim flex items-end gap-2">
         <div className="absolute inset-0 -m-6 rounded-full" style={{ background: `radial-gradient(circle, ${accent}55, transparent 65%)` }} />
-        <Axo morph={axo.morph} acc={axo.acc} expr={exam ? "happy" : "celebrate"} size={140} full live />
+        <Axo morph={axo.morph} acc={axo.acc} expr={exam ? "happy" : "celebrate"} size={isBoss ? 120 : 140} full live />
+        {isBoss && <><span className="relative text-[28px] font-black text-[#FF8FAB] mb-12">VS</span><span className="relative text-[84px] leading-none mb-4 boss-idle">{boss.emoji}</span></>}
       </div>
 
       <p className="text-[12px] font-extrabold tracking-[.22em] mt-4 vf-rise" style={{ color: accent, animationDelay: ".1s" }}>
-        {exam ? "PRUEBA DE REGIÓN" : (head || "LECCIÓN").toUpperCase()}
+        {isBoss ? `EXAMEN FINAL · ${(head || "").toUpperCase()}` : exam ? "PRUEBA DE REGIÓN" : (head || "LECCIÓN").toUpperCase()}
       </p>
       <p className="text-[26px] font-extrabold text-white leading-tight mt-1 vf-rise" style={{ animationDelay: ".2s" }}>{place || head}</p>
 
@@ -61,9 +63,14 @@ export default function StageIntro({ kind = "lesson", title, count, axo, onDone 
           <span className="text-[15px] font-bold text-[#C9D6E0]">{count} {count === 1 ? "carta" : "cartas"}</span>
         </div>
       )}
-      {exam && (
+      {exam && !isBoss && (
         <p className="text-[15px] font-semibold text-[#C9D6E0] mt-4 vf-rise" style={{ animationDelay: ".3s" }}>
           Escucha y escribe cada palabra en inglés
+        </p>
+      )}
+      {isBoss && (
+        <p className="text-[15px] font-semibold text-[#C9D6E0] mt-4 vf-rise" style={{ animationDelay: ".3s" }}>
+          {count} preguntas de todo el capítulo · necesitas 80% para vencerlo
         </p>
       )}
 

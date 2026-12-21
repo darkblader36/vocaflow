@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef } from "react";
-import { Shell, Flame, Lock, Crown, Flag, Play, Swords } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Shell, Flame, Lock, Crown, Flag, Play, Swords, RotateCcw } from "lucide-react";
 import Axo from "../components/Axo";
-import { CHAPTERS, regionStates } from "../data/regions";
+import { CHAPTERS, regionStates, chapterBosses, mapNodes } from "../data/regions";
 import { starsFor } from "../lib/game";
 
 // Medidas del mapa (px). El mapa tiene ancho fijo y se centra en pantalla.
@@ -18,7 +18,8 @@ function layout(regions) {
   const starts = chapterStarts(regions);
   return regions.map((r, i) => {
     const below = starts.filter((s) => i < s).length * DIVIDER;
-    return { x: X_PATTERN[i % X_PATTERN.length], y: TOP + (n - 1 - i) * ROW + below };
+    // El examen final va al centro del mapa.
+    return { x: r.type === "boss" ? (MAP_W - ISLE_W) / 2 : X_PATTERN[i % X_PATTERN.length], y: TOP + (n - 1 - i) * ROW + below };
   });
 }
 
@@ -54,6 +55,7 @@ function Island({ region, pos, index, onTap, innerRef }) {
   return (
     <button
       ref={innerRef}
+      data-current={innerRef ? "" : undefined}
       onClick={() => onTap(region)}
       className="absolute flex flex-col items-center"
       style={{ left: pos.x, top: pos.y, width: ISLE_W }}
@@ -92,6 +94,43 @@ function Island({ region, pos, index, onTap, innerRef }) {
           </span>
         )}
         {state === "open" && <span className="text-[#9FB3C2] font-semibold">Disponible</span>}
+      </span>
+    </button>
+  );
+}
+
+// Isla del jefe final del capítulo: más grande, con brillo rosa y el guardián encima.
+function BossIsland({ boss, pos, onTap, innerRef }) {
+  const { state } = boss;
+  const hidden = state === "locked" || state === "premium";
+  const live = state === "ready" || state === "cooldown";
+  return (
+    <button ref={innerRef} data-current={innerRef ? "" : undefined} onClick={() => onTap(boss)} className="absolute flex flex-col items-center" style={{ left: pos.x - 8, top: pos.y - 10, width: ISLE_W + 16 }}
+      aria-label={`Examen final: ${boss.name}`}>
+      {live && <div className="absolute rounded-full pointer-events-none lake-glow" style={{ top: -30, width: 190, height: 150, background: "radial-gradient(circle, rgba(255,92,134,.4), transparent 65%)" }} />}
+      <div className="relative flex flex-col items-center lake-float">
+        <svg width="148" height="88" viewBox="0 0 148 88" className="relative">
+          <ellipse cx="74" cy="56" rx="72" ry="30" fill="rgba(255,255,255,.07)" />
+          <path d="M6 50 Q12 20 54 18 Q104 8 132 28 Q146 40 138 54 Q112 74 70 70 Q20 72 6 50Z" fill={hidden ? "#3A4458" : "#C9A2D9"} />
+          <path d="M18 44 Q24 22 56 22 Q100 14 124 30 Q130 40 118 46 Q88 56 58 54 Q26 56 18 44Z" fill={hidden ? "#2E3A4E" : "#7A4E9A"} />
+          {!hidden && [[30, 40], [118, 38], [74, 50]].map(([x, y], i) => <path key={i} d={`M${x} ${y} L${x - 5} ${y - 14} L${x + 5} ${y - 14} Z`} fill="#F5B83D" opacity=".85" />)}
+        </svg>
+        {!hidden && <span className={`absolute text-[50px] ${state === "done" ? "" : "boss-idle"}`} style={{ top: -22, filter: state === "done" ? "grayscale(.6) opacity(.75)" : "drop-shadow(0 4px 6px rgba(0,0,0,.35))" }}>{boss.emoji}</span>}
+        {hidden && (
+          <div className="absolute w-[36px] h-[36px] rounded-full flex items-center justify-center" style={{ top: 12, background: "rgba(8,22,33,.7)" }}>
+            {state === "premium" ? <Crown size={17} color="#F5B83D" strokeWidth={2.4} /> : <Lock size={17} color="#C9D6E0" strokeWidth={2.4} />}
+          </div>
+        )}
+      </div>
+      <span className="relative -mt-1 text-xs font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap border border-[#FF8FAB]/40"
+        style={{ background: "rgba(40,16,40,.85)", color: hidden ? "#A88FA8" : "#FFE1E8" }}>
+        ⚔️ {hidden ? "Examen final" : boss.name}
+      </span>
+      <span className="relative mt-1 text-xs h-4 font-bold whitespace-nowrap">
+        {state === "locked" && <span className="text-[#7F95A6]">Examen final · {boss.regionsDone}/{boss.totalRegions} regiones</span>}
+        {state === "ready" && <span className="text-[#FF8FAB]">Examen final · ¡te espera!</span>}
+        {state === "cooldown" && <span className="text-[#F5B83D]">Repasa {boss.pendingReview} {boss.pendingReview === 1 ? "palabra" : "palabras"}</span>}
+        {state === "done" && <span className="text-[#3FD0A8]">Vencido · {boss.best}%</span>}
       </span>
     </button>
   );
@@ -150,6 +189,16 @@ function MainQuest({ current, onPlay }) {
   if (!current) {
     title = "¡Capítulo completado!";
     sub = "Desbloquea Premium para seguir explorando";
+  } else if (current.type === "boss") {
+    kicker = "EXAMEN FINAL";
+    title = `${current.emoji} ${current.name}`;
+    if (current.state === "cooldown") {
+      sub = `Repasa ${current.pendingReview} ${current.pendingReview === 1 ? "fallada" : "falladas"} para retarlo`;
+      label = "Repasar"; Icon = RotateCcw;
+    } else {
+      sub = `Capítulo ${current.chapter} · 30 preguntas · 80%`;
+      label = "Retar"; Icon = Swords;
+    }
   } else if (current.lessonsDone < current.totalLessons) {
     title = current.name;
     sub = `Lección ${current.lessonsDone + 1} de ${current.totalLessons} · ${current.category.icon} ${current.category.key}`;
@@ -179,28 +228,40 @@ function MainQuest({ current, onPlay }) {
   );
 }
 
-export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywall }) {
-  const regions = useMemo(() => regionStates(store), [store.cards, store.examResults, store.isPremium]);
-  const pos = useMemo(() => layout(regions), [regions]);
+export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywall, onOpenBoss }) {
+  const regions = useMemo(() => regionStates(store), [store.cards, store.examResults, store.isPremium, store.chapterExams]);
+  const bosses = useMemo(() => chapterBosses({ regions, chapterExams: store.chapterExams, cards: store.cards, isPremium: store.isPremium, today: store.today }),
+    [regions, store.chapterExams, store.cards, store.isPremium, store.today]);
+  const nodes = useMemo(() => mapNodes(regions, bosses), [regions, bosses]);
+  const pos = useMemo(() => layout(nodes), [nodes]);
   const path = useMemo(() => routePath(pos), [pos]);
-  const current = regions.find((r) => r.state === "current");
-  const currentIdx = regions.indexOf(current);
+  // Lo que toca ahora: la región actual o, si el capítulo ya está completo, su examen final.
+  const currentIdx = nodes.findIndex((n) => n.type === "boss" ? n.state === "ready" || n.state === "cooldown" : n.state === "current");
+  const current = nodes[currentIdx];
+  // Dónde centrar el mapa: lo que toca ahora o, si no hay, lo último que se completó.
+  const focusIdx = currentIdx >= 0 ? currentIdx : nodes.map((n) => n.state === "done").lastIndexOf(true);
   const currentRef = useRef(null);
+  const [toast, setToast] = useState(null);
   const height = Math.max(...pos.map((p) => p.y)) + 130;
-  // Capítulo que se muestra arriba: el de la región actual (o el último explorado).
+  // Capítulo que se muestra arriba: el de lo que toca ahora (o el último explorado).
   const chapterId = current?.chapter ?? (regions.filter((r) => r.state === "done").pop()?.chapter || 1);
   const chapter = CHAPTERS.find((c) => c.id === chapterId);
   const chDone = regions.filter((r) => r.chapter === chapterId && r.state === "done").length;
   const chTotal = regions.filter((r) => r.chapter === chapterId).length;
-  const dividers = chapterStarts(regions).map((i) => ({ y: pos[i].y + 132, chapter: CHAPTERS.find((c) => c.id === regions[i].chapter) }));
+  const dividers = chapterStarts(nodes).map((i) => ({ y: pos[i].y + 132, chapter: CHAPTERS.find((c) => c.id === nodes[i].chapter) }));
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: "center" });
   }, []);
 
+  const say = (msg) => { setToast(msg); setTimeout(() => setToast(null), 2600); };
   const tap = (r) => {
     if (r.state === "premium") onOpenPaywall();
-    else if (r.state !== "locked") onOpenRegion(r);
+    else if (r.type === "boss") {
+      if (r.state === "locked") say(`Completa las ${r.totalRegions} regiones del capítulo para retar al ${r.name}.`);
+      else if (r.state === "cooldown") say(`Repasa tus ${r.pendingReview} palabras falladas (en Repaso) para retarlo otra vez, o vuelve mañana.`);
+      else onOpenBoss(r.chapter);
+    } else if (r.state !== "locked") onOpenRegion(r);
   };
 
   const boatPos = current ? pos[currentIdx] : null;
@@ -241,9 +302,9 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
           </div>
         ))}
 
-        {regions.map((r, i) => (
-          <Island key={r.cat} region={r} pos={pos[i]} index={i} onTap={tap} innerRef={r.state === "current" ? currentRef : null} />
-        ))}
+        {nodes.map((n, i) => n.type === "boss"
+          ? <BossIsland key={`boss${n.chapter}`} boss={n} pos={pos[i]} onTap={tap} innerRef={i === focusIdx ? currentRef : null} />
+          : <Island key={n.cat} region={n} pos={pos[i]} index={i} onTap={tap} innerRef={i === focusIdx ? currentRef : null} />)}
 
         {boatPos && (
           <div className="absolute" style={{ left: boatPos.x < MAP_W / 2 ? boatPos.x + 128 : boatPos.x - 108, top: boatPos.y + 22 }}>
@@ -252,6 +313,11 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
         )}
       </div>
 
+      {toast && (
+        <div className="fixed left-0 right-0 top-24 max-w-sm mx-auto px-6 z-20 vf-rise">
+          <div className="rounded-2xl px-4 py-3 text-sm font-semibold text-white text-center border border-white/15" style={{ background: "rgba(40,16,40,.95)" }}>{toast}</div>
+        </div>
+      )}
       <MainQuest current={current} onPlay={onPlay} />
     </div>
   );

@@ -295,6 +295,11 @@ html, body { background: #0D2131; }
 
 @keyframes axo-fx { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; transform: translateY(-10px) scale(1); } 100% { transform: translateY(-60px) scale(1.1); opacity: 0; } }
 .axo-fx { animation: axo-fx 1.4s ease-out both; }
+/* Jefe de capítulo */
+@keyframes boss-hit { 0% { transform: none; } 20% { transform: translateX(-6px) rotate(-10deg) scale(.9); filter: brightness(2); } 45% { transform: translateX(6px) rotate(8deg); } 70% { transform: translateX(-3px); } 100% { transform: none; } }
+@keyframes boss-idle { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+.boss-hit { display: inline-block; animation: boss-hit .5s ease-out; }
+.boss-idle { display: inline-block; animation: boss-idle 2.4s ease-in-out infinite; }
 /* Mapa del lago: movimientos suaves */
 @keyframes lake-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes lake-emoji { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }

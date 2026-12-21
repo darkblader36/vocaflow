@@ -8,6 +8,7 @@ import ReviewScreen from "./screens/ReviewScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import LessonScreen from "./screens/LessonScreen";
 import ExamScreen from "./screens/ExamScreen";
+import BossExamScreen from "./screens/BossExamScreen";
 import PaywallScreen from "./screens/PaywallScreen";
 import QuestsScreen from "./screens/QuestsScreen";
 import AxoScreen from "./screens/AxoScreen";
@@ -52,7 +53,7 @@ export default function App() {
   }, []);
 
   // Música: aventura en el lago y menús; otra pista al entrar a una lección o prueba.
-  const inStage = overlay?.type === "lesson" || overlay?.type === "exam";
+  const inStage = overlay?.type === "lesson" || overlay?.type === "exam" || overlay?.type === "boss";
   useEffect(() => { playMusic(inStage ? "lesson" : "lake"); }, [inStage]);
 
   // Fanfarria al subir de nivel.
@@ -71,10 +72,19 @@ export default function App() {
   // Salir a medias (✕): vuelve a donde estaba (la región, si venía de ahí).
   const closeToPrevious = () => setOverlay(overlay?.back || null);
   // Terminar una lección o prueba: directo al mapa del lago.
-  const finishToMap = () => { setOverlay(null); setTab("lake"); window.scrollTo(0, 0); };
+  // Terminar: al mapa, centrado en lo que toca ahora.
+  const finishToMap = () => {
+    setOverlay(null); setTab("lake"); window.scrollTo(0, 0);
+    setTimeout(() => document.querySelector("[data-current]")?.scrollIntoView({ block: "center" }), 60);
+  };
+
+  const openBoss = (chapterId) => { sfx("whoosh"); setOverlay({ type: "boss", chapterId }); };
+  const goReview = () => { setOverlay(null); setTab("review"); window.scrollTo(0, 0); };
 
   // "Jugar" en la misión principal: siguiente lección pendiente o, si ya no hay, la prueba de la región.
+  // Si toca el examen final del capítulo: retarlo, o ir a Repaso si primero hay que repasar las falladas.
   const play = (region) => {
+    if (region.type === "boss") return region.state === "cooldown" ? goReview() : openBoss(region.chapter);
     const idx = region.chunks.findIndex((ch) => ch.some((w) => store.cards[w.id].stage === "new"));
     if (idx >= 0) studyChunk(region.chunks[idx], `Lección ${idx + 1} · ${region.name}`);
     else openExam(region);
@@ -85,7 +95,7 @@ export default function App() {
       <style>{`@keyframes fadeIn { from { opacity:0; transform:translateY(-4px);} to { opacity:1; transform:translateY(0);} }`}</style>
 
       <div className="max-w-sm mx-auto">
-        {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} />}
+        {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} onOpenBoss={openBoss} />}
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={() => { setTab("lake"); window.scrollTo(0, 0); }} />}
         {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
         {tab === "axo" && <AxoScreen store={store} />}
@@ -125,6 +135,9 @@ export default function App() {
       {overlay?.type === "exam" && (
         <ExamScreen title={overlay.title} catKey={overlay.catKey} candidates={overlay.words} store={store} onCorrect={store.markCorrect} onFail={store.markExamFailure}
           onFinish={(pct, correct) => overlay.catKey && store.recordExam(overlay.catKey, pct, correct)} onClose={closeToPrevious} onDone={finishToMap} />
+      )}
+      {overlay?.type === "boss" && (
+        <BossExamScreen chapterId={overlay.chapterId} store={store} onClose={closeOverlay} onDone={finishToMap} onGoReview={goReview} />
       )}
       {!store.onboarded && (
         <OnboardingScreen store={store} onStart={() => play(regionStates(store)[0])} onExplore={() => { setTab("lake"); window.scrollTo(0, 0); }} />
