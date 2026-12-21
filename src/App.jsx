@@ -3,14 +3,15 @@ import { Compass, RotateCcw, ScrollText, User } from "lucide-react";
 import { useProgress } from "./hooks/useProgress";
 import Axo from "./components/Axo";
 import LakeMapScreen from "./screens/LakeMapScreen";
-import CategoryDetailScreen from "./screens/CategoryDetailScreen";
+import RegionScreen from "./screens/RegionScreen";
 import ReviewScreen from "./screens/ReviewScreen";
 import ProgressScreen from "./screens/ProgressScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import LessonScreen from "./screens/LessonScreen";
 import ExamScreen from "./screens/ExamScreen";
 import PaywallScreen from "./screens/PaywallScreen";
-import ComingSoonScreen from "./screens/ComingSoonScreen";
+import QuestsScreen from "./screens/QuestsScreen";
+import AxoScreen from "./screens/AxoScreen";
 
 const TABS = [
   { key: "lake", icon: Compass, label: "Lago" },
@@ -29,19 +30,21 @@ export default function App() {
   const [overlay, setOverlay] = useState(null); // { type: 'lesson'|'exam'|'paywall'|'categoryDetail', ... }
 
   const openPaywall = () => setOverlay({ type: "paywall" });
-  const openRegion = (region) => setOverlay({ type: "categoryDetail", cat: region.category });
+  const openRegion = (region) => setOverlay({ type: "region", cat: region.cat });
   const studyChunk = (words, title) => setOverlay({ type: "lesson", words, title, back: overlay });
-  const openExam = (words, title, catKey) =>
-    setOverlay({ type: "exam", words: words.filter((w) => store.cards[w.id].stage !== "new"), title, catKey, back: overlay });
+  const openExam = (region) =>
+    setOverlay({ type: "exam", words: region.words.filter((w) => store.cards[w.id].stage !== "new"), title: `Prueba · ${region.name}`, catKey: region.cat, back: overlay });
   const closeOverlay = () => setOverlay(null);
-  // Al cerrar una lección o examen, vuelve a donde estaba (la región, si venía de ahí).
+  // Salir a medias (✕): vuelve a donde estaba (la región, si venía de ahí).
   const closeToPrevious = () => setOverlay(overlay?.back || null);
+  // Terminar una lección o prueba: directo al mapa del lago.
+  const finishToMap = () => { setOverlay(null); setTab("lake"); window.scrollTo(0, 0); };
 
   // "Jugar" en la misión principal: siguiente lección pendiente o, si ya no hay, la prueba de la región.
   const play = (region) => {
     const idx = region.chunks.findIndex((ch) => ch.some((w) => store.cards[w.id].stage === "new"));
     if (idx >= 0) studyChunk(region.chunks[idx], `Lección ${idx + 1} · ${region.name}`);
-    else openExam(region.words, `Prueba · ${region.name}`, region.cat);
+    else openExam(region);
   };
 
   const dark = DARK_TABS.includes(tab);
@@ -53,8 +56,8 @@ export default function App() {
       <div className="max-w-sm mx-auto">
         {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} />}
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} />}
-        {tab === "quests" && <ComingSoonScreen axo={store.axo} title="Misiones" text="Misiones diarias, semanales y la historia de Axo, con recompensas para tu ajolote." />}
-        {tab === "axo" && <ComingSoonScreen axo={store.axo} title="Tu Axo" text="Elige su color y vístelo con los accesorios que ganes jugando." />}
+        {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
+        {tab === "axo" && <AxoScreen store={store} />}
         {tab === "profile" && (
           <>
             <ProgressScreen store={store} />
@@ -69,7 +72,10 @@ export default function App() {
             const active = tab === t.key;
             const color = active ? "#3FD0A8" : "#7F95A6";
             return (
-              <button key={t.key} onClick={() => setTab(t.key)} className="flex flex-col items-center gap-1 px-2 py-1 w-16">
+              <button key={t.key} onClick={() => { setTab(t.key); window.scrollTo(0, 0); }} className="relative flex flex-col items-center gap-1 px-2 py-1 w-16">
+                {t.key === "quests" && store.quests.claimable > 0 && (
+                  <i className="absolute top-0 right-3 w-[9px] h-[9px] rounded-full bg-[#FF8FAB] border-2 border-[#0B1C29]" />
+                )}
                 {t.icon ? (
                   <t.icon size={22} color={color} strokeWidth={active ? 2.4 : 2} />
                 ) : (
@@ -84,18 +90,15 @@ export default function App() {
         </div>
       </div>
 
-      {overlay?.type === "categoryDetail" && (
-        <div className="fixed inset-0 bg-stone-50 z-20 overflow-y-auto max-w-sm mx-auto">
-          <CategoryDetailScreen cat={overlay.cat} store={store} onStudyChunk={studyChunk}
-            onExam={(words, title) => openExam(words, title, overlay.cat.key)} onBack={closeOverlay} />
-        </div>
+      {overlay?.type === "region" && (
+        <RegionScreen cat={overlay.cat} store={store} onStudyChunk={studyChunk} onExam={openExam} onBack={closeOverlay} />
       )}
       {overlay?.type === "lesson" && (
-        <LessonScreen words={overlay.words} title={overlay.title} store={store} onAdvanceWord={store.markCorrect} onClose={closeToPrevious} />
+        <LessonScreen words={overlay.words} title={overlay.title} store={store} onAdvanceWord={store.markCorrect} onComplete={store.completeLesson} onClose={closeToPrevious} onDone={finishToMap} />
       )}
       {overlay?.type === "exam" && (
         <ExamScreen title={overlay.title} catKey={overlay.catKey} candidates={overlay.words} store={store} onCorrect={store.markCorrect} onFail={store.markExamFailure}
-          onFinish={(pct) => overlay.catKey && store.recordExam(overlay.catKey, pct)} onClose={closeToPrevious} />
+          onFinish={(pct, correct) => overlay.catKey && store.recordExam(overlay.catKey, pct, correct)} onClose={closeToPrevious} onDone={finishToMap} />
       )}
       {overlay?.type === "paywall" && (
         <PaywallScreen onUpgrade={() => { store.setPremium(true); closeOverlay(); }} onClose={closeOverlay} />
