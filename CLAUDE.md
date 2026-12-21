@@ -19,7 +19,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 - En las tarjetas **no hay botones de dificultad**: solo "Mostrar traducción" y luego "Siguiente".
 - Tras las cartas, cada lección (y cada repaso) tiene una **ronda de práctica**: escuchar y elegir, elegir la palabra en inglés, armar la palabra con letras y unir parejas. Un fallo regresa el ejercicio al final (máx. 2 veces). La práctica no cambia el SRS; práctica perfecta = +10 XP extra (solo si la lección sumó XP).
 - Navegación inferior de 5 pestañas: Lago · Repaso · Misiones · Axo · Perfil (progreso y certificados dentro de Perfil; las pruebas viven en el mapa).
-- **Ruta guiada como videojuego** (propuesta 2, `docs/design/propuesta-2/`): mapa del "Gran Lago" con regiones (= categorías) que se desbloquean al aprobar la prueba de la anterior (80%). Capítulo 1 gratis (12 regiones, 390 palabras: todas las categorías esenciales), capítulo 2 premium (8 regiones, 240 palabras: viajes, naturaleza, animales, compras, deportes, emociones, oficios, tecnología).
+- **Ruta guiada como videojuego** (propuesta 2, `docs/design/propuesta-2/`): mapa del "Gran Lago" con regiones (= categorías) que se desbloquean al aprobar la prueba de la anterior (80%). Capítulo 1 gratis (12 regiones, 390 palabras: todas las categorías esenciales), capítulos 2 y 3 premium (18 regiones, 540 palabras: viajes, naturaleza, animales, compras, deportes, emociones, oficios, tecnología; ciudad, escuela, cocina, quehaceres, salud, fiestas, herramientas, verbos de la mente, conectores, ciencia).
 - **Mascota: Axo, un ajolote** personalizable (6 colores reales de ajolote + accesorios). Nada de loro ni búho.
 - **Juego**: XP y niveles, conchas (moneda que solo se gana jugando), estrellas por prueba, misiones diarias/semanales y misión principal con historia (inspirado en la mecánica de juegos de aventura, sin copiar estética ni nombres de Nintendo). Recompensas solo estéticas y solo ganándolas aprendiendo: nunca cajas sorpresa pagadas ni ventajas compradas.
 - Cada palabra es una **carta coleccionable**.
@@ -28,7 +28,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 ## Estado actual
 - Prototipo web desplegado en GitHub Pages: https://darkblader36.github.io/vocaflow/ (se publica solo con cada push a `main`, workflow `.github/workflows/deploy.yml`). Repo público.
 - Estructura de `src/`:
-  - `data/words.js` + `data/words2.js` + `data/words3.js` (premium): 630 palabras en 20 categorías. Gratis = toda categoría sin `premium: true` (390). Ningún `en`, `es` ni `emoji` se repite. El id es la posición: las palabras nuevas van SIEMPRE al final. Criterio de pronunciación (`phon`) documentado arriba de `RAW_WORDS`.
+  - `data/words.js` + `words2.js` + `words3.js` (capítulo 2) + `words4.js` (capítulo 3): 930 palabras en 30 categorías. Gratis = toda categoría sin `premium: true` (390). Ningún `en` ni `es` se repite; el `emoji` no se repite dentro de una categoría (la práctica nunca muestra dos opciones con el mismo emoji ni arma palabras con espacios). El id es la posición: las palabras nuevas van SIEMPRE al final. Criterio de pronunciación (`phon`) documentado arriba de `RAW_WORDS`.
   - `lib/srs.js`: motor SRS con intervalos reales (SM-2 simplificado, igual que `SRSEngine.swift`). "Siguiente" y acierto en examen = respuesta correcta; repetir antes de tiempo no cuenta; fallo en examen = vuelve a repaso ya.
   - `lib/audio.js`, `lib/dates.js` (fechas locales), `lib/storage.js` (localStorage, clave `vocaflow.progress.v1`).
   - `hooks/useProgress.js`: estado persistente (tarjetas, racha por fecha, meta diaria por día, palabra del día, premium demo).
@@ -41,7 +41,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
   - Bienvenida: `screens/OnboardingScreen.jsx` (solo usuarios nuevos: objetivo, meta diaria 5/10/15/20, nombre de Axo; guarda `onboarded`, `goal`, `dailyGoal`). La meta diaria se cambia en Perfil → Ajustes y define la misión "Cumple tu meta".
   - Carga: `components/Splash.jsx` (~2 s al abrir, Axo con letras flotando) y `components/StageIntro.jsx` (~1.6 s al entrar a lección/prueba/repaso).
   - Sonido: `lib/sound.js` (AudioContext único, ajustes en `vocaflow.settings.v1`, efectos de `public/sfx/*.mp3` con respaldo sintetizado) y `lib/music.js` (música original generada en vivo con Web Audio: pista `lake` de aventura y pista `lesson`; baja sola cuando habla la voz). Cada botón suena al tocarlo (se evita con `data-nosfx`). En iPhone el audio arranca con el primer toque y suena aunque esté en silencio (`navigator.audioSession = "playback"`).
-  - Efectos (`public/sfx/`): generados con ElevenLabs (cuenta del dueño, plan gratis; flujo "wcNQpA1o06PO1h2L1Gr7") y normalizados con ffmpeg (sin silencios, pico -1 dB). El plan gratis no permite uso comercial: antes de lanzar, regenerarlos con plan de pago o reemplazarlos.
+  - Efectos (`public/sfx/`): originales, sintetizados por `scripts/make-sfx.mjs` (`npm run sfx`, requiere ffmpeg): marimba, campanas FM, cuerdas Karplus-Strong, gotas de agua, ruido filtrado y reverb propia. Deterministas y libres para uso comercial. Para cambiar un sonido se edita su receta en `SFX` y se vuelve a correr el script (`npm run sfx -- tap` genera solo uno).
   - Cada palabra tiene `emoji` (7.º campo en `data/words.js`) para la ilustración de su carta.
   - App instalable en iPhone (Safari → Compartir → Añadir a pantalla de inicio): iconos en `public/`.
 - `reference/ios-swiftui-draft/`: borrador anterior en SwiftUI. Solo de referencia.
@@ -53,8 +53,8 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 4. Audio: hoy usa `speechSynthesis` del navegador. Para calidad de producción valorar audios pregrabados/TTS generado (el dueño tiene acceso a ElevenLabs).
 
 ## Cosas a mejorar del prototipo (backlog corto)
-- Práctica hecha: `lib/practice.js` (plan de ejercicios) + `components/Practice.jsx` (pantallas). La música de ElevenLabs requiere el conector completo (el actual no genera música); hoy la música es procedural.
-- Contenido premium: capítulo 2 hecho (240 palabras). Siguiente: capítulo 3 hacia ~1000+ palabras (salud, escuela, transporte, cocina, verbos avanzados…).
+- Práctica hecha: `lib/practice.js` (plan de ejercicios) + `components/Practice.jsx` (pantallas). Música y efectos son 100 % propios (sin ElevenLabs).
+- Contenido premium: capítulos 2 y 3 hechos (540 palabras). Siguiente: capítulo 4 para pasar de 1000 (verbos frasales, expresiones comunes, transporte, música y arte…).
 - `lib/srs.js` ya no coincide con `SRSEngine.swift` en la regla de "dominada" (ahora por intervalo ≥14 días).
 - Revisar pronunciaciones en español de `phon` con criterio consistente.
 

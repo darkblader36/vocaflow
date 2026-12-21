@@ -4,6 +4,7 @@ import { CATEGORIES, CHUNK_SIZE, wordsInCategory } from "./words";
 export const CHAPTERS = [
   { id: 1, title: "El Gran Lago", premium: false },
   { id: 2, title: "Más allá del lago", premium: true },
+  { id: 3, title: "La Ciudad del Río", premium: true },
 ];
 
 export const REGIONS = [
@@ -27,6 +28,16 @@ export const REGIONS = [
   { cat: "Emociones", name: "Jardín de los Sentimientos", emoji: "💗", chapter: 2, story: "Axo extraña el lago. Aprende a decir cómo se siente y hace nuevos amigos." },
   { cat: "Oficina", name: "Ciudad de los Oficios", emoji: "🏢", chapter: 2, story: "En la ciudad todos trabajan en algo. Axo busca su primer empleo." },
   { cat: "Tecnologia", name: "Torre Digital", emoji: "📡", chapter: 2, story: "Desde la torre Axo puede enviar mensajes a sus amigos del lago." },
+  { cat: "Lugares", name: "Avenida Central", emoji: "🏙️", chapter: 3, story: "Axo llega a la gran ciudad del río. Primero hay que aprender a moverse por sus calles." },
+  { cat: "Escuela", name: "Academia del Río", emoji: "🏫", chapter: 3, story: "Axo se inscribe en la academia para seguir aprendiendo. ¡Primer día de clases!" },
+  { cat: "Cocina", name: "Fogón de la Abuela", emoji: "🍳", chapter: 3, story: "La abuela ajolote le enseña a Axo sus recetas secretas." },
+  { cat: "Quehaceres", name: "Posada del Muelle", emoji: "🧹", chapter: 3, story: "Axo ayuda en la posada para pagar su cuarto. ¡Hay mucho que limpiar!" },
+  { cat: "Salud", name: "Clínica del Manantial", emoji: "🚑", chapter: 3, story: "Un amigo de Axo se lastimó. Hay que saber pedir ayuda y explicar qué pasa." },
+  { cat: "Fiestas", name: "Feria de las Linternas", emoji: "🏮", chapter: 3, story: "La ciudad celebra su gran feria y Axo está invitado a todas las fiestas." },
+  { cat: "Herramientas", name: "Taller del Faro", emoji: "🔨", chapter: 3, story: "El faro de la ciudad se descompuso. Axo consigue las herramientas para repararlo." },
+  { cat: "Mente", name: "Biblioteca de las Ideas", emoji: "💭", chapter: 3, story: "En la biblioteca Axo aprende a decir lo que piensa, cree y decide." },
+  { cat: "Conectores", name: "Puentes de Palabras", emoji: "🌉", chapter: 3, story: "Los puentes unen la ciudad, y estas palabras unen tus ideas: y, pero, porque…" },
+  { cat: "Ciencia", name: "Observatorio Estelar", emoji: "🚀", chapter: 3, story: "Desde lo alto de la ciudad Axo mira las estrellas y sueña con viajar al espacio." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;

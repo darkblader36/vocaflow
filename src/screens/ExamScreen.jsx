@@ -7,7 +7,7 @@ import { sfx } from "../lib/sound";
 import StageIntro from "../components/StageIntro";
 import { checkAnswer } from "../lib/answers";
 import { starsFor, XP_EXAM_PASS, SHELLS_FIRST_PASS } from "../lib/game";
-import { REGIONS, PASS_PCT, regionForCat } from "../data/regions";
+import { REGIONS, CHAPTERS, PASS_PCT, regionForCat } from "../data/regions";
 import { WORDS } from "../data/words";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
@@ -31,6 +31,7 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
   const firstPass = passed && (prevBest === null || prevBest < PASS_PCT);
   const stars = starsFor(pct);
   const next = firstPass ? REGIONS[REGIONS.findIndex((r) => r.cat === region?.cat) + 1] : null;
+  const nextLocked = !!next && !store.isPremium && !!CHAPTERS.find((c) => c.id === next.chapter)?.premium;
   const leveledUp = store.level.level > startLevel;
   const collected = WORDS.filter((w) => store.cards[w.id].stage !== "new").length;
 
@@ -67,8 +68,8 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
           )}
           {next && (
             <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-white/[.06] text-[#C9D6E0]">
-              {next.chapter === 2 && !store.isPremium ? <Crown size={16} color="#F5B83D" /> : <MapPin size={16} color="#3FD0A8" />}
-              Nueva región: <b className="text-white">{next.name}</b>{next.chapter === 2 && !store.isPremium ? " (Premium)" : ""}
+              {nextLocked ? <Crown size={16} color="#F5B83D" /> : <MapPin size={16} color="#3FD0A8" />}
+              Nueva región: <b className="text-white">{next.name}</b>{nextLocked ? " (Premium)" : ""}
             </div>
           )}
         </div>

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "sfx": "node scripts/make-sfx.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",
