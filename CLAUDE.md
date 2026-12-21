@@ -12,13 +12,14 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 - Estructura por **categorías temáticas** (no por números). Los hitos numéricos (25/50/75/100 dominadas…) son **certificaciones** en la pestaña Progreso.
 - Lecciones parejas de **máximo 8 palabras** (10 → 5+5, 30 → 8+8+7+7; nunca una lección con 1-2 palabras sueltas), en orden: la siguiente se abre al terminar la anterior. Cada región tiene su prueba, que se desbloquea al completar sus lecciones.
 - Al **terminar** una lección o prueba (tras la pantalla de resultado/compartir), "Continuar" lleva directo al mapa del lago. Salir a medias (✕) vuelve a la pantalla anterior.
-- Examen: el usuario **escribe** la palabra en inglés. Fallar una palabra la regresa al ciclo de repaso.
+- Examen: el usuario **escribe** la palabra en inglés (máximo 20 palabras al azar por intento). Fallar una palabra la regresa al ciclo de repaso.
+- Palabra **dominada** = su siguiente repaso queda a ≥14 días (≈4 aciertos seguidos en ~12 días). Sigue repasándose después para no olvidarla.
 - Tras un examen: resultado + imagen JPG compartible (canvas → Web Share API / descarga).
 - Sonido positivo al acertar y negativo al fallar (Web Audio, sin archivos).
 - En las tarjetas **no hay botones de dificultad**: solo "Mostrar traducción" y luego "Siguiente".
 - Tras las cartas, cada lección (y cada repaso) tiene una **ronda de práctica**: escuchar y elegir, elegir la palabra en inglés, armar la palabra con letras y unir parejas. Un fallo regresa el ejercicio al final (máx. 2 veces). La práctica no cambia el SRS; práctica perfecta = +10 XP extra (solo si la lección sumó XP).
 - Navegación inferior de 5 pestañas: Lago · Repaso · Misiones · Axo · Perfil (progreso y certificados dentro de Perfil; las pruebas viven en el mapa).
-- **Ruta guiada como videojuego** (propuesta 2, `docs/design/propuesta-2/`): mapa del "Gran Lago" con regiones (= categorías) que se desbloquean al aprobar la prueba de la anterior (80%). Capítulo 1 gratis, capítulo 2 premium.
+- **Ruta guiada como videojuego** (propuesta 2, `docs/design/propuesta-2/`): mapa del "Gran Lago" con regiones (= categorías) que se desbloquean al aprobar la prueba de la anterior (80%). Capítulo 1 gratis (12 regiones, 390 palabras: todas las categorías esenciales), capítulo 2 premium (hoy solo "Puerto de Viajes", 10 palabras; faltan las categorías premium).
 - **Mascota: Axo, un ajolote** personalizable (6 colores reales de ajolote + accesorios). Nada de loro ni búho.
 - **Juego**: XP y niveles, conchas (moneda que solo se gana jugando), estrellas por prueba, misiones diarias/semanales y misión principal con historia (inspirado en la mecánica de juegos de aventura, sin copiar estética ni nombres de Nintendo). Recompensas solo estéticas y solo ganándolas aprendiendo: nunca cajas sorpresa pagadas ni ventajas compradas.
 - Cada palabra es una **carta coleccionable**.
@@ -27,7 +28,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 ## Estado actual
 - Prototipo web desplegado en GitHub Pages: https://darkblader36.github.io/vocaflow/ (se publica solo con cada push a `main`, workflow `.github/workflows/deploy.yml`). Repo público.
 - Estructura de `src/`:
-  - `data/words.js`: palabras y categorías (100 palabras, 10 categorías; las primeras 50 gratis).
+  - `data/words.js` + `data/words2.js`: 400 palabras en 13 categorías. Gratis = toda categoría sin `premium: true` (390). El id es la posición: las palabras nuevas van SIEMPRE al final. Criterio de pronunciación (`phon`) documentado arriba de `RAW_WORDS`.
   - `lib/srs.js`: motor SRS con intervalos reales (SM-2 simplificado, igual que `SRSEngine.swift`). "Siguiente" y acierto en examen = respuesta correcta; repetir antes de tiempo no cuenta; fallo en examen = vuelve a repaso ya.
   - `lib/audio.js`, `lib/dates.js` (fechas locales), `lib/storage.js` (localStorage, clave `vocaflow.progress.v1`).
   - `hooks/useProgress.js`: estado persistente (tarjetas, racha por fecha, meta diaria por día, palabra del día, premium demo).
@@ -52,8 +53,8 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 
 ## Cosas a mejorar del prototipo (backlog corto)
 - Práctica hecha: `lib/practice.js` (plan de ejercicios) + `components/Practice.jsx` (pantallas). La música de ElevenLabs requiere el conector completo (el actual no genera música); hoy la música es procedural.
-- Revisar cuánto tarda una palabra en quedar "dominada" (hoy ~7 repasos, varios meses) frente a las certificaciones 25/50/75/100.
-- Ampliar a ~400 palabras gratis y ~1000+ premium (ver categorías en `docs/ROADMAP.md`). Cada palabra: `en, es, phon, cat, exEn, exEs`.
+- Contenido premium: crear las categorías del capítulo 2 (viajes, trabajo, tecnología, emociones, animales…, ver `docs/ROADMAP.md`) hacia ~1000+ palabras.
+- `lib/srs.js` ya no coincide con `SRSEngine.swift` en la regla de "dominada" (ahora por intervalo ≥14 días).
 - Revisar pronunciaciones en español de `phon` con criterio consistente.
 
 ## Cómo trabajar aquí

@@ -12,11 +12,14 @@ export const REGIONS = [
   { cat: "Comida", name: "Mercado Flotante", emoji: "🍎", chapter: 1, story: "Axo tiene hambre: hay que aprender a pedir comida en el mercado." },
   { cat: "Casa", name: "Casa del Lago", emoji: "🛖", chapter: 1, story: "Axo encontró una casita vacía y quiere arreglarla para vivir ahí." },
   { cat: "Colores", name: "Jardín de Colores", emoji: "🎨", chapter: 1, story: "El jardín perdió sus colores. ¡Axo debe nombrarlos para devolvérselos!" },
-  { cat: "Números", name: "Plaza de los Números", emoji: "🔢", chapter: 2, story: "En la plaza todos cuentan algo. Axo quiere entender los números." },
-  { cat: "Tiempo", name: "Torre del Reloj", emoji: "⏰", chapter: 2, story: "El reloj de la torre se detuvo y Axo necesita saber qué hora es." },
-  { cat: "Cuerpo", name: "Isla del Corazón", emoji: "❤️", chapter: 2, story: "Axo se raspó una aleta y debe explicarle al doctor qué le duele." },
+  { cat: "Números", name: "Plaza de los Números", emoji: "🔢", chapter: 1, story: "En la plaza todos cuentan algo. Axo quiere entender los números." },
+  { cat: "Tiempo", name: "Torre del Reloj", emoji: "⏰", chapter: 1, story: "El reloj de la torre se detuvo y Axo necesita saber qué hora es." },
+  { cat: "Ropa", name: "Bazar de la Bahía", emoji: "👕", chapter: 1, story: "Llega el frío al lago y Axo necesita ropa nueva en el bazar." },
+  { cat: "Cuerpo", name: "Isla del Corazón", emoji: "❤️", chapter: 1, story: "Axo se raspó una aleta y debe explicarle al doctor qué le duele." },
+  { cat: "Verbos", name: "Bosque de los Verbos", emoji: "🌳", chapter: 1, story: "En el bosque todo se mueve: Axo aprende a decir lo que hace." },
+  { cat: "Acciones", name: "Cascada de las Acciones", emoji: "🌊", chapter: 1, story: "Detrás de la cascada hay mucho que hacer. ¡Axo quiere probarlo todo!" },
+  { cat: "Adjetivos", name: "Mirador de los Adjetivos", emoji: "🔭", chapter: 1, story: "Desde el mirador Axo describe todo lo que ve: grande, pequeño, bonito…" },
   { cat: "Trabajo", name: "Puerto de Viajes", emoji: "🚢", chapter: 2, story: "Axo quiere viajar más allá del lago. ¡A preparar el viaje!" },
-  { cat: "Verbos", name: "Bosque de los Verbos", emoji: "🌳", chapter: 2, story: "En el bosque todo se mueve: Axo aprende a decir lo que hace." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
