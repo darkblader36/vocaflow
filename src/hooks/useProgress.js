@@ -4,7 +4,7 @@ import { newCard, countsAsReview, reviewCorrect, demoteAfterExamFailure } from "
 import { daysBetween, dayNumber, weekKey } from "../lib/dates";
 import { loadProgress, saveProgress, clearProgress } from "../lib/storage";
 import { XP_PER_WORD, XP_EXAM_PASS, SHELLS_FIRST_PASS, levelFromXp } from "../lib/game";
-import { PASS_PCT } from "../data/regions";
+import { PASS_PCT, CHAPTERS, BOSS_XP, BOSS_SHELLS } from "../data/regions";
 import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
 import { itemById, isOwned, chestReward, MORPH_UNLOCKS } from "../data/items";
 import { useToday } from "./useToday";
@@ -23,6 +23,7 @@ function emptyState() {
     xp: 0,
     shells: 0,
     examResults: {}, // mejor % por categoría
+    chapterExams: {}, // examen final por capítulo: { best, passed, failedDay, failedIds }
     axo: { name: "Axo", morph: "leucistico", acc: [] },
     owned: [], // accesorios comprados o ganados en cofres
     stats: { day: { key: null, ...emptyCounters() }, week: { key: null, ...emptyCounters() } },
@@ -104,6 +105,34 @@ export function useProgress() {
         examResults: { ...prev.examResults, [catKey]: Math.max(before ?? 0, pct) },
         xp: prev.xp + (passed ? XP_EXAM_PASS : 0),
         shells: prev.shells + (firstPass ? SHELLS_FIRST_PASS : 0),
+      };
+    });
+  }, [today]);
+
+  // Examen final de capítulo: guarda el mejor %, y la primera vez que se aprueba da XP, conchas
+  // y el accesorio exclusivo del capítulo. Si se reprueba, recuerda las falladas para pedir repasarlas antes de reintentar.
+  const recordChapterExam = useCallback((chapterId, pct, correct, failedIds) => {
+    setState((prev0) => {
+      const passed = pct >= PASS_PCT;
+      const prev = bump(prev0, today, { examCorrect: correct, examsPassed: passed ? 1 : 0 });
+      const rec = prev.chapterExams?.[chapterId] || {};
+      const firstPass = passed && !rec.passed;
+      const item = CHAPTERS.find((c) => c.id === chapterId)?.boss.item;
+      return {
+        ...prev,
+        chapterExams: {
+          ...prev.chapterExams,
+          [chapterId]: {
+            best: Math.max(rec.best ?? 0, pct),
+            passed: !!rec.passed || passed,
+            passedOn: rec.passedOn || (passed ? today : null),
+            failedDay: passed ? null : today,
+            failedIds: passed ? [] : failedIds,
+          },
+        },
+        xp: prev.xp + (passed ? XP_EXAM_PASS : 0) + (firstPass ? BOSS_XP : 0),
+        shells: prev.shells + (firstPass ? BOSS_SHELLS : 0),
+        owned: firstPass && item && !prev.owned.includes(item) ? [...prev.owned, item] : prev.owned,
       };
     });
   }, [today]);
@@ -232,6 +261,7 @@ export function useProgress() {
     level,
     shells: state.shells,
     examResults: state.examResults,
+    chapterExams: state.chapterExams || {},
     axo: state.axo,
     owned: state.owned,
     quests,
@@ -246,6 +276,7 @@ export function useProgress() {
     setDailyGoal,
     finishOnboarding,
     recordExam,
+    recordChapterExam,
     markExamFailure,
     setPremium,
     resetProgress,

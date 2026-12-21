@@ -19,6 +19,11 @@ export const ITEMS = [
   { id: "scarf", name: "Bufanda jade", slot: "neck", unlock: { type: "chest" } },
   { id: "headphones", name: "Audífonos", slot: "head", unlock: { type: "shop", price: 150 } },
   { id: "flowers", name: "Corona de flores", slot: "head", unlock: { type: "level", level: 8 } },
+  // Exclusivos: se ganan al vencer el examen final de cada capítulo.
+  { id: "medal", name: "Medalla del Lago", slot: "neck", unlock: { type: "boss", chapter: 1 } },
+  { id: "crown", name: "Corona de la Cumbre", slot: "head", unlock: { type: "boss", chapter: 2 } },
+  { id: "starglasses", name: "Lentes de estrella", slot: "face", unlock: { type: "boss", chapter: 3 } },
+  { id: "captain", name: "Gorra de capitán", slot: "head", unlock: { type: "boss", chapter: 4 } },
 ];
 
 export const itemById = (id) => ITEMS.find((i) => i.id === id);

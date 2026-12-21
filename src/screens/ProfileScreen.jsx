@@ -5,6 +5,7 @@ import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
 import { WORDS, CERTIFICATES } from "../data/words";
 import { starsFor } from "../lib/game";
+import { CHAPTERS } from "../data/regions";
 import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
 
 function Toggle({ on, onChange, label, icon: Icon }) {
@@ -73,6 +74,38 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress })
 
       {/* Certificados */}
       <p className="text-lg font-extrabold mt-6 mb-2">Certificados</p>
+      {/* Capítulos completados (examen final vencido) */}
+      <div className="flex flex-col gap-2 mb-2">
+        {CHAPTERS.map((ch) => {
+          const rec = store.chapterExams[ch.id];
+          const unlocked = !!rec?.passed;
+          const key = `ch${ch.id}`;
+          const open = openCert === key;
+          return (
+            <div key={key} className="rounded-[18px] border overflow-hidden"
+              style={{ background: unlocked ? "rgba(255,143,171,.1)" : "rgba(255,255,255,.05)", borderColor: unlocked ? "rgba(255,143,171,.5)" : "rgba(255,255,255,.1)" }}>
+              <button onClick={() => unlocked && setOpenCert(open ? null : key)} className="w-full flex items-center gap-3 px-3 py-3 text-left">
+                <div className="w-[42px] h-[42px] rounded-[14px] flex items-center justify-center flex-none text-[22px]" style={{ background: unlocked ? "rgba(255,143,171,.2)" : "rgba(255,255,255,.07)" }}>
+                  {unlocked ? ch.boss.emoji : <Lock size={17} color="#7F95A6" strokeWidth={2.4} />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[15px] font-bold truncate">Capítulo {ch.id} · {ch.title}</p>
+                  <p className={`text-xs font-semibold ${unlocked ? "text-[#FF8FAB]" : "text-[#9FB3C2]"}`}>
+                    {unlocked ? `Venciste al ${ch.boss.name} · ${rec.best}% · Toca para compartirlo` : `Vence su examen final con 80%${ch.premium && !isPremium ? " (Premium)" : ""}`}
+                  </p>
+                </div>
+                {unlocked && <ChevronDown size={18} color="#FF8FAB" className={`transition-transform ${open ? "rotate-180" : ""}`} />}
+              </button>
+              {open && (
+                <div className="px-4 pb-4">
+                  <ShareCard kind="chapter" axo={axo} pct={rec.best} chapterId={ch.id} chapterTitle={ch.title} bossName={ch.boss.name}
+                    correct={Math.round((rec.best / 100) * 30)} total={30} level={level.level} streak={store.streak} words={collected} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
       <div className="flex flex-col gap-2">
         {CERTIFICATES.map((n) => {
           const unlocked = mastered >= n;

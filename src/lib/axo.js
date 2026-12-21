@@ -34,6 +34,20 @@ const ACC = {
                <rect x="26" y="78" width="22" height="36" rx="10" fill="#FF6B81"/><rect x="152" y="78" width="22" height="36" rx="10" fill="#FF6B81"/>`,
   flowers: [[46, 58, '#FF6B81'], [64, 44, '#F5B83D'], [84, 38, '#A88BFF'], [104, 37, '#FF6B81'], [124, 41, '#3FD0A8'], [142, 50, '#F5B83D'], [156, 62, '#A88BFF']]
     .map(([x, y, c]) => `<g transform="translate(${x},${y})">${[0, 72, 144, 216, 288].map(a => `<circle cx="${Math.cos(a * Math.PI / 180) * 6}" cy="${Math.sin(a * Math.PI / 180) * 6}" r="5.5" fill="${c}"/>`).join('')}<circle r="4" fill="#FFF4D6"/></g>`).join(''),
+  medal: `<path d="M84 134 L96 170 M116 134 L104 170" stroke="#3E6FD8" stroke-width="8" stroke-linecap="round"/>
+          <path d="M84 134 L96 170" stroke="#E4573D" stroke-width="3"/><path d="M116 134 L104 170" stroke="#E4573D" stroke-width="3"/>
+          <circle cx="100" cy="178" r="15" fill="#F5B83D" stroke="#C98B1E" stroke-width="3"/>
+          <path d="M100 168 L103 175 L110 175 L104.5 179.5 L106.5 187 L100 182.5 L93.5 187 L95.5 179.5 L90 175 L97 175 Z" fill="#FFF1B8"/>`,
+  crown: `<path d="M58 50 L64 14 L82 34 L100 8 L118 34 L136 14 L142 50 Z" fill="#F5B83D" stroke="#C98B1E" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="56" y="44" width="88" height="12" rx="4" fill="#E0A42E"/>
+          <circle cx="100" cy="50" r="5" fill="#FF5C86"/><circle cx="76" cy="50" r="4" fill="#3FD0A8"/><circle cx="124" cy="50" r="4" fill="#6CC4FF"/>
+          <circle cx="64" cy="14" r="4" fill="#FFF1B8"/><circle cx="100" cy="8" r="4.5" fill="#FFF1B8"/><circle cx="136" cy="14" r="4" fill="#FFF1B8"/>`,
+  starglasses: [74, 126].map((x) => `<path transform="translate(${x},92)" d="M0 -22 L6.5 -8 L21 -7 L10 3.5 L13.5 18 L0 10 L-13.5 18 L-10 3.5 L-21 -7 L-6.5 -8 Z" fill="rgba(255,220,120,.28)" stroke="#F5B83D" stroke-width="4" stroke-linejoin="round"/>`).join('')
+          + `<path d="M93 88 Q100 83 107 88" stroke="#F5B83D" stroke-width="4" fill="none"/>`,
+  captain: `<path d="M52 58 Q50 22 100 20 Q150 22 148 58 Z" fill="#F4F6FA"/><rect x="50" y="50" width="100" height="12" rx="4" fill="#1E2A4A"/>
+          <path d="M60 62 Q100 78 140 62 L138 70 Q100 84 62 70 Z" fill="#1E2A4A"/>
+          <circle cx="100" cy="38" r="9" fill="#F5B83D"/><path d="M95 38 L105 38 M100 33 L100 43" stroke="#1E2A4A" stroke-width="2.5"/>
+          <path d="M66 50 Q100 44 134 50" stroke="#F5B83D" stroke-width="3" fill="none"/>`,
   cap: `<path d="M50 62 Q52 24 100 24 Q148 24 150 62 Z" fill="#6CC4FF"/><path d="M100 24 L100 62" stroke="#4FA9E6" stroke-width="3"/>
         <path d="M120 58 Q168 54 178 66 Q150 72 118 66 Z" fill="#4FA9E6"/><circle cx="100" cy="24" r="5" fill="#4FA9E6"/>`,
 };
@@ -80,13 +94,13 @@ function face(expr, m) {
 export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120, sparkles = expr === 'celebrate', full = false } = {}) {
   const m = MORPHS[morph];
   const spots = m.spots ? [[70, 62, 5], [128, 58, 4], [146, 80, 3.5], [56, 78, 3.5], [112, 70, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${m.spots}" opacity=".7"/>`).join('') : '';
-  const front = ['hat', 'cap', 'flowers', 'headphones', 'glasses'].filter(a => acc.includes(a)).map(a => ACC[a]).join('');
+  const front = ['hat', 'cap', 'crown', 'captain', 'flowers', 'headphones', 'glasses', 'starglasses'].filter(a => acc.includes(a)).map(a => ACC[a]).join('');
   const faces = full
     ? FACES.map(f => { const x = face(f, m); return `<g class="axo-face axo-face-${f}"><g class="axo-eyes">${x.eyes}</g><g class="axo-mouth">${x.mouth}</g></g>`; }).join('')
     : (() => { const x = face(expr, m); return `<g class="axo-eyes">${x.eyes}</g>${x.mouth}`; })();
   const headInner = `
     <g class="axo-gills">${gills(m.gill)}</g>
-    ${acc.includes('scarf') && !full ? ACC.scarf : ''}
+    ${acc.includes('scarf') && !full ? ACC.scarf : ''}${acc.includes('medal') && !full ? `<g transform="translate(20 30) scale(.8)">${ACC.medal}</g>` : ''}
     <ellipse cx="100" cy="92" rx="66" ry="54" fill="${m.body}"/>
     <ellipse cx="80" cy="60" rx="20" ry="8" transform="rotate(-18 80 60)" fill="#fff" opacity=".3"/>
     ${spots}
@@ -137,7 +151,7 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
       <path d="M75 178 L99 183 L99 212 L75 207 Z" fill="#FFF8E7"/><path d="M101 183 L125 178 L125 207 L101 212 Z" fill="#FFF8E7"/>
       <path d="M79 186 L95 189 M79 192 L95 195 M79 198 L92 200.5 M105 189 L121 186 M105 195 L121 192" stroke="#C9BFA8" stroke-width="2" stroke-linecap="round"/>
       <g class="axo-page"><path d="M101 183 L125 178 L125 207 L101 212 Z" fill="#FFFDF5" stroke="#E6DCC4" stroke-width="1"/></g></g>`;
-  const scarf = acc.includes('scarf') ? `<g transform="translate(0 6)">${ACC.scarf}</g>` : '';
+  const scarf = (acc.includes('scarf') ? `<g transform="translate(0 6)">${ACC.scarf}</g>` : '') + (acc.includes('medal') ? `<g transform="translate(0 6)">${ACC.medal}</g>` : '');
   const extra = sparkles ? sparkle(10, 14, 1.1, '#F5B83D') + sparkle(196, 22, 0.9, '#3FD0A8') + sparkle(226, 130, 0.7, '#6CC4FF') + sparkle(14, 200, 0.8, '#A88BFF') : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size * 252 / 248}" viewBox="0 0 248 252" overflow="visible">
     ${tail}${legs}${body}${scarf}<g class="axo-head">${headInner}</g>${armL}${armR}${book}${extra}

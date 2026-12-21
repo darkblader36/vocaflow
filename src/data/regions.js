@@ -1,11 +1,17 @@
 import { CATEGORIES, CHUNK_SIZE, wordsInCategory } from "./words";
+import { isDue } from "../lib/srs";
 
 // El mapa del lago: cada región es una categoría temática.
+// Cada capítulo termina con un examen final ("jefe"): hay que aprobarlo con 80% para abrir el siguiente.
 export const CHAPTERS = [
-  { id: 1, title: "El Gran Lago", premium: false },
-  { id: 2, title: "Más allá del lago", premium: true },
-  { id: 3, title: "La Ciudad del Río", premium: true },
-  { id: 4, title: "Rumbo al Mar", premium: true },
+  { id: 1, title: "El Gran Lago", premium: false,
+    boss: { name: "Guardián del Lago", emoji: "🐢", item: "medal", story: "La vieja tortuga cuida la salida del lago. Solo deja pasar a quien recuerda todo lo que aprendió." } },
+  { id: 2, title: "Más allá del lago", premium: true,
+    boss: { name: "Águila de la Montaña", emoji: "🦅", item: "crown", story: "Desde lo alto, el águila vigila el camino a la ciudad. Hay que demostrarle todo lo aprendido en el viaje." } },
+  { id: 3, title: "La Ciudad del Río", premium: true,
+    boss: { name: "Dragón de las Linternas", emoji: "🐉", item: "starglasses", story: "El dragón de la feria guarda la puerta de la ciudad. Solo cruza quien domina todo el capítulo." } },
+  { id: 4, title: "Rumbo al Mar", premium: true,
+    boss: { name: "Ballena Guardiana", emoji: "🐋", item: "captain", story: "La gran ballena reta a Axo antes de dejarlo navegar por todos los mares." } },
 ];
 
 export const REGIONS = [
@@ -66,7 +72,7 @@ export const chunksOf = (words) => {
 };
 
 // Estado de cada región: done | current | open | locked | premium
-export function regionStates({ cards, examResults, isPremium }) {
+export function regionStates({ cards, examResults, isPremium, chapterExams = {} }) {
   let foundCurrent = false;
   return REGIONS.map((r, i) => {
     const words = wordsInCategory(r.cat);
@@ -74,7 +80,9 @@ export function regionStates({ cards, examResults, isPremium }) {
     const lessonsDone = chunks.filter((ch) => ch.every((w) => cards[w.id].stage !== "new")).length;
     const best = examResults[r.cat] ?? null;
     const passed = best !== null && best >= PASS_PCT;
-    const prevPassed = i === 0 || (examResults[REGIONS[i - 1].cat] ?? 0) >= PASS_PCT;
+    const prev = REGIONS[i - 1];
+    // La primera región de un capítulo también pide haber vencido el examen final del anterior.
+    const prevPassed = i === 0 || ((examResults[prev.cat] ?? 0) >= PASS_PCT && (prev.chapter === r.chapter || !!chapterExams[prev.chapter]?.passed));
     const premiumLocked = !isPremium && CHAPTERS.find((c) => c.id === r.chapter).premium;
     let state;
     if (passed) state = "done";
@@ -96,3 +104,69 @@ const COLLECTION_NO = new Map();
   for (const r of REGIONS) for (const w of wordsInCategory(r.cat)) COLLECTION_NO.set(w.id, ++n);
 }
 export const cardNumber = (word) => `#${String(COLLECTION_NO.get(word.id) ?? word.id).padStart(3, "0")}`;
+
+// ----- Examen final de capítulo -----
+export const BOSS_QUESTIONS = 30;
+export const BOSS_XP = 150;
+export const BOSS_SHELLS = 100;
+
+// Estado del examen final de cada capítulo: locked | ready | cooldown | done | premium.
+// Tras reprobar, se reintenta cuando repasas las palabras falladas (en Repaso) o al día siguiente.
+export function chapterBosses({ regions, chapterExams = {}, cards, isPremium, today }) {
+  return CHAPTERS.map((ch) => {
+    const rs = regions.filter((r) => r.chapter === ch.id);
+    const regionsDone = rs.filter((r) => r.state === "done").length;
+    const rec = chapterExams[ch.id] || {};
+    const pendingReview = rec.failedDay === today ? (rec.failedIds || []).filter((id) => cards[id] && isDue(cards[id])).length : 0;
+    let state;
+    if (rec.passed) state = "done";
+    else if (ch.premium && !isPremium) state = "premium";
+    else if (regionsDone < rs.length) state = "locked";
+    else if (pendingReview > 0) state = "cooldown";
+    else state = "ready";
+    return { ...ch.boss, chapter: ch.id, chapterTitle: ch.title, state, best: rec.best ?? null, regionsDone, totalRegions: rs.length, pendingReview, words: rs.flatMap((r) => r.words) };
+  });
+}
+
+const shuffled = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+// 30 preguntas del capítulo: hasta 10 de las palabras más débiles (pendientes de repaso o recién aprendidas)
+// y el resto repartido entre todas las regiones. Tipos: escribir (es→en), escuchar y escribir, elegir la traducción.
+export function bossQuestions(chapterId, cards) {
+  const rs = REGIONS.filter((r) => r.chapter === chapterId);
+  const all = rs.flatMap((r) => wordsInCategory(r.cat));
+  const weak = shuffled(all.filter((w) => isDue(cards[w.id]) || (cards[w.id].intervalDays || 0) < 3)).slice(0, 10);
+  const picked = new Set(weak.map((w) => w.id));
+  const pools = rs.map((r) => shuffled(wordsInCategory(r.cat).filter((w) => !picked.has(w.id))));
+  const list = [...weak];
+  for (let k = 0; list.length < Math.min(BOSS_QUESTIONS, all.length); k = (k + 1) % pools.length) {
+    const w = pools[k].pop();
+    if (w) list.push(w);
+    if (pools.every((p) => !p.length)) break;
+  }
+  const words = shuffled(list);
+  // Tipos: 12 escribir, 10 escuchar, 8 elegir; las de elegir van más al principio para calentar.
+  const kinds = shuffled([...Array(12).fill("write"), ...Array(10).fill("listen"), ...Array(8).fill("choose")]).slice(0, words.length);
+  kinds.sort((a, b) => (a === "choose" ? 0 : 1) - (b === "choose" ? 0 : 1) || 0);
+  const warm = kinds.splice(0, 4); // 4 de elegir al inicio, el resto mezclado
+  const order = [...warm, ...shuffled(kinds)];
+  return words.map((w, i) => {
+    const kind = order[i];
+    if (kind !== "choose") return { word: w, kind };
+    const emoji = (x) => x.emoji.replace(/\uFE0F/g, "");
+    const others = shuffled(all.filter((o) => o.id !== w.id && o.es !== w.es && emoji(o) !== emoji(w)));
+    const opts = [];
+    for (const o of others) { if (opts.length === 3) break; if (!opts.some((p) => emoji(p) === emoji(o))) opts.push(o); }
+    return { word: w, kind, options: shuffled([w, ...opts]) };
+  });
+}
+
+// Nodos del mapa: las regiones en orden y, al final de cada capítulo, su examen final.
+export function mapNodes(regions, bosses) {
+  const out = [];
+  regions.forEach((r, i) => {
+    out.push(r);
+    if (regions[i + 1]?.chapter !== r.chapter) out.push({ type: "boss", ...bosses.find((b) => b.chapter === r.chapter) });
+  });
+  return out;
+}

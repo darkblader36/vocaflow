@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Shell, Zap, Flag, Check, Gift, Play } from "lucide-react";
 import Axo from "../components/Axo";
-import { regionStates } from "../data/regions";
+import { regionStates, chapterBosses } from "../data/regions";
 import { hoursToMidnight, daysToNextWeek } from "../lib/dates";
 import { sfx } from "../lib/sound";
 
@@ -55,7 +55,11 @@ export default function QuestsScreen({ store, onPlay }) {
   const { quests } = store;
   const [toast, setToast] = useState(null);
   const regions = regionStates(store);
-  const current = regions.find((r) => r.state === "current");
+  const bosses = chapterBosses({ regions, chapterExams: store.chapterExams, cards: store.cards, isPremium: store.isPremium, today: store.today });
+  // Si el capítulo ya está completo, la historia sigue con su examen final.
+  const bossNow = bosses.find((b) => b.state === "ready" || b.state === "cooldown");
+  const region = regions.find((r) => r.state === "current");
+  const current = bossNow && (!region || region.chapter > bossNow.chapter) ? { type: "boss", ...bossNow } : region;
 
   const showToast = (content) => {
     setToast(content);
@@ -92,7 +96,7 @@ export default function QuestsScreen({ store, onPlay }) {
             <>
               <p className="text-[15px] font-extrabold leading-snug mt-1">{current.story}</p>
               <button onClick={() => onPlay(current)} className="mt-2 flex items-center gap-1 bg-[#3FD0A8] text-[#08322A] text-[13px] font-extrabold px-3 py-1.5 rounded-xl">
-                <Play size={13} fill="#08322A" strokeWidth={2} /> Ir a {current.name}
+                <Play size={13} fill="#08322A" strokeWidth={2} /> {current.type === "boss" ? (current.state === "cooldown" ? "Repasar para retarlo" : `Retar al ${current.name}`) : `Ir a ${current.name}`}
               </button>
             </>
           ) : (

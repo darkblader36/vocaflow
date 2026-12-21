@@ -47,11 +47,23 @@ async function draw(canvas, d) {
   ctx.fillStyle = "#3FD0A8"; ctx.font = `900 76px ${FONT}`;
   ctx.fillText("VocaFlow", W / 2, 180);
 
-  const svg = axo({ morph: d.axo.morph, acc: d.axo.acc, expr: d.passed || d.kind === "cert" ? "celebrate" : "happy", size: 600 });
+  const svg = axo({ morph: d.axo.morph, acc: d.axo.acc, expr: d.passed || d.kind === "cert" || d.kind === "chapter" ? "celebrate" : "happy", size: 600 });
   const img = await loadSvg(svg);
   ctx.drawImage(img, (W - 600) / 2, 300, 600, 570);
 
-  if (d.kind === "cert") {
+  if (d.kind === "chapter") {
+    ctx.fillStyle = "#F5B83D"; ctx.font = `800 44px ${FONT}`;
+    ctx.fillText(`C A P Í T U L O   ${d.chapterId}   C O M P L E T A D O`, W / 2, 990);
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `900 92px ${FONT}`;
+    ctx.fillText(d.chapterTitle, W / 2, 1120);
+    ctx.fillStyle = "#FF8FAB"; ctx.font = `800 54px ${FONT}`;
+    ctx.fillText(`Vencí al ${d.bossName}`, W / 2, 1220);
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `900 200px ${FONT}`;
+    ctx.fillText(`${d.pct}%`, W / 2, 1450);
+    ctx.fillStyle = "#C9D6E0"; ctx.font = `500 40px ${FONT}`;
+    ctx.fillText(`${d.correct} de ${d.total} en el examen final`, W / 2, 1540);
+    ctx.fillText(new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }), W / 2, 1600);
+  } else if (d.kind === "cert") {
     ctx.fillStyle = "#F5B83D"; ctx.font = `800 44px ${FONT}`;
     ctx.fillText("C E R T I F I C A D O", W / 2, 990);
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 300px ${FONT}`;
@@ -120,7 +132,9 @@ export default function ShareCard(props) {
     const file = new File([blob], "vocaflow-resultado.jpg", { type: "image/jpeg" });
     try {
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text: props.kind === "cert"
+        await navigator.share({ files: [file], text: props.kind === "chapter"
+          ? `¡Completé el capítulo ${props.chapterId} (${props.chapterTitle}) de inglés en VocaFlow y vencí al ${props.bossName}!`
+          : props.kind === "cert"
           ? `¡Ya domino ${props.count} palabras en inglés con VocaFlow!`
           : `Saqué ${props.pct}% en la prueba de ${props.regionName} en VocaFlow. ¿Me ganas?` });
         return;
@@ -138,7 +152,7 @@ export default function ShareCard(props) {
       <div className="w-full grid grid-cols-[1fr_auto] gap-2">
         <button onClick={share} disabled={!preview} className="h-14 rounded-[18px] flex items-center justify-center gap-2 text-[17px] font-extrabold text-[#3A2600] disabled:opacity-40"
           style={{ background: "linear-gradient(180deg,#FFCB5C,#F5B83D)", boxShadow: "0 0 28px rgba(245,184,61,.35)" }}>
-          <Share2 size={19} strokeWidth={2.4} /> {props.kind === "cert" ? "Compartir certificado" : "Compartir resultado"}
+          <Share2 size={19} strokeWidth={2.4} /> {props.kind === "cert" || props.kind === "chapter" ? "Compartir certificado" : "Compartir resultado"}
         </button>
         <button onClick={download} disabled={!preview} aria-label="Descargar imagen" className="h-14 w-14 rounded-[18px] border-[1.5px] border-white/30 flex items-center justify-center disabled:opacity-40">
           <Download size={20} color="#fff" strokeWidth={2.3} />
