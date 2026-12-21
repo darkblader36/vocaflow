@@ -7,18 +7,24 @@ import { starsFor } from "../lib/game";
 // Medidas del mapa (px). El mapa tiene ancho fijo y se centra en pantalla.
 const MAP_W = 360;
 const ROW = 118; // separación vertical entre islas
-const DIVIDER = 64; // espacio para el cartel de capítulo
+const DIVIDER = 84; // espacio para el cartel de capítulo
 const TOP = 24;
 const ISLE_W = 132;
 const X_PATTERN = [20, 206, 36, 214, 28];
 
 function layout(regions) {
   const n = regions.length;
-  const firstOfCh2 = regions.findIndex((r) => r.chapter === 2);
+  // Cada capítulo después del primero deja espacio para su cartel.
+  const starts = chapterStarts(regions);
   return regions.map((r, i) => {
-    const below = i < firstOfCh2 ? DIVIDER : 0;
+    const below = starts.filter((s) => i < s).length * DIVIDER;
     return { x: X_PATTERN[i % X_PATTERN.length], y: TOP + (n - 1 - i) * ROW + below };
   });
+}
+
+// Índice de la primera región de cada capítulo (sin contar el primero).
+function chapterStarts(regions) {
+  return regions.map((r, i) => (i > 0 && r.chapter !== regions[i - 1].chapter ? i : -1)).filter((i) => i >= 0);
 }
 
 function routePath(points) {
@@ -183,7 +189,7 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
   const chapter = CHAPTERS.find((c) => c.id === chapterId);
   const chDone = regions.filter((r) => r.chapter === chapterId && r.state === "done").length;
   const chTotal = regions.filter((r) => r.chapter === chapterId).length;
-  const dividerY = pos[regions.findIndex((r) => r.chapter === 2)].y + 104;
+  const dividers = chapterStarts(regions).map((i) => ({ y: pos[i].y + 132, chapter: CHAPTERS.find((c) => c.id === regions[i].chapter) }));
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: "center" });
@@ -201,9 +207,9 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
       <div className="sticky top-0 z-10 pb-3 backdrop-blur-md" style={{ background: "rgba(13,33,49,.88)" }}>
         <Hud store={store} />
         <div className="flex items-baseline gap-2 px-5 pt-3">
-          <span className="text-[11px] font-extrabold tracking-[.14em] text-[#F5B83D]">CAPÍTULO {chapter.id}</span>
-          <span className="text-[20px] font-extrabold text-white">{chapter.title}</span>
-          <span className="ml-auto text-xs font-semibold text-[#9FB3C2]">{chDone} de {chTotal} regiones</span>
+          <span className="shrink-0 text-[11px] font-extrabold tracking-[.14em] text-[#F5B83D]">CAPÍTULO {chapter.id}</span>
+          <span className="min-w-0 truncate text-[19px] font-extrabold text-white">{chapter.title}</span>
+          <span className="shrink-0 ml-auto text-xs font-semibold text-[#9FB3C2]">{chDone}/{chTotal}</span>
         </div>
       </div>
 
@@ -216,14 +222,16 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
           <path d={path} stroke="rgba(255,255,255,.35)" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" fill="none" />
         </svg>
 
-        {/* cartel del capítulo 2 */}
-        <div className="absolute left-0 right-0 flex items-center gap-2 text-xs font-bold text-[#F5B83D]" style={{ top: dividerY }}>
-          <span className="flex-1 h-px bg-[#F5B83D]/30" />
-          <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#F5B83D]/10 border border-[#F5B83D]/30">
-            <Crown size={13} strokeWidth={2.4} /> CAPÍTULO 2 · {CHAPTERS[1].title}
-          </span>
-          <span className="flex-1 h-px bg-[#F5B83D]/30" />
-        </div>
+        {/* carteles de capítulo */}
+        {dividers.map((d) => (
+          <div key={d.chapter.id} className="absolute left-0 right-0 flex items-center gap-2 text-xs font-bold text-[#F5B83D]" style={{ top: d.y }}>
+            <span className="flex-1 h-px bg-[#F5B83D]/30" />
+            <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#F5B83D]/10 border border-[#F5B83D]/30">
+              {d.chapter.premium && <Crown size={13} strokeWidth={2.4} />} CAPÍTULO {d.chapter.id} · {d.chapter.title}
+            </span>
+            <span className="flex-1 h-px bg-[#F5B83D]/30" />
+          </div>
+        ))}
 
         {regions.map((r, i) => (
           <Island key={r.cat} region={r} pos={pos[i]} onTap={tap} innerRef={r.state === "current" ? currentRef : null} />

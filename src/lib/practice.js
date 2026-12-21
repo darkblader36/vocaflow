@@ -15,18 +15,20 @@ export function shuffle(list) {
   return a;
 }
 const uniq = (list) => list.filter((w, i) => list.findIndex((x) => x.id === w.id) === i);
+// El emoji puede repetirse entre regiones; en un mismo ejercicio nunca se muestran dos iguales.
+const emojiKey = (w) => `emoji:${w.emoji.replace(/\uFE0F/g, "")}`;
 
 // Opciones incorrectas: primero de la misma lección, luego de la misma categoría, luego cualquiera gratis.
-// Nunca dos opciones con el mismo texto en inglés o en español.
+// Nunca dos opciones con el mismo texto en inglés o en español, ni con el mismo emoji.
 export function distractors(word, pool, n = 3) {
-  const used = new Set([word.en, word.es]);
+  const used = new Set([word.en, word.es, emojiKey(word)]);
   const out = [];
   const sources = [shuffle(pool), shuffle(WORDS.filter((w) => w.cat === word.cat)), shuffle(WORDS.filter((w) => w.free))];
   for (const src of sources) {
     for (const w of src) {
       if (out.length >= n) return out;
-      if (used.has(w.en) || used.has(w.es)) continue;
-      used.add(w.en); used.add(w.es);
+      if (used.has(w.en) || used.has(w.es) || used.has(emojiKey(w))) continue;
+      used.add(w.en); used.add(w.es); used.add(emojiKey(w));
       out.push(w);
     }
   }
@@ -49,7 +51,7 @@ export function makeExercise(type, word, pool) {
   return null;
 }
 export function makePairs(words) {
-  const left = shuffle(words).slice(0, 5);
+  const left = shuffle(words).filter((w, i, a) => a.findIndex((x) => emojiKey(x) === emojiKey(w)) === i).slice(0, 5);
   return { type: "pairs", key: `pairs-${seq++}`, left, right: shuffle(left) };
 }
 // Rehace un ejercicio fallado con otro orden de opciones/letras.
@@ -65,9 +67,10 @@ export function buildPractice(words) {
   const n = w.length;
   const listen = w.slice(0, 3);
   const choose = uniq([...w.slice(3, 5), ...w]).slice(0, 2);
-  // Para armar se prefieren palabras de hasta 9 letras (caben en una fila).
-  const fits = (x) => x.en.length <= 9;
-  const build = uniq([...w.slice(5, 8).filter(fits), ...shuffle(w).filter(fits), ...w]).slice(0, n >= 7 ? 3 : 2);
+  // Para armar se prefieren palabras de hasta 9 letras (caben en una fila); nunca las de dos palabras ("next to").
+  const buildable = (x) => /^[a-z]+$/i.test(x.en);
+  const fits = (x) => buildable(x) && x.en.length <= 9;
+  const build = uniq([...w.slice(5, 8).filter(fits), ...shuffle(w).filter(fits), ...w.filter(buildable)]).slice(0, n >= 7 ? 3 : 2);
   const L = listen.map((x) => makeExercise("listen", x, words));
   const C = choose.map((x) => makeExercise("choose", x, words));
   const B = build.map((x) => makeExercise("build", x, words));

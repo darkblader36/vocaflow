@@ -1,5 +1,6 @@
 import { MORE_WORDS } from "./words2";
 import { PREMIUM_WORDS } from "./words3";
+import { CHAPTER3_WORDS } from "./words4";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -130,10 +131,21 @@ export const CATEGORIES = [
   { key: "Emociones", label: "Emociones y personalidad", icon: "💗", color: "pink", premium: true },
   { key: "Oficina", label: "Trabajo y oficios", icon: "💼", color: "blue", premium: true },
   { key: "Tecnologia", label: "Tecnología", icon: "💻", color: "cyan", premium: true },
+  // Premium (capítulo 3)
+  { key: "Lugares", label: "Lugares de la ciudad", icon: "🏙️", color: "violet", premium: true },
+  { key: "Escuela", label: "Escuela", icon: "🎒", color: "amber", premium: true },
+  { key: "Cocina", label: "En la cocina", icon: "🍳", color: "orange", premium: true },
+  { key: "Quehaceres", label: "Quehaceres del hogar", icon: "🧹", color: "teal", premium: true },
+  { key: "Salud", label: "Salud y emergencias", icon: "🚑", color: "rose", premium: true },
+  { key: "Fiestas", label: "Fiestas y celebraciones", icon: "🎉", color: "pink", premium: true },
+  { key: "Herramientas", label: "Herramientas", icon: "🔨", color: "indigo", premium: true },
+  { key: "Mente", label: "Verbos de la mente", icon: "💭", color: "purple", premium: true },
+  { key: "Conectores", label: "Palabras que conectan", icon: "🔗", color: "sky", premium: true },
+  { key: "Ciencia", label: "Ciencia y espacio", icon: "🚀", color: "cyan", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),

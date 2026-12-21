@@ -93,7 +93,7 @@ export const PREMIUM_WORDS = [
   ["mall", "centro comercial", "mól", "Compras", "Let's go to the mall.", "Vamos al centro comercial.", "🏬"],
   ["bakery", "panadería", "béikeri", "Compras", "The bakery smells good.", "La panadería huele rico.", "🥐"],
   ["pharmacy", "farmacia", "fármasi", "Compras", "Is there a pharmacy near here?", "¿Hay una farmacia cerca?", "⚕️"],
-  ["supermarket", "supermercado", "súpermarket", "Compras", "I go to the supermarket on Sunday.", "Voy al supermercado el domingo.", "🛍️"],
+  ["supermarket", "supermercado", "súpermarket", "Compras", "I go to the supermarket on Sunday.", "Voy al supermercado el domingo.", "🥫"],
   ["price", "precio", "práis", "Compras", "What is the price?", "¿Cuál es el precio?", "🔖"],
   ["cash", "efectivo", "kash", "Compras", "Do you have cash?", "¿Tienes efectivo?", "💴"],
   ["coin", "moneda", "kóin", "Compras", "I found a coin.", "Encontré una moneda.", "🪙"],
