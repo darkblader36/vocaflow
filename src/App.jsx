@@ -91,10 +91,10 @@ export default function App() {
         </div>
       )}
       {overlay?.type === "lesson" && (
-        <LessonScreen words={overlay.words} title={overlay.title} onAdvanceWord={store.markCorrect} onFinish={() => {}} onClose={closeToPrevious} />
+        <LessonScreen words={overlay.words} title={overlay.title} store={store} onAdvanceWord={store.markCorrect} onClose={closeToPrevious} />
       )}
       {overlay?.type === "exam" && (
-        <ExamScreen title={overlay.title} candidates={overlay.words} onCorrect={store.markCorrect} onFail={store.markExamFailure}
+        <ExamScreen title={overlay.title} catKey={overlay.catKey} candidates={overlay.words} store={store} onCorrect={store.markCorrect} onFail={store.markExamFailure}
           onFinish={(pct) => overlay.catKey && store.recordExam(overlay.catKey, pct)} onClose={closeToPrevious} />
       )}
       {overlay?.type === "paywall" && (

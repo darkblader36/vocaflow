@@ -30,7 +30,10 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
   - `lib/audio.js`, `lib/dates.js` (fechas locales), `lib/storage.js` (localStorage, clave `vocaflow.progress.v1`), `lib/theme.js`.
   - `hooks/useProgress.js`: estado persistente (tarjetas, racha por fecha, meta diaria por día, palabra del día, premium demo).
   - `data/regions.js`: regiones del mapa y su estado (done/current/open/locked/premium). `lib/game.js`: XP, niveles, estrellas. `lib/axo.js` + `components/Axo.jsx`: dibujo de Axo.
-  - `screens/LakeMapScreen.jsx`: mapa del lago (diseño nuevo, hecho). Misiones y Axo: "Próximamente". Repaso, Perfil, lección, examen y detalle de región aún con el diseño anterior (claro).
+  - Diseño nuevo hecho: `screens/LakeMapScreen.jsx` (mapa), `screens/LessonScreen.jsx` + `components/WordCard.jsx` (lección con cartas coleccionables), `screens/ExamScreen.jsx` (prueba de región con combo, margen "casi" de `lib/answers.js`, resultado con recompensas) y `components/ShareCard.jsx` (imagen 1080×1920 con el Axo del usuario).
+  - Pendiente de diseño nuevo: Misiones y Axo ("Próximamente"), Repaso, Perfil y detalle de región (aún claros).
+  - Cada palabra tiene `emoji` (7.º campo en `data/words.js`) para la ilustración de su carta.
+  - App instalable en iPhone (Safari → Compartir → Añadir a pantalla de inicio): iconos en `public/`.
 - `reference/ios-swiftui-draft/`: borrador anterior en SwiftUI. Solo de referencia.
 
 ## Decisiones técnicas pendientes (preguntar al dueño antes de elegir)
@@ -40,7 +43,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 4. Audio: hoy usa `speechSynthesis` del navegador. Para calidad de producción valorar audios pregrabados/TTS generado (el dueño tiene acceso a ElevenLabs).
 
 ## Cosas a mejorar del prototipo (backlog corto)
-- Siguiente en el rediseño: lección como carta coleccionable, prueba de región, pantalla de recompensa/subida de nivel, Misiones, personalizar Axo, tarjeta para compartir con el Axo del usuario.
+- Siguiente en el rediseño: Misiones (diarias/semanales/historia), personalizar Axo (colores y accesorios, tienda de conchas), Repaso y Perfil con el estilo nuevo, ejercicios de práctica en la lección (escuchar y elegir, unir parejas, armar la palabra).
 - Revisar cuánto tarda una palabra en quedar "dominada" (hoy ~7 repasos, varios meses) frente a las certificaciones 25/50/75/100.
 - Ampliar a ~400 palabras gratis y ~1000+ premium (ver categorías en `docs/ROADMAP.md`). Cada palabra: `en, es, phon, cat, exEn, exEs`.
 - Revisar pronunciaciones en español de `phon` con criterio consistente.

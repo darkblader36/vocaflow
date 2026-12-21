@@ -47,3 +47,5 @@ export function regionStates({ cards, examResults, isPremium }) {
     return { ...r, words, chunks, lessonsDone, totalLessons: chunks.length, best, state };
   });
 }
+
+export const regionForCat = (catKey) => REGIONS.find((r) => r.cat === catKey);

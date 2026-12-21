@@ -1,10 +1,10 @@
 // Audio: voz del navegador (speechSynthesis) y sonidos de acierto/fallo (Web Audio, sin archivos).
-export function speakWord(text) {
+export function speakWord(text, rate = 0.85) {
   try {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = 0.85;
+    u.lang = "en-US"; u.rate = rate;
     window.speechSynthesis.speak(u);
   } catch (e) { console.warn(e); }
 }
@@ -29,3 +29,5 @@ function playTone(f1, f2, dur, type, vol) {
 }
 export const playPositive = () => { playTone(660, 990, 0.14, "sine", 0.16); setTimeout(() => playTone(880, 1320, 0.16, "sine", 0.14), 100); };
 export const playNegative = () => playTone(320, 180, 0.3, "sawtooth", 0.1);
+
+export const SLOW_RATE = 0.5;

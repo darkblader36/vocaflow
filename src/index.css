@@ -1,3 +1,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Fondo oscuro detrás de la app (evita destellos blancos al hacer scroll en iPhone). */
+html, body { background: #0D2131; }
