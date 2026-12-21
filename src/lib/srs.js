@@ -6,7 +6,9 @@
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 
-export const REPETITIONS_TO_MASTER = 5;
+// Una palabra queda "dominada" cuando su siguiente repaso queda a 14 días o más:
+// unas 4 respuestas correctas en ~12 días (1 → 3 → 7.5 → 18.75 días).
+export const MASTER_INTERVAL_DAYS = 14;
 const MIN_EASE = 1.3;
 const RELEARN_INTERVAL_DAYS = 10 / (24 * 60); // ~10 minutos
 
@@ -41,7 +43,7 @@ function advanceStage(card) {
   else if (card.stage === "recognizing" && card.repetitions >= 2) card.stage = "producing";
   else if (card.stage === "producing") {
     card.masteryStreak += 1;
-    if (card.masteryStreak >= REPETITIONS_TO_MASTER) card.stage = "mastered";
+    if (card.intervalDays >= MASTER_INTERVAL_DAYS) card.stage = "mastered";
   }
 }
 

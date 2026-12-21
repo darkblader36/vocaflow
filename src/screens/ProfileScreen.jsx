@@ -107,7 +107,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress })
           );
         })}
       </div>
-      <p className="text-xs text-[#9FB3C2] mt-2">Una palabra queda dominada después de repasarla bien varias veces a lo largo de los días.</p>
+      <p className="text-xs text-[#9FB3C2] mt-2">Una palabra queda dominada cuando la aciertas en 4 repasos seguidos, repartidos en unas 2 semanas.</p>
 
       {/* Premium */}
       {!isPremium && (

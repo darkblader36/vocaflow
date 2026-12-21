@@ -7,6 +7,7 @@ import { regionForCat } from "../data/regions";
 const FRAME = {
   emerald: "#34C48B", blue: "#4F8EF7", orange: "#FF9548", teal: "#26B5A8", purple: "#A46BE8",
   violet: "#8C7BFF", amber: "#F2A93B", rose: "#F2637E", indigo: "#6670E8", sky: "#3FAEE8",
+  pink: "#FF7EB6", cyan: "#22C3D6", yellow: "#E8C547",
 };
 
 // Carta coleccionable de una palabra. Primero se ve la palabra, su audio y la pronunciación;

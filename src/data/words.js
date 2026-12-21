@@ -1,4 +1,9 @@
+import { MORE_WORDS } from "./words2";
+
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
+// Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
+// h = j (jelóu), sonido "ch/dj" de jacket/juice = y (yáket, yús), "ur/er/ir" = ö (wörk).
+// Las palabras nuevas se agregan SIEMPRE al final: el id es la posición y el progreso guardado depende de él.
 const RAW_WORDS = [
   ["hello", "hola", "jelóu", "Saludos", "Hello! Nice to meet you.", "¡Hola! Mucho gusto.", "👋"],
   ["goodbye", "adiós", "gudbái", "Saludos", "Goodbye, see you soon.", "Adiós, nos vemos pronto.", "🙋"],
@@ -16,7 +21,7 @@ const RAW_WORDS = [
   ["brother", "hermano", "bróder", "Familia", "My brother is tall.", "Mi hermano es alto.", "👦"],
   ["sister", "hermana", "síster", "Familia", "My sister is funny.", "Mi hermana es graciosa.", "👧"],
   ["son", "hijo", "san", "Familia", "He is my son.", "Él es mi hijo.", "👶"],
-  ["daughter", "hija", "dóter", "Familia", "She is my daughter.", "Ella es mi hija.", "👧"],
+  ["daughter", "hija", "dóter", "Familia", "She is my daughter.", "Ella es mi hija.", "👩‍👧"],
   ["baby", "bebé", "béibi", "Familia", "The baby is sleeping.", "El bebé está durmiendo.", "🍼"],
   ["friend", "amigo", "frend", "Familia", "She is my best friend.", "Ella es mi mejor amiga.", "🤝"],
   ["people", "gente", "pípol", "Familia", "There are many people here.", "Hay mucha gente aquí.", "👥"],
@@ -28,10 +33,10 @@ const RAW_WORDS = [
   ["apple", "manzana", "ápel", "Comida", "She is eating an apple.", "Ella está comiendo una manzana.", "🍎"],
   ["rice", "arroz", "ráis", "Comida", "We had rice for dinner.", "Cenamos arroz.", "🍚"],
   ["meat", "carne", "mit", "Comida", "He doesn't eat meat.", "Él no come carne.", "🥩"],
-  ["fruit", "fruta", "frut", "Comida", "Fruit is good for you.", "La fruta es buena para ti.", "🍇"],
+  ["fruit", "fruta", "frut", "Comida", "Fruit is good for you.", "La fruta es buena para ti.", "🍐"],
   ["breakfast", "desayuno", "brékfast", "Comida", "I have breakfast at seven.", "Desayuno a las siete.", "🍳"],
   ["house", "casa", "jáus", "Casa", "This is my house.", "Esta es mi casa.", "🏠"],
-  ["room", "habitación", "rum", "Casa", "My room is small.", "Mi habitación es pequeña.", "🛋️"],
+  ["room", "habitación", "rum", "Casa", "My room is small.", "Mi habitación es pequeña.", "🖼️"],
   ["door", "puerta", "dor", "Casa", "Close the door, please.", "Cierra la puerta, por favor.", "🚪"],
   ["window", "ventana", "wíndou", "Casa", "Open the window.", "Abre la ventana.", "🪟"],
   ["kitchen", "cocina", "kítchen", "Casa", "She cooks in the kitchen.", "Ella cocina en la cocina.", "🧑‍🍳"],
@@ -90,7 +95,7 @@ const RAW_WORDS = [
   ["bus", "autobús", "bás", "Trabajo", "I take the bus to work.", "Tomo el autobús al trabajo.", "🚌"],
   ["train", "tren", "tréin", "Trabajo", "The train is fast.", "El tren es rápido.", "🚆"],
   ["city", "ciudad", "síti", "Trabajo", "I live in a big city.", "Vivo en una ciudad grande.", "🏙️"],
-  ["eat", "comer", "ít", "Verbos", "I eat breakfast at seven.", "Como el desayuno a las siete.", "🍴"],
+  ["eat", "comer", "ít", "Verbos", "I eat breakfast at seven.", "Como el desayuno a las siete.", "😋"],
   ["drink", "beber", "drink", "Verbos", "I drink water every day.", "Bebo agua todos los días.", "🥤"],
   ["sleep", "dormir", "slíp", "Verbos", "I sleep eight hours.", "Duermo ocho horas.", "😴"],
   ["walk", "caminar", "wók", "Verbos", "I walk to school.", "Camino a la escuela.", "🚶"],
@@ -99,18 +104,8 @@ const RAW_WORDS = [
   ["listen", "escuchar", "lísen", "Verbos", "Listen to the music.", "Escucha la música.", "🎧"],
   ["read", "leer", "ríd", "Verbos", "I read every night.", "Leo todas las noches.", "📖"],
   ["write", "escribir", "ráit", "Verbos", "I write in my notebook.", "Escribo en mi cuaderno.", "✍️"],
-  ["learn", "aprender", "lörn", "Verbos", "I want to learn English.", "Quiero aprender inglés.", "🧠"],
+  ["learn", "aprender", "lörn", "Verbos", "I want to learn English.", "Quiero aprender inglés.", "🎓"],
 ];
-
-export const FREE_WORD_LIMIT = 50;
-
-export const WORDS = RAW_WORDS.map((w, i) => ({
-  id: i + 1,
-  en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
-  free: i + 1 <= FREE_WORD_LIMIT,
-}));
-
-export const FREE_WORDS = WORDS.filter((w) => w.free);
 
 export const CATEGORIES = [
   { key: "Saludos", label: "Saludos y frases básicas", icon: "👋", color: "emerald" },
@@ -120,10 +115,23 @@ export const CATEGORIES = [
   { key: "Colores", label: "Colores y formas", icon: "🎨", color: "purple" },
   { key: "Números", label: "Números y cantidades", icon: "🔢", color: "violet" },
   { key: "Tiempo", label: "Tiempo y calendario", icon: "⏰", color: "amber" },
+  { key: "Ropa", label: "Ropa y accesorios", icon: "👕", color: "pink" },
   { key: "Cuerpo", label: "Cuerpo y salud básica", icon: "❤️", color: "rose" },
-  { key: "Trabajo", label: "Trabajo y viajes", icon: "💼", color: "indigo" },
   { key: "Verbos", label: "Verbos esenciales", icon: "✍️", color: "sky" },
+  { key: "Acciones", label: "Más verbos", icon: "🏃", color: "cyan" },
+  { key: "Adjetivos", label: "Adjetivos comunes", icon: "✨", color: "yellow" },
+  // Premium (capítulo 2)
+  { key: "Trabajo", label: "Trabajo y viajes", icon: "💼", color: "indigo", premium: true },
 ];
+const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
+
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS].map((w, i) => ({
+  id: i + 1,
+  en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
+  free: !PREMIUM_CATS.includes(w[3]),
+}));
+
+export const FREE_WORDS = WORDS.filter((w) => w.free);
 
 export const wordsInCategory = (key) => WORDS.filter((w) => w.cat === key);
 

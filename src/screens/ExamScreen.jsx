@@ -99,15 +99,19 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
 }
 
 // Prueba de región: el usuario escribe la palabra en inglés.
+const EXAM_MAX = 20;
+
 export default function ExamScreen({ title, catKey, candidates, store, onCorrect, onFail, onFinish, onClose, onDone }) {
   const region = regionForCat(catKey);
-  const shuffle = () => [...candidates].sort(() => Math.random() - 0.5);
+  // Máximo EXAM_MAX palabras al azar por intento (las regiones grandes tienen hasta 45).
+  const total = Math.min(candidates.length, EXAM_MAX);
+  const shuffle = () => [...candidates].sort(() => Math.random() - 0.5).slice(0, EXAM_MAX);
   const [round, setRound] = useState(0);
   const [questions, setQuestions] = useState(shuffle);
   const [idx, setIdx] = useState(0);
   const [answer, setAnswer] = useState("");
   const [check, setCheck] = useState(null); // { result, range }
-  const [stats, setStats] = useState({ ok: 0, almost: 0, wrong: 0, total: candidates.length });
+  const [stats, setStats] = useState({ ok: 0, almost: 0, wrong: 0, total });
   const [failed, setFailed] = useState([]);
   const [combo, setCombo] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -142,7 +146,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
   const retry = () => {
     setPrevBest((b) => Math.max(b ?? 0, Math.round(((stats.ok + stats.almost) / stats.total) * 100)));
     setQuestions(shuffle()); setIdx(0); setAnswer(""); setCheck(null);
-    setStats({ ok: 0, almost: 0, wrong: 0, total: candidates.length }); setFailed([]); setCombo(0);
+    setStats({ ok: 0, almost: 0, wrong: 0, total }); setFailed([]); setCombo(0);
     setFinished(false); setRound((r) => r + 1);
   };
 

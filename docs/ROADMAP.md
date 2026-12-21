@@ -11,9 +11,12 @@
 - [x] SRS con intervalos reales y racha por fecha
 - [x] Meta diaria y palabra del día por día
 - [ ] Pantalla de onboarding (objetivo + meta diaria)
-- [ ] Manifest/iconos PWA para "Añadir a pantalla de inicio"
+- [x] Manifest/iconos PWA para "Añadir a pantalla de inicio"
 
 ## Fase 2 — Contenido
+- [x] ~400 palabras gratis (390 en 12 regiones del capítulo 1)
+- [ ] Categorías premium del capítulo 2
+
 Categorías esenciales (gratis, ~400 palabras): Saludos y frases básicas (30) · Familia y personas (35) · Números y cantidades (30) · Colores y formas (25) · Comida y bebida (50) · Casa y hogar (45) · Cuerpo y salud básica (35) · Tiempo y calendario (30) · Ropa y accesorios (30) · Verbos esenciales (60) · Adjetivos comunes (30)
 
 Categorías premium (1000+): Viajes y transporte · Trabajo y oficina · Tecnología · Emociones y personalidad · Naturaleza y clima · Animales · Deportes y pasatiempos · Compras y dinero · Escuela · Salud y emergencias · Verbos frasales · Modismos y expresiones · Vocabulario de negocios · Preparación TOEFL/IELTS · Conversación informal

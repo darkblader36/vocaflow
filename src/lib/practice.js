@@ -65,7 +65,9 @@ export function buildPractice(words) {
   const n = w.length;
   const listen = w.slice(0, 3);
   const choose = uniq([...w.slice(3, 5), ...w]).slice(0, 2);
-  const build = uniq([...w.slice(5, 8), ...shuffle(w)]).slice(0, n >= 7 ? 3 : 2);
+  // Para armar se prefieren palabras de hasta 9 letras (caben en una fila).
+  const fits = (x) => x.en.length <= 9;
+  const build = uniq([...w.slice(5, 8).filter(fits), ...shuffle(w).filter(fits), ...w]).slice(0, n >= 7 ? 3 : 2);
   const L = listen.map((x) => makeExercise("listen", x, words));
   const C = choose.map((x) => makeExercise("choose", x, words));
   const B = build.map((x) => makeExercise("build", x, words));
