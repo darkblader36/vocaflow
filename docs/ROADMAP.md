@@ -1,15 +1,15 @@
 # Hoja de ruta VocaFlow
 
 ## Fase 0 — Dejar el repo sano (1 sesión)
-- [ ] `npm install` y `npm run build` sin errores
-- [ ] Probar en iPhone (Safari) con `npm run dev` expuesto o desplegado
-- [ ] Desplegar el prototipo (workflow de GitHub Pages listo en `.github/workflows/deploy.yml`; falta fusionar a `main` y activar Pages)
+- [x] `npm install` y `npm run build` sin errores
+- [x] Probar en iPhone (Safari) desde el link desplegado
+- [x] Desplegar el prototipo en GitHub Pages: https://darkblader36.github.io/vocaflow/
 
 ## Fase 1 — Prototipo web sólido
-- [ ] Modularizar `App.jsx`
-- [ ] Persistencia local del progreso
-- [ ] SRS con intervalos reales y racha por fecha
-- [ ] Meta diaria y palabra del día por día
+- [x] Modularizar `App.jsx`
+- [x] Persistencia local del progreso
+- [x] SRS con intervalos reales y racha por fecha
+- [x] Meta diaria y palabra del día por día
 - [ ] Pantalla de onboarding (objetivo + meta diaria)
 - [ ] Manifest/iconos PWA para "Añadir a pantalla de inicio"
 
