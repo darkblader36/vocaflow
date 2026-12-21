@@ -59,7 +59,7 @@ export default function AxoScreen({ store }) {
       {/* Escenario */}
       <div className="relative flex flex-col items-center pt-2">
         <div className="absolute top-3 w-[260px] h-[210px] rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(245,184,61,.3), transparent 65%)" }} />
-        <div className="relative"><Axo morph={axo.morph} acc={preview} size={180} /></div>
+        <div className="relative"><Axo morph={axo.morph} acc={preview} size={190} full live /></div>
         {editing ? (
           <div className="relative flex gap-2 mt-1">
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={14} autoFocus

@@ -87,3 +87,12 @@ export function regionStates({ cards, examResults, isPremium }) {
 }
 
 export const regionForCat = (catKey) => REGIONS.find((r) => r.cat === catKey);
+
+// Número de carta en la colección: sigue el orden del mapa (Saludos = #001…, luego Familia…),
+// así las cartas de cada región quedan seguidas aunque sus ids internos no lo estén.
+const COLLECTION_NO = new Map();
+{
+  let n = 0;
+  for (const r of REGIONS) for (const w of wordsInCategory(r.cat)) COLLECTION_NO.set(w.id, ++n);
+}
+export const cardNumber = (word) => `#${String(COLLECTION_NO.get(word.id) ?? word.id).padStart(3, "0")}`;

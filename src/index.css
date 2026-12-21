@@ -27,3 +27,61 @@ html, body { background: #0D2131; }
 .vf-swim { animation: vf-swim .9s cubic-bezier(.2,.8,.3,1) both; }
 .vf-deal { animation: vf-deal .4s cubic-bezier(.2,.9,.3,1.2) both; }
 @media (prefers-reduced-motion: reduce) { .vf-drift, .vf-bob, .vf-pulse, .vf-bubble { animation: none; } }
+
+/* ---- Axo con cuerpo completo: partes animables ---- */
+.axo-tail { transform-box: view-box; transform-origin: 130px 214px; }
+.axo-arm-l { transform-box: view-box; transform-origin: 58px 170px; }
+.axo-arm-r { transform-box: view-box; transform-origin: 142px 170px; }
+.axo-eyes, .axo-gills { transform-box: view-box; transform-origin: 100px 92px; }
+.axo-live svg { animation: axo-breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.axo-live .axo-tail { animation: axo-tail 2.6s ease-in-out infinite; }
+.axo-live .axo-gills { animation: axo-gills 2.2s ease-in-out infinite; }
+.axo-live .axo-eyes { animation: axo-blink 5s infinite; }
+@keyframes axo-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
+@keyframes axo-tail { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
+@keyframes axo-gills { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes axo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+
+/* Trucos */
+.axo-t-wave .axo-arm-r { animation: axo-wave 1.8s ease-in-out; }
+@keyframes axo-wave { 0%, 100% { transform: none; } 15% { transform: rotate(-125deg); } 30% { transform: rotate(-155deg); } 45% { transform: rotate(-115deg); } 60% { transform: rotate(-155deg); } 75% { transform: rotate(-120deg); } }
+.axo-t-jump svg { animation: axo-jump .8s cubic-bezier(.3,.7,.4,1) 2; transform-origin: 50% 100%; }
+@keyframes axo-jump { 0% { transform: none; } 15% { transform: scale(1.08, .9); } 45% { transform: translateY(-35%) scale(.95, 1.06); } 75% { transform: scale(1.06, .94); } 100% { transform: none; } }
+.axo-t-spin svg { animation: axo-spin 1.1s cubic-bezier(.5,0,.3,1); transform-origin: 50% 50%; }
+@keyframes axo-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+.axo-t-dance svg { animation: axo-dance .6s ease-in-out 4; transform-origin: 50% 100%; }
+.axo-t-dance .axo-arm-l { animation: axo-arm-l .3s ease-in-out 8 alternate; }
+.axo-t-dance .axo-arm-r { animation: axo-arm-r .3s ease-in-out 8 alternate-reverse; }
+@keyframes axo-dance { 0%, 50%, 100% { transform: none; } 25% { transform: rotate(-9deg) translateY(-5%); } 75% { transform: rotate(9deg) translateY(-5%); } }
+@keyframes axo-arm-l { from { transform: none; } to { transform: rotate(110deg); } }
+@keyframes axo-arm-r { from { transform: none; } to { transform: rotate(-110deg); } }
+.axo-t-swim svg { animation: axo-swim 2.4s ease-in-out; transform-origin: 50% 50%; }
+.axo-t-swim .axo-tail { animation: axo-tail .35s ease-in-out infinite; }
+@keyframes axo-swim { 0%, 100% { transform: none; } 25% { transform: translateX(-22%) rotate(-12deg); } 50% { transform: translateY(-6%); } 75% { transform: translateX(22%) rotate(12deg); } }
+.axo-t-wink svg { animation: axo-tilt 1.4s ease-in-out; transform-origin: 50% 100%; }
+@keyframes axo-tilt { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(-8deg); } }
+.axo-t-laugh svg { animation: axo-laugh .25s ease-in-out 6; transform-origin: 50% 100%; }
+@keyframes axo-laugh { 0%, 100% { transform: none; } 50% { transform: translateY(-3%) rotate(3deg); } }
+.axo-t-surprise svg { animation: axo-surprise 1.2s cubic-bezier(.2,.9,.3,1.3); transform-origin: 50% 100%; }
+@keyframes axo-surprise { 0% { transform: none; } 20% { transform: translateY(-14%) scale(1.06); } 40% { transform: translateX(-3%); } 55% { transform: translateX(3%); } 70%, 100% { transform: none; } }
+.axo-t-sleep svg { animation: axo-breathe 1.6s ease-in-out 2; transform-origin: 50% 100%; }
+.axo-t-sleep .axo-tail { animation: none; }
+@keyframes axo-fx { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; transform: translateY(-10px) scale(1); } 100% { transform: translateY(-60px) scale(1.1); opacity: 0; } }
+.axo-fx { animation: axo-fx 1.4s ease-out both; }
+/* Mapa del lago: movimientos suaves */
+@keyframes lake-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes lake-emoji { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+@keyframes lake-ripple { 0% { transform: translateX(0); opacity: .0; } 30% { opacity: 1; } 100% { transform: translateX(26px); opacity: 0; } }
+@keyframes lake-boat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+@keyframes lake-glow { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes lake-firefly { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .9; } 50% { transform: translate(14px, -18px); opacity: .5; } 80% { opacity: .9; } 100% { transform: translate(-6px, -34px); opacity: 0; } }
+.lake-float { animation: lake-float 4.5s ease-in-out infinite; }
+.lake-emoji { animation: lake-emoji 3.2s ease-in-out infinite; }
+.lake-ripple { animation: lake-ripple 5s ease-in-out infinite; }
+.lake-boat { animation: lake-boat 3s ease-in-out infinite; transform-origin: 50% 90%; }
+.lake-glow { animation: lake-glow 2.8s ease-in-out infinite; }
+.lake-firefly { animation: lake-firefly ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .axo-live svg, .axo-live .axo-tail, .axo-live .axo-gills, .axo-live .axo-eyes,
+  .lake-float, .lake-emoji, .lake-ripple, .lake-boat, .lake-glow, .lake-firefly { animation: none; }
+}
