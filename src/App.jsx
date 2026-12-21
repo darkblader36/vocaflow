@@ -11,7 +11,9 @@ import ExamScreen from "./screens/ExamScreen";
 import PaywallScreen from "./screens/PaywallScreen";
 import QuestsScreen from "./screens/QuestsScreen";
 import AxoScreen from "./screens/AxoScreen";
+import OnboardingScreen from "./screens/OnboardingScreen";
 import Splash from "./components/Splash";
+import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
 
@@ -123,6 +125,9 @@ export default function App() {
       {overlay?.type === "exam" && (
         <ExamScreen title={overlay.title} catKey={overlay.catKey} candidates={overlay.words} store={store} onCorrect={store.markCorrect} onFail={store.markExamFailure}
           onFinish={(pct, correct) => overlay.catKey && store.recordExam(overlay.catKey, pct, correct)} onClose={closeToPrevious} onDone={finishToMap} />
+      )}
+      {!store.onboarded && (
+        <OnboardingScreen store={store} onStart={() => play(regionStates(store)[0])} onExplore={() => { setTab("lake"); window.scrollTo(0, 0); }} />
       )}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (

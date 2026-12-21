@@ -20,6 +20,13 @@ export const REGIONS = [
   { cat: "Acciones", name: "Cascada de las Acciones", emoji: "🌊", chapter: 1, story: "Detrás de la cascada hay mucho que hacer. ¡Axo quiere probarlo todo!" },
   { cat: "Adjetivos", name: "Mirador de los Adjetivos", emoji: "🔭", chapter: 1, story: "Desde el mirador Axo describe todo lo que ve: grande, pequeño, bonito…" },
   { cat: "Trabajo", name: "Puerto de Viajes", emoji: "🚢", chapter: 2, story: "Axo quiere viajar más allá del lago. ¡A preparar el viaje!" },
+  { cat: "Naturaleza", name: "Valle de las Estaciones", emoji: "⛰️", chapter: 2, story: "Al otro lado del puerto, el clima cambia cada día. Axo aprende a nombrarlo." },
+  { cat: "Animales", name: "Reserva Salvaje", emoji: "🐾", chapter: 2, story: "Axo conoce a otros animales del mundo… ¡y descubre que hay más ajolotes!" },
+  { cat: "Compras", name: "Gran Mercado del Río", emoji: "🛒", chapter: 2, story: "Para seguir el viaje, Axo necesita comprar provisiones sin gastar de más." },
+  { cat: "Deportes", name: "Estadio de la Ribera", emoji: "⚽", chapter: 2, story: "Hay un torneo en la ribera y Axo quiere jugar con su nuevo equipo." },
+  { cat: "Emociones", name: "Jardín de los Sentimientos", emoji: "💗", chapter: 2, story: "Axo extraña el lago. Aprende a decir cómo se siente y hace nuevos amigos." },
+  { cat: "Oficina", name: "Ciudad de los Oficios", emoji: "🏢", chapter: 2, story: "En la ciudad todos trabajan en algo. Axo busca su primer empleo." },
+  { cat: "Tecnologia", name: "Torre Digital", emoji: "📡", chapter: 2, story: "Desde la torre Axo puede enviar mensajes a sus amigos del lago." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
