@@ -28,44 +28,271 @@ html, body { background: #0D2131; }
 .vf-deal { animation: vf-deal .4s cubic-bezier(.2,.9,.3,1.2) both; }
 @media (prefers-reduced-motion: reduce) { .vf-drift, .vf-bob, .vf-pulse, .vf-bubble { animation: none; } }
 
-/* ---- Axo con cuerpo completo: partes animables ---- */
-.axo-tail { transform-box: view-box; transform-origin: 130px 214px; }
-.axo-arm-l { transform-box: view-box; transform-origin: 58px 170px; }
-.axo-arm-r { transform-box: view-box; transform-origin: 142px 170px; }
+/* ---- Axo con cuerpo completo: rig de partes animables (coordenadas del viewBox 0 0 248 252) ---- */
+.axo-full .axo-head { transform-box: view-box; transform-origin: 100px 146px; }
+.axo-full .axo-torso { transform-box: view-box; transform-origin: 100px 232px; }
+.axo-tail { transform-box: view-box; transform-origin: 128px 214px; }
+.axo-arm-l, .axo-arm-l .axo-pose { transform-box: view-box; transform-origin: 58px 170px; }
+.axo-arm-r, .axo-arm-r .axo-pose { transform-box: view-box; transform-origin: 142px 170px; }
+.axo-leg-l { transform-box: view-box; transform-origin: 72px 226px; }
+.axo-leg-r { transform-box: view-box; transform-origin: 128px 226px; }
 .axo-eyes, .axo-gills { transform-box: view-box; transform-origin: 100px 92px; }
+.axo-mouth { transform-box: view-box; transform-origin: 100px 114px; }
+.axo-prop-berry { transform-box: view-box; transform-origin: 156px 212px; }
+.axo-prop-book { transform-box: view-box; transform-origin: 100px 196px; }
+.axo-page { transform-box: view-box; transform-origin: 100px 196px; }
+/* Cara visible según data-face; accesorios de truco ocultos salvo en su truco */
+.axo-full .axo-face, .axo-full .axo-prop { display: none; }
+[data-face="happy"] .axo-face-happy, [data-face="celebrate"] .axo-face-celebrate, [data-face="sleep"] .axo-face-sleep,
+[data-face="surprised"] .axo-face-surprised, [data-face="wink"] .axo-face-wink, [data-face="content"] .axo-face-content,
+[data-face="chomp"] .axo-face-chomp, [data-face="sing"] .axo-face-sing, [data-face="squint"] .axo-face-squint,
+[data-face="xd"] .axo-face-xd, [data-face="achoo"] .axo-face-achoo, [data-face="yawn"] .axo-face-yawn,
+[data-face="think"] .axo-face-think { display: inline; }
+[data-pose="up"] .axo-arm-l .axo-pose { transform: translate(-12px, -6px) rotate(120deg); }
+[data-pose="up"] .axo-arm-r .axo-pose { transform: translate(12px, -6px) rotate(-120deg); }
+
+/* Reposo: respira, la cabeza se mece, la cola se mueve, branquias y parpadeo */
 .axo-live svg { animation: axo-breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.axo-live .axo-head { animation: axo-head-idle 4.4s ease-in-out infinite; }
 .axo-live .axo-tail { animation: axo-tail 2.6s ease-in-out infinite; }
 .axo-live .axo-gills { animation: axo-gills 2.2s ease-in-out infinite; }
 .axo-live .axo-eyes { animation: axo-blink 5s infinite; }
+.axo-live .axo-arm-l { animation: axo-idle-l 3.2s ease-in-out infinite; }
+.axo-live .axo-arm-r { animation: axo-idle-r 3.2s ease-in-out infinite; }
 @keyframes axo-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
+@keyframes axo-head-idle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(1px); } }
 @keyframes axo-tail { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
+@keyframes axo-tail-fast { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
 @keyframes axo-gills { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes axo-gills-flutter { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12, 1.06); } }
 @keyframes axo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes axo-idle-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(5deg); } }
+@keyframes axo-idle-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+/* Piezas reutilizables durante trucos */
+[class*="axo-t-"] .axo-tail { animation: axo-tail-fast .5s ease-in-out infinite; }
+[class*="axo-t-"] .axo-gills { animation: axo-gills 1s ease-in-out infinite; }
 
-/* Trucos */
-.axo-t-wave .axo-arm-r { animation: axo-wave 1.8s ease-in-out; }
-@keyframes axo-wave { 0%, 100% { transform: none; } 15% { transform: rotate(-125deg); } 30% { transform: rotate(-155deg); } 45% { transform: rotate(-115deg); } 60% { transform: rotate(-155deg); } 75% { transform: rotate(-120deg); } }
-.axo-t-jump svg { animation: axo-jump .8s cubic-bezier(.3,.7,.4,1) 2; transform-origin: 50% 100%; }
-@keyframes axo-jump { 0% { transform: none; } 15% { transform: scale(1.08, .9); } 45% { transform: translateY(-35%) scale(.95, 1.06); } 75% { transform: scale(1.06, .94); } 100% { transform: none; } }
-.axo-t-spin svg { animation: axo-spin 1.1s cubic-bezier(.5,0,.3,1); transform-origin: 50% 50%; }
-@keyframes axo-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
-.axo-t-dance svg { animation: axo-dance .6s ease-in-out 4; transform-origin: 50% 100%; }
-.axo-t-dance .axo-arm-l { animation: axo-arm-l .3s ease-in-out 8 alternate; }
-.axo-t-dance .axo-arm-r { animation: axo-arm-r .3s ease-in-out 8 alternate-reverse; }
-@keyframes axo-dance { 0%, 50%, 100% { transform: none; } 25% { transform: rotate(-9deg) translateY(-5%); } 75% { transform: rotate(9deg) translateY(-5%); } }
-@keyframes axo-arm-l { from { transform: none; } to { transform: rotate(110deg); } }
-@keyframes axo-arm-r { from { transform: none; } to { transform: rotate(-110deg); } }
-.axo-t-swim svg { animation: axo-swim 2.4s ease-in-out; transform-origin: 50% 50%; }
-.axo-t-swim .axo-tail { animation: axo-tail .35s ease-in-out infinite; }
-@keyframes axo-swim { 0%, 100% { transform: none; } 25% { transform: translateX(-22%) rotate(-12deg); } 50% { transform: translateY(-6%); } 75% { transform: translateX(22%) rotate(12deg); } }
-.axo-t-wink svg { animation: axo-tilt 1.4s ease-in-out; transform-origin: 50% 100%; }
-@keyframes axo-tilt { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(-8deg); } }
-.axo-t-laugh svg { animation: axo-laugh .25s ease-in-out 6; transform-origin: 50% 100%; }
-@keyframes axo-laugh { 0%, 100% { transform: none; } 50% { transform: translateY(-3%) rotate(3deg); } }
-.axo-t-surprise svg { animation: axo-surprise 1.2s cubic-bezier(.2,.9,.3,1.3); transform-origin: 50% 100%; }
-@keyframes axo-surprise { 0% { transform: none; } 20% { transform: translateY(-14%) scale(1.06); } 40% { transform: translateX(-3%); } 55% { transform: translateX(3%); } 70%, 100% { transform: none; } }
-.axo-t-sleep svg { animation: axo-breathe 1.6s ease-in-out 2; transform-origin: 50% 100%; }
-.axo-t-sleep .axo-tail { animation: none; }
+/* wave: brazo arriba agitando, cabeza se inclina hacia la mano, el cuerpo acompaña */
+.axo-t-wave svg { animation: axo-wave-body 2s ease-in-out; transform-origin: 50% 100%; }
+.axo-t-wave .axo-arm-r { animation: axo-wave 2s ease-in-out; }
+.axo-t-wave .axo-arm-l { animation: axo-wave-l 2s ease-in-out; }
+.axo-t-wave .axo-head { animation: axo-wave-head 2s ease-in-out; }
+@keyframes axo-wave-body { 0%, 100% { transform: none; } 15%, 80% { transform: rotate(-3deg); } }
+@keyframes axo-wave { 0%, 100% { transform: none; } 12% { transform: translate(12px, -6px) rotate(-128deg); } 22% { transform: translate(12px, -6px) rotate(-150deg); } 32% { transform: translate(12px, -6px) rotate(-108deg); } 42% { transform: translate(12px, -6px) rotate(-150deg); } 52% { transform: translate(12px, -6px) rotate(-108deg); } 62% { transform: translate(12px, -6px) rotate(-150deg); } 72% { transform: translate(12px, -6px) rotate(-118deg); } 86% { transform: translate(12px, -6px) rotate(-125deg); } }
+@keyframes axo-wave-l { 0%, 100% { transform: none; } 20%, 80% { transform: rotate(-12deg); } }
+@keyframes axo-wave-head { 0%, 100% { transform: none; } 15%, 80% { transform: rotate(-7deg); } 50% { transform: rotate(-4deg); } }
+
+/* jump: se agacha (anticipación), sube estirado con brazos arriba y patas recogidas, aterriza aplastándose */
+.axo-t-jump svg { animation: axo-jump 1.7s cubic-bezier(.3,.7,.4,1); transform-origin: 50% 100%; }
+.axo-t-jump .axo-arm-l { animation: axo-jump-l 1.7s ease-in-out; }
+.axo-t-jump .axo-arm-r { animation: axo-jump-r 1.7s ease-in-out; }
+.axo-t-jump .axo-leg-l, .axo-t-jump .axo-leg-r { animation: axo-jump-leg 1.7s ease-in-out; }
+.axo-t-jump .axo-head { animation: axo-jump-head 1.7s ease-in-out; }
+.axo-t-jump .axo-gills { animation: axo-gills-flutter .25s ease-in-out infinite; }
+@keyframes axo-jump { 0% { transform: none; } 18% { transform: scale(1.1, .86); } 40% { transform: translateY(-40%) scale(.94, 1.08); } 55% { transform: translateY(-42%); } 72% { transform: none; } 80% { transform: scale(1.1, .88); } 90% { transform: scale(.98, 1.03); } 100% { transform: none; } }
+@keyframes axo-jump-l { 0%, 100% { transform: none; } 18% { transform: rotate(-25deg); } 40%, 60% { transform: translate(-12px, -6px) rotate(140deg); } 80% { transform: rotate(30deg); } }
+@keyframes axo-jump-r { 0%, 100% { transform: none; } 18% { transform: rotate(25deg); } 40%, 60% { transform: translate(12px, -6px) rotate(-140deg); } 80% { transform: rotate(-30deg); } }
+@keyframes axo-jump-leg { 0%, 30%, 70%, 100% { transform: none; } 42%, 58% { transform: translateY(-10px) scale(.92); } }
+@keyframes axo-jump-head { 0%, 100% { transform: none; } 18% { transform: translateY(5px); } 45% { transform: translateY(-4px); } 80% { transform: translateY(6px); } }
+
+/* spin: se prepara, gira con brazos abiertos y se tambalea mareado */
+.axo-t-spin svg { animation: axo-spin 1.6s cubic-bezier(.5,0,.3,1); transform-origin: 50% 55%; }
+.axo-t-spin .axo-arm-l { animation: axo-spin-l 1.6s ease-in-out; }
+.axo-t-spin .axo-arm-r { animation: axo-spin-r 1.6s ease-in-out; }
+.axo-t-spin .axo-head { animation: axo-spin-head 1.6s ease-in-out; }
+@keyframes axo-spin { 0% { transform: none; } 15% { transform: rotate(-20deg) scale(1.04, .94); } 68% { transform: rotate(360deg); } 78% { transform: rotate(350deg); } 88% { transform: rotate(366deg); } 100% { transform: rotate(360deg); } }
+@keyframes axo-spin-l { 0%, 100% { transform: none; } 18%, 66% { transform: rotate(75deg); } }
+@keyframes axo-spin-r { 0%, 100% { transform: none; } 18%, 66% { transform: rotate(-75deg); } }
+@keyframes axo-spin-head { 0%, 68%, 100% { transform: none; } 76% { transform: rotate(-8deg); } 86% { transform: rotate(7deg); } 94% { transform: rotate(-3deg); } }
+
+/* clap: las manos se juntan al frente varias veces; rebota un poco */
+.axo-t-clap svg { animation: axo-bounce .32s ease-in-out 6; transform-origin: 50% 100%; }
+.axo-t-clap .axo-arm-l { animation: axo-clap-l 1.9s ease-in-out; }
+.axo-t-clap .axo-arm-r { animation: axo-clap-r 1.9s ease-in-out; }
+.axo-t-clap .axo-head { animation: axo-nod .32s ease-in-out 6; }
+@keyframes axo-bounce { 0%, 100% { transform: none; } 50% { transform: translateY(-3%) scale(.99, 1.01); } }
+@keyframes axo-nod { 0%, 100% { transform: none; } 50% { transform: translateY(3px) rotate(-2deg); } }
+@keyframes axo-clap-l { 0%, 100% { transform: none; } 10%, 26%, 42%, 58%, 74% { transform: translate(10px, -6px) rotate(-82deg); } 18%, 34%, 50%, 66% { transform: translate(2px, -6px) rotate(-55deg); } 86% { transform: rotate(-30deg); } }
+@keyframes axo-clap-r { 0%, 100% { transform: none; } 10%, 26%, 42%, 58%, 74% { transform: translate(-10px, -6px) rotate(82deg); } 18%, 34%, 50%, 66% { transform: translate(-2px, -6px) rotate(55deg); } 86% { transform: rotate(30deg); } }
+
+/* dance: se mece al ritmo, brazos alternados arriba, patas zapateando, cabeza a contratiempo */
+.axo-t-dance svg { animation: axo-dance .65s ease-in-out 4; transform-origin: 50% 100%; }
+.axo-t-dance .axo-arm-l { animation: axo-dance-l .65s ease-in-out 4; }
+.axo-t-dance .axo-arm-r { animation: axo-dance-r .65s ease-in-out 4; }
+.axo-t-dance .axo-leg-l { animation: axo-stomp .65s ease-in-out 4; }
+.axo-t-dance .axo-leg-r { animation: axo-stomp .65s ease-in-out -.325s 4; }
+.axo-t-dance .axo-head { animation: axo-dance-head .65s ease-in-out 4; }
+@keyframes axo-dance { 0%, 50%, 100% { transform: none; } 25% { transform: rotate(-9deg) translate(-3%, -5%); } 75% { transform: rotate(9deg) translate(3%, -5%); } }
+@keyframes axo-dance-l { 0%, 100% { transform: rotate(20deg); } 50% { transform: translate(-12px, -6px) rotate(150deg); } }
+@keyframes axo-dance-r { 0%, 100% { transform: translate(12px, -6px) rotate(-150deg); } 50% { transform: rotate(-20deg); } }
+@keyframes axo-stomp { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-9px) rotate(-8deg); } }
+@keyframes axo-dance-head { 0%, 50%, 100% { transform: none; } 25% { transform: rotate(8deg); } 75% { transform: rotate(-8deg); } }
+
+/* eat: sube la fresa a la boca, la muerde (se hace pequeña), mastica con la cabeza */
+.axo-t-eat .axo-prop-berry { display: inline; animation: axo-berry 2.8s ease-in-out forwards; }
+.axo-t-eat .axo-arm-r { animation: axo-eat-r 2.8s ease-in-out; }
+.axo-t-eat .axo-arm-l { animation: axo-eat-l 2.8s ease-in-out; }
+.axo-t-eat .axo-head { animation: axo-eat-head 2.8s ease-in-out; }
+.axo-t-eat .axo-mouth { animation: axo-chew 2.8s ease-in-out; }
+@keyframes axo-eat-r { 0% { transform: none; } 18%, 55% { transform: rotate(-208deg); } 26% { transform: rotate(-200deg); } 34% { transform: rotate(-212deg); } 42% { transform: rotate(-200deg); } 70% { transform: rotate(-40deg); } 100% { transform: none; } }
+@keyframes axo-eat-l { 0%, 100% { transform: none; } 20%, 70% { transform: rotate(-30deg) translate(6px, -4px); } }
+@keyframes axo-berry { 0%, 22% { transform: none; opacity: 1; } 30% { transform: scale(.75); } 40% { transform: scale(.5); } 50% { transform: scale(.25); opacity: 1; } 56%, 100% { transform: scale(0); opacity: 0; } }
+@keyframes axo-eat-head { 0%, 100% { transform: none; } 18% { transform: rotate(4deg) translateY(2px); } 30%, 46%, 62% { transform: translateY(3px); } 38%, 54% { transform: translateY(-1px); } 80% { transform: rotate(-4deg); } }
+@keyframes axo-chew { 0%, 26%, 70%, 100% { transform: none; } 34%, 48%, 62% { transform: scale(1.1, .8); } 41%, 55% { transform: scale(.95, 1.1); } }
+
+/* swim: va y viene meciéndose, brazos y patas remando, cola muy rápida */
+.axo-t-swim svg { animation: axo-swim 2.6s ease-in-out; transform-origin: 50% 50%; }
+.axo-t-swim .axo-arm-l { animation: axo-paddle-l .52s ease-in-out 5; }
+.axo-t-swim .axo-arm-r { animation: axo-paddle-r .52s ease-in-out -.26s 5; }
+.axo-t-swim .axo-leg-l { animation: axo-kick .52s ease-in-out 5; }
+.axo-t-swim .axo-leg-r { animation: axo-kick .52s ease-in-out -.26s 5; }
+.axo-t-swim .axo-tail { animation: axo-tail-fast .3s ease-in-out infinite; }
+.axo-t-swim .axo-gills { animation: axo-gills-flutter .4s ease-in-out infinite; }
+.axo-t-swim .axo-head { animation: axo-swim-head 1.3s ease-in-out 2; }
+@keyframes axo-swim { 0%, 100% { transform: none; } 25% { transform: translate(-18%, -4%) rotate(-12deg); } 50% { transform: translateY(-8%); } 75% { transform: translate(18%, -4%) rotate(12deg); } }
+@keyframes axo-paddle-l { 0%, 100% { transform: rotate(-15deg); } 50% { transform: rotate(80deg); } }
+@keyframes axo-paddle-r { 0%, 100% { transform: rotate(15deg); } 50% { transform: rotate(-80deg); } }
+@keyframes axo-kick { 0%, 100% { transform: none; } 50% { transform: translateY(-7px) rotate(10deg); } }
+@keyframes axo-swim-head { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-4deg); } }
+
+/* read: abre un libro con las dos manos, los ojos recorren las líneas, voltea la página */
+.axo-t-read .axo-prop-book { display: inline; animation: axo-book 3s ease-in-out both; }
+.axo-t-read .axo-page { animation: axo-page 3s ease-in-out; }
+.axo-t-read .axo-arm-l { animation: axo-hold-l 3s ease-in-out; }
+.axo-t-read .axo-arm-r { animation: axo-hold-r 3s ease-in-out; }
+.axo-t-read .axo-head { animation: axo-read-head 3s ease-in-out; }
+.axo-t-read .axo-pupils { animation: axo-scan 3s linear; }
+@keyframes axo-book { 0% { transform: scale(0) translateY(10px); } 10%, 88% { transform: none; } 100% { transform: scale(0); } }
+@keyframes axo-page { 0%, 55% { transform: none; } 66% { transform: scaleX(0); } 67%, 74% { transform: scaleX(-1); } 75%, 100% { transform: scaleX(0); } }
+@keyframes axo-hold-l { 0%, 100% { transform: none; } 10%, 88% { transform: translate(6px, -4px) rotate(-62deg); } 60% { transform: translate(6px, -6px) rotate(-58deg); } }
+@keyframes axo-hold-r { 0%, 100% { transform: none; } 10%, 88% { transform: translate(-6px, -4px) rotate(62deg); } 60% { transform: translate(-6px, -6px) rotate(58deg); } }
+@keyframes axo-read-head { 0%, 100% { transform: none; } 12%, 70% { transform: rotate(-3deg) translateY(4px); } 40% { transform: rotate(3deg) translateY(4px); } 78% { transform: translateY(-2px); } }
+@keyframes axo-scan { 0%, 8% { transform: none; } 12% { transform: translate(-5px, 4px); } 26% { transform: translate(5px, 4px); } 29% { transform: translate(-5px, 6px); } 43% { transform: translate(5px, 6px); } 46% { transform: translate(-5px, 7px); } 58% { transform: translate(5px, 7px); } 64% { transform: translate(6px, 5px); } 68% { transform: translate(-5px, 4px); } 72% { transform: translate(0, 5px); } 74%, 100% { transform: none; } }
+
+/* wink: inclina la cabeza, hace "pistolita" con la mano y vuelve */
+.axo-t-wink svg { animation: axo-tilt 1.7s ease-in-out; transform-origin: 50% 100%; }
+.axo-t-wink .axo-head { animation: axo-wink-head 1.7s ease-in-out; }
+.axo-t-wink .axo-arm-r { animation: axo-point 1.7s cubic-bezier(.3,1.4,.5,1); }
+@keyframes axo-tilt { 0%, 100% { transform: none; } 20%, 80% { transform: rotate(-4deg); } }
+@keyframes axo-wink-head { 0%, 100% { transform: none; } 20%, 80% { transform: rotate(-10deg); } 30% { transform: rotate(-13deg); } }
+@keyframes axo-point { 0%, 100% { transform: none; } 22%, 78% { transform: rotate(-100deg); } 30% { transform: rotate(-92deg); } 38% { transform: rotate(-104deg); } }
+
+/* sing: brazos abiertos, cabeza meciéndose, la boca se abre al ritmo, branquias vibrando */
+.axo-t-sing svg { animation: axo-sing-body 1.4s ease-in-out 2; transform-origin: 50% 100%; }
+.axo-t-sing .axo-arm-l { animation: axo-sing-l 2.8s ease-in-out; }
+.axo-t-sing .axo-arm-r { animation: axo-sing-r 2.8s ease-in-out; }
+.axo-t-sing .axo-head { animation: axo-sing-head .7s ease-in-out 4; }
+.axo-t-sing .axo-mouth { animation: axo-sing-mouth .35s ease-in-out 8; }
+.axo-t-sing .axo-gills { animation: axo-gills-flutter .18s ease-in-out infinite; }
+@keyframes axo-sing-body { 0%, 100% { transform: none; } 50% { transform: scale(1.02, 1.03); } }
+@keyframes axo-sing-l { 0%, 100% { transform: none; } 15% { transform: rotate(60deg); } 40% { transform: rotate(80deg); } 65% { transform: rotate(55deg); } 85% { transform: rotate(75deg); } }
+@keyframes axo-sing-r { 0%, 100% { transform: none; } 15% { transform: rotate(-60deg); } 40% { transform: rotate(-80deg); } 65% { transform: rotate(-55deg); } 85% { transform: rotate(-75deg); } }
+@keyframes axo-sing-head { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg) translateY(-2px); } }
+@keyframes axo-sing-mouth { 0%, 100% { transform: none; } 50% { transform: scale(1.15, 1.3); } }
+
+/* laugh: se agarra la panza, la cabeza se va hacia atrás y tiembla de risa */
+.axo-t-laugh svg { animation: axo-laugh .24s ease-in-out 7; transform-origin: 50% 100%; }
+.axo-t-laugh .axo-arm-l { animation: axo-belly-l 1.9s ease-in-out; }
+.axo-t-laugh .axo-arm-r { animation: axo-belly-r 1.9s ease-in-out; }
+.axo-t-laugh .axo-head { animation: axo-laugh-head 1.9s ease-in-out; }
+.axo-t-laugh .axo-gills { animation: axo-gills-flutter .12s ease-in-out infinite; }
+@keyframes axo-laugh { 0%, 100% { transform: none; } 50% { transform: translateY(-2.5%) rotate(2deg); } }
+@keyframes axo-belly-l { 0%, 100% { transform: none; } 12%, 85% { transform: translate(4px, 0) rotate(-48deg); } 40% { transform: translate(4px, 2px) rotate(-42deg); } }
+@keyframes axo-belly-r { 0%, 100% { transform: none; } 12%, 85% { transform: translate(-4px, 0) rotate(48deg); } 40% { transform: translate(-4px, 2px) rotate(42deg); } }
+@keyframes axo-laugh-head { 0%, 100% { transform: none; } 12% { transform: translateY(-6px) rotate(-6deg); } 24% { transform: translateY(-4px) rotate(5deg); } 36% { transform: translateY(-6px) rotate(-5deg); } 48% { transform: translateY(-4px) rotate(6deg); } 60% { transform: translateY(-6px) rotate(-4deg); } 72% { transform: translateY(-3px) rotate(3deg); } 86% { transform: none; } }
+
+/* think: mano en la barbilla, cabeza ladeada mirando arriba; ¡idea! y brinquito */
+.axo-t-think svg { animation: axo-think 2.8s ease-in-out; transform-origin: 50% 100%; }
+.axo-t-think .axo-arm-r { animation: axo-chin 2.8s ease-in-out; }
+.axo-t-think .axo-arm-l { animation: axo-think-l 2.8s ease-in-out; }
+.axo-t-think .axo-head { animation: axo-think-head 2.8s ease-in-out; }
+@keyframes axo-think { 0%, 66%, 100% { transform: none; } 74% { transform: translateY(-10%) scale(.97, 1.04); } 84% { transform: scale(1.04, .96); } }
+@keyframes axo-chin { 0% { transform: none; } 14%, 64% { transform: rotate(-200deg) translate(6px, 0); } 30% { transform: rotate(-196deg) translate(6px, 0); } 46% { transform: rotate(-204deg) translate(6px, 0); } 72% { transform: translate(12px, -6px) rotate(-150deg); } 100% { transform: none; } }
+@keyframes axo-think-l { 0%, 100% { transform: none; } 14%, 64% { transform: translate(6px, -2px) rotate(-45deg); } 74% { transform: translate(-12px, -6px) rotate(130deg); } 86% { transform: rotate(40deg); } }
+@keyframes axo-think-head { 0%, 100% { transform: none; } 14%, 64% { transform: rotate(-9deg); } 40% { transform: rotate(-12deg); } 74% { transform: translateY(-3px); } }
+
+/* hug: abre los brazos, se abraza fuerte apretándose y se balancea */
+.axo-t-hug svg { animation: axo-hug 2.5s ease-in-out; transform-origin: 50% 100%; }
+.axo-t-hug .axo-arm-l { animation: axo-hug-l 2.5s ease-in-out; }
+.axo-t-hug .axo-arm-r { animation: axo-hug-r 2.5s ease-in-out; }
+.axo-t-hug .axo-head { animation: axo-hug-head 2.5s ease-in-out; }
+@keyframes axo-hug { 0%, 100% { transform: none; } 12% { transform: scale(1.03, .98); } 30%, 80% { transform: scale(.97, 1.01); } 45% { transform: rotate(-4deg) scale(.96, 1.01); } 65% { transform: rotate(4deg) scale(.96, 1.01); } }
+@keyframes axo-hug-l { 0%, 100% { transform: none; } 12% { transform: rotate(70deg); } 28%, 82% { transform: translate(12px, -8px) rotate(-82deg); } 55% { transform: translate(14px, -8px) rotate(-88deg); } }
+@keyframes axo-hug-r { 0%, 100% { transform: none; } 12% { transform: rotate(-70deg); } 28%, 82% { transform: translate(-12px, -8px) rotate(82deg); } 55% { transform: translate(-14px, -8px) rotate(88deg); } }
+@keyframes axo-hug-head { 0%, 100% { transform: none; } 30%, 80% { transform: translateY(3px); } 45% { transform: translateY(3px) rotate(6deg); } 65% { transform: translateY(3px) rotate(-6deg); } }
+
+/* surprise: salto hacia atrás, brazos arriba, branquias erizadas, tiembla */
+.axo-t-surprise svg { animation: axo-surprise 1.6s cubic-bezier(.2,.9,.3,1.3); transform-origin: 50% 100%; }
+.axo-t-surprise .axo-arm-l { animation: axo-surp-l 1.6s ease-out; }
+.axo-t-surprise .axo-arm-r { animation: axo-surp-r 1.6s ease-out; }
+.axo-t-surprise .axo-gills { animation: axo-bristle 1.6s ease-out; }
+.axo-t-surprise .axo-head { animation: axo-surp-head 1.6s ease-out; }
+@keyframes axo-surprise { 0% { transform: none; } 12% { transform: translateY(-14%) scale(1.04, 1.08); } 28% { transform: scale(1.03, .97); } 38% { transform: translateX(-3%); } 46% { transform: translateX(3%); } 54% { transform: translateX(-2%); } 62%, 100% { transform: none; } }
+@keyframes axo-surp-l { 0%, 100% { transform: none; } 10%, 70% { transform: translate(-12px, -6px) rotate(155deg); } 40% { transform: translate(-12px, -6px) rotate(140deg); } }
+@keyframes axo-surp-r { 0%, 100% { transform: none; } 10%, 70% { transform: translate(12px, -6px) rotate(-155deg); } 40% { transform: translate(12px, -6px) rotate(-140deg); } }
+@keyframes axo-bristle { 0%, 100% { transform: none; } 10%, 60% { transform: scale(1.22, 1.12); } 35% { transform: scale(1.16, 1.08); } }
+@keyframes axo-surp-head { 0%, 100% { transform: none; } 12% { transform: translateY(-6px); } 30% { transform: translateY(2px); } }
+
+/* bow: reverencia: una mano a la panza, la otra se abre, cabeza y tronco bajan */
+.axo-t-bow svg { animation: axo-bow 2.3s ease-in-out; transform-origin: 50% 100%; }
+.axo-t-bow .axo-head { animation: axo-bow-head 2.3s ease-in-out; }
+.axo-t-bow .axo-arm-r { animation: axo-bow-r 2.3s ease-in-out; }
+.axo-t-bow .axo-arm-l { animation: axo-bow-l 2.3s ease-in-out; }
+@keyframes axo-bow { 0%, 100% { transform: none; } 15% { transform: scale(1, 1.02); } 35%, 65% { transform: scale(1.04, .92); } }
+@keyframes axo-bow-head { 0%, 100% { transform: none; } 15% { transform: translateY(-2px); } 35%, 65% { transform: translateY(16px) scale(.95, .9); } }
+@keyframes axo-bow-r { 0%, 100% { transform: none; } 20%, 72% { transform: translate(-4px, -6px) rotate(62deg); } }
+@keyframes axo-bow-l { 0%, 100% { transform: none; } 20%, 72% { transform: rotate(70deg); } 45% { transform: rotate(80deg); } }
+
+/* sneeze: "a... a..." se echa hacia atrás en tirones, ¡achú! sale disparado al frente, se sacude */
+.axo-t-sneeze svg { animation: axo-sneeze 2.4s ease-in-out; transform-origin: 50% 100%; }
+.axo-t-sneeze .axo-head { animation: axo-sneeze-head 2.4s ease-in-out; }
+.axo-t-sneeze .axo-arm-l { animation: axo-sneeze-l 2.4s ease-in-out; }
+.axo-t-sneeze .axo-arm-r { animation: axo-sneeze-r 2.4s ease-in-out; }
+.axo-t-sneeze .axo-gills { animation: axo-sneeze-gills 2.4s ease-in-out; }
+@keyframes axo-sneeze { 0%, 100% { transform: none; } 12% { transform: scale(.99, 1.02); } 24% { transform: scale(.98, 1.04); } 40% { transform: scale(.97, 1.07); } 46% { transform: scale(1.1, .86) translateY(2%); } 56% { transform: scale(.98, 1.02); } 62% { transform: translateX(-2%); } 68% { transform: translateX(2%); } 74% { transform: none; } }
+@keyframes axo-sneeze-head { 0%, 100% { transform: none; } 12% { transform: translateY(-3px) rotate(-3deg); } 18% { transform: translateY(-2px); } 26% { transform: translateY(-6px) rotate(4deg); } 32% { transform: translateY(-4px); } 42% { transform: translateY(-10px) rotate(-5deg); } 47% { transform: translateY(10px) rotate(3deg) scale(1.04); } 58% { transform: translateY(2px); } 62% { transform: rotate(-6deg); } 68% { transform: rotate(6deg); } 76% { transform: none; } }
+@keyframes axo-sneeze-l { 0%, 100% { transform: none; } 40% { transform: rotate(40deg); } 47%, 58% { transform: translate(8px, -4px) rotate(-70deg); } 76% { transform: none; } }
+@keyframes axo-sneeze-r { 0%, 100% { transform: none; } 40% { transform: rotate(-40deg); } 47%, 58% { transform: translate(-8px, -4px) rotate(70deg); } 76% { transform: none; } }
+@keyframes axo-sneeze-gills { 0%, 100% { transform: none; } 40% { transform: scale(.95); } 47% { transform: scale(1.28, 1.15); } 60% { transform: scale(1.05); } }
+
+/* run: corre de un lado a otro inclinado, patas y brazos alternando rápido, polvo */
+.axo-t-run svg { animation: axo-run 2.4s ease-in-out; transform-origin: 50% 100%; }
+.axo-t-run .axo-leg-l { animation: axo-step .24s ease-in-out 10; }
+.axo-t-run .axo-leg-r { animation: axo-step .24s ease-in-out -.12s 10; }
+.axo-t-run .axo-arm-l { animation: axo-pump-l .24s ease-in-out 10; }
+.axo-t-run .axo-arm-r { animation: axo-pump-r .24s ease-in-out -.12s 10; }
+.axo-t-run .axo-head { animation: axo-nod .24s ease-in-out 10; }
+.axo-t-run .axo-tail { animation: axo-tail-fast .24s ease-in-out infinite; }
+@keyframes axo-run { 0%, 100% { transform: none; } 10% { transform: scale(1.05, .93) rotate(4deg); } 30% { transform: translateX(-22%) rotate(-7deg); } 48% { transform: translateX(-22%) scaleX(1.03) rotate(4deg); } 72% { transform: translateX(20%) rotate(7deg); } 88% { transform: translateX(6%) rotate(-3deg); } }
+@keyframes axo-step { 0%, 100% { transform: none; } 50% { transform: translateY(-10px) rotate(-12deg); } }
+@keyframes axo-pump-l { 0%, 100% { transform: rotate(-35deg); } 50% { transform: rotate(45deg); } }
+@keyframes axo-pump-r { 0%, 100% { transform: rotate(35deg); } 50% { transform: rotate(-45deg); } }
+
+/* yawn: se estira con los brazos arriba, boca muy abierta, se le cierran los ojos */
+.axo-t-yawn svg { animation: axo-yawn 2.5s ease-in-out; transform-origin: 50% 100%; }
+.axo-t-yawn .axo-arm-l { animation: axo-stretch-l 2.5s ease-in-out; }
+.axo-t-yawn .axo-arm-r { animation: axo-stretch-r 2.5s ease-in-out; }
+.axo-t-yawn .axo-head { animation: axo-yawn-head 2.5s ease-in-out; }
+.axo-t-yawn .axo-mouth { animation: axo-yawn-mouth 2.5s ease-in-out; }
+.axo-t-yawn .axo-tail { animation: axo-tail 2.5s ease-in-out; }
+@keyframes axo-yawn { 0%, 100% { transform: none; } 30%, 52% { transform: scale(.97, 1.07); } 40% { transform: scale(.96, 1.08) rotate(-2deg); } 62% { transform: scale(1.03, .97); } }
+@keyframes axo-stretch-l { 0%, 100% { transform: none; } 25% { transform: translate(-12px, -6px) rotate(150deg); } 40% { transform: rotate(160deg) translateY(-4px); } 55% { transform: translate(-12px, -6px) rotate(150deg); } 70% { transform: rotate(20deg); } }
+@keyframes axo-stretch-r { 0%, 100% { transform: none; } 25% { transform: translate(12px, -6px) rotate(-150deg); } 40% { transform: rotate(-160deg) translateY(-4px); } 55% { transform: translate(12px, -6px) rotate(-150deg); } 70% { transform: rotate(-20deg); } }
+@keyframes axo-yawn-head { 0%, 100% { transform: none; } 25%, 55% { transform: translateY(-5px) rotate(-3deg); } 40% { transform: translateY(-6px) rotate(3deg); } 75% { transform: translateY(2px) rotate(4deg); } }
+@keyframes axo-yawn-mouth { 0%, 10%, 60%, 100% { transform: none; } 30%, 50% { transform: scale(1.15, 1.3); } }
+
+/* sleep: bosteza, se le cae la cabeza de lado, respira lento y profundo */
+.axo-t-sleep svg { animation: axo-sleep 3.4s ease-in-out; transform-origin: 50% 100%; }
+.axo-t-sleep .axo-head { animation: axo-sleep-head 3.4s ease-in-out; }
+.axo-t-sleep .axo-arm-l { animation: axo-sleep-l 3.4s ease-in-out; }
+.axo-t-sleep .axo-arm-r { animation: axo-sleep-r 3.4s ease-in-out; }
+.axo-t-sleep .axo-tail { animation: axo-tail 3.4s ease-in-out; }
+.axo-t-sleep .axo-gills { animation: axo-gills 1.7s ease-in-out 2; }
+@keyframes axo-sleep { 0%, 100% { transform: none; } 12% { transform: scale(.98, 1.05); } 30% { transform: scale(1.02, .97); } 50% { transform: scale(1.04, .95); } 70% { transform: scale(1.01, .98); } 88% { transform: scale(1.04, .95); } }
+@keyframes axo-sleep-head { 0%, 100% { transform: none; } 12% { transform: translateY(-4px); } 28% { transform: translateY(6px) rotate(10deg); } 34% { transform: translateY(2px) rotate(6deg); } 40%, 92% { transform: translateY(6px) rotate(12deg); } 66% { transform: translateY(7px) rotate(13deg); } }
+@keyframes axo-sleep-l { 0%, 100% { transform: none; } 10% { transform: translate(-12px, -6px) rotate(130deg); } 25%, 92% { transform: translate(6px, 0) rotate(-35deg); } }
+@keyframes axo-sleep-r { 0%, 100% { transform: none; } 10% { transform: translate(12px, -6px) rotate(-130deg); } 25%, 92% { transform: translate(-6px, 0) rotate(35deg); } }
+
 @keyframes axo-fx { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; transform: translateY(-10px) scale(1); } 100% { transform: translateY(-60px) scale(1.1); opacity: 0; } }
 .axo-fx { animation: axo-fx 1.4s ease-out both; }
 /* Mapa del lago: movimientos suaves */
@@ -82,6 +309,6 @@ html, body { background: #0D2131; }
 .lake-glow { animation: lake-glow 2.8s ease-in-out infinite; }
 .lake-firefly { animation: lake-firefly ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .axo-live svg, .axo-live .axo-tail, .axo-live .axo-gills, .axo-live .axo-eyes,
+  .axo-live svg, .axo-live .axo-tail, .axo-live .axo-gills, .axo-live .axo-eyes, .axo-live .axo-head, .axo-live .axo-arm-l, .axo-live .axo-arm-r,
   .lake-float, .lake-emoji, .lake-ripple, .lake-boat, .lake-glow, .lake-firefly { animation: none; }
 }
