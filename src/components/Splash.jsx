@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Axo from "./Axo";
 
 // Pantalla de carga al abrir la app (~2 s): Axo con letras y palabras en inglés flotando.
-const SPLASH_MS = 2000;
+const SPLASH_MS = 4000; // tocar la pantalla la salta después de 1 s
 const WORDS = ["hello", "water", "friend", "blue", "home", "love", "sun", "book", "cat", "happy", "day", "eat", "green", "one", "mom", "time"];
 const COLORS = ["#3FD0A8", "#F5B83D", "#FF8FAB", "#6CC4FF", "#FFFFFF"];
 
@@ -13,11 +13,18 @@ function rand(seed) { // pseudoaleatorio fijo para que no salte en cada render
 
 export default function Splash({ axo, onDone }) {
   const [leaving, setLeaving] = useState(false);
+  const shownAt = useRef(Date.now());
+  const timers = useRef([]);
+  const leave = () => {
+    timers.current.forEach(clearTimeout);
+    setLeaving(true);
+    timers.current = [setTimeout(onDone, 400)];
+  };
   useEffect(() => {
-    const a = setTimeout(() => setLeaving(true), SPLASH_MS);
-    const b = setTimeout(onDone, SPLASH_MS + 400);
-    return () => { clearTimeout(a); clearTimeout(b); };
+    timers.current = [setTimeout(leave, SPLASH_MS)];
+    return () => timers.current.forEach(clearTimeout);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const skip = () => { if (!leaving && Date.now() - shownAt.current > 1000) leave(); };
 
   const glyphs = useMemo(() => Array.from({ length: 46 }, (_, i) => {
     const isWord = i % 3 === 0;
@@ -35,7 +42,7 @@ export default function Splash({ axo, onDone }) {
   }), []);
 
   return (
-    <div className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden transition-opacity duration-400 ${leaving ? "opacity-0" : "opacity-100"}`}
+    <div onClick={skip} className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden transition-opacity duration-400 ${leaving ? "opacity-0" : "opacity-100"}`}
       style={{ background: "radial-gradient(120% 70% at 50% 40%, #17405A 0%, #0D2131 60%, #08141E 100%)", transitionDuration: "400ms" }}>
       {glyphs.map((g, i) => (
         <span key={i} className="absolute font-extrabold select-none vf-drift"
@@ -47,7 +54,7 @@ export default function Splash({ axo, onDone }) {
       <div className="relative vf-pop">
         <div className="absolute -inset-10 rounded-full vf-pulse" style={{ background: "radial-gradient(circle, rgba(63,208,168,.45), transparent 65%)" }} />
         <div className="vf-bob">
-          <Axo morph={axo.morph} acc={axo.acc} expr="celebrate" size={190} />
+          <Axo morph={axo.morph} acc={axo.acc} expr="celebrate" size={200} full live />
         </div>
       </div>
 

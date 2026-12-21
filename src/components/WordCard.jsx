@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Volume2, Snail } from "lucide-react";
 import { speakWord, SLOW_RATE } from "../lib/audio";
-import { regionForCat } from "../data/regions";
+import { regionForCat, cardNumber } from "../data/regions";
 
 // Colores del marco de la carta según el color de la categoría.
 const FRAME = {
@@ -29,7 +29,7 @@ export default function WordCard({ word, revealed }) {
     <div className="rounded-[26px] overflow-hidden bg-[#FFF6EA] text-[#1E2140]"
       style={{ border: `4px solid ${frame}`, boxShadow: `0 20px 50px rgba(0,0,0,.35), 0 0 0 6px ${frame}26` }}>
       <div className="flex justify-between items-center px-3.5 pt-1.5 pb-2 text-[11px] font-extrabold tracking-[.1em] text-white" style={{ background: frame }}>
-        <span>#{String(word.id).padStart(3, "0")}</span>
+        <span>{cardNumber(word)}</span>
         <span className="uppercase truncate px-2">{region?.name}</span>
         <span>{region?.emoji}</span>
       </div>

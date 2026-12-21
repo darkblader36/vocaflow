@@ -46,7 +46,7 @@ function Stars({ n }) {
   );
 }
 
-function Island({ region, pos, onTap, innerRef }) {
+function Island({ region, pos, index, onTap, innerRef }) {
   const { state } = region;
   const hidden = state === "locked" || state === "premium";
   const sand = hidden ? "#3A5568" : "#E9C98F";
@@ -60,14 +60,15 @@ function Island({ region, pos, onTap, innerRef }) {
       aria-label={region.name}
     >
       {state === "current" && (
-        <div className="absolute rounded-full pointer-events-none" style={{ top: -26, width: 170, height: 130, background: "radial-gradient(circle, rgba(63,208,168,.38), transparent 65%)" }} />
+        <div className="absolute rounded-full pointer-events-none lake-glow" style={{ top: -26, width: 170, height: 130, background: "radial-gradient(circle, rgba(63,208,168,.38), transparent 65%)" }} />
       )}
+      <div className="relative flex flex-col items-center lake-float" style={{ animationDelay: `${-(index % 5) * 0.9}s` }}>
       <svg width="132" height="78" viewBox="0 0 132 78" className="relative">
         <ellipse cx="66" cy="50" rx="64" ry="26" fill="rgba(255,255,255,.07)" />
         <path d="M8 44 Q14 20 50 18 Q92 10 118 26 Q130 36 122 48 Q100 64 64 62 Q20 64 8 44Z" fill={sand} />
         <path d="M18 38 Q24 20 52 20 Q90 14 110 28 Q116 36 106 42 Q80 50 54 48 Q24 50 18 38Z" fill={grass} />
       </svg>
-      {!hidden && <span className="absolute text-[38px]" style={{ top: -8, filter: "drop-shadow(0 4px 4px rgba(0,0,0,.25))" }}>{region.emoji}</span>}
+      {!hidden && <span className="absolute text-[38px] lake-emoji" style={{ top: -8, filter: "drop-shadow(0 4px 4px rgba(0,0,0,.25))", animationDelay: `${-(index % 4) * 0.8}s` }}>{region.emoji}</span>}
       {hidden && (
         <>
           <div className="absolute rounded-full pointer-events-none" style={{ top: 2, left: 6, width: 120, height: 56, background: "radial-gradient(circle, rgba(200,220,235,.38), rgba(200,220,235,0) 70%)", filter: "blur(4px)" }} />
@@ -76,6 +77,7 @@ function Island({ region, pos, onTap, innerRef }) {
           </div>
         </>
       )}
+      </div>
       <span
         className="relative -mt-1 text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap border border-white/10"
         style={{ background: "rgba(8,22,33,.78)", color: hidden ? "#7F95A6" : "#EAF2F7" }}
@@ -95,19 +97,20 @@ function Island({ region, pos, onTap, innerRef }) {
   );
 }
 
+// Bote con Axo de cuerpo completo parado en la cubierta.
 function Boat({ axo }) {
   return (
-    <div className="relative pointer-events-none">
-      <div className="absolute" style={{ left: 20, top: -42 }}>
-        <Axo morph={axo.morph} acc={axo.acc} size={64} />
+    <div className="relative pointer-events-none lake-boat" style={{ width: 104, height: 46 }}>
+      <div className="absolute" style={{ left: 26, top: -50 }}>
+        <Axo morph={axo.morph} acc={axo.acc} size={64} full live />
       </div>
-      <svg width="104" height="46" viewBox="0 0 104 46" className="relative">
-        <path d="M14 6 Q52 -6 90 6" stroke="#FF6B81" strokeWidth="5" fill="none" strokeLinecap="round" />
-        <path d="M14 6 L14 22 M90 6 L90 22" stroke="#F5B83D" strokeWidth="4" />
-        <rect x="34" y="0" width="36" height="12" rx="4" fill="#F5B83D" />
-        <text x="52" y="9" textAnchor="middle" fontSize="8" fontWeight="800" fill="#7A2E00">AXO</text>
+      <svg width="104" height="46" viewBox="0 0 104 46" className="absolute left-0 top-0">
+        <path d="M92 22 L92 -14" stroke="#C9D6E0" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M92 -14 L78 -9 L92 -4 Z" fill="#FF6B81" />
         <path d="M2 22 L102 22 L90 40 Q52 46 14 40 Z" fill="#3FD0A8" />
         <path d="M6 28 L98 28" stroke="#FF6B81" strokeWidth="4" />
+        <rect x="36" y="31" width="32" height="10" rx="3" fill="#F5B83D" />
+        <text x="52" y="39" textAnchor="middle" fontSize="8" fontWeight="800" fill="#7A2E00">AXO</text>
       </svg>
     </div>
   );
@@ -216,7 +219,12 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
       <div className="relative mx-auto mt-2" style={{ width: MAP_W, height }}>
         {/* ondas del agua */}
         {Array.from({ length: 26 }, (_, i) => (
-          <i key={i} className="absolute w-[26px] h-2 rounded-[50%] border-t-2 border-white/[.08]" style={{ left: (i * 83) % (MAP_W - 30), top: (i * 61) % height }} />
+          <i key={i} className="absolute w-[26px] h-2 rounded-[50%] border-t-2 border-white/[.12] lake-ripple" style={{ left: (i * 83) % (MAP_W - 30), top: (i * 61) % height, animationDelay: `${-(i % 7) * 0.7}s` }} />
+        ))}
+        {/* luciérnagas */}
+        {Array.from({ length: 14 }, (_, i) => (
+          <i key={`f${i}`} className="absolute w-[5px] h-[5px] rounded-full lake-firefly pointer-events-none"
+            style={{ left: (i * 137) % (MAP_W - 20), top: (i * 211) % height, background: i % 3 ? "#F5E27A" : "#7FF0CF", boxShadow: `0 0 8px ${i % 3 ? "#F5E27A" : "#7FF0CF"}`, animationDuration: `${6 + (i % 5)}s`, animationDelay: `${-(i % 6) * 1.1}s` }} />
         ))}
         <svg className="absolute inset-0" width={MAP_W} height={height}>
           <path d={path} stroke="rgba(255,255,255,.35)" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" fill="none" />
@@ -234,7 +242,7 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
         ))}
 
         {regions.map((r, i) => (
-          <Island key={r.cat} region={r} pos={pos[i]} onTap={tap} innerRef={r.state === "current" ? currentRef : null} />
+          <Island key={r.cat} region={r} pos={pos[i]} index={i} onTap={tap} innerRef={r.state === "current" ? currentRef : null} />
         ))}
 
         {boatPos && (
