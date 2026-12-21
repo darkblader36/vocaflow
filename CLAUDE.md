@@ -15,13 +15,26 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 - Tras un examen: resultado + imagen JPG compartible (canvas → Web Share API / descarga).
 - Sonido positivo al acertar y negativo al fallar (Web Audio, sin archivos).
 - En las tarjetas **no hay botones de dificultad**: solo "Mostrar traducción" y luego "Siguiente".
-- Navegación inferior de 5 pestañas: Inicio · Categorías · Repaso · Progreso · Perfil.
-- Estilo visual: limpio y colorido, cada categoría con su color, mascota 🦜 (provisional), sin sobrecargar de información. Referencia: dashboard con "Continúa aprendiendo", "Palabra del día", "Meta diaria" y cuadrícula de categorías con candado.
+- Navegación inferior de 5 pestañas: Lago · Repaso · Misiones · Axo · Perfil (progreso y certificados dentro de Perfil; las pruebas viven en el mapa).
+- **Ruta guiada como videojuego** (propuesta 2, `docs/design/propuesta-2/`): mapa del "Gran Lago" con regiones (= categorías) que se desbloquean al aprobar la prueba de la anterior (80%). Capítulo 1 gratis, capítulo 2 premium.
+- **Mascota: Axo, un ajolote** personalizable (6 colores reales de ajolote + accesorios). Nada de loro ni búho.
+- **Juego**: XP y niveles, conchas (moneda que solo se gana jugando), estrellas por prueba, misiones diarias/semanales y misión principal con historia (inspirado en la mecánica de juegos de aventura, sin copiar estética ni nombres de Nintendo). Recompensas solo estéticas y solo ganándolas aprendiendo: nunca cajas sorpresa pagadas ni ventajas compradas.
+- Cada palabra es una **carta coleccionable**.
+- Estilo visual: oscuro tipo "lago de noche", acentos jade/dorado/rosa. Evitar parecerse a Duolingo (nada de camino de círculos, botones gruesos con sombra inferior, fondo blanco/verde).
 
 ## Estado actual
-- `src/App.jsx`: prototipo web **en un solo archivo** (React + Tailwind + lucide-react). 100 palabras en 10 categorías; las primeras 50 son gratis (demo). Todo el estado vive en memoria: **no persiste** al recargar.
-- `reference/ios-swiftui-draft/`: borrador anterior en SwiftUI. Solo de referencia (no se puede compilar sin Mac). El motor SRS en `SRSEngine.swift` es la lógica de referencia.
-- Scaffold Vite + Tailwind 3 creado pero **aún sin instalar ni compilar**: lo primero es correr `npm install && npm run build` y arreglar lo que falle.
+- Prototipo web desplegado en GitHub Pages: https://darkblader36.github.io/vocaflow/ (se publica solo con cada push a `main`, workflow `.github/workflows/deploy.yml`). Repo público.
+- Estructura de `src/`:
+  - `data/words.js`: palabras y categorías (100 palabras, 10 categorías; las primeras 50 gratis).
+  - `lib/srs.js`: motor SRS con intervalos reales (SM-2 simplificado, igual que `SRSEngine.swift`). "Siguiente" y acierto en examen = respuesta correcta; repetir antes de tiempo no cuenta; fallo en examen = vuelve a repaso ya.
+  - `lib/audio.js`, `lib/dates.js` (fechas locales), `lib/storage.js` (localStorage, clave `vocaflow.progress.v1`), `lib/theme.js`.
+  - `hooks/useProgress.js`: estado persistente (tarjetas, racha por fecha, meta diaria por día, palabra del día, premium demo).
+  - `data/regions.js`: regiones del mapa y su estado (done/current/open/locked/premium). `lib/game.js`: XP, niveles, estrellas. `lib/axo.js` + `components/Axo.jsx`: dibujo de Axo.
+  - Diseño nuevo hecho: `screens/LakeMapScreen.jsx` (mapa), `screens/LessonScreen.jsx` + `components/WordCard.jsx` (lección con cartas coleccionables), `screens/ExamScreen.jsx` (prueba de región con combo, margen "casi" de `lib/answers.js`, resultado con recompensas) y `components/ShareCard.jsx` (imagen 1080×1920 con el Axo del usuario).
+  - Pendiente de diseño nuevo: Misiones y Axo ("Próximamente"), Repaso, Perfil y detalle de región (aún claros).
+  - Cada palabra tiene `emoji` (7.º campo en `data/words.js`) para la ilustración de su carta.
+  - App instalable en iPhone (Safari → Compartir → Añadir a pantalla de inicio): iconos en `public/`.
+- `reference/ios-swiftui-draft/`: borrador anterior en SwiftUI. Solo de referencia.
 
 ## Decisiones técnicas pendientes (preguntar al dueño antes de elegir)
 1. **Ruta al App Store sin Mac**: recomendada = migrar a **Expo (React Native)** y compilar con EAS Build en la nube. Alternativa más rápida: publicar como **PWA** (se "añade a pantalla de inicio" en iPhone) y decidir después. Requiere Apple Developer Program ($99/año) para App Store.
@@ -30,10 +43,8 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 4. Audio: hoy usa `speechSynthesis` del navegador. Para calidad de producción valorar audios pregrabados/TTS generado (el dueño tiene acceso a ElevenLabs).
 
 ## Cosas a mejorar del prototipo (backlog corto)
-- Separar `App.jsx` en módulos: `data/words.js`, `lib/srs.js`, `lib/audio.js`, `components/`, `screens/`.
-- El SRS del prototipo usa intervalos de segundos (para demo). Pasar a intervalos reales (minutos → días) siguiendo `SRSEngine.swift`.
-- La racha no cuenta días reales todavía; implementar con fecha.
-- Palabra del día y meta diaria deben reiniciarse por día.
+- Siguiente en el rediseño: Misiones (diarias/semanales/historia), personalizar Axo (colores y accesorios, tienda de conchas), Repaso y Perfil con el estilo nuevo, ejercicios de práctica en la lección (escuchar y elegir, unir parejas, armar la palabra).
+- Revisar cuánto tarda una palabra en quedar "dominada" (hoy ~7 repasos, varios meses) frente a las certificaciones 25/50/75/100.
 - Ampliar a ~400 palabras gratis y ~1000+ premium (ver categorías en `docs/ROADMAP.md`). Cada palabra: `en, es, phon, cat, exEn, exEs`.
 - Revisar pronunciaciones en español de `phon` con criterio consistente.
 
