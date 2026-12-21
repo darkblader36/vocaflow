@@ -53,6 +53,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 - Revisar pronunciaciones en español de `phon` con criterio consistente.
 
 ## Cómo trabajar aquí
+- **Claude hace todo lo de GitHub** (autorizado por el dueño): al terminar una tarea, commit en la rama de trabajo, crear el PR, hacer merge a `main` con `gh api` y comprobar que el despliegue de Pages terminó bien. El dueño no debe tener que tocar GitHub.
 - Cambios pequeños y verificables; correr `npm run build` antes de dar algo por terminado.
 - No agregar dependencias pesadas sin avisar.
 - Mantener textos de interfaz en español, tono simple y directo.
