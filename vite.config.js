@@ -1,3 +1,4 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-export default defineConfig({ plugins: [react()] });
+// base relativa: funciona en la raíz (Vercel/Netlify) y en subruta (GitHub Pages)
+export default defineConfig({ base: "./", plugins: [react()] });

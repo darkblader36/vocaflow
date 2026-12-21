@@ -3,7 +3,7 @@
 ## Fase 0 — Dejar el repo sano (1 sesión)
 - [ ] `npm install` y `npm run build` sin errores
 - [ ] Probar en iPhone (Safari) con `npm run dev` expuesto o desplegado
-- [ ] Desplegar el prototipo (Vercel/Netlify/GitHub Pages) para abrirlo desde el celular con un link
+- [ ] Desplegar el prototipo (workflow de GitHub Pages listo en `.github/workflows/deploy.yml`; falta fusionar a `main` y activar Pages)
 
 ## Fase 1 — Prototipo web sólido
 - [ ] Modularizar `App.jsx`
