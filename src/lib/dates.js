@@ -17,3 +17,22 @@ export function daysBetween(a, b) {
 export function dayNumber(key) {
   return daysBetween("2024-01-01", key);
 }
+
+// Clave de la semana: el lunes de esa semana ("YYYY-MM-DD").
+export function weekKey(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  const offset = (date.getDay() + 6) % 7; // lunes = 0
+  date.setDate(date.getDate() - offset);
+  return dayKey(date);
+}
+
+// Días que faltan para el próximo lunes (1-7).
+export function daysToNextWeek(key) {
+  return 7 - daysBetween(weekKey(key), key);
+}
+
+// Horas que faltan para la medianoche (1-24).
+export function hoursToMidnight(now = new Date()) {
+  return 24 - now.getHours();
+}

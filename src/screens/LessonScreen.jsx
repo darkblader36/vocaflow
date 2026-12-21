@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, Sparkles, Zap } from "lucide-react";
 import WordCard from "../components/WordCard";
 import Axo from "../components/Axo";
@@ -10,7 +10,7 @@ import { WORDS } from "../data/words";
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 
 // Lección: cada palabra es una carta. "Mostrar significado" y luego "Guardar en mi colección".
-export default function LessonScreen({ words, title, store, onAdvanceWord, onClose, onDone }) {
+export default function LessonScreen({ words, title, store, onAdvanceWord, onComplete, onClose, onDone }) {
   // Lo que cuenta para XP se decide al empezar (repetir antes de tiempo no suma).
   const [counting] = useState(() => words.filter((w) => countsAsReview(store.cards[w.id])).map((w) => w.id));
   const [newIds] = useState(() => words.filter((w) => store.cards[w.id].stage === "new").map((w) => w.id));
@@ -21,6 +21,11 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onClo
 
   const available = WORDS.filter((w) => store.isPremium || w.free);
   const collected = available.filter((w) => store.cards[w.id].stage !== "new").length;
+
+  // Al terminar: cuenta para las misiones solo si la lección tuvo algo que sumar.
+  useEffect(() => {
+    if (idx >= total && counting.length > 0 && onComplete) onComplete();
+  }, [idx >= total]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = () => {
     playPositive();

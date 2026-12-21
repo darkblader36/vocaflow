@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { WORDS, FREE_WORDS } from "../data/words";
 import { newCard, countsAsReview, reviewCorrect, demoteAfterExamFailure } from "../lib/srs";
-import { daysBetween, dayNumber } from "../lib/dates";
+import { daysBetween, dayNumber, weekKey } from "../lib/dates";
 import { loadProgress, saveProgress, clearProgress } from "../lib/storage";
 import { XP_PER_WORD, XP_EXAM_PASS, SHELLS_FIRST_PASS, levelFromXp } from "../lib/game";
 import { PASS_PCT } from "../data/regions";
+import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
+import { itemById, isOwned, chestReward, MORPH_UNLOCKS } from "../data/items";
 import { useToday } from "./useToday";
 
 const DEFAULT_DAILY_GOAL = 10;
@@ -19,7 +21,10 @@ function emptyState() {
     xp: 0,
     shells: 0,
     examResults: {}, // mejor % por categoría
-    axo: { morph: "leucistico", acc: [] },
+    axo: { name: "Axo", morph: "leucistico", acc: [] },
+    owned: [], // accesorios comprados o ganados en cofres
+    stats: { day: { key: null, ...emptyCounters() }, week: { key: null, ...emptyCounters() } },
+    claimed: {}, // recompensas reclamadas: "d:<día>:<misión>", "w:<semana>:<misión>", "chest:<semana>"
   };
 }
 
@@ -33,7 +38,7 @@ function withAllCards(cards) {
 function initialState() {
   const saved = loadProgress();
   const base = emptyState();
-  const state = saved ? { ...base, ...saved } : base;
+  const state = saved ? { ...base, ...saved, axo: { ...base.axo, ...(saved.axo || {}) } } : base;
   return { ...state, cards: withAllCards(state.cards) };
 }
 
@@ -45,6 +50,20 @@ function registerStudy(state, today) {
   else if (streak.lastDay && daysBetween(streak.lastDay, today) === 1) count = streak.count + 1;
   const dailyCount = daily.day === today ? daily.count + 1 : 1;
   return { ...state, streak: { count, lastDay: today }, daily: { day: today, count: dailyCount } };
+}
+
+// Suma a los contadores de misiones de hoy y de esta semana (se reinician solos al cambiar de día/semana).
+function bump(state, today, inc, studyDay = false) {
+  const wk = weekKey(today);
+  const day = state.stats.day.key === today ? state.stats.day : { key: today, ...emptyCounters() };
+  const week = state.stats.week.key === wk ? state.stats.week : { key: wk, ...emptyCounters() };
+  const add = (c) => {
+    const out = { ...c };
+    Object.entries(inc).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; });
+    if (studyDay && !out.days.includes(today)) out.days = [...out.days, today];
+    return out;
+  };
+  return { ...state, stats: { day: add(day), week: add(week) } };
 }
 
 export function useProgress() {
@@ -59,7 +78,7 @@ export function useProgress() {
       const card = prev.cards[id];
       if (!countsAsReview(card)) return prev; // práctica extra: no cuenta
       const next = { ...prev, xp: prev.xp + XP_PER_WORD, cards: { ...prev.cards, [id]: reviewCorrect(card) } };
-      return registerStudy(next, today);
+      return bump(registerStudy(next, today), today, { studied: 1, newWords: card.stage === "new" ? 1 : 0 }, true);
     });
   }, [today]);
 
@@ -68,8 +87,9 @@ export function useProgress() {
   }, []);
 
   // Resultado de una prueba de región: guarda el mejor %, da XP al aprobar y conchas la primera vez.
-  const recordExam = useCallback((catKey, pct) => {
-    setState((prev) => {
+  const recordExam = useCallback((catKey, pct, correct = 0) => {
+    setState((prev0) => {
+      const prev = bump(prev0, today, { examCorrect: correct, examsPassed: pct >= PASS_PCT ? 1 : 0 });
       const before = prev.examResults[catKey] ?? null;
       const passed = pct >= PASS_PCT;
       const firstPass = passed && (before === null || before < PASS_PCT);
@@ -80,6 +100,88 @@ export function useProgress() {
         shells: prev.shells + (firstPass ? SHELLS_FIRST_PASS : 0),
       };
     });
+  }, [today]);
+
+  // Lección terminada (solo cuenta si tuvo palabras nuevas o repasos que tocaban).
+  const completeLesson = useCallback(() => {
+    setState((prev) => bump(prev, today, { lessons: 1 }));
+  }, [today]);
+
+  // ----- Misiones -----
+  const wk = weekKey(today);
+  const dayCounters = state.stats.day.key === today ? state.stats.day : emptyCounters();
+  const weekCounters = state.stats.week.key === wk ? state.stats.week : emptyCounters();
+  const decorate = (list, counters, prefix) => list.map((q) => {
+    const progress = progressOf(q, counters);
+    const key = `${prefix}:${q.id}`;
+    return { ...q, key, progress, done: progress >= q.target, claimed: !!state.claimed[key] };
+  });
+  const quests = {
+    daily: decorate(dailyQuests(today), dayCounters, `d:${today}`),
+    weekly: decorate(WEEKLY, weekCounters, `w:${wk}`),
+  };
+  const chestKey = `chest:${wk}`;
+  quests.chest = {
+    key: chestKey,
+    claimedCount: quests.weekly.filter((q) => q.claimed).length,
+    ready: quests.weekly.every((q) => q.claimed) && !state.claimed[chestKey],
+    opened: !!state.claimed[chestKey],
+    reward: chestReward(state.owned),
+  };
+  quests.claimable = [...quests.daily, ...quests.weekly].filter((q) => q.done && !q.claimed).length + (quests.chest.ready ? 1 : 0);
+
+  const claimQuest = useCallback((quest) => {
+    setState((prev) => {
+      if (prev.claimed[quest.key] || !quest.done) return prev;
+      return { ...prev, claimed: { ...prev.claimed, [quest.key]: true }, xp: prev.xp + quest.xp, shells: prev.shells + quest.shells };
+    });
+  }, []);
+
+  const openChest = useCallback(() => {
+    setState((prev) => {
+      if (prev.claimed[chestKey]) return prev;
+      const reward = chestReward(prev.owned);
+      return {
+        ...prev,
+        claimed: { ...prev.claimed, [chestKey]: true },
+        owned: reward.item ? [...prev.owned, reward.item.id] : prev.owned,
+        shells: prev.shells + (reward.shells || 0),
+      };
+    });
+  }, [chestKey]);
+
+  // ----- Axo -----
+  const level = levelFromXp(state.xp);
+  const buyItem = useCallback((id) => {
+    setState((prev) => {
+      const item = itemById(id);
+      if (!item || item.unlock.type !== "shop" || prev.owned.includes(id) || prev.shells < item.unlock.price) return prev;
+      return { ...prev, shells: prev.shells - item.unlock.price, owned: [...prev.owned, id] };
+    });
+  }, []);
+
+  // Poner o quitar un accesorio (uno por zona: cabeza, cara, cuello).
+  const toggleItem = useCallback((id) => {
+    setState((prev) => {
+      const item = itemById(id);
+      if (!item || !isOwned(item, { owned: prev.owned, level: levelFromXp(prev.xp).level })) return prev;
+      const acc = prev.axo.acc;
+      const next = acc.includes(id) ? acc.filter((a) => a !== id) : [...acc.filter((a) => itemById(a)?.slot !== item.slot), id];
+      return { ...prev, axo: { ...prev.axo, acc: next } };
+    });
+  }, []);
+
+  const setMorph = useCallback((morph) => {
+    setState((prev) => {
+      const u = MORPH_UNLOCKS.find((m) => m.id === morph);
+      if (!u || levelFromXp(prev.xp).level < u.level) return prev;
+      return { ...prev, axo: { ...prev.axo, morph } };
+    });
+  }, []);
+
+  const setAxoName = useCallback((name) => {
+    const clean = name.trim().slice(0, 14);
+    if (clean) setState((prev) => ({ ...prev, axo: { ...prev.axo, name: clean } }));
   }, []);
 
   const setPremium = useCallback((value) => setState((prev) => ({ ...prev, isPremium: value })), []);
@@ -98,15 +200,25 @@ export function useProgress() {
     cards: state.cards,
     isPremium: state.isPremium,
     dailyGoal: state.dailyGoal,
+    today,
     streak,
     todayCount,
     wordOfDay,
     xp: state.xp,
-    level: levelFromXp(state.xp),
+    level,
     shells: state.shells,
     examResults: state.examResults,
     axo: state.axo,
+    owned: state.owned,
+    quests,
     markCorrect,
+    completeLesson,
+    claimQuest,
+    openChest,
+    buyItem,
+    toggleItem,
+    setMorph,
+    setAxoName,
     recordExam,
     markExamFailure,
     setPremium,

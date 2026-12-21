@@ -115,7 +115,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
 
   // Avisa el resultado una sola vez al terminar cada intento.
   useEffect(() => {
-    if (finished && onFinish) onFinish(Math.round(((stats.ok + stats.almost) / stats.total) * 100));
+    if (finished && onFinish) onFinish(Math.round(((stats.ok + stats.almost) / stats.total) * 100), stats.ok + stats.almost);
   }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (!check && !finished) inputRef.current?.focus(); }, [idx, check, finished, round]);
