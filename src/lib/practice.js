@@ -1,0 +1,76 @@
+// Ejercicios de práctica al final de una lección (no cambian el SRS: solo refuerzan).
+// Tipos: listen (escucha y elige el significado), choose (elige la palabra en inglés),
+// build (arma la palabra con letras) y pairs (une inglés con español).
+import { WORDS } from "../data/words";
+
+export const PRACTICE_BONUS_XP = 10; // práctica perfecta (solo si la lección sumó XP)
+export const MAX_RETRIES = 2; // veces que un ejercicio fallado vuelve al final
+
+export function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const uniq = (list) => list.filter((w, i) => list.findIndex((x) => x.id === w.id) === i);
+
+// Opciones incorrectas: primero de la misma lección, luego de la misma categoría, luego cualquiera gratis.
+// Nunca dos opciones con el mismo texto en inglés o en español.
+export function distractors(word, pool, n = 3) {
+  const used = new Set([word.en, word.es]);
+  const out = [];
+  const sources = [shuffle(pool), shuffle(WORDS.filter((w) => w.cat === word.cat)), shuffle(WORDS.filter((w) => w.free))];
+  for (const src of sources) {
+    for (const w of src) {
+      if (out.length >= n) return out;
+      if (used.has(w.en) || used.has(w.es)) continue;
+      used.add(w.en); used.add(w.es);
+      out.push(w);
+    }
+  }
+  return out;
+}
+
+function scrambled(en) {
+  const letters = en.split("");
+  if (new Set(letters).size < 2) return letters;
+  let s;
+  do { s = shuffle(letters); } while (s.join("") === en);
+  return s;
+}
+
+let seq = 0;
+export function makeExercise(type, word, pool) {
+  const key = `${type}-${word ? word.id : "pairs"}-${seq++}`;
+  if (type === "listen" || type === "choose") return { type, key, word, options: shuffle([word, ...distractors(word, pool)]) };
+  if (type === "build") return { type, key, word, letters: scrambled(word.en) };
+  return null;
+}
+export function makePairs(words) {
+  const left = shuffle(words).slice(0, 5);
+  return { type: "pairs", key: `pairs-${seq++}`, left, right: shuffle(left) };
+}
+// Rehace un ejercicio fallado con otro orden de opciones/letras.
+export function retryOf(ex, pool) {
+  const again = ex.type === "pairs" ? makePairs(ex.left) : makeExercise(ex.type, ex.word, pool);
+  return { ...again, retries: (ex.retries || 0) + 1 };
+}
+
+// Plan para una lección: cada palabra aparece al menos una vez; ~7-9 ejercicios.
+export function buildPractice(words) {
+  if (words.length < 3) return [];
+  const w = shuffle(words);
+  const n = w.length;
+  const listen = w.slice(0, 3);
+  const choose = uniq([...w.slice(3, 5), ...w]).slice(0, 2);
+  const build = uniq([...w.slice(5, 8), ...shuffle(w)]).slice(0, n >= 7 ? 3 : 2);
+  const L = listen.map((x) => makeExercise("listen", x, words));
+  const C = choose.map((x) => makeExercise("choose", x, words));
+  const B = build.map((x) => makeExercise("build", x, words));
+  const out = [];
+  out.push(L[0], C[0], B[0], L[1], makePairs(words), B[1], C[1], L[2]);
+  if (B[2]) out.push(B[2]);
+  return out.filter(Boolean);
+}

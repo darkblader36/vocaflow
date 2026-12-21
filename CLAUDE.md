@@ -16,6 +16,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 - Tras un examen: resultado + imagen JPG compartible (canvas → Web Share API / descarga).
 - Sonido positivo al acertar y negativo al fallar (Web Audio, sin archivos).
 - En las tarjetas **no hay botones de dificultad**: solo "Mostrar traducción" y luego "Siguiente".
+- Tras las cartas, cada lección (y cada repaso) tiene una **ronda de práctica**: escuchar y elegir, elegir la palabra en inglés, armar la palabra con letras y unir parejas. Un fallo regresa el ejercicio al final (máx. 2 veces). La práctica no cambia el SRS; práctica perfecta = +10 XP extra (solo si la lección sumó XP).
 - Navegación inferior de 5 pestañas: Lago · Repaso · Misiones · Axo · Perfil (progreso y certificados dentro de Perfil; las pruebas viven en el mapa).
 - **Ruta guiada como videojuego** (propuesta 2, `docs/design/propuesta-2/`): mapa del "Gran Lago" con regiones (= categorías) que se desbloquean al aprobar la prueba de la anterior (80%). Capítulo 1 gratis, capítulo 2 premium.
 - **Mascota: Axo, un ajolote** personalizable (6 colores reales de ajolote + accesorios). Nada de loro ni búho.
@@ -50,7 +51,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 4. Audio: hoy usa `speechSynthesis` del navegador. Para calidad de producción valorar audios pregrabados/TTS generado (el dueño tiene acceso a ElevenLabs).
 
 ## Cosas a mejorar del prototipo (backlog corto)
-- Siguiente: ejercicios de práctica en la lección (escuchar y elegir, unir parejas, armar la palabra). La música de ElevenLabs requiere el conector completo (el actual no genera música); hoy la música es procedural.
+- Práctica hecha: `lib/practice.js` (plan de ejercicios) + `components/Practice.jsx` (pantallas). La música de ElevenLabs requiere el conector completo (el actual no genera música); hoy la música es procedural.
 - Revisar cuánto tarda una palabra en quedar "dominada" (hoy ~7 repasos, varios meses) frente a las certificaciones 25/50/75/100.
 - Ampliar a ~400 palabras gratis y ~1000+ premium (ver categorías en `docs/ROADMAP.md`). Cada palabra: `en, es, phon, cat, exEn, exEs`.
 - Revisar pronunciaciones en español de `phon` con criterio consistente.

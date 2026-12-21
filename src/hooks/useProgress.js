@@ -103,8 +103,12 @@ export function useProgress() {
   }, [today]);
 
   // Lección terminada (solo cuenta si tuvo palabras nuevas o repasos que tocaban).
-  const completeLesson = useCallback(() => {
-    setState((prev) => bump(prev, today, { lessons: 1 }));
+  // bonusXp: premio por práctica perfecta.
+  const completeLesson = useCallback((bonusXp = 0) => {
+    setState((prev) => {
+      const next = bump(prev, today, { lessons: 1 });
+      return { ...next, xp: next.xp + bonusXp };
+    });
   }, [today]);
 
   // ----- Misiones -----
