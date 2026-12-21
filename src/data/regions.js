@@ -5,6 +5,7 @@ export const CHAPTERS = [
   { id: 1, title: "El Gran Lago", premium: false },
   { id: 2, title: "Más allá del lago", premium: true },
   { id: 3, title: "La Ciudad del Río", premium: true },
+  { id: 4, title: "Rumbo al Mar", premium: true },
 ];
 
 export const REGIONS = [
@@ -38,6 +39,14 @@ export const REGIONS = [
   { cat: "Mente", name: "Biblioteca de las Ideas", emoji: "💭", chapter: 3, story: "En la biblioteca Axo aprende a decir lo que piensa, cree y decide." },
   { cat: "Conectores", name: "Puentes de Palabras", emoji: "🌉", chapter: 3, story: "Los puentes unen la ciudad, y estas palabras unen tus ideas: y, pero, porque…" },
   { cat: "Ciencia", name: "Observatorio Estelar", emoji: "🚀", chapter: 3, story: "Desde lo alto de la ciudad Axo mira las estrellas y sueña con viajar al espacio." },
+  { cat: "Transporte", name: "Estación del Río", emoji: "🚂", chapter: 4, story: "Axo sale de la ciudad rumbo al mar. ¡Hay que elegir cómo viajar!" },
+  { cat: "Hogar", name: "Casa de la Colina", emoji: "🏡", chapter: 4, story: "Una familia invita a Axo a quedarse en su casa. Axo aprende cada rincón." },
+  { cat: "Anatomía", name: "Gimnasio del Valle", emoji: "💪", chapter: 4, story: "Axo entrena para la travesía y aprende cada parte de su cuerpo." },
+  { cat: "Descripciones", name: "Mercado de Curiosidades", emoji: "🔮", chapter: 4, story: "Todo en este mercado es raro, suave, pesado o brillante. ¡Axo lo describe todo!" },
+  { cat: "Medidas", name: "Puerto de los Comerciantes", emoji: "⚖️", chapter: 4, story: "Para cargar el barco hay que pesar, medir y contar las provisiones." },
+  { cat: "Arte", name: "Teatro de la Bahía", emoji: "🎭", chapter: 4, story: "La noche antes de zarpar, Axo va al teatro y al concierto de la bahía." },
+  { cat: "Frasales", name: "Muelle de la Partida", emoji: "🚢", chapter: 4, story: "Despertarse temprano, subirse al barco… Axo aprende los verbos del viaje." },
+  { cat: "Mar", name: "Mar Abierto", emoji: "🌊", chapter: 4, story: "¡Por fin el mar! Axo explora las olas, los arrecifes y busca un tesoro." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;

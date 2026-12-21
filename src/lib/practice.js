@@ -74,8 +74,12 @@ export function buildPractice(words) {
   const L = listen.map((x) => makeExercise("listen", x, words));
   const C = choose.map((x) => makeExercise("choose", x, words));
   const B = build.map((x) => makeExercise("build", x, words));
+  // Si faltan palabras para armar (p. ej. verbos frasales), se cambian por escuchar/elegir.
+  const wanted = n >= 7 ? 3 : 2;
+  const spare = shuffle(w).slice(0, wanted - B.length)
+    .map((x, i) => makeExercise(i % 2 ? "listen" : "choose", x, words));
   const out = [];
-  out.push(L[0], C[0], B[0], L[1], makePairs(words), B[1], C[1], L[2]);
-  if (B[2]) out.push(B[2]);
+  out.push(L[0], C[0], B[0] || spare.shift(), L[1], makePairs(words), B[1] || spare.shift(), C[1], L[2]);
+  out.push(B[2] || spare.shift());
   return out.filter(Boolean);
 }
