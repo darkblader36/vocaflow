@@ -4,13 +4,16 @@ import WordCard from "../components/WordCard";
 import Axo from "../components/Axo";
 import { sfx } from "../lib/sound";
 import StageIntro from "../components/StageIntro";
+import Practice from "../components/Practice";
+import { buildPractice, PRACTICE_BONUS_XP } from "../lib/practice";
 import { countsAsReview } from "../lib/srs";
 import { XP_PER_WORD } from "../lib/game";
 import { WORDS } from "../data/words";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 
-// Lección: cada palabra es una carta. "Mostrar significado" y luego "Guardar en mi colección".
+// Lección: cada palabra es una carta ("Mostrar significado" → "Guardar en mi colección"),
+// luego una ronda de práctica (escuchar, elegir, armar, unir) y el resumen.
 export default function LessonScreen({ words, title, store, onAdvanceWord, onComplete, onClose, onDone }) {
   // Lo que cuenta para XP se decide al empezar (repetir antes de tiempo no suma).
   const [counting] = useState(() => words.filter((w) => countsAsReview(store.cards[w.id])).map((w) => w.id));
@@ -18,17 +21,24 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [intro, setIntro] = useState(true);
+  const [plan] = useState(() => buildPractice(words));
+  const [practice, setPractice] = useState(null); // { firstTry, total } al terminarla
   const total = words.length;
   const word = words[idx];
 
   const available = WORDS.filter((w) => store.isPremium || w.free);
   const collected = available.filter((w) => store.cards[w.id].stage !== "new").length;
 
+  const phase = idx < total ? "cards" : plan.length > 0 && !practice ? "practice" : "done";
+  const perfect = !!practice && practice.firstTry === practice.total;
+  const bonus = perfect && counting.length > 0 ? PRACTICE_BONUS_XP : 0;
+
   // Al terminar: cuenta para las misiones solo si la lección tuvo algo que sumar.
   useEffect(() => {
-    if (idx >= total) sfx("complete");
-    if (idx >= total && counting.length > 0 && onComplete) onComplete();
-  }, [idx >= total]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (phase !== "done") return;
+    sfx("complete");
+    if (counting.length > 0 && onComplete) onComplete(bonus);
+  }, [phase === "done"]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = () => {
     sfx(newIds.includes(word.id) ? "collect" : "correct");
@@ -41,7 +51,9 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
       {intro ? (
         <StageIntro kind="lesson" title={title} count={total} axo={store.axo} onDone={() => setIntro(false)} />
-      ) : idx >= total ? (
+      ) : phase === "practice" ? (
+        <Practice plan={plan} words={words} onExit={onClose} onFinish={setPractice} />
+      ) : phase === "done" ? (
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-2 overflow-y-auto">
           <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={150} />
           <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">LECCIÓN COMPLETADA</p>
@@ -57,7 +69,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
           )}
           <div className="flex gap-2 mt-4">
             <span className="flex items-center gap-1 text-sm font-extrabold text-[#6CC4FF] bg-[#6CC4FF]/10 px-3 py-1.5 rounded-full">
-              <Zap size={14} fill="#6CC4FF" strokeWidth={2} /> +{counting.length * XP_PER_WORD} XP
+              <Zap size={14} fill="#6CC4FF" strokeWidth={2} /> +{counting.length * XP_PER_WORD + bonus} XP
             </span>
             {newIds.length > 0 && (
               <span className="flex items-center gap-1 text-sm font-extrabold text-[#F5B83D] bg-[#F5B83D]/10 px-3 py-1.5 rounded-full">
@@ -65,8 +77,13 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
               </span>
             )}
           </div>
+          {practice && (
+            <p className="text-sm font-bold mt-3" style={{ color: perfect ? "#F5B83D" : "#C9D6E0" }}>
+              {perfect ? `🎯 ¡Práctica perfecta!${bonus ? ` +${bonus} XP extra` : ""}` : `Práctica: ${practice.firstTry} de ${practice.total} a la primera`}
+            </p>
+          )}
           {counting.length === 0 && (
-            <p className="text-xs text-[#9FB3C2] mt-2 max-w-[260px]">Estas palabras aún no te toca repasarlas, así que esta práctica no suma XP.</p>
+            <p className="text-xs text-[#9FB3C2] mt-2 max-w-[260px]">Estas palabras aún no te toca repasarlas, así que esta vez no suma XP.</p>
           )}
           <p className="text-xs text-[#9FB3C2] font-semibold mt-3">Colección: {collected} / {available.length} cartas</p>
           <button onClick={onDone} className="mt-6 w-full max-w-[320px] h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] text-[17px] font-extrabold"
