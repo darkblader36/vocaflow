@@ -4,7 +4,7 @@ import { X, Crown } from "lucide-react";
 // Premium (demo: aún no cobra; solo activa el modo premium en este dispositivo).
 export default function PaywallScreen({ onUpgrade, onClose }) {
   const features = [
-    ["🗺️", "Capítulos 2 y 3: más allá del lago", "18 regiones nuevas y 540 palabras más: viajes, animales, emociones, trabajo, escuela, salud, cocina, ciencia y más"],
+    ["🗺️", "Capítulos 2, 3 y 4: más allá del lago", "26 regiones nuevas y 780 palabras más: viajes, animales, trabajo, escuela, salud, ciencia, verbos frasales, el mar y más"],
     ["📶", "Modo sin conexión completo", "Estudia donde sea"],
     ["📊", "Estadísticas avanzadas", "Sigue tu progreso con detalle"],
     ["🚫", "Cero anuncios, siempre", "La app nunca mostrará publicidad"],

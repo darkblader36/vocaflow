@@ -117,7 +117,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress })
           <Crown size={26} color="#3A2600" strokeWidth={2.4} />
           <div className="flex-1 text-[#3A2600]">
             <p className="font-extrabold">Pasar a Premium</p>
-            <p className="text-xs font-semibold opacity-80">Capítulos 2 y 3: 540 palabras más</p>
+            <p className="text-xs font-semibold opacity-80">Capítulos 2 a 4: 780 palabras más</p>
           </div>
         </button>
       )}

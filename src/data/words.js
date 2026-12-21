@@ -1,6 +1,7 @@
 import { MORE_WORDS } from "./words2";
 import { PREMIUM_WORDS } from "./words3";
 import { CHAPTER3_WORDS } from "./words4";
+import { CHAPTER4_WORDS } from "./words5";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -142,10 +143,19 @@ export const CATEGORIES = [
   { key: "Mente", label: "Verbos de la mente", icon: "💭", color: "purple", premium: true },
   { key: "Conectores", label: "Palabras que conectan", icon: "🔗", color: "sky", premium: true },
   { key: "Ciencia", label: "Ciencia y espacio", icon: "🚀", color: "cyan", premium: true },
+  // Premium (capítulo 4)
+  { key: "Transporte", label: "Transporte", icon: "🚚", color: "orange", premium: true },
+  { key: "Hogar", label: "El hogar en detalle", icon: "🛋️", color: "teal", premium: true },
+  { key: "Anatomía", label: "El cuerpo en detalle", icon: "💪", color: "rose", premium: true },
+  { key: "Descripciones", label: "Más adjetivos", icon: "🪨", color: "yellow", premium: true },
+  { key: "Medidas", label: "Medidas y cantidades", icon: "📏", color: "violet", premium: true },
+  { key: "Arte", label: "Música y arte", icon: "🎨", color: "purple", premium: true },
+  { key: "Frasales", label: "Verbos frasales", icon: "🔁", color: "pink", premium: true },
+  { key: "Mar", label: "El mar", icon: "🌊", color: "sky", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),

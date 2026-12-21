@@ -17,7 +17,7 @@
 - [x] ~400 palabras gratis (390 en 12 regiones del capítulo 1)
 - [x] Categorías premium del capítulo 2 (8 regiones, 240 palabras)
 - [x] Capítulo 3 premium (10 regiones, 300 palabras: ciudad, escuela, cocina, quehaceres, salud, fiestas, herramientas, verbos de la mente, conectores, ciencia)
-- [ ] Capítulo 4: verbos frasales, expresiones comunes, transporte, música y arte… (pasar de 1000)
+- [x] Capítulo 4 premium (8 regiones, 240 palabras: transporte, hogar, cuerpo en detalle, más adjetivos, medidas, música y arte, verbos frasales, el mar) → 1170 palabras
 
 Categorías esenciales (gratis, ~400 palabras): Saludos y frases básicas (30) · Familia y personas (35) · Números y cantidades (30) · Colores y formas (25) · Comida y bebida (50) · Casa y hogar (45) · Cuerpo y salud básica (35) · Tiempo y calendario (30) · Ropa y accesorios (30) · Verbos esenciales (60) · Adjetivos comunes (30)
 
