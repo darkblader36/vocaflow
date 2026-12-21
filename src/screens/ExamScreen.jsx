@@ -23,7 +23,7 @@ function Stars({ n, size = 26 }) {
   );
 }
 
-function Result({ region, title, stats, store, startLevel, prevBest, failed, onRetry, onClose }) {
+function Result({ region, title, stats, store, startLevel, prevBest, failed, onRetry, onDone }) {
   const pct = Math.round(((stats.ok + stats.almost) / stats.total) * 100);
   const passed = pct >= PASS_PCT;
   const firstPass = passed && (prevBest === null || prevBest < PASS_PCT);
@@ -88,7 +88,7 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
             <RotateCcw size={18} strokeWidth={2.5} /> Reintentar
           </button>
         )}
-        <button onClick={onClose} className="flex-1 h-14 rounded-[18px] border-[1.5px] border-white/30 text-white font-extrabold">
+        <button onClick={onDone} className="flex-1 h-14 rounded-[18px] border-[1.5px] border-white/30 text-white font-extrabold">
           Volver al lago
         </button>
       </div>
@@ -97,7 +97,7 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
 }
 
 // Prueba de región: el usuario escribe la palabra en inglés.
-export default function ExamScreen({ title, catKey, candidates, store, onCorrect, onFail, onFinish, onClose }) {
+export default function ExamScreen({ title, catKey, candidates, store, onCorrect, onFail, onFinish, onClose, onDone }) {
   const region = regionForCat(catKey);
   const shuffle = () => [...candidates].sort(() => Math.random() - 0.5);
   const [round, setRound] = useState(0);
@@ -144,7 +144,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
     return (
       <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
         <Result key={round} region={region} title={title} stats={stats} store={store} startLevel={startLevel}
-          prevBest={prevBest} failed={failed} onRetry={retry} onClose={onClose} />
+          prevBest={prevBest} failed={failed} onRetry={retry} onDone={onDone} />
       </div>
     );
   }

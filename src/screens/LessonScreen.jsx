@@ -10,7 +10,7 @@ import { WORDS } from "../data/words";
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 
 // Lección: cada palabra es una carta. "Mostrar significado" y luego "Guardar en mi colección".
-export default function LessonScreen({ words, title, store, onAdvanceWord, onClose }) {
+export default function LessonScreen({ words, title, store, onAdvanceWord, onClose, onDone }) {
   // Lo que cuenta para XP se decide al empezar (repetir antes de tiempo no suma).
   const [counting] = useState(() => words.filter((w) => countsAsReview(store.cards[w.id])).map((w) => w.id));
   const [newIds] = useState(() => words.filter((w) => store.cards[w.id].stage === "new").map((w) => w.id));
@@ -59,7 +59,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onClo
             <p className="text-xs text-[#9FB3C2] mt-2 max-w-[260px]">Estas palabras aún no te toca repasarlas, así que esta práctica no suma XP.</p>
           )}
           <p className="text-xs text-[#9FB3C2] font-semibold mt-3">Colección: {collected} / {available.length} cartas</p>
-          <button onClick={onClose} className="mt-6 w-full max-w-[320px] h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] text-[17px] font-extrabold"
+          <button onClick={onDone} className="mt-6 w-full max-w-[320px] h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] text-[17px] font-extrabold"
             style={{ boxShadow: "0 0 28px rgba(63,208,168,.3)" }}>
             Continuar
           </button>

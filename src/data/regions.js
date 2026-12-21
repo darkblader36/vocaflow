@@ -21,9 +21,17 @@ export const REGIONS = [
 
 export const PASS_PCT = 80;
 
+// Reparte las palabras en lecciones parejas de máximo CHUNK_SIZE (10 → 5+5, 30 → 8+8+7+7),
+// para que nunca quede una lección con 1 o 2 palabras sueltas.
 export const chunksOf = (words) => {
+  const count = Math.ceil(words.length / CHUNK_SIZE);
   const chunks = [];
-  for (let i = 0; i < words.length; i += CHUNK_SIZE) chunks.push(words.slice(i, i + CHUNK_SIZE));
+  let start = 0;
+  for (let i = 0; i < count; i++) {
+    const size = Math.ceil((words.length - start) / (count - i));
+    chunks.push(words.slice(start, start + size));
+    start += size;
+  }
   return chunks;
 };
 

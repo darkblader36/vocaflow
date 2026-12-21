@@ -127,5 +127,5 @@ export const CATEGORIES = [
 
 export const wordsInCategory = (key) => WORDS.filter((w) => w.cat === key);
 
-export const CHUNK_SIZE = 8;
+export const CHUNK_SIZE = 8; // máximo de palabras por lección
 export const CERTIFICATES = [25, 50, 75, 100];
