@@ -3,6 +3,8 @@ import { X, Zap, Volume2, Shell, MapPin, Crown, RotateCcw } from "lucide-react";
 import Axo from "../components/Axo";
 import ShareCard from "../components/ShareCard";
 import { playPositive, playNegative, speakWord } from "../lib/audio";
+import { sfx } from "../lib/sound";
+import StageIntro from "../components/StageIntro";
 import { checkAnswer } from "../lib/answers";
 import { starsFor, XP_EXAM_PASS, SHELLS_FIRST_PASS } from "../lib/game";
 import { REGIONS, PASS_PCT, regionForCat } from "../data/regions";
@@ -110,15 +112,19 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
   const [combo, setCombo] = useState(0);
   const [finished, setFinished] = useState(false);
   const [startLevel] = useState(store.level.level);
+  const [intro, setIntro] = useState(true);
   const [prevBest, setPrevBest] = useState(store.examResults[catKey] ?? null);
   const inputRef = useRef(null);
 
   // Avisa el resultado una sola vez al terminar cada intento.
   useEffect(() => {
-    if (finished && onFinish) onFinish(Math.round(((stats.ok + stats.almost) / stats.total) * 100), stats.ok + stats.almost);
+    if (!finished) return;
+    const pct = Math.round(((stats.ok + stats.almost) / stats.total) * 100);
+    if (pct >= PASS_PCT) sfx("complete");
+    if (onFinish) onFinish(pct, stats.ok + stats.almost);
   }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { if (!check && !finished) inputRef.current?.focus(); }, [idx, check, finished, round]);
+  useEffect(() => { if (!intro && !check && !finished) inputRef.current?.focus(); }, [idx, check, finished, round, intro]);
 
 
   if (questions.length === 0) {
@@ -177,6 +183,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
+      {intro && <StageIntro kind="exam" title={region?.name || title} axo={store.axo} onDone={() => setIntro(false)} />}
       <div className="flex items-center gap-3 px-4 pt-4">
         <button onClick={onClose} aria-label="Salir"><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
         <div className="flex-1 text-center">
@@ -231,7 +238,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
       </div>
 
       <div className="px-5 pb-8 pt-3">
-        <button onClick={check ? next : submit} disabled={!check && !answer.trim()}
+        <button data-nosfx={check ? undefined : ""} onClick={check ? next : submit} disabled={!check && !answer.trim()}
           className="w-full h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] text-[17px] font-extrabold disabled:opacity-40"
           style={{ boxShadow: "0 0 28px rgba(63,208,168,.3)" }}>
           {check ? (idx + 1 < questions.length ? "Siguiente" : "Ver resultado") : "Comprobar"}

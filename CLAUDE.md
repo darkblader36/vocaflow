@@ -35,7 +35,10 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
   - `screens/RegionScreen.jsx`: pantalla de región (lecciones en orden, prueba, álbum de cartas), diseño nuevo.
   - `screens/QuestsScreen.jsx` (Misiones): historia, 3 diarias, 3 semanales y cofre semanal (premio: accesorio o conchas). Lógica en `lib/quests.js`; contadores en `useProgress` (`stats`, `claimed`).
   - `screens/AxoScreen.jsx` (Axo): nombre, colores por nivel y accesorios (tienda de conchas, por nivel o del cofre). Catálogo en `data/items.js`.
-  - Pendiente de diseño nuevo: Repaso y Perfil (aún claros).
+  - `screens/ReviewScreen.jsx` (Repaso) y `screens/ProfileScreen.jsx` (Perfil: nivel, estadísticas, certificados compartibles, ajustes de música/efectos), ya con el estilo oscuro. `ShareCard` también dibuja el certificado (`kind="cert"`).
+  - Carga: `components/Splash.jsx` (~2 s al abrir, Axo con letras flotando) y `components/StageIntro.jsx` (~1.6 s al entrar a lección/prueba/repaso).
+  - Sonido: `lib/sound.js` (AudioContext único, ajustes en `vocaflow.settings.v1`, efectos de `public/sfx/*.mp3` con respaldo sintetizado) y `lib/music.js` (música original generada en vivo con Web Audio: pista `lake` de aventura y pista `lesson`; baja sola cuando habla la voz). Cada botón suena al tocarlo (se evita con `data-nosfx`). En iPhone el audio arranca con el primer toque y suena aunque esté en silencio (`navigator.audioSession = "playback"`).
+  - Efectos (`public/sfx/`): generados con ElevenLabs (cuenta del dueño, plan gratis; flujo "wcNQpA1o06PO1h2L1Gr7") y normalizados con ffmpeg (sin silencios, pico -1 dB). El plan gratis no permite uso comercial: antes de lanzar, regenerarlos con plan de pago o reemplazarlos.
   - Cada palabra tiene `emoji` (7.º campo en `data/words.js`) para la ilustración de su carta.
   - App instalable en iPhone (Safari → Compartir → Añadir a pantalla de inicio): iconos en `public/`.
 - `reference/ios-swiftui-draft/`: borrador anterior en SwiftUI. Solo de referencia.
@@ -47,7 +50,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 4. Audio: hoy usa `speechSynthesis` del navegador. Para calidad de producción valorar audios pregrabados/TTS generado (el dueño tiene acceso a ElevenLabs).
 
 ## Cosas a mejorar del prototipo (backlog corto)
-- Siguiente en el rediseño: Repaso y Perfil con el estilo nuevo, ejercicios de práctica en la lección (escuchar y elegir, unir parejas, armar la palabra).
+- Siguiente: ejercicios de práctica en la lección (escuchar y elegir, unir parejas, armar la palabra). La música de ElevenLabs requiere el conector completo (el actual no genera música); hoy la música es procedural.
 - Revisar cuánto tarda una palabra en quedar "dominada" (hoy ~7 repasos, varios meses) frente a las certificaciones 25/50/75/100.
 - Ampliar a ~400 palabras gratis y ~1000+ premium (ver categorías en `docs/ROADMAP.md`). Cada palabra: `en, es, phon, cat, exEn, exEs`.
 - Revisar pronunciaciones en español de `phon` con criterio consistente.
