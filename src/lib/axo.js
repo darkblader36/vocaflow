@@ -128,9 +128,8 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
       ${tailSpots}</g>`;
   const legs = `<g class="axo-leg-l"><ellipse cx="72" cy="232" rx="18" ry="10" fill="${m.body}" stroke="${shade}" stroke-width="2.5"/>${toes([[56, 236], [62, 241], [70, 242]])}</g>
       <g class="axo-leg-r"><ellipse cx="128" cy="232" rx="18" ry="10" fill="${m.body}" stroke="${shade}" stroke-width="2.5"/>${toes([[144, 236], [138, 241], [130, 242]])}</g>`;
-  // Tronco más alto y con cuello: la cabeza queda apoyada sobre el cuerpo (no flota).
-  const body = `<g class="axo-torso"><ellipse cx="100" cy="186" rx="50" ry="46" fill="${m.body}"/>
-      <ellipse cx="100" cy="146" rx="42" ry="16" fill="${m.body}"/>
+  // Tronco de una sola pieza que nace debajo de la cabeza: hombros suaves, sin "collar" ni hueco.
+  const body = `<g class="axo-torso"><path d="M68 126 C60 146 50 160 50 188 C50 216 72 232 100 232 C128 232 150 216 150 188 C150 160 140 146 132 126 Z" fill="${m.body}"/>
       <ellipse cx="100" cy="194" rx="31" ry="31" fill="${m.belly}"/></g>`;
   // Libro (truco "read"): lo sostienen las dos manos frente a la panza. La página derecha se voltea.
   const book = `<g class="axo-prop axo-prop-book">
