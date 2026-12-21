@@ -1,17 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Compass, RotateCcw, ScrollText, User } from "lucide-react";
 import { useProgress } from "./hooks/useProgress";
 import Axo from "./components/Axo";
 import LakeMapScreen from "./screens/LakeMapScreen";
 import RegionScreen from "./screens/RegionScreen";
 import ReviewScreen from "./screens/ReviewScreen";
-import ProgressScreen from "./screens/ProgressScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import LessonScreen from "./screens/LessonScreen";
 import ExamScreen from "./screens/ExamScreen";
 import PaywallScreen from "./screens/PaywallScreen";
 import QuestsScreen from "./screens/QuestsScreen";
 import AxoScreen from "./screens/AxoScreen";
+import Splash from "./components/Splash";
+import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
+import { playMusic, resumeMusic } from "./lib/music";
 
 const TABS = [
   { key: "lake", icon: Compass, label: "Lago" },
@@ -20,17 +22,46 @@ const TABS = [
   { key: "axo", icon: null, label: "Axo" },
   { key: "profile", icon: User, label: "Perfil" },
 ];
-// Pestañas con el diseño nuevo (fondo oscuro). Las demás aún usan el diseño anterior.
-const DARK_TABS = ["lake", "quests", "axo"];
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 
 export default function App() {
   const store = useProgress();
   const [tab, setTab] = useState("lake");
-  const [overlay, setOverlay] = useState(null); // { type: 'lesson'|'exam'|'paywall'|'categoryDetail', ... }
+  const [overlay, setOverlay] = useState(null); // { type: 'region'|'lesson'|'exam'|'paywall', ... }
+  const [splash, setSplash] = useState(true);
+
+  // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
+  useEffect(() => {
+    preloadSfx(); // se descargan durante la pantalla de carga
+    const unlock = () => { if (unlockAudio()) resumeMusic(); };
+    const onDown = (e) => {
+      unlock();
+      const el = e.target.closest?.("button, a, summary, [role=button]");
+      if (el && !el.disabled && !el.closest("[data-nosfx]")) sfx("tap");
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("touchend", unlock, true);
+    document.addEventListener("click", unlock, true);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("touchend", unlock, true);
+      document.removeEventListener("click", unlock, true);
+    };
+  }, []);
+
+  // Música: aventura en el lago y menús; otra pista al entrar a una lección o prueba.
+  const inStage = overlay?.type === "lesson" || overlay?.type === "exam";
+  useEffect(() => { playMusic(inStage ? "lesson" : "lake"); }, [inStage]);
+
+  // Fanfarria al subir de nivel.
+  const lastLevel = useRef(store.level.level);
+  useEffect(() => {
+    if (store.level.level > lastLevel.current) setTimeout(() => sfx("levelup"), 900);
+    lastLevel.current = store.level.level;
+  }, [store.level.level]);
 
   const openPaywall = () => setOverlay({ type: "paywall" });
-  const openRegion = (region) => setOverlay({ type: "region", cat: region.cat });
+  const openRegion = (region) => { sfx("whoosh"); setOverlay({ type: "region", cat: region.cat }); };
   const studyChunk = (words, title) => setOverlay({ type: "lesson", words, title, back: overlay });
   const openExam = (region) =>
     setOverlay({ type: "exam", words: region.words.filter((w) => store.cards[w.id].stage !== "new"), title: `Prueba · ${region.name}`, catKey: region.cat, back: overlay });
@@ -47,23 +78,16 @@ export default function App() {
     else openExam(region);
   };
 
-  const dark = DARK_TABS.includes(tab);
-
   return (
-    <div className="min-h-screen pb-24" style={{ fontFamily: "'Inter', system-ui, sans-serif", background: dark ? DARK_BG : "#fafaf9" }}>
+    <div className="min-h-screen pb-24" style={{ fontFamily: "'Inter', system-ui, sans-serif", background: DARK_BG }}>
       <style>{`@keyframes fadeIn { from { opacity:0; transform:translateY(-4px);} to { opacity:1; transform:translateY(0);} }`}</style>
 
       <div className="max-w-sm mx-auto">
         {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} />}
-        {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} />}
+        {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={() => { setTab("lake"); window.scrollTo(0, 0); }} />}
         {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
         {tab === "axo" && <AxoScreen store={store} />}
-        {tab === "profile" && (
-          <>
-            <ProgressScreen store={store} />
-            <ProfileScreen store={store} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />
-          </>
-        )}
+        {tab === "profile" && <ProfileScreen store={store} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 max-w-sm mx-auto border-t border-white/10 z-10" style={{ background: "rgba(8,22,33,.95)" }}>
@@ -100,6 +124,7 @@ export default function App() {
         <ExamScreen title={overlay.title} catKey={overlay.catKey} candidates={overlay.words} store={store} onCorrect={store.markCorrect} onFail={store.markExamFailure}
           onFinish={(pct, correct) => overlay.catKey && store.recordExam(overlay.catKey, pct, correct)} onClose={closeToPrevious} onDone={finishToMap} />
       )}
+      {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (
         <PaywallScreen onUpgrade={() => { store.setPremium(true); closeOverlay(); }} onClose={closeOverlay} />
       )}

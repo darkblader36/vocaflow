@@ -3,7 +3,7 @@ import { Shell, Pencil, Check, Lock, Gift } from "lucide-react";
 import Axo from "../components/Axo";
 import { MORPHS } from "../lib/axo";
 import { ITEMS, SLOTS, MORPH_UNLOCKS, isOwned, itemById } from "../data/items";
-import { playPositive } from "../lib/audio";
+import { sfx } from "../lib/sound";
 
 const FILTERS = [["all", "Todo"], ...Object.entries(SLOTS)];
 
@@ -28,11 +28,11 @@ export default function AxoScreen({ store }) {
   if (sel) {
     if (selOwned) {
       const on = axo.acc.includes(sel.id);
-      action = { label: on ? "Quitárselo" : "Ponérselo", style: on ? "line" : "jade", onClick: () => { store.toggleItem(sel.id); if (!on) playPositive(); setSelected(null); } };
+      action = { label: on ? "Quitárselo" : "Ponérselo", style: on ? "line" : "jade", onClick: () => { store.toggleItem(sel.id); sfx(on ? "tap" : "collect"); setSelected(null); } };
     } else if (sel.unlock.type === "shop") {
       const can = shells >= sel.unlock.price;
       action = can
-        ? { label: <>Comprar por <Shell size={16} strokeWidth={2.6} className="inline -mt-0.5" /> {sel.unlock.price}</>, style: "gold", onClick: () => { store.buyItem(sel.id); store.toggleItem(sel.id); playPositive(); setSelected(null); } }
+        ? { label: <>Comprar por <Shell size={16} strokeWidth={2.6} className="inline -mt-0.5" /> {sel.unlock.price}</>, style: "gold", onClick: () => { store.buyItem(sel.id); store.toggleItem(sel.id); sfx("claim"); setSelected(null); } }
         : { label: `Te faltan ${sel.unlock.price - shells} conchas`, style: "off" };
     } else if (sel.unlock.type === "level") {
       action = { label: `Se desbloquea en el nivel ${sel.unlock.level}`, style: "off" };
@@ -80,7 +80,7 @@ export default function AxoScreen({ store }) {
           <p className="text-center text-sm font-bold mb-2">{sel.name} <span className="text-[#9FB3C2] font-semibold">· {SLOTS[sel.slot]}</span></p>
           <div className="flex gap-2">
             <button onClick={() => setSelected(null)} className="h-12 px-4 rounded-2xl border-[1.5px] border-white/20 text-[#C9D6E0] font-bold">Cancelar</button>
-            <button onClick={action.onClick} disabled={!action.onClick}
+            <button data-nosfx onClick={action.onClick} disabled={!action.onClick}
               className={`flex-1 h-12 rounded-2xl font-extrabold ${btnStyle[action.style]}`}>{action.label}</button>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function AxoScreen({ store }) {
           const locked = level.level < need;
           const on = axo.morph === id;
           return (
-            <button key={id} onClick={() => !locked && store.setMorph(id)} className="flex flex-col items-center gap-1 w-14">
+            <button key={id} data-nosfx onClick={() => { if (!locked) { store.setMorph(id); sfx("reveal"); } else sfx("wrong"); }} className="flex flex-col items-center gap-1 w-14">
               <span className="relative w-[42px] h-[42px] rounded-full block"
                 style={{ background: m.body, boxShadow: `inset 0 -6px 0 ${m.gill}`, opacity: locked ? 0.35 : 1, outline: on ? "2.5px solid #F5B83D" : "none", outlineOffset: 2 }}>
                 {locked && <Lock size={14} color="#fff" strokeWidth={2.6} className="absolute inset-0 m-auto" />}

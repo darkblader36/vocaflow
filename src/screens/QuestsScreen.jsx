@@ -3,7 +3,7 @@ import { Shell, Zap, Flag, Check, Gift, Play } from "lucide-react";
 import Axo from "../components/Axo";
 import { regionStates } from "../data/regions";
 import { hoursToMidnight, daysToNextWeek } from "../lib/dates";
-import { playPositive } from "../lib/audio";
+import { sfx } from "../lib/sound";
 
 function Reward({ q }) {
   return (
@@ -40,7 +40,7 @@ function QuestRow({ q, onClaim }) {
         </div>
       </div>
       {ready && (
-        <button onClick={() => onClaim(q)} className="flex-none bg-[#F5B83D] text-[#3A2600] font-extrabold text-[13px] px-3 py-2.5 rounded-xl"
+        <button data-nosfx onClick={() => onClaim(q)} className="flex-none bg-[#F5B83D] text-[#3A2600] font-extrabold text-[13px] px-3 py-2.5 rounded-xl"
           style={{ boxShadow: "0 0 18px rgba(245,184,61,.5)" }}>
           Reclamar
         </button>
@@ -63,13 +63,13 @@ export default function QuestsScreen({ store, onPlay }) {
   };
   const claim = (q) => {
     store.claimQuest(q);
-    playPositive();
+    sfx("claim");
     showToast(<>¡Misión cumplida! <b>+{q.xp} XP</b> · <b>+{q.shells} conchas</b></>);
   };
   const openChest = () => {
     const reward = quests.chest.reward;
     store.openChest();
-    playPositive();
+    sfx("chest");
     showToast(reward.item ? <>🎁 ¡Nuevo accesorio para Axo: <b>{reward.item.name}</b>!</> : <>🎁 ¡<b>+{reward.shells} conchas</b>!</>);
   };
 
@@ -125,7 +125,7 @@ export default function QuestsScreen({ store, onPlay }) {
             </p>
           </div>
           {quests.chest.ready && (
-            <button onClick={openChest} className="flex-none flex items-center gap-1 bg-[#FF8FAB] text-[#3A0A18] font-extrabold text-[13px] px-3 py-2.5 rounded-xl"
+            <button data-nosfx onClick={openChest} className="flex-none flex items-center gap-1 bg-[#FF8FAB] text-[#3A0A18] font-extrabold text-[13px] px-3 py-2.5 rounded-xl"
               style={{ boxShadow: "0 0 18px rgba(255,143,171,.5)" }}>
               <Gift size={14} strokeWidth={2.5} /> Abrir
             </button>

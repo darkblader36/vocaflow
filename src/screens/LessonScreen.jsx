@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { X, Sparkles, Zap } from "lucide-react";
 import WordCard from "../components/WordCard";
 import Axo from "../components/Axo";
-import { playPositive } from "../lib/audio";
+import { sfx } from "../lib/sound";
+import StageIntro from "../components/StageIntro";
 import { countsAsReview } from "../lib/srs";
 import { XP_PER_WORD } from "../lib/game";
 import { WORDS } from "../data/words";
@@ -16,6 +17,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
   const [newIds] = useState(() => words.filter((w) => store.cards[w.id].stage === "new").map((w) => w.id));
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [intro, setIntro] = useState(true);
   const total = words.length;
   const word = words[idx];
 
@@ -24,11 +26,12 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
 
   // Al terminar: cuenta para las misiones solo si la lección tuvo algo que sumar.
   useEffect(() => {
+    if (idx >= total) sfx("complete");
     if (idx >= total && counting.length > 0 && onComplete) onComplete();
   }, [idx >= total]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = () => {
-    playPositive();
+    sfx(newIds.includes(word.id) ? "collect" : "correct");
     onAdvanceWord(word.id);
     setRevealed(false);
     setIdx((i) => i + 1);
@@ -36,7 +39,9 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
-      {idx >= total ? (
+      {intro ? (
+        <StageIntro kind="lesson" title={title} count={total} axo={store.axo} onDone={() => setIntro(false)} />
+      ) : idx >= total ? (
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-2 overflow-y-auto">
           <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={150} />
           <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">LECCIÓN COMPLETADA</p>
@@ -89,11 +94,11 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
           </div>
           <div className="px-5 pb-8 pt-2">
             {!revealed ? (
-              <button onClick={() => setRevealed(true)} className="w-full h-14 rounded-[18px] border-[1.5px] border-white/30 text-white text-[17px] font-extrabold">
+              <button data-nosfx onClick={() => { setRevealed(true); sfx("reveal"); }} className="w-full h-14 rounded-[18px] border-[1.5px] border-white/30 text-white text-[17px] font-extrabold">
                 Mostrar significado
               </button>
             ) : (
-              <button onClick={save} className="w-full h-14 rounded-[18px] text-[#3A2600] text-[17px] font-extrabold"
+              <button data-nosfx onClick={save} className="w-full h-14 rounded-[18px] text-[#3A2600] text-[17px] font-extrabold"
                 style={{ background: "linear-gradient(180deg,#FFCB5C,#F5B83D)", boxShadow: "0 0 28px rgba(245,184,61,.35)" }}>
                 {newIds.includes(word.id) ? "Guardar en mi colección" : "Siguiente"}
               </button>
