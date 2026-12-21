@@ -16,6 +16,8 @@ function emptyState() {
     cards: {},
     isPremium: false,
     dailyGoal: DEFAULT_DAILY_GOAL,
+    onboarded: false, // ya vio la bienvenida
+    goal: null, // para qué aprende: viajar | trabajo | escuela | conversar | gusto
     streak: { count: 0, lastDay: null }, // lastDay: último día con estudio
     daily: { day: null, count: 0 }, // palabras repasadas en "day"
     xp: 0,
@@ -39,6 +41,10 @@ function initialState() {
   const saved = loadProgress();
   const base = emptyState();
   const state = saved ? { ...base, ...saved, axo: { ...base.axo, ...(saved.axo || {}) } } : base;
+  // Quien ya tenía progreso antes de existir la bienvenida no la vuelve a ver.
+  if (saved && saved.onboarded === undefined) {
+    state.onboarded = (saved.xp || 0) > 0 || Object.values(saved.cards || {}).some((c) => c.stage && c.stage !== "new");
+  }
   return { ...state, cards: withAllCards(state.cards) };
 }
 
@@ -121,7 +127,7 @@ export function useProgress() {
     return { ...q, key, progress, done: progress >= q.target, claimed: !!state.claimed[key] };
   });
   const quests = {
-    daily: decorate(dailyQuests(today), dayCounters, `d:${today}`),
+    daily: decorate(dailyQuests(today, state.dailyGoal), dayCounters, `d:${today}`),
     weekly: decorate(WEEKLY, weekCounters, `w:${wk}`),
   };
   const chestKey = `chest:${wk}`;
@@ -188,6 +194,18 @@ export function useProgress() {
     if (clean) setState((prev) => ({ ...prev, axo: { ...prev.axo, name: clean } }));
   }, []);
 
+  const setDailyGoal = useCallback((n) => setState((prev) => ({ ...prev, dailyGoal: n })), []);
+
+  const finishOnboarding = useCallback(({ goal, dailyGoal, name }) => {
+    setState((prev) => ({
+      ...prev,
+      onboarded: true,
+      goal: goal ?? prev.goal,
+      dailyGoal: dailyGoal ?? prev.dailyGoal,
+      axo: name?.trim() ? { ...prev.axo, name: name.trim().slice(0, 14) } : prev.axo,
+    }));
+  }, []);
+
   const setPremium = useCallback((value) => setState((prev) => ({ ...prev, isPremium: value })), []);
 
   const resetProgress = useCallback(() => {
@@ -204,6 +222,8 @@ export function useProgress() {
     cards: state.cards,
     isPremium: state.isPremium,
     dailyGoal: state.dailyGoal,
+    onboarded: state.onboarded,
+    goal: state.goal,
     today,
     streak,
     todayCount,
@@ -223,6 +243,8 @@ export function useProgress() {
     toggleItem,
     setMorph,
     setAxoName,
+    setDailyGoal,
+    finishOnboarding,
     recordExam,
     markExamFailure,
     setPremium,

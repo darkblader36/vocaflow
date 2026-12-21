@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown } from "lucide-react";
 import Axo from "../components/Axo";
+import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
 import { WORDS, CERTIFICATES } from "../data/words";
 import { starsFor } from "../lib/game";
@@ -126,6 +127,18 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress })
       <div className="rounded-[20px] bg-white/[.05] border border-white/10 divide-y divide-white/10">
         <Toggle icon={Music} label="Música" on={settings.music} onChange={(v) => setSetting("music", v)} />
         <Toggle icon={Volume2} label="Efectos de sonido" on={settings.sfx} onChange={(v) => { setSetting("sfx", v); if (v) sfx("tap"); }} />
+        <div className="px-4 py-3.5">
+          <p className="text-[15px] font-semibold">🎯 Meta diaria</p>
+          <div className="mt-2.5 grid grid-cols-4 gap-2">
+            {DAILY_GOALS.map((d) => (
+              <button key={d.n} onClick={() => store.setDailyGoal(d.n)} aria-pressed={store.dailyGoal === d.n}
+                className={`rounded-xl py-2 text-sm font-bold border ${store.dailyGoal === d.n ? "bg-[#3FD0A8] text-[#0B1C29] border-[#3FD0A8]" : "border-white/15 text-[#C9D6E0]"}`}>
+                {d.n}
+              </button>
+            ))}
+          </div>
+          <p className="text-[12px] text-[#9FB3C2] mt-2">Palabras por día (aprendidas o repasadas).</p>
+        </div>
       </div>
 
       <button

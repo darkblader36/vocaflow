@@ -10,12 +10,13 @@
 - [x] Persistencia local del progreso
 - [x] SRS con intervalos reales y racha por fecha
 - [x] Meta diaria y palabra del día por día
-- [ ] Pantalla de onboarding (objetivo + meta diaria)
+- [x] Pantalla de onboarding (objetivo + meta diaria)
 - [x] Manifest/iconos PWA para "Añadir a pantalla de inicio"
 
 ## Fase 2 — Contenido
 - [x] ~400 palabras gratis (390 en 12 regiones del capítulo 1)
-- [ ] Categorías premium del capítulo 2
+- [x] Categorías premium del capítulo 2 (8 regiones, 240 palabras)
+- [ ] Capítulo 3: Escuela, Salud y emergencias, verbos frasales, modismos… (hacia 1000+)
 
 Categorías esenciales (gratis, ~400 palabras): Saludos y frases básicas (30) · Familia y personas (35) · Números y cantidades (30) · Colores y formas (25) · Comida y bebida (50) · Casa y hogar (45) · Cuerpo y salud básica (35) · Tiempo y calendario (30) · Ropa y accesorios (30) · Verbos esenciales (60) · Adjetivos comunes (30)
 

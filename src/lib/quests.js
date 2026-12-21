@@ -20,11 +20,12 @@ export const WEEKLY = [
 ];
 
 // Cada día: la meta diaria + una de lecciones + una de cartas o pruebas, elegidas según el día.
-export function dailyQuests(today) {
+export function dailyQuests(today, dailyGoal = 10) {
   const n = Math.abs(dayNumber(today));
   const lesson = [DAILY_POOL.lesson1, DAILY_POOL.lesson2][n % 2];
   const extra = [DAILY_POOL.new5, DAILY_POOL.exam, DAILY_POOL.new8][n % 3];
-  return [DAILY_POOL.goal, lesson, extra];
+  const goal = { ...DAILY_POOL.goal, target: dailyGoal, title: `Cumple tu meta: ${dailyGoal} palabras` };
+  return [goal, lesson, extra];
 }
 
 export const emptyCounters = () => ({ newWords: 0, studied: 0, lessons: 0, examCorrect: 0, examsPassed: 0, days: [] });
