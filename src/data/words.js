@@ -6,6 +6,7 @@ import { CHAPTER5_WORDS } from "./words6";
 import { CHAPTER6_WORDS } from "./words7";
 import { CHAPTER7_WORDS } from "./words8";
 import { CHAPTER8_WORDS } from "./words9";
+import { CHAPTER9_WORDS } from "./words10";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -191,11 +192,19 @@ export const CATEGORIES = [
   { key: "Campamento", label: "Campamento", icon: "🏕️", color: "green", premium: true },
   { key: "Desastres", label: "Desastres y seguridad", icon: "🌋", color: "red", premium: true },
   { key: "Universidad", label: "Universidad", icon: "🎓", color: "blue", premium: true },
-  { key: "Mitos", label: "Mitos y fantasía", icon: "🐉", color: "purple", premium: true },
+  { key: "Mitos", label: "Mitos y fantasía", icon: "🐉", color: "purple", premium: true },  // Premium (capítulo 9)
+  { key: "Mascotas", label: "Mascotas", icon: "🐶", color: "amber", premium: true },
+  { key: "Vivienda", label: "Vivienda y mudanza", icon: "🏘️", color: "teal", premium: true },
+  { key: "Modismos", label: "Modismos (frases hechas)", icon: "🍰", color: "pink", premium: true },
+  { key: "Manejar", label: "Manejar", icon: "🚗", color: "red", premium: true },
+  { key: "Tramites", label: "Trámites y papeles", icon: "📋", color: "slate", premium: true },
+  { key: "Bebes", label: "Bebés y crianza", icon: "🍼", color: "sky", premium: true },
+  { key: "Manualidades", label: "Manualidades", icon: "🧶", color: "violet", premium: true },
+  { key: "Llamadas", label: "Llamadas y mensajes", icon: "📞", color: "emerald", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),

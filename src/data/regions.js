@@ -20,6 +20,8 @@ export const CHAPTERS = [
     boss: { name: "Robot Guardián", emoji: "🤖", item: "visor", story: "En lo alto de la torre del futuro, un robot gigante pone a prueba todo lo que Axo aprendió en la ciudad." } },
   { id: 8, title: "El Reino Antiguo", premium: true,
     boss: { name: "Mamut de las Ruinas", emoji: "🦣", item: "laurel", story: "Entre las ruinas del reino duerme un mamut sabio. Solo despierta para retar a quien conoce las historias del pasado." } },
+  { id: 9, title: "Las Montañas Nevadas", premium: true,
+    boss: { name: "Lobo de las Nieves", emoji: "🐺", item: "beanie", story: "En la cima nevada aúlla un lobo blanco. Solo deja pasar a quien sabe hablar de la vida diaria en inglés." } },
 ];
 
 export const REGIONS = [
@@ -93,6 +95,14 @@ export const REGIONS = [
   { cat: "Desastres", name: "Volcán Dormido", emoji: "🌋", chapter: 8, story: "¡El volcán despierta! Axo aprende qué hacer en una emergencia." },
   { cat: "Universidad", name: "Academia Real", emoji: "🎓", chapter: 8, story: "La academia del reino abre sus puertas y Axo se inscribe como estudiante." },
   { cat: "Mitos", name: "Torre del Hechicero", emoji: "🐉", chapter: 8, story: "En la torre viven dragones, hadas y hechiceros. Axo descubre los cuentos del reino." },
+  { cat: "Mascotas", name: "Refugio de Mascotas", emoji: "🐶", chapter: 9, story: "En el pueblo de la montaña hay un refugio. Axo ayuda a cuidar perros y gatos." },
+  { cat: "Vivienda", name: "Pueblo de las Cabañas", emoji: "🏘️", chapter: 9, story: "Axo busca dónde vivir en la montaña: renta, mudanza y vecinos nuevos." },
+  { cat: "Modismos", name: "Fogón de los Dichos", emoji: "🍰", chapter: 9, story: "Junto al fuego, los abuelos del pueblo enseñan frases que no se traducen palabra por palabra." },
+  { cat: "Manejar", name: "Camino de las Curvas", emoji: "🚗", chapter: 9, story: "Para subir la montaña hay que manejar. Axo aprende las palabras del carro y del camino." },
+  { cat: "Tramites", name: "Oficina del Pueblo", emoji: "📋", chapter: 9, story: "Formularios, sellos y filas: Axo saca su credencial del pueblo." },
+  { cat: "Bebes", name: "Casa de los Pequeños", emoji: "🍼", chapter: 9, story: "¡Nació un bebé en el pueblo! Axo ayuda a cuidarlo." },
+  { cat: "Manualidades", name: "Taller de Tejido", emoji: "🧶", chapter: 9, story: "En el frío, todos tejen y cosen. Axo hace su propia bufanda." },
+  { cat: "Llamadas", name: "Antena de la Cumbre", emoji: "📞", chapter: 9, story: "Desde la antena, Axo llama a sus amigos del lago para contarles su aventura." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
