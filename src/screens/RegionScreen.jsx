@@ -1,3 +1,4 @@
+import { TIPS } from "../data/tips";
 import React from "react";
 import { ChevronLeft, Check, Lock, Play, Swords, RotateCcw } from "lucide-react";
 import { regionStates, PASS_PCT, cardNumber } from "../data/regions";
@@ -14,7 +15,7 @@ function Stars({ n }) {
 }
 
 // Pantalla de una región del lago: lecciones en orden, prueba de región y álbum de cartas.
-export default function RegionScreen({ cat, store, onStudyChunk, onExam, onBack }) {
+export default function RegionScreen({ cat, store, onStudyChunk, onExam, onOpenTip, onBack }) {
   const region = regionStates(store).find((r) => r.cat === cat);
   const collected = region.words.filter((w) => store.cards[w.id].stage !== "new");
   const allLessonsDone = region.lessonsDone === region.totalLessons;
@@ -42,6 +43,19 @@ export default function RegionScreen({ cat, store, onStudyChunk, onExam, onBack 
             </div>
           </div>
         </div>
+
+        {/* Tip de gramática (desde el capítulo 5) */}
+        {TIPS[cat] && (
+          <button onClick={() => onOpenTip(cat)}
+            className="mt-3 w-full flex items-center gap-3 rounded-[18px] p-3 text-left border border-[#A88BFF]/40 bg-[#A88BFF]/10 active:scale-[.99] transition-transform">
+            <span className="text-[26px] leading-none">📘</span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[10.5px] font-extrabold tracking-[.14em] text-[#C9B8FF]">TIP DE GRAMÁTICA</span>
+              <span className="block text-sm font-bold truncate">{TIPS[cat].title}</span>
+            </span>
+            <span className="text-xs font-bold text-[#C9B8FF]">{store.seenTips.includes(cat) ? "Repasar" : "Nuevo"}</span>
+          </button>
+        )}
 
         {/* Lecciones */}
         <p className="text-[15px] font-bold mt-6 mb-2">Lecciones</p>

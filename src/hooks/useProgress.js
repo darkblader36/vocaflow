@@ -27,6 +27,7 @@ function emptyState() {
     axo: { name: "Axo", morph: "leucistico", acc: [] },
     owned: [], // accesorios comprados o ganados en cofres
     stats: { day: { key: null, ...emptyCounters() }, week: { key: null, ...emptyCounters() } },
+    seenTips: [], // tips de gramática ya vistos (clave = categoría de la región)
     claimed: {}, // recompensas reclamadas: "d:<día>:<misión>", "w:<semana>:<misión>", "chest:<semana>"
   };
 }
@@ -218,6 +219,10 @@ export function useProgress() {
     });
   }, []);
 
+  const markTipSeen = useCallback((cat) => setState((prev) => (
+    (prev.seenTips || []).includes(cat) ? prev : { ...prev, seenTips: [...(prev.seenTips || []), cat] }
+  )), []);
+
   const setAxoName = useCallback((name) => {
     const clean = name.trim().slice(0, 14);
     if (clean) setState((prev) => ({ ...prev, axo: { ...prev.axo, name: clean } }));
@@ -262,6 +267,8 @@ export function useProgress() {
     shells: state.shells,
     examResults: state.examResults,
     chapterExams: state.chapterExams || {},
+    seenTips: state.seenTips || [],
+    markTipSeen,
     axo: state.axo,
     owned: state.owned,
     quests,

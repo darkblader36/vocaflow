@@ -61,7 +61,7 @@ export const REGIONS = [
   { cat: "Bichos", name: "Jardín Zumbador", emoji: "🐞", chapter: 5, story: "En este jardín todo zumba, salta y se arrastra. Axo conoce a los bichos de la isla." },
   { cat: "Cuidado", name: "Posada del Viajero", emoji: "🪥", chapter: 5, story: "Después de tanto viaje, Axo se baña, se peina y se arregla en la posada." },
   { cat: "Moda", name: "Bazar de las Telas", emoji: "👚", chapter: 5, story: "En el bazar venden ropa de todas las islas. Axo se prueba de todo." },
-  { cat: "Momentos", name: "Torre del Reloj", emoji: "🕰️", chapter: 5, story: "El reloj de la torre se descompuso. Axo aprende a hablar del tiempo para arreglarlo." },
+  { cat: "Momentos", name: "Campanario de las Horas", emoji: "🕰️", chapter: 5, story: "El reloj del campanario se descompuso. Axo aprende a hablar del tiempo para arreglarlo." },
   { cat: "Pasado", name: "Cueva de los Recuerdos", emoji: "📜", chapter: 5, story: "Las paredes de la cueva cuentan lo que pasó. Axo aprende a hablar en pasado." },
   { cat: "Clima", name: "Faro de las Tormentas", emoji: "⛈️", chapter: 5, story: "Se acerca una tormenta. Desde el faro, Axo vigila el cielo y el viento." },
   { cat: "Geografía", name: "Cumbre de los Mapas", emoji: "🧭", chapter: 5, story: "Desde la cima, Axo dibuja el mapa de todas las islas: norte, sur, este y oeste." },
