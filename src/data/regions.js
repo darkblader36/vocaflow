@@ -14,6 +14,8 @@ export const CHAPTERS = [
     boss: { name: "Ballena Guardiana", emoji: "🐋", item: "captain", story: "La gran ballena reta a Axo antes de dejarlo navegar por todos los mares." } },
   { id: 5, title: "Las Islas Lejanas", premium: true,
     boss: { name: "Pulpo Sabio", emoji: "🐙", item: "explorer", story: "En la isla más alta vive el pulpo sabio. Con sus ocho brazos le hace a Axo preguntas de todo el capítulo." } },
+  { id: 6, title: "Viaje al Extranjero", premium: true,
+    boss: { name: "León de la Gran Ciudad", emoji: "🦁", item: "aviator", story: "El león dorado cuida las puertas de la gran ciudad. Solo deja quedarse a los viajeros que dominan el idioma." } },
 ];
 
 export const REGIONS = [
@@ -63,6 +65,14 @@ export const REGIONS = [
   { cat: "Pasado", name: "Cueva de los Recuerdos", emoji: "📜", chapter: 5, story: "Las paredes de la cueva cuentan lo que pasó. Axo aprende a hablar en pasado." },
   { cat: "Clima", name: "Faro de las Tormentas", emoji: "⛈️", chapter: 5, story: "Se acerca una tormenta. Desde el faro, Axo vigila el cielo y el viento." },
   { cat: "Geografía", name: "Cumbre de los Mapas", emoji: "🧭", chapter: 5, story: "Desde la cima, Axo dibuja el mapa de todas las islas: norte, sur, este y oeste." },
+  { cat: "Aeropuerto", name: "Aeropuerto de las Nubes", emoji: "🛫", chapter: 6, story: "¡Axo toma su primer avión! Maletas, pase de abordar y a volar al extranjero." },
+  { cat: "Hotel", name: "Hotel del Faro Alto", emoji: "🛎️", chapter: 6, story: "Axo llega a la gran ciudad y se registra en un hotel con vista al mar." },
+  { cat: "Direcciones", name: "Calles del Centro", emoji: "🪧", chapter: 6, story: "Axo sale a pasear sin mapa. Para no perderse, aprende a pedir indicaciones." },
+  { cat: "Restaurante", name: "Restaurante del Puerto", emoji: "🍤", chapter: 6, story: "¡Hora de cenar! Axo pide su primera comida en inglés." },
+  { cat: "Comparativos", name: "Feria de las Comparaciones", emoji: "⚖️", chapter: 6, story: "En la feria todo se compite: ¿quién es más alto, más rápido o el más fuerte?" },
+  { cat: "Sentimientos", name: "Banca del Parque", emoji: "🥺", chapter: 6, story: "Lejos del lago, Axo extraña su casa. Aprende a decir cómo se siente." },
+  { cat: "Pasado2", name: "Diario de Viaje", emoji: "📓", chapter: 6, story: "Cada noche, Axo escribe en su diario todo lo que hizo en el viaje." },
+  { cat: "Negocios", name: "Torre de las Oficinas", emoji: "📊", chapter: 6, story: "Axo visita una gran empresa y conoce cómo se trabaja en otro país." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
