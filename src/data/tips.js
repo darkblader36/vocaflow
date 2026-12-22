@@ -1,5 +1,5 @@
 // Tips de gramática: cortos y opcionales. Empiezan en el capítulo 5 (la app es para aprender palabras;
-// la gramática solo acompaña y aumenta poco a poco: 2 en el capítulo 5, 3 en el 6, 4 en el 7, y así).
+// la gramática solo acompaña y aumenta poco a poco: 2 en el capítulo 5, 3 en el 6, 4 en el 7, 5 en el 8, y así).
 // Se muestran la primera vez que se abre una lección de su región y quedan en la pantalla de la región.
 // Cada tip: 2 pantallas con una idea y ejemplos [inglés, español].
 export const TIPS = {
@@ -82,6 +82,51 @@ export const TIPS = {
         examples: [["You must wear a seatbelt.", "Tienes que usar cinturón."], ["You can't park here.", "No puedes estacionarte aquí."]] },
       { text: "Cuidado: don't have to NO es prohibido; significa \"no es necesario\".",
         examples: [["You don't have to pay.", "No tienes que pagar (es gratis)."], ["I have to vote on Sunday.", "Tengo que votar el domingo."]] },
+    ],
+  },
+  Historia: {
+    emoji: "🏺", title: "Was y were: el pasado de \"to be\"",
+    screens: [
+      { text: "I, he, she, it → was. You, we, they → were.",
+        examples: [["The king was very rich.", "El rey era muy rico."], ["They were brave knights.", "Eran caballeros valientes."]] },
+      { text: "Para negar se agrega not (wasn't / weren't). Para preguntar, va primero.",
+        examples: [["It wasn't a big city.", "No era una ciudad grande."], ["Were you at home?", "¿Estabas en casa?"]] },
+    ],
+  },
+  Mundo: {
+    emoji: "🍜", title: "Some y any",
+    screens: [
+      { text: "some = algunos / un poco, en frases normales.",
+        examples: [["I want some noodles.", "Quiero unos fideos."], ["There is some rice.", "Hay un poco de arroz."]] },
+      { text: "any = en preguntas y negaciones.",
+        examples: [["Do you have any bread?", "¿Tienes pan?"], ["There isn't any milk.", "No hay nada de leche."]] },
+    ],
+  },
+  Participios: {
+    emoji: "🗝️", title: "¿Alguna vez has…? (have + participio)",
+    screens: [
+      { text: "Para experiencias de tu vida: have / has + participio (been, seen, eaten…).",
+        examples: [["I have seen the ocean.", "He visto el mar."], ["She has eaten sushi.", "Ella ha comido sushi."]] },
+      { text: "Para preguntar: Have you ever…? Para decir nunca: I have never…",
+        examples: [["Have you ever been to Spain?", "¿Alguna vez has estado en España?"], ["I have never flown.", "Nunca he volado."]] },
+    ],
+  },
+  Desastres: {
+    emoji: "🌋", title: "Lo que estaba pasando (was + -ing)",
+    screens: [
+      { text: "was / were + verbo con -ing = algo que estaba pasando en el pasado.",
+        examples: [["I was sleeping.", "Estaba durmiendo."], ["They were eating dinner.", "Estaban cenando."]] },
+      { text: "Se usa con when para contar qué pasó de repente.",
+        examples: [["I was sleeping when the earthquake started.", "Estaba durmiendo cuando empezó el terremoto."], ["It was raining when we left.", "Estaba lloviendo cuando salimos."]] },
+    ],
+  },
+  Universidad: {
+    emoji: "🎓", title: "If + will: si pasa esto…",
+    screens: [
+      { text: "Para algo posible en el futuro: if + presente, will + verbo.",
+        examples: [["If I study, I will pass.", "Si estudio, voy a aprobar."], ["If it rains, we will stay home.", "Si llueve, nos quedamos en casa."]] },
+      { text: "Se puede voltear: will va primero y if después (sin coma).",
+        examples: [["I will call you if I have time.", "Te llamo si tengo tiempo."], ["She will be happy if you come.", "Ella estará feliz si vienes."]] },
     ],
   },
 };

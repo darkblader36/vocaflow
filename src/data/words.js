@@ -5,6 +5,7 @@ import { CHAPTER4_WORDS } from "./words5";
 import { CHAPTER5_WORDS } from "./words6";
 import { CHAPTER6_WORDS } from "./words7";
 import { CHAPTER7_WORDS } from "./words8";
+import { CHAPTER8_WORDS } from "./words9";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -182,10 +183,19 @@ export const CATEGORIES = [
   { key: "Adverbios", label: "Adverbios (cómo se hace)", icon: "🏎️", color: "orange", premium: true },
   { key: "Banco", label: "Banco y dinero", icon: "🏦", color: "yellow", premium: true },
   { key: "Leyes", label: "Leyes y gobierno", icon: "⚖️", color: "indigo", premium: true },
+  // Premium (capítulo 8)
+  { key: "Relaciones", label: "Amor y relaciones", icon: "💞", color: "rose", premium: true },
+  { key: "Historia", label: "Historia", icon: "🏺", color: "amber", premium: true },
+  { key: "Mundo", label: "Cocina del mundo", icon: "🍜", color: "orange", premium: true },
+  { key: "Participios", label: "¿Alguna vez has…? (participios)", icon: "✅", color: "violet", premium: true },
+  { key: "Campamento", label: "Campamento", icon: "🏕️", color: "green", premium: true },
+  { key: "Desastres", label: "Desastres y seguridad", icon: "🌋", color: "red", premium: true },
+  { key: "Universidad", label: "Universidad", icon: "🎓", color: "blue", premium: true },
+  { key: "Mitos", label: "Mitos y fantasía", icon: "🐉", color: "purple", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),

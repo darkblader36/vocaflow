@@ -18,6 +18,8 @@ export const CHAPTERS = [
     boss: { name: "León de la Gran Ciudad", emoji: "🦁", item: "aviator", story: "El león dorado cuida las puertas de la gran ciudad. Solo deja quedarse a los viajeros que dominan el idioma." } },
   { id: 7, title: "La Ciudad del Futuro", premium: true,
     boss: { name: "Robot Guardián", emoji: "🤖", item: "visor", story: "En lo alto de la torre del futuro, un robot gigante pone a prueba todo lo que Axo aprendió en la ciudad." } },
+  { id: 8, title: "El Reino Antiguo", premium: true,
+    boss: { name: "Mamut de las Ruinas", emoji: "🦣", item: "laurel", story: "Entre las ruinas del reino duerme un mamut sabio. Solo despierta para retar a quien conoce las historias del pasado." } },
 ];
 
 export const REGIONS = [
@@ -83,6 +85,14 @@ export const REGIONS = [
   { cat: "Adverbios", name: "Pista de Carreras", emoji: "🏎️", chapter: 7, story: "En la pista todo se hace rápido, despacio o con cuidado. ¡Axo aprende a decir cómo!" },
   { cat: "Banco", name: "Banco de la Ciudad", emoji: "🏦", chapter: 7, story: "Axo abre su primera cuenta para guardar las conchas que ha ganado." },
   { cat: "Leyes", name: "Palacio de Justicia", emoji: "⚖️", chapter: 7, story: "Para vivir en la ciudad hay reglas. Axo aprende sobre leyes, derechos y gobierno." },
+  { cat: "Relaciones", name: "Puente de los Enamorados", emoji: "💞", chapter: 8, story: "En el puente del reino, Axo escucha historias de amor, amistad y bodas." },
+  { cat: "Historia", name: "Ruinas del Rey", emoji: "🏺", chapter: 8, story: "Axo explora las ruinas de un viejo imperio y aprende cómo vivían los reyes." },
+  { cat: "Mundo", name: "Mercado de Especias", emoji: "🍜", chapter: 8, story: "Viajeros de todo el mundo cocinan en el mercado. ¡Axo prueba platillos nuevos!" },
+  { cat: "Participios", name: "Sala de las Aventuras", emoji: "🗝️", chapter: 8, story: "Un viejo explorador le pregunta a Axo: ¿alguna vez has…? Hora de contar experiencias." },
+  { cat: "Campamento", name: "Bosque del Campamento", emoji: "🏕️", chapter: 8, story: "Axo acampa en el bosque del reino: tienda, fogata y estrellas." },
+  { cat: "Desastres", name: "Volcán Dormido", emoji: "🌋", chapter: 8, story: "¡El volcán despierta! Axo aprende qué hacer en una emergencia." },
+  { cat: "Universidad", name: "Academia Real", emoji: "🎓", chapter: 8, story: "La academia del reino abre sus puertas y Axo se inscribe como estudiante." },
+  { cat: "Mitos", name: "Torre del Hechicero", emoji: "🐉", chapter: 8, story: "En la torre viven dragones, hadas y hechiceros. Axo descubre los cuentos del reino." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
