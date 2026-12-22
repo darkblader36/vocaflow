@@ -32,6 +32,8 @@ export const CHAPTERS = [
     boss: { name: "Tiburón Rey", emoji: "🦈", item: "strawhat", story: "En las aguas de la costa nada un tiburón enorme con corona de coral. Solo deja navegar a quien domina el idioma del mar y del sol." } },
   { id: 14, title: "El Castillo Sabio", premium: true,
     boss: { name: "Gorila Sabio", emoji: "🦍", item: "gradcap", story: "En la biblioteca más alta del castillo vive un gorila que ha leído todos los libros. Su examen es el más difícil hasta ahora." } },
+  { id: 15, title: "La Estrella del Norte", premium: true,
+    boss: { name: "Oso Polar Ancestral", emoji: "🐻‍❄️", item: "starhalo", story: "Bajo la Estrella del Norte vive el oso más antiguo del mundo. Ha visto pasar cohetes, robots y reyes. Es el guardián final del lenguaje." } },
 ];
 
 export const REGIONS = [
@@ -153,6 +155,14 @@ export const REGIONS = [
   { cat: "Abstractos", name: "Jardín de las Ideas", emoji: "💭", chapter: 14, story: "En este jardín no crecen flores, sino ideas: verdad, valentía, amistad…" },
   { cat: "Frasales3", name: "Pasillo de los Frasales", emoji: "🧩", chapter: 14, story: "Los guardias del castillo solo hablan con verbos frasales. ¡Axo ya casi los domina!" },
   { cat: "Sentidos", name: "Cocina del Rey", emoji: "👂", chapter: 14, story: "En la cocina del rey todo se huele, se prueba, se toca y se escucha." },
+  { cat: "IA", name: "Ciudad de los Algoritmos", emoji: "🤖", chapter: 15, story: "Al norte del lago hay una ciudad donde las máquinas piensan. Axo aprende a hablar con ellas." },
+  { cat: "Ciberseguridad", name: "Muralla Digital", emoji: "🔐", chapter: 15, story: "Unos hackers intentan entrar a la ciudad. Axo ayuda a cuidar la muralla." },
+  { cat: "Espacio2", name: "Puerto de las Estrellas", emoji: "🚀", chapter: 15, story: "Desde aquí salen cohetes hacia la Estrella del Norte. ¡Cuenta regresiva!" },
+  { cat: "Medicina", name: "Hospital de la Aurora", emoji: "🩺", chapter: 15, story: "Los médicos de la aurora curan a viajeros de todo el mundo." },
+  { cat: "Psicologia", name: "Bosque de la Calma", emoji: "🧠", chapter: 15, story: "Un bosque silencioso para entender lo que sientes y cuidar tu mente." },
+  { cat: "Politica", name: "Palacio del Consejo", emoji: "🏛️", chapter: 15, story: "Los líderes del norte se reúnen aquí para decidir el futuro del reino." },
+  { cat: "Musica2", name: "Teatro de la Aurora", emoji: "🎷", chapter: 15, story: "Bajo las luces del norte, una orquesta invita a Axo a tocar." },
+  { cat: "Arquitectura", name: "Torre del Norte", emoji: "🏗️", chapter: 15, story: "La última torre del viaje está en obra. Axo la ayuda a terminar antes de enfrentar al guardián." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;

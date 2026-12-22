@@ -399,4 +399,49 @@ export const TIPS = {
         examples: [["It's absolutely amazing!", "¡Es absolutamente asombroso!"], ["The food was really awful.", "La comida estuvo realmente espantosa."]] },
     ],
   },
+  IA: {
+    emoji: "🤖", title: "will be able to",
+    screens: [
+      { text: "can = poder ahora. En futuro se dice will be able to.",
+        examples: [["Robots can talk.", "Los robots pueden hablar."], ["Robots will be able to cook.", "Los robots podrán cocinar."]] },
+      { text: "En negativo: won't be able to.",
+        examples: [["I won't be able to come.", "No podré venir."], ["Will you be able to help me?", "¿Podrás ayudarme?"]] },
+    ],
+  },
+  Ciberseguridad: {
+    emoji: "🔐", title: "was + participio (pasiva)",
+    screens: [
+      { text: "Cuando importa lo que pasó, no quién lo hizo: was/were + participio.",
+        examples: [["My account was hacked.", "Hackearon mi cuenta."], ["The data was stolen.", "Robaron los datos."]] },
+      { text: "Para decir quién, usa by.",
+        examples: [["It was fixed by the team.", "Lo arregló el equipo."], ["The bank was attacked by hackers.", "Unos hackers atacaron el banco."]] },
+    ],
+  },
+  Medicina: {
+    emoji: "🩺", title: "said that…",
+    screens: [
+      { text: "Para contar lo que alguien dijo: said (that) + frase.",
+        examples: [["The doctor said that I'm fine.", "El doctor dijo que estoy bien."], ["She said she has a headache.", "Ella dijo que le duele la cabeza."]] },
+      { text: "Con told se dice a quién: told me, told him…",
+        examples: [["He told me to rest.", "Me dijo que descansara."], ["The nurse told us to wait.", "La enfermera nos dijo que esperáramos."]] },
+    ],
+  },
+  Psicologia: {
+    emoji: "🧠", title: "who, which, that",
+    screens: [
+      { text: "who = personas. which = cosas. Unen dos ideas.",
+        examples: [["She is the doctor who helped me.", "Ella es la doctora que me ayudó."], ["This is the book which I love.", "Este es el libro que me encanta."]] },
+      { text: "that sirve para las dos (personas y cosas).",
+        examples: [["The man that called is my uncle.", "El hombre que llamó es mi tío."], ["The movie that we saw was sad.", "La película que vimos era triste."]] },
+    ],
+  },
+  Musica2: {
+    emoji: "🎷", title: "play the…",
+    screens: [
+      { text: "Para instrumentos se usa play the + instrumento.",
+        examples: [["I play the guitar.", "Toco la guitarra."], ["She plays the cello.", "Ella toca el violonchelo."]] },
+      { text: "Para deportes, sin the.",
+        examples: [["We play soccer.", "Jugamos futbol."], ["He plays the piano and tennis.", "Él toca el piano y juega tenis."]] },
+    ],
+  },
 };
