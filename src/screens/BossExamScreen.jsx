@@ -3,7 +3,7 @@ import { X, Zap, Volume2, Shell, Crown, RotateCcw, Gift } from "lucide-react";
 import Axo from "../components/Axo";
 import ShareCard from "../components/ShareCard";
 import StageIntro from "../components/StageIntro";
-import { playPositive, playNegative, speakWord, SLOW_RATE } from "../lib/audio";
+import { playPositive, playNegative, speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { checkAnswer } from "../lib/answers";
 import { XP_EXAM_PASS } from "../lib/game";
@@ -129,6 +129,7 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
 
 // Examen final del capítulo: 30 preguntas mezcladas (escribir, escuchar y escribir, elegir la traducción).
 export default function BossExamScreen({ chapterId, store, onClose, onDone, onGoReview }) {
+  useEffect(() => stopSpeech, []); // al salir, que no siga sonando la voz
   const chapter = CHAPTERS.find((c) => c.id === chapterId);
   const boss = chapter.boss;
   const [round, setRound] = useState(0);
@@ -149,8 +150,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
 
   useEffect(() => {
     if (intro || finished || check) return;
-    if (q.kind === "listen") setTimeout(() => speakWord(q.word.en), 250);
-    if (q.kind === "choose") setTimeout(() => speakWord(q.word.en), 250);
+    if (q.kind !== "write") speakLater(q.word.en, idx === 0 ? 250 : NEXT_AUDIO_DELAY);
     if (q.kind !== "choose") inputRef.current?.focus();
   }, [idx, intro, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -184,11 +184,12 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
     } else {
       setCombo((n) => n + 1); store.markCorrect(q.word.id); playPositive();
     }
-    if (q.kind !== "choose") setTimeout(() => speakWord(q.word.en), 350);
+    if (q.kind !== "choose") speakLater(q.word.en, 350);
   };
   const submit = () => { if (answer.trim()) grade(checkAnswer(answer, q.word.en)); };
   const choose = (opt) => { if (!check) grade({ result: opt.id === q.word.id ? "ok" : "wrong" }, opt.id); };
   const next = () => {
+    stopSpeech();
     setAnswer(""); setCheck(null);
     if (idx + 1 < total) setIdx((i) => i + 1); else setFinished(true);
   };

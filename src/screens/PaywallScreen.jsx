@@ -1,13 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
+import { regionPrices, TRIAL_DAYS } from "../lib/pricing";
 import { X, Crown } from "lucide-react";
 
 // Premium (demo: aún no cobra; solo activa el modo premium en este dispositivo).
 export default function PaywallScreen({ onUpgrade, onClose }) {
+  const prices = regionPrices();
+  const [plan, setPlan] = useState("yearly");
   const features = [
     ["🗺️", "Capítulos 2, 3 y 4: más allá del lago", "26 regiones nuevas y 780 palabras más: viajes, animales, trabajo, escuela, salud, ciencia, verbos frasales, el mar y más"],
     ["📶", "Modo sin conexión completo", "Estudia donde sea"],
     ["📊", "Estadísticas avanzadas", "Sigue tu progreso con detalle"],
-    ["🚫", "Cero anuncios, siempre", "La app nunca mostrará publicidad"],
+    ["🚫", "Sin anuncios que interrumpan", "Nunca verás publicidad a la fuerza"],
   ];
   return (
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto"
@@ -31,12 +34,32 @@ export default function PaywallScreen({ onUpgrade, onClose }) {
             </div>
           ))}
         </div>
+        <div className="flex flex-col gap-2">
+          {[
+            ["yearly", "Anual", prices.yearly, `${prices.yearlyPerMonth} al mes`, "Ahorra 2 meses"],
+            ["monthly", "Mensual", prices.monthly, "al mes", null],
+          ].map(([id, name, price, sub, badge]) => (
+            <button key={id} onClick={() => setPlan(id)} aria-pressed={plan === id}
+              className="relative flex items-center gap-3 rounded-[18px] px-4 py-3 border-[1.5px] text-left"
+              style={{ borderColor: plan === id ? "#F5B83D" : "rgba(255,255,255,.15)", background: plan === id ? "rgba(245,184,61,.1)" : "rgba(255,255,255,.04)" }}>
+              <span className="w-5 h-5 rounded-full border-2 flex items-center justify-center flex-none" style={{ borderColor: plan === id ? "#F5B83D" : "rgba(255,255,255,.3)" }}>
+                {plan === id && <span className="w-2.5 h-2.5 rounded-full bg-[#F5B83D]" />}
+              </span>
+              <span className="flex-1">
+                <span className="block font-extrabold">{name}</span>
+                <span className="block text-xs text-[#9FB3C2]">{sub}</span>
+              </span>
+              <span className="font-extrabold text-[17px]">{price}</span>
+              {badge && <span className="absolute -top-2.5 right-3 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-[#3FD0A8] text-[#08322A]">{badge}</span>}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-col gap-3 mt-auto">
           <button onClick={onUpgrade} className="h-14 rounded-[18px] text-[#3A2600] text-[16px] font-extrabold"
             style={{ background: "linear-gradient(180deg,#FFCB5C,#F5B83D)", boxShadow: "0 0 28px rgba(245,184,61,.35)" }}>
-            Prueba 7 días gratis
+            Prueba {TRIAL_DAYS} días gratis
           </button>
-          <p className="text-center text-xs text-[#9FB3C2]">Luego $49.99 al año o $6.99 al mes. Cancela cuando quieras.</p>
+          <p className="text-center text-xs text-[#9FB3C2]">Luego {plan === "yearly" ? `${prices.yearly} al año` : `${prices.monthly} al mes`}. Cancela cuando quieras.</p>
           <p className="text-center text-[11px] text-[#7F95A6]">Versión de prueba: aún no se cobra nada.</p>
         </div>
       </div>

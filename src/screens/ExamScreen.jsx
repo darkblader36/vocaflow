@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { X, Zap, Volume2, Shell, MapPin, Crown, RotateCcw } from "lucide-react";
 import Axo from "../components/Axo";
 import ShareCard from "../components/ShareCard";
-import { playPositive, playNegative, speakWord } from "../lib/audio";
+import { playPositive, playNegative, speakWord, speakLater, stopSpeech } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import StageIntro from "../components/StageIntro";
 import { checkAnswer } from "../lib/answers";
@@ -106,6 +106,7 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
 const EXAM_MAX = 20;
 
 export default function ExamScreen({ title, catKey, candidates, store, onCorrect, onFail, onFinish, onClose, onDone }) {
+  useEffect(() => stopSpeech, []); // al salir, que no siga sonando la voz
   const region = regionForCat(catKey);
   // Máximo EXAM_MAX palabras al azar por intento (las regiones grandes tienen hasta 45).
   const total = Math.min(candidates.length, EXAM_MAX);
@@ -175,9 +176,10 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
     } else {
       setCombo((n) => n + 1); onCorrect(word.id); playPositive();
     }
-    setTimeout(() => speakWord(word.en), 350);
+    speakLater(word.en, 350);
   };
   const next = () => {
+    stopSpeech();
     setAnswer(""); setCheck(null);
     if (idx + 1 < questions.length) setIdx((i) => i + 1); else setFinished(true);
   };
