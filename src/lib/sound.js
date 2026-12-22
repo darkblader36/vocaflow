@@ -37,7 +37,10 @@ export function audio() {
   if (ctx) return ctx;
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return null;
-  ctx = new C();
+  // En Android el búfer de audio "interactivo" es muy pequeño y, si el teléfono se ocupa (animaciones,
+  // scroll), se vacía y se oyen chasquidos. "playback" usa un búfer más grande (un poco más de retraso, inaudible aquí).
+  const android = /Android/i.test(navigator.userAgent || "");
+  try { ctx = new C(android ? { latencyHint: "playback" } : undefined); } catch { ctx = new C(); }
   const master = ctx.createDynamicsCompressor();
   master.threshold.value = -10; master.ratio.value = 4;
   master.connect(ctx.destination);
