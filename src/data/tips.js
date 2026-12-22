@@ -219,4 +219,49 @@ export const TIPS = {
         examples: [["I work from home on Fridays.", "Trabajo desde casa los viernes."], ["Are you listening?", "¿Estás escuchando?"]] },
     ],
   },
+  Juegos: {
+    emoji: "🎲", title: "like / love / enjoy + -ing",
+    screens: [
+      { text: "Después de like, love, enjoy y hate, el verbo va con -ing.",
+        examples: [["I enjoy playing chess.", "Disfruto jugar ajedrez."], ["She loves solving riddles.", "A ella le encanta resolver adivinanzas."]] },
+      { text: "Con would like se usa to + verbo.",
+        examples: [["I would like to play.", "Me gustaría jugar."], ["Do you like flying kites?", "¿Te gusta volar papalotes?"]] },
+    ],
+  },
+  Piratas: {
+    emoji: "🏴‍☠️", title: "used to: lo que antes pasaba",
+    screens: [
+      { text: "used to + verbo = algo que pasaba antes y ya no.",
+        examples: [["Pirates used to bury their gold.", "Los piratas solían enterrar su oro."], ["I used to live by the sea.", "Antes vivía junto al mar."]] },
+      { text: "Para negar y preguntar: didn't use to / Did you use to…?",
+        examples: [["I didn't use to like fish.", "Antes no me gustaba el pescado."], ["Did you use to play here?", "¿Antes jugabas aquí?"]] },
+    ],
+  },
+  Circo: {
+    emoji: "🎪", title: "bored o boring",
+    screens: [
+      { text: "-ed = cómo te sientes. -ing = cómo es la cosa.",
+        examples: [["I am bored.", "Estoy aburrido."], ["The show is boring.", "El espectáculo es aburrido."]] },
+      { text: "Igual con excited/exciting e interested/interesting.",
+        examples: [["The circus is exciting!", "¡El circo es emocionante!"], ["The kids are excited.", "Los niños están emocionados."]] },
+    ],
+  },
+  CocinaVerbos: {
+    emoji: "🍳", title: "Contar pasos: first, then, finally",
+    screens: [
+      { text: "Para explicar una receta: first (primero), then (luego), after that (después).",
+        examples: [["First, crack two eggs.", "Primero, rompe dos huevos."], ["Then, beat them.", "Luego, bátelos."]] },
+      { text: "Para terminar: finally (por último).",
+        examples: [["After that, heat up the pan.", "Después, calienta el sartén."], ["Finally, serve them hot.", "Por último, sírvelos calientes."]] },
+    ],
+  },
+  Futbol: {
+    emoji: "⚽", title: "could: podía / pude",
+    screens: [
+      { text: "could es el pasado de can.",
+        examples: [["I could run fast when I was young.", "Podía correr rápido cuando era joven."], ["He could score in the last minute.", "Pudo meter gol en el último minuto."]] },
+      { text: "couldn't = no pude / no podía.",
+        examples: [["The goalkeeper couldn't stop the ball.", "El portero no pudo parar el balón."], ["We couldn't see the game.", "No pudimos ver el partido."]] },
+    ],
+  },
 };

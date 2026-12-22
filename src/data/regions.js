@@ -24,6 +24,8 @@ export const CHAPTERS = [
     boss: { name: "Lobo de las Nieves", emoji: "🐺", item: "beanie", story: "En la cima nevada aúlla un lobo blanco. Solo deja pasar a quien sabe hablar de la vida diaria en inglés." } },
   { id: 10, title: "El Desierto Dorado", premium: true,
     boss: { name: "Escorpión del Oasis", emoji: "🦂", item: "sandgoggles", story: "En el corazón del desierto, un escorpión gigante cuida el último oasis. Solo deja beber a quien domina sus palabras." } },
+  { id: 11, title: "La Selva Esmeralda", premium: true,
+    boss: { name: "Jaguar Esmeralda", emoji: "🐆", item: "hibiscus", story: "Entre las lianas de la selva vive un jaguar de ojos verdes. Solo deja salir de la selva a quien recuerda todo lo aprendido." } },
 ];
 
 export const REGIONS = [
@@ -113,6 +115,14 @@ export const REGIONS = [
   { cat: "Nacionalidades", name: "Cruce de Caminos", emoji: "🌎", chapter: 10, story: "Viajeros de todos los países se encuentran en el cruce. ¿De dónde es cada uno?" },
   { cat: "Supermercado", name: "Mercado del Oasis", emoji: "🛒", chapter: 10, story: "Axo hace las compras para el viaje con su lista del súper." },
   { cat: "Dentista", name: "Consultorio de la Sonrisa", emoji: "🦷", chapter: 10, story: "¡A Axo le duele una muela! Visita al dentista del pueblo." },
+  { cat: "Selva", name: "Corazón de la Selva", emoji: "🐆", chapter: 11, story: "Axo entra a la selva y conoce a sus animales: jaguares, tucanes y perezosos." },
+  { cat: "Piratas", name: "Bahía de los Piratas", emoji: "🏴‍☠️", chapter: 11, story: "Un barco pirata llegó a la costa de la selva. ¿Dónde escondieron el tesoro?" },
+  { cat: "Juegos", name: "Aldea de los Juegos", emoji: "🎲", chapter: 11, story: "En la aldea todos juegan: dados, cartas y adivinanzas. ¡Axo se une!" },
+  { cat: "Belleza", name: "Salón de las Orquídeas", emoji: "💅", chapter: 11, story: "Antes de la gran fiesta de la aldea, Axo visita el salón de belleza." },
+  { cat: "Hospital", name: "Hospital del Río", emoji: "🏥", chapter: 11, story: "Un amigo se lastimó jugando. Axo lo acompaña al hospital." },
+  { cat: "Futbol", name: "Cancha de la Selva", emoji: "⚽", chapter: 11, story: "¡Gran final de fútbol en la selva! Axo aprende a narrar el partido." },
+  { cat: "Circo", name: "Circo Ambulante", emoji: "🎪", chapter: 11, story: "Un circo viajero monta su carpa junto al río. ¡Función esta noche!" },
+  { cat: "CocinaVerbos", name: "Cocina de la Aldea", emoji: "🍳", chapter: 11, story: "Las cocineras de la aldea le enseñan a Axo a preparar un banquete." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
