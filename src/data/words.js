@@ -7,6 +7,7 @@ import { CHAPTER6_WORDS } from "./words7";
 import { CHAPTER7_WORDS } from "./words8";
 import { CHAPTER8_WORDS } from "./words9";
 import { CHAPTER9_WORDS } from "./words10";
+import { CHAPTER10_WORDS } from "./words11";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -201,10 +202,19 @@ export const CATEGORIES = [
   { key: "Bebes", label: "Bebés y crianza", icon: "🍼", color: "sky", premium: true },
   { key: "Manualidades", label: "Manualidades", icon: "🧶", color: "violet", premium: true },
   { key: "Llamadas", label: "Llamadas y mensajes", icon: "📞", color: "emerald", premium: true },
+  // Premium (capítulo 10)
+  { key: "Museo", label: "Arte y museos", icon: "🖼️", color: "purple", premium: true },
+  { key: "Desierto", label: "El desierto", icon: "🌵", color: "amber", premium: true },
+  { key: "Frasales2", label: "Más verbos frasales", icon: "🔗", color: "violet", premium: true },
+  { key: "Remoto", label: "Trabajo remoto", icon: "💻", color: "blue", premium: true },
+  { key: "Caracter", label: "Personalidad", icon: "🎭", color: "pink", premium: true },
+  { key: "Nacionalidades", label: "Nacionalidades", icon: "🌎", color: "teal", premium: true },
+  { key: "Supermercado", label: "En el supermercado", icon: "🛒", color: "green", premium: true },
+  { key: "Dentista", label: "En el dentista", icon: "🦷", color: "sky", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),

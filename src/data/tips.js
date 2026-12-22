@@ -174,4 +174,49 @@ export const TIPS = {
         examples: [["Can I leave a message?", "¿Puedo dejar un recado?"], ["I'll call you back.", "Te devuelvo la llamada."]] },
     ],
   },
+  Frasales2: {
+    emoji: "🔗", title: "Verbos frasales que se separan",
+    screens: [
+      { text: "Muchos verbos frasales se pueden separar: el objeto va en medio o al final.",
+        examples: [["Turn up the music.", "Súbele a la música."], ["Turn the music up.", "Súbele a la música."]] },
+      { text: "Con it, them, him o her, el objeto SIEMPRE va en medio.",
+        examples: [["Turn it up!", "¡Súbele!"], ["Put them away.", "Guárdalos."]] },
+    ],
+  },
+  Caracter: {
+    emoji: "🎭", title: "as … as: igual de…",
+    screens: [
+      { text: "as + adjetivo + as = tan … como.",
+        examples: [["She is as creative as her mom.", "Ella es tan creativa como su mamá."], ["I am as tall as you.", "Soy tan alto como tú."]] },
+      { text: "Con not: no tan … como.",
+        examples: [["He is not as messy as his brother.", "Él no es tan desordenado como su hermano."], ["It's not as hard as I thought.", "No es tan difícil como pensaba."]] },
+    ],
+  },
+  Nacionalidades: {
+    emoji: "🌎", title: "Nacionalidades con mayúscula",
+    screens: [
+      { text: "En inglés, nacionalidades e idiomas siempre van con mayúscula (en español no).",
+        examples: [["I am Mexican.", "Soy mexicano."], ["She speaks French.", "Ella habla francés."]] },
+      { text: "País → nacionalidad: Mexico → Mexican, Japan → Japanese.",
+        examples: [["I'm from Japan. I'm Japanese.", "Soy de Japón. Soy japonés."], ["He's from Brazil. He's Brazilian.", "Es de Brasil. Es brasileño."]] },
+    ],
+  },
+  Supermercado: {
+    emoji: "🛒", title: "How much o how many",
+    screens: [
+      { text: "how many = cosas que se cuentan (apples, eggs).",
+        examples: [["How many eggs do we need?", "¿Cuántos huevos necesitamos?"], ["How many apples are there?", "¿Cuántas manzanas hay?"]] },
+      { text: "how much = cosas que no se cuentan (milk, rice) y el precio.",
+        examples: [["How much milk do we have?", "¿Cuánta leche tenemos?"], ["How much is the cereal?", "¿Cuánto cuesta el cereal?"]] },
+    ],
+  },
+  Remoto: {
+    emoji: "💻", title: "Lo que haces ahora: am / is / are + -ing",
+    screens: [
+      { text: "Para lo que pasa en este momento: am / is / are + verbo con -ing.",
+        examples: [["I am working from home today.", "Hoy estoy trabajando desde casa."], ["She is sharing her screen.", "Ella está compartiendo su pantalla."]] },
+      { text: "Para rutinas se usa el verbo normal.",
+        examples: [["I work from home on Fridays.", "Trabajo desde casa los viernes."], ["Are you listening?", "¿Estás escuchando?"]] },
+    ],
+  },
 };
