@@ -1,3 +1,5 @@
+import GrammarTip from "./components/GrammarTip";
+import { TIPS } from "./data/tips";
 import React, { useEffect, useRef, useState } from "react";
 import { Compass, RotateCcw, ScrollText, User } from "lucide-react";
 import { useProgress } from "./hooks/useProgress";
@@ -66,6 +68,14 @@ export default function App() {
   const openPaywall = () => setOverlay({ type: "paywall" });
   const openRegion = (region) => { sfx("whoosh"); setOverlay({ type: "region", cat: region.cat }); };
   const studyChunk = (words, title) => setOverlay({ type: "lesson", words, title, back: overlay });
+  // Lección de una región: si la región tiene tip de gramática sin ver (desde el capítulo 5), primero el tip.
+  const studyRegionChunk = (words, title) => {
+    const cat = words[0]?.cat;
+    const lesson = { type: "lesson", words, title, back: overlay };
+    if (TIPS[cat] && !store.seenTips.includes(cat)) setOverlay({ type: "tip", cat, then: lesson, back: overlay });
+    else setOverlay(lesson);
+  };
+  const openTip = (cat) => setOverlay({ type: "tip", cat, then: overlay, back: overlay, review: true });
   const openExam = (region) =>
     setOverlay({ type: "exam", words: region.words.filter((w) => store.cards[w.id].stage !== "new"), title: `Prueba · ${region.name}`, catKey: region.cat, back: overlay });
   const closeOverlay = () => setOverlay(null);
@@ -86,7 +96,7 @@ export default function App() {
   const play = (region) => {
     if (region.type === "boss") return region.state === "cooldown" ? goReview() : openBoss(region.chapter);
     const idx = region.chunks.findIndex((ch) => ch.some((w) => store.cards[w.id].stage === "new"));
-    if (idx >= 0) studyChunk(region.chunks[idx], `Lección ${idx + 1} · ${region.name}`);
+    if (idx >= 0) studyRegionChunk(region.chunks[idx], `Lección ${idx + 1} · ${region.name}`);
     else openExam(region);
   };
 
@@ -127,7 +137,12 @@ export default function App() {
       </div>
 
       {overlay?.type === "region" && (
-        <RegionScreen cat={overlay.cat} store={store} onStudyChunk={studyChunk} onExam={openExam} onBack={closeOverlay} />
+        <RegionScreen cat={overlay.cat} store={store} onStudyChunk={studyRegionChunk} onExam={openExam} onOpenTip={openTip} onBack={closeOverlay} />
+      )}
+      {overlay?.type === "tip" && (
+        <GrammarTip tip={TIPS[overlay.cat]} doneLabel={overlay.review ? "Listo" : "¡A la lección!"}
+          onDone={() => { store.markTipSeen(overlay.cat); setOverlay(overlay.then); }}
+          onClose={() => { store.markTipSeen(overlay.cat); setOverlay(overlay.then); }} /* el tip es opcional: cerrar = saltarlo */ />
       )}
       {overlay?.type === "lesson" && (
         <LessonScreen words={overlay.words} title={overlay.title} store={store} onAdvanceWord={store.markCorrect} onComplete={store.completeLesson} onClose={closeToPrevious} onDone={finishToMap} />
