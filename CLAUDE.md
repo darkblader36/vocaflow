@@ -19,7 +19,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 - Tras un examen: resultado + imagen JPG compartible (canvas → Web Share API / descarga).
 - Sonido positivo al acertar y negativo al fallar (Web Audio, sin archivos).
 - En las tarjetas **no hay botones de dificultad**: solo "Mostrar traducción" y luego "Siguiente".
-- Tras las cartas, cada lección (y cada repaso) tiene una **ronda de práctica**: escuchar y elegir, elegir la palabra en inglés, armar la palabra con letras y unir parejas. Un fallo regresa el ejercicio al final (máx. 2 veces). La práctica no cambia el SRS; práctica perfecta = +10 XP extra (solo si la lección sumó XP).
+- Tras las cartas, cada lección (y cada repaso) tiene una **ronda de práctica**: escuchar y elegir, elegir la palabra en inglés, armar la palabra con letras, unir parejas y **completar la frase** (la frase de ejemplo con un hueco, su traducción como pista y 4 opciones; al comprobar se oye la frase completa; solo palabras que aparecen tal cual en su frase, ~95 %; hasta 2 por lección). Un fallo regresa el ejercicio al final (máx. 2 veces). La práctica no cambia el SRS; práctica perfecta = +10 XP extra (solo si la lección sumó XP).
 - Navegación inferior de 5 pestañas: Lago · Repaso · Misiones · Axo · Perfil (progreso y certificados dentro de Perfil; las pruebas viven en el mapa).
 - **Ruta guiada como videojuego** (propuesta 2, `docs/design/propuesta-2/`): mapa del "Gran Lago" con regiones (= categorías) que se desbloquean al aprobar la prueba de la anterior (80%). Capítulo 1 gratis (12 regiones, 390 palabras: todas las categorías esenciales), capítulos 2 a 5 premium (34 regiones, 1020 palabras: viajes, naturaleza, animales, compras, deportes, emociones, oficios, tecnología; ciudad, escuela, cocina, quehaceres, salud, fiestas, herramientas, verbos de la mente, conectores, ciencia; transporte, hogar, cuerpo en detalle, más adjetivos, medidas, música y arte, verbos frasales, el mar; granja, bichos, cuidado personal, ropa y moda, expresiones de tiempo, verbos en pasado, clima, geografía). Se agregan capítulos poco a poco (8 regiones × 30 palabras cada uno); los textos de Premium se calculan solos con `PREMIUM_SUMMARY` en `data/regions.js`.
 - **Mascota: Axo, un ajolote** personalizable (6 colores reales de ajolote + accesorios). Nada de loro ni búho.
@@ -61,7 +61,7 @@ App móvil (prioridad iPhone) para que hispanohablantes **principiantes absoluto
 
 ## Cosas a mejorar del prototipo (backlog corto)
 - Práctica hecha: `lib/practice.js` (plan de ejercicios) + `components/Practice.jsx` (pantallas). Música y efectos son 100 % propios (sin ElevenLabs).
-- Contenido premium: capítulos 2 a 5 hechos (1020 palabras; 1410 en total). Ideas para más: trabajo avanzado, más verbos en pasado, comparativos, sentimientos avanzados, viajes en avión/hotel. Pendiente de decidir con el dueño: cómo meter algo de gramática en capítulos avanzados.
+- Contenido premium: capítulos 2 a 5 hechos (1020 palabras; 1410 en total). Ideas para más: trabajo avanzado, más verbos en pasado, comparativos, sentimientos avanzados, viajes en avión/hotel. Gramática: hecho "completa la frase"; siguiente idea aprobada a considerar: "tip de gramática" corto al entrar a algunas regiones (desde el capítulo 5).
 - `lib/srs.js` ya no coincide con `SRSEngine.swift` en la regla de "dominada" (ahora por intervalo ≥14 días).
 - Revisar pronunciaciones en español de `phon` con criterio consistente.
 

@@ -1,6 +1,6 @@
 // Ejercicios de práctica al final de una lección (no cambian el SRS: solo refuerzan).
 // Tipos: listen (escucha y elige el significado), choose (elige la palabra en inglés),
-// build (arma la palabra con letras) y pairs (une inglés con español).
+// build (arma la palabra con letras), pairs (une inglés con español) y sentence (completa la frase de ejemplo).
 import { WORDS } from "../data/words";
 
 export const PRACTICE_BONUS_XP = 10; // práctica perfecta (solo si la lección sumó XP)
@@ -43,10 +43,22 @@ function scrambled(en) {
   return s;
 }
 
+// Completa la frase: la palabra debe aparecer tal cual en su frase de ejemplo ("I eat ___ for breakfast").
+// Si en la frase va conjugada o en plural ("blue eyes"), esa palabra no usa este ejercicio.
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export function splitSentence(word) {
+  const m = new RegExp(`(^|[^A-Za-z'])(${escapeRe(word.en)})(?![A-Za-z])`, "i").exec(word.exEn || "");
+  if (!m) return null;
+  const at = m.index + m[1].length;
+  return { before: word.exEn.slice(0, at), match: m[2], after: word.exEn.slice(at + m[2].length) };
+}
+export const hasSentence = (word) => !!splitSentence(word);
+
 let seq = 0;
 export function makeExercise(type, word, pool) {
   const key = `${type}-${word ? word.id : "pairs"}-${seq++}`;
   if (type === "listen" || type === "choose") return { type, key, word, options: shuffle([word, ...distractors(word, pool)]) };
+  if (type === "sentence") return { type, key, word, parts: splitSentence(word), options: shuffle([word, ...distractors(word, pool)]) };
   if (type === "build") return { type, key, word, letters: scrambled(word.en) };
   return null;
 }
@@ -60,7 +72,7 @@ export function retryOf(ex, pool) {
   return { ...again, retries: (ex.retries || 0) + 1 };
 }
 
-// Plan para una lección: cada palabra aparece al menos una vez; ~7-9 ejercicios.
+// Plan para una lección: cada palabra aparece al menos una vez; ~7-9 ejercicios (hasta 2 de completar la frase).
 export function buildPractice(words) {
   if (words.length < 3) return [];
   const w = shuffle(words);
@@ -71,15 +83,17 @@ export function buildPractice(words) {
   const buildable = (x) => /^[a-z]+$/i.test(x.en);
   const fits = (x) => buildable(x) && x.en.length <= 9;
   const build = uniq([...w.slice(5, 8).filter(fits), ...shuffle(w).filter(fits), ...w.filter(buildable)]).slice(0, n >= 7 ? 3 : 2);
-  const L = listen.map((x) => makeExercise("listen", x, words));
-  const C = choose.map((x) => makeExercise("choose", x, words));
+  // Completa la frase: reemplaza el segundo "elige" y el tercer "escucha" cuando su palabra tiene frase.
+  const asSentence = (type, x) => makeExercise(x && hasSentence(x) ? "sentence" : type, x, words);
+  const L = listen.map((x, i) => (i === 2 ? asSentence("listen", x) : makeExercise("listen", x, words)));
+  const C = choose.map((x, i) => (i === 1 ? asSentence("choose", x) : makeExercise("choose", x, words)));
   const B = build.map((x) => makeExercise("build", x, words));
   // Si faltan palabras para armar (p. ej. verbos frasales), se cambian por escuchar/elegir.
   const wanted = n >= 7 ? 3 : 2;
   const spare = shuffle(w).slice(0, wanted - B.length)
     .map((x, i) => makeExercise(i % 2 ? "listen" : "choose", x, words));
   const out = [];
-  out.push(L[0], C[0], B[0] || spare.shift(), L[1], makePairs(words), B[1] || spare.shift(), C[1], L[2]);
+  out.push(L[0], C[0], B[0] || spare.shift(), C[1], makePairs(words), B[1] || spare.shift(), L[1], L[2]);
   out.push(B[2] || spare.shift());
   return out.filter(Boolean);
 }

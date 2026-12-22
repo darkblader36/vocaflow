@@ -9,6 +9,7 @@ const PROMPT = {
   choose: "Elige la palabra en inglés",
   build: "Arma la palabra en inglés",
   pairs: "Une cada palabra con su significado",
+  sentence: "Completa la frase",
 };
 
 function SpeakButtons({ word, big = false }) {
@@ -73,6 +74,41 @@ function ChoiceExercise({ ex, status, picked, setPicked }) {
             ) : (
               <span className="text-[19px] font-extrabold">{o.en}</span>
             )}
+          </Option>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// Completa la frase: la frase de ejemplo con un hueco y su traducción como pista.
+function SentenceExercise({ ex, status, picked, setPicked }) {
+  const { before, match, after } = ex.parts;
+  const chosen = ex.options.find((o) => o.id === picked);
+  const fill = status ? match : chosen ? chosen.en : null;
+  const color = status === "ok" ? "#3FD0A8" : status === "wrong" ? "#3FD0A8" : "#6CC4FF";
+  const stateOf = (o) => {
+    if (!status) return picked === o.id ? "sel" : "idle";
+    if (o.id === ex.word.id) return "ok";
+    return picked === o.id ? "bad" : "dim";
+  };
+  return (
+    <>
+      <div className="rounded-[20px] bg-white/[.05] border border-white/10 px-4 py-5 mt-2 mb-5">
+        <p className="text-[22px] font-extrabold leading-snug text-center">
+          {before}
+          <span className="inline-block min-w-[86px] mx-0.5 px-1.5 border-b-[3px] text-center" style={{ borderColor: color, color }}>
+            {fill || "\u00A0"}
+          </span>
+          {after}
+        </p>
+        <p className="text-[14px] text-[#9FB3C2] text-center mt-3">{ex.word.exEs}</p>
+        {status && <div className="mt-3"><SpeakButtons word={{ en: ex.word.exEn }} /></div>}
+      </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        {ex.options.map((o) => (
+          <Option key={o.id} state={stateOf(o)} onClick={() => { if (!status) setPicked(o.id); }}>
+            <span className="text-[19px] font-extrabold">{o.en}</span>
           </Option>
         ))}
       </div>
@@ -185,7 +221,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
     sfx(ok ? "correct" : "wrong");
     result(ok);
     checkedAt.current = Date.now();
-    speakLater(ex.word.en, 250);
+    speakLater(ex.type === "sentence" ? ex.word.exEn : ex.word.en, 250); // en "completa la frase" se oye la frase entera
   };
   const next = () => {
     if (Date.now() - checkedAt.current < 400) return; // evita pasar sin querer con un doble toque
@@ -215,6 +251,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
 
       <div key={ex.key} className="flex-1 overflow-y-auto px-5 pt-3 pb-4 vf-rise">
         {(ex.type === "listen" || ex.type === "choose") && <ChoiceExercise ex={ex} status={status} picked={picked} setPicked={setPicked} />}
+        {ex.type === "sentence" && <SentenceExercise ex={ex} status={status} picked={picked} setPicked={setPicked} />}
         {ex.type === "build" && <BuildExercise ex={ex} status={status} picked={picked} setPicked={setPicked} />}
         {ex.type === "pairs" && <PairsExercise ex={ex} status={status} onSolved={(clean) => { setStatus("ok"); if (clean && !ex.retries) setFirstTry((n) => n + 1); }} />}
       </div>
