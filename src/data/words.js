@@ -12,6 +12,7 @@ import { CHAPTER11_WORDS } from "./words12";
 import { CHAPTER12_WORDS } from "./words13";
 import { CHAPTER13_WORDS } from "./words14";
 import { CHAPTER14_WORDS } from "./words15";
+import { CHAPTER15_WORDS } from "./words16";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -251,10 +252,19 @@ export const CATEGORIES = [
   { key: "Abstractos", label: "Ideas y valores", icon: "💭", color: "indigo", premium: true },
   { key: "Frasales3", label: "Verbos frasales III", icon: "🧩", color: "amber", premium: true },
   { key: "Sentidos", label: "Los cinco sentidos", icon: "👂", color: "emerald", premium: true },
+  // Premium (capítulo 15)
+  { key: "IA", label: "Inteligencia artificial", icon: "🤖", color: "cyan", premium: true },
+  { key: "Ciberseguridad", label: "Seguridad en internet", icon: "🔐", color: "slate", premium: true },
+  { key: "Espacio2", label: "Viaje espacial", icon: "🚀", color: "indigo", premium: true },
+  { key: "Medicina", label: "Medicina", icon: "🩺", color: "rose", premium: true },
+  { key: "Psicologia", label: "Psicología", icon: "🧠", color: "violet", premium: true },
+  { key: "Politica", label: "Política", icon: "🏛️", color: "blue", premium: true },
+  { key: "Musica2", label: "Más música", icon: "🎷", color: "amber", premium: true },
+  { key: "Arquitectura", label: "Arquitectura", icon: "🏗️", color: "orange", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS, ...CHAPTER11_WORDS, ...CHAPTER12_WORDS, ...CHAPTER13_WORDS, ...CHAPTER14_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS, ...CHAPTER11_WORDS, ...CHAPTER12_WORDS, ...CHAPTER13_WORDS, ...CHAPTER14_WORDS, ...CHAPTER15_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),

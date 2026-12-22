@@ -55,6 +55,7 @@ export const ITEMS = [
   { id: "brassgoggles", name: "Lentes de inventor", slot: "face", unlock: { type: "boss", chapter: 12 } },
   { id: "strawhat", name: "Sombrero de paja", slot: "head", unlock: { type: "boss", chapter: 13 } },
   { id: "gradcap", name: "Birrete de sabio", slot: "head", unlock: { type: "boss", chapter: 14 } },
+  { id: "starhalo", name: "Aureola de estrellas", slot: "head", unlock: { type: "boss", chapter: 15 } },
 ];
 
 export const itemById = (id) => ITEMS.find((i) => i.id === id);
