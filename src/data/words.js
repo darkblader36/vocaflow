@@ -4,6 +4,7 @@ import { CHAPTER3_WORDS } from "./words4";
 import { CHAPTER4_WORDS } from "./words5";
 import { CHAPTER5_WORDS } from "./words6";
 import { CHAPTER6_WORDS } from "./words7";
+import { CHAPTER7_WORDS } from "./words8";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -172,10 +173,19 @@ export const CATEGORIES = [
   { key: "Sentimientos", label: "Sentimientos", icon: "🥺", color: "pink", premium: true },
   { key: "Pasado2", label: "Más verbos en pasado", icon: "📓", color: "indigo", premium: true },
   { key: "Negocios", label: "Trabajo y negocios", icon: "📊", color: "blue", premium: true },
+  // Premium (capítulo 7)
+  { key: "Medios", label: "Medios y noticias", icon: "📻", color: "sky", premium: true },
+  { key: "Cine", label: "Cine y series", icon: "🎬", color: "pink", premium: true },
+  { key: "Bienestar", label: "Ejercicio y bienestar", icon: "🧘", color: "emerald", premium: true },
+  { key: "Planeta", label: "Cuidar el planeta", icon: "♻️", color: "teal", premium: true },
+  { key: "Futuro", label: "Futuro y planes", icon: "🔮", color: "violet", premium: true },
+  { key: "Adverbios", label: "Adverbios (cómo se hace)", icon: "🏎️", color: "orange", premium: true },
+  { key: "Banco", label: "Banco y dinero", icon: "🏦", color: "yellow", premium: true },
+  { key: "Leyes", label: "Leyes y gobierno", icon: "⚖️", color: "indigo", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),

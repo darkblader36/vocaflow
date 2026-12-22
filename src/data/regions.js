@@ -16,6 +16,8 @@ export const CHAPTERS = [
     boss: { name: "Pulpo Sabio", emoji: "🐙", item: "explorer", story: "En la isla más alta vive el pulpo sabio. Con sus ocho brazos le hace a Axo preguntas de todo el capítulo." } },
   { id: 6, title: "Viaje al Extranjero", premium: true,
     boss: { name: "León de la Gran Ciudad", emoji: "🦁", item: "aviator", story: "El león dorado cuida las puertas de la gran ciudad. Solo deja quedarse a los viajeros que dominan el idioma." } },
+  { id: 7, title: "La Ciudad del Futuro", premium: true,
+    boss: { name: "Robot Guardián", emoji: "🤖", item: "visor", story: "En lo alto de la torre del futuro, un robot gigante pone a prueba todo lo que Axo aprendió en la ciudad." } },
 ];
 
 export const REGIONS = [
@@ -73,6 +75,14 @@ export const REGIONS = [
   { cat: "Sentimientos", name: "Banca del Parque", emoji: "🥺", chapter: 6, story: "Lejos del lago, Axo extraña su casa. Aprende a decir cómo se siente." },
   { cat: "Pasado2", name: "Diario de Viaje", emoji: "📓", chapter: 6, story: "Cada noche, Axo escribe en su diario todo lo que hizo en el viaje." },
   { cat: "Negocios", name: "Torre de las Oficinas", emoji: "📊", chapter: 6, story: "Axo visita una gran empresa y conoce cómo se trabaja en otro país." },
+  { cat: "Medios", name: "Estación de Radio", emoji: "📻", chapter: 7, story: "¡Invitan a Axo a la radio de la ciudad! Aprende cómo se hacen las noticias." },
+  { cat: "Cine", name: "Cine de las Estrellas", emoji: "🎬", chapter: 7, story: "Noche de estreno: Axo va al cine y descubre el mundo de las películas y las series." },
+  { cat: "Bienestar", name: "Parque del Bienestar", emoji: "🧘", chapter: 7, story: "Para cuidarse en la gran ciudad, Axo entrena, se estira y medita en el parque." },
+  { cat: "Planeta", name: "Jardín Verde", emoji: "♻️", chapter: 7, story: "La ciudad cuida su planeta. Axo ayuda a reciclar y a proteger a los animales." },
+  { cat: "Futuro", name: "Observatorio del Mañana", emoji: "🔮", chapter: 7, story: "Desde el observatorio, Axo imagina su futuro y hace planes para su viaje." },
+  { cat: "Adverbios", name: "Pista de Carreras", emoji: "🏎️", chapter: 7, story: "En la pista todo se hace rápido, despacio o con cuidado. ¡Axo aprende a decir cómo!" },
+  { cat: "Banco", name: "Banco de la Ciudad", emoji: "🏦", chapter: 7, story: "Axo abre su primera cuenta para guardar las conchas que ha ganado." },
+  { cat: "Leyes", name: "Palacio de Justicia", emoji: "⚖️", chapter: 7, story: "Para vivir en la ciudad hay reglas. Axo aprende sobre leyes, derechos y gobierno." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;

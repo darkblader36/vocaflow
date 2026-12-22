@@ -1,5 +1,5 @@
 // Tips de gramática: cortos y opcionales. Empiezan en el capítulo 5 (la app es para aprender palabras;
-// la gramática solo acompaña y aumenta poco a poco: 2 en el capítulo 5, 3 en el 6, y así).
+// la gramática solo acompaña y aumenta poco a poco: 2 en el capítulo 5, 3 en el 6, 4 en el 7, y así).
 // Se muestran la primera vez que se abre una lección de su región y quedan en la pantalla de la región.
 // Cada tip: 2 pantallas con una idea y ejemplos [inglés, español].
 export const TIPS = {
@@ -46,6 +46,42 @@ export const TIPS = {
         examples: [["I didn't go to school.", "No fui a la escuela."], ["She didn't eat breakfast.", "Ella no desayunó."]] },
       { text: "Para preguntar: Did + persona + el verbo normal. Se responde con did o didn't.",
         examples: [["Did you sleep well?", "¿Dormiste bien?"], ["Yes, I did. / No, I didn't.", "Sí. / No."]] },
+    ],
+  },
+  Bienestar: {
+    emoji: "🧘", title: "Dar consejos con \"should\"",
+    screens: [
+      { text: "Para aconsejar se usa should (debería) + el verbo normal.",
+        examples: [["You should drink more water.", "Deberías tomar más agua."], ["We should stretch first.", "Deberíamos estirarnos primero."]] },
+      { text: "Para decir lo que no conviene: shouldn't.",
+        examples: [["You shouldn't eat so much sugar.", "No deberías comer tanta azúcar."], ["Should I rest today?", "¿Debería descansar hoy?"]] },
+    ],
+  },
+  Futuro: {
+    emoji: "🔮", title: "Hablar del futuro",
+    screens: [
+      { text: "will + verbo: para decisiones en el momento, promesas y predicciones.",
+        examples: [["I will call you later.", "Te llamo más tarde."], ["It will rain tomorrow.", "Mañana va a llover."]] },
+      { text: "going to + verbo: para planes que ya decidiste.",
+        examples: [["I am going to travel in May.", "Voy a viajar en mayo."], ["She is going to study English.", "Ella va a estudiar inglés."]] },
+    ],
+  },
+  Adverbios: {
+    emoji: "🏎️", title: "Decir cómo se hace algo",
+    screens: [
+      { text: "Muchos adverbios se forman agregando -ly al adjetivo (como \"-mente\" en español).",
+        examples: [["quick → quickly", "rápido → rápidamente"], ["He drives carefully.", "Él maneja con cuidado."]] },
+      { text: "Van después del verbo. Ojo: good cambia a well.",
+        examples: [["She sings well.", "Ella canta bien."], ["Speak slowly, please.", "Habla despacio, por favor."]] },
+    ],
+  },
+  Leyes: {
+    emoji: "⚖️", title: "Reglas: must, have to, can't",
+    screens: [
+      { text: "must y have to = obligación. can't = está prohibido.",
+        examples: [["You must wear a seatbelt.", "Tienes que usar cinturón."], ["You can't park here.", "No puedes estacionarte aquí."]] },
+      { text: "Cuidado: don't have to NO es prohibido; significa \"no es necesario\".",
+        examples: [["You don't have to pay.", "No tienes que pagar (es gratis)."], ["I have to vote on Sunday.", "Tengo que votar el domingo."]] },
     ],
   },
 };
