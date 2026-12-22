@@ -264,4 +264,49 @@ export const TIPS = {
         examples: [["The goalkeeper couldn't stop the ball.", "El portero no pudo parar el balón."], ["We couldn't see the game.", "No pudimos ver el partido."]] },
     ],
   },
+  Matematicas: {
+    emoji: "➗", title: "Números grandes y decimales",
+    screens: [
+      { text: "hundred, thousand y million no llevan -s cuando hay un número antes.",
+        examples: [["two hundred people", "doscientas personas"], ["five thousand pesos", "cinco mil pesos"]] },
+      { text: "El punto decimal se lee point, y se dice cada número.",
+        examples: [["3.5 = three point five", "3.5 = tres punto cinco"], ["0.25 = zero point two five", "0.25 = cero punto dos cinco"]] },
+    ],
+  },
+  Quimica: {
+    emoji: "⚗️", title: "is made of / is used for",
+    screens: [
+      { text: "Para decir de qué está hecho algo: is made of.",
+        examples: [["The can is made of aluminum.", "La lata está hecha de aluminio."], ["Water is made of hydrogen and oxygen.", "El agua está hecha de hidrógeno y oxígeno."]] },
+      { text: "Para decir para qué sirve: is used for + -ing.",
+        examples: [["A beaker is used for mixing liquids.", "El vaso de precipitados se usa para mezclar líquidos."], ["Copper is used for making wires.", "El cobre se usa para hacer cables."]] },
+    ],
+  },
+  Entrevista: {
+    emoji: "🤝", title: "Preguntas con What, Where, How…",
+    screens: [
+      { text: "Pregunta + do/does + persona + verbo.",
+        examples: [["What do you do?", "¿A qué te dedicas?"], ["Where do you work?", "¿Dónde trabajas?"]] },
+      { text: "How long = cuánto tiempo. Why = por qué.",
+        examples: [["How long have you worked there?", "¿Cuánto tiempo has trabajado ahí?"], ["Why do you want this job?", "¿Por qué quieres este trabajo?"]] },
+    ],
+  },
+  Marketing: {
+    emoji: "📣", title: "If I had…, I would…",
+    screens: [
+      { text: "Para imaginar algo que no es real: if + pasado, would + verbo.",
+        examples: [["If I had money, I would start a business.", "Si tuviera dinero, pondría un negocio."], ["If I were famous, I would be an influencer.", "Si fuera famoso, sería influencer."]] },
+      { text: "Con I, he y she se dice were (no was) en estas frases.",
+        examples: [["If I were you, I would call him.", "Yo que tú, le llamaría."], ["What would you do if you won?", "¿Qué harías si ganaras?"]] },
+    ],
+  },
+  Emprender: {
+    emoji: "🚀", title: "want / plan / decide + to",
+    screens: [
+      { text: "Después de want, plan, decide, hope y need, el verbo lleva to.",
+        examples: [["I want to open a store.", "Quiero abrir una tienda."], ["We plan to sell online.", "Planeamos vender en línea."]] },
+      { text: "En español no hay to, pero en inglés no se puede quitar.",
+        examples: [["She decided to quit her job.", "Ella decidió dejar su trabajo."], ["I hope to break even.", "Espero salir tablas."]] },
+    ],
+  },
 };
