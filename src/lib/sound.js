@@ -23,7 +23,7 @@ let sfxBus = null;
 let musicBus = null;
 let reverbIn = null;
 
-function impulse(c, seconds = 2.4, decay = 3) {
+export function impulse(c, seconds = 2.4, decay = 3) {
   const len = Math.floor(c.sampleRate * seconds);
   const buf = c.createBuffer(2, len, c.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
