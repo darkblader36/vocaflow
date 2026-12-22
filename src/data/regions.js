@@ -26,6 +26,8 @@ export const CHAPTERS = [
     boss: { name: "Escorpión del Oasis", emoji: "🦂", item: "sandgoggles", story: "En el corazón del desierto, un escorpión gigante cuida el último oasis. Solo deja beber a quien domina sus palabras." } },
   { id: 11, title: "La Selva Esmeralda", premium: true,
     boss: { name: "Jaguar Esmeralda", emoji: "🐆", item: "hibiscus", story: "Entre las lianas de la selva vive un jaguar de ojos verdes. Solo deja salir de la selva a quien recuerda todo lo aprendido." } },
+  { id: 12, title: "La Isla de los Inventos", premium: true,
+    boss: { name: "Castor Inventor", emoji: "🦫", item: "brassgoggles", story: "En su taller lleno de engranes, un castor inventor reta a Axo con preguntas de todo lo que aprendió en la isla." } },
 ];
 
 export const REGIONS = [
@@ -123,6 +125,14 @@ export const REGIONS = [
   { cat: "Futbol", name: "Cancha de la Selva", emoji: "⚽", chapter: 11, story: "¡Gran final de fútbol en la selva! Axo aprende a narrar el partido." },
   { cat: "Circo", name: "Circo Ambulante", emoji: "🎪", chapter: 11, story: "Un circo viajero monta su carpa junto al río. ¡Función esta noche!" },
   { cat: "CocinaVerbos", name: "Cocina de la Aldea", emoji: "🍳", chapter: 11, story: "Las cocineras de la aldea le enseñan a Axo a preparar un banquete." },
+  { cat: "Matematicas", name: "Torre de los Números", emoji: "➗", chapter: 12, story: "Para entrar a la isla hay que resolver acertijos de números. ¡Axo saca su calculadora!" },
+  { cat: "Biologia", name: "Invernadero Vivo", emoji: "🧬", chapter: 12, story: "En el invernadero de la isla, Axo descubre cómo funcionan los seres vivos (¡incluso los ajolotes!)." },
+  { cat: "Quimica", name: "Laboratorio Burbujeante", emoji: "⚗️", chapter: 12, story: "Tubos, burbujas y reacciones: Axo se pone su bata de laboratorio." },
+  { cat: "Programacion", name: "Fábrica de Código", emoji: "👨‍💻", chapter: 12, story: "Los robots de la isla funcionan con código. Axo aprende a programar uno." },
+  { cat: "Entrevista", name: "Oficina de Contratación", emoji: "🤝", chapter: 12, story: "¡Axo quiere trabajar en el taller de inventos! Primero, la entrevista." },
+  { cat: "Economia", name: "Bolsa de la Isla", emoji: "📈", chapter: 12, story: "En la bolsa de la isla se compran y venden inventos. ¿Subirá el precio?" },
+  { cat: "Marketing", name: "Agencia de Anuncios", emoji: "📣", chapter: 12, story: "Axo ayuda a crear la campaña para el invento más nuevo de la isla." },
+  { cat: "Emprender", name: "Taller del Emprendedor", emoji: "🚀", chapter: 12, story: "Axo tiene una gran idea y decide abrir su propio negocio." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;

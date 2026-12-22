@@ -201,7 +201,7 @@ function MainQuest({ current, onPlay }) {
     }
   } else if (current.lessonsDone < current.totalLessons) {
     title = current.name;
-    sub = `Lección ${current.lessonsDone + 1} de ${current.totalLessons} · ${current.category.icon} ${current.category.key}`;
+    sub = `Lección ${current.lessonsDone + 1} de ${current.totalLessons} · ${current.category.icon} ${current.category.label}`;
   } else {
     title = `Prueba: ${current.name}`;
     sub = "Aprueba con 80% para seguir";

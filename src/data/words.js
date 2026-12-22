@@ -9,6 +9,7 @@ import { CHAPTER8_WORDS } from "./words9";
 import { CHAPTER9_WORDS } from "./words10";
 import { CHAPTER10_WORDS } from "./words11";
 import { CHAPTER11_WORDS } from "./words12";
+import { CHAPTER12_WORDS } from "./words13";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -221,10 +222,19 @@ export const CATEGORIES = [
   { key: "Futbol", label: "Fútbol", icon: "⚽", color: "emerald", premium: true },
   { key: "Circo", label: "El circo", icon: "🎪", color: "orange", premium: true },
   { key: "CocinaVerbos", label: "Verbos de cocina", icon: "🍳", color: "amber", premium: true },
+  // Premium (capítulo 12)
+  { key: "Matematicas", label: "Matemáticas", icon: "➗", color: "blue", premium: true },
+  { key: "Biologia", label: "Biología", icon: "🧬", color: "green", premium: true },
+  { key: "Quimica", label: "Química", icon: "⚗️", color: "violet", premium: true },
+  { key: "Programacion", label: "Programación", icon: "👨‍💻", color: "slate", premium: true },
+  { key: "Entrevista", label: "Entrevista de trabajo", icon: "🤝", color: "indigo", premium: true },
+  { key: "Economia", label: "Economía", icon: "📈", color: "emerald", premium: true },
+  { key: "Marketing", label: "Marketing", icon: "📣", color: "pink", premium: true },
+  { key: "Emprender", label: "Emprender un negocio", icon: "🚀", color: "orange", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS, ...CHAPTER11_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS, ...CHAPTER11_WORDS, ...CHAPTER12_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),
