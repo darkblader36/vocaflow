@@ -49,6 +49,9 @@ const ACC = {
           <path d="M60 62 Q100 78 140 62 L138 70 Q100 84 62 70 Z" fill="#1E2A4A"/>
           <circle cx="100" cy="38" r="9" fill="#F5B83D"/><path d="M95 38 L105 38 M100 33 L100 43" stroke="#1E2A4A" stroke-width="2.5"/>
           <path d="M66 50 Q100 44 134 50" stroke="#F5B83D" stroke-width="3" fill="none"/>`,
+  visor: `<path d="M44 80 Q100 66 156 80 L152 104 Q100 114 48 104 Z" fill="rgba(80,220,255,.45)" stroke="#6CC4FF" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M56 84 Q100 74 144 84" stroke="rgba(255,255,255,.7)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="40" cy="92" r="6" fill="#A88BFF"/><circle cx="160" cy="92" r="6" fill="#A88BFF"/>`,
   aviator: [74, 126].map((x) => `<path d="M${x - 19} 84 Q${x} 80 ${x + 19} 84 Q${x + 20} 104 ${x} 106 Q${x - 20} 104 ${x - 19} 84 Z" fill="rgba(60,40,20,.78)" stroke="#F5B83D" stroke-width="3"/><path d="M${x - 12} 88 Q${x - 6} 86 ${x - 2} 90" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')
           + `<path d="M93 86 Q100 82 107 86" stroke="#F5B83D" stroke-width="3" fill="none"/><path d="M55 86 L40 82 M145 86 L160 82" stroke="#F5B83D" stroke-width="3" stroke-linecap="round"/>`,
   explorer: `<ellipse cx="100" cy="58" rx="66" ry="13" fill="#B89B62"/><path d="M58 58 Q56 18 100 16 Q144 18 142 58 Z" fill="#D8BE86"/>
@@ -99,7 +102,7 @@ function face(expr, m) {
 export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120, sparkles = expr === 'celebrate', full = false } = {}) {
   const m = MORPHS[morph];
   const spots = m.spots ? [[70, 62, 5], [128, 58, 4], [146, 80, 3.5], [56, 78, 3.5], [112, 70, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${m.spots}" opacity=".7"/>`).join('') : '';
-  const front = ['hat', 'cap', 'crown', 'captain', 'explorer', 'flowers', 'headphones', 'glasses', 'starglasses', 'aviator'].filter(a => acc.includes(a)).map(a => ACC[a]).join('');
+  const front = ['hat', 'cap', 'crown', 'captain', 'explorer', 'flowers', 'headphones', 'glasses', 'starglasses', 'aviator', 'visor'].filter(a => acc.includes(a)).map(a => ACC[a]).join('');
   const o = outfitLayers(acc); // ropa y disfraces (lib/outfits.js)
   const faces = full
     ? FACES.map(f => { const x = face(f, m); return `<g class="axo-face axo-face-${f}"><g class="axo-eyes">${x.eyes}</g><g class="axo-mouth">${x.mouth}</g></g>`; }).join('')
