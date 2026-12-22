@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Volume2, Snail } from "lucide-react";
-import { speakWord, SLOW_RATE } from "../lib/audio";
+import { speakWord, speakLater, SLOW_RATE } from "../lib/audio";
 import { regionForCat, cardNumber } from "../data/regions";
 
 // Colores del marco de la carta según el color de la categoría.
@@ -17,7 +17,7 @@ export default function WordCard({ word, revealed }) {
   const frame = FRAME[region?.category.color] || "#FF9548";
   const [speaking, setSpeaking] = useState(null);
 
-  useEffect(() => { speakWord(word.en); }, [word.id]);
+  useEffect(() => { speakLater(word.en, 300); }, [word.id]); // pausa corta: no se encima con la carta anterior
 
   const say = (rate, key) => {
     setSpeaking(key);

@@ -1,3 +1,4 @@
+import { outfitLayers } from './outfits';
 // Axo personalizable (SVG como texto). morph: color real de ajolote. acc: lista de accesorios.
 export const MORPHS = {
   leucistico: { name: 'Leucístico', body: '#FFB8C8', belly: '#FFE1E8', gill: '#FF5C86', blush: '#FF6B8E' },
@@ -95,6 +96,7 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
   const m = MORPHS[morph];
   const spots = m.spots ? [[70, 62, 5], [128, 58, 4], [146, 80, 3.5], [56, 78, 3.5], [112, 70, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${m.spots}" opacity=".7"/>`).join('') : '';
   const front = ['hat', 'cap', 'crown', 'captain', 'flowers', 'headphones', 'glasses', 'starglasses'].filter(a => acc.includes(a)).map(a => ACC[a]).join('');
+  const o = outfitLayers(acc); // ropa y disfraces (lib/outfits.js)
   const faces = full
     ? FACES.map(f => { const x = face(f, m); return `<g class="axo-face axo-face-${f}"><g class="axo-eyes">${x.eyes}</g><g class="axo-mouth">${x.mouth}</g></g>`; }).join('')
     : (() => { const x = face(expr, m); return `<g class="axo-eyes">${x.eyes}</g>${x.mouth}`; })();
@@ -106,7 +108,7 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
     ${spots}
     <ellipse cx="56" cy="110" rx="11" ry="6" fill="${m.blush}" opacity=".5"/>
     <ellipse cx="144" cy="110" rx="11" ry="6" fill="${m.blush}" opacity=".5"/>
-    ${faces}${front}`;
+    ${faces}${o.head}${front}`;
 
   if (!full) {
     const arms = expr === 'celebrate'
@@ -117,7 +119,7 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size * 0.95}" viewBox="0 0 200 190" overflow="visible">
       <ellipse cx="100" cy="160" rx="46" ry="26" fill="${m.body}"/>
       <ellipse cx="100" cy="165" rx="28" ry="15" fill="${m.belly}"/>
-      ${arms}${headInner}${extra}
+      ${o.mini}${arms}${headInner}${extra}
     </svg>`;
   }
 
@@ -131,20 +133,20 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
       <circle cx="152" cy="207" r="1.3" fill="#FFE08A"/><circle cx="159" cy="206" r="1.3" fill="#FFE08A"/><circle cx="156" cy="214" r="1.3" fill="#FFE08A"/><circle cx="161" cy="213" r="1.3" fill="#FFE08A"/>
       <path d="M148 200 L156 196 L164 200 L158 202 L156 206 L154 202 Z" fill="#3FB56A"/></g></g>`;
   const armL = `<g class="axo-arm-l"><g class="axo-pose">
-      <ellipse cx="50" cy="186" rx="9.5" ry="19" transform="rotate(24 50 186)" fill="${m.body}" stroke="${armLine}" stroke-width="3"/>${toes([[39, 200], [45, 205], [52, 205]])}</g></g>`;
+      <ellipse cx="50" cy="186" rx="9.5" ry="19" transform="rotate(24 50 186)" fill="${m.body}" stroke="${armLine}" stroke-width="3"/>${toes([[39, 200], [45, 205], [52, 205]])}${o.armL}</g></g>`;
   const armR = `<g class="axo-arm-r"><g class="axo-pose">
-      <ellipse cx="150" cy="186" rx="9.5" ry="19" transform="rotate(-24 150 186)" fill="${m.body}" stroke="${armLine}" stroke-width="3"/>${toes([[161, 200], [155, 205], [148, 205]])}${berry}</g></g>`;
+      <ellipse cx="150" cy="186" rx="9.5" ry="19" transform="rotate(-24 150 186)" fill="${m.body}" stroke="${armLine}" stroke-width="3"/>${toes([[161, 200], [155, 205], [148, 205]])}${o.armR}${berry}</g></g>`;
   const tailSpots = m.spots ? [[176, 216, 4], [200, 210, 3.5], [218, 198, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${m.spots}" opacity=".7"/>`).join('') : '';
   const tail = `<g class="axo-tail">
       <path d="M128 200 C160 204 196 206 224 176 C236 164 244 172 236 186 C218 222 170 236 124 228 Z" fill="${m.body}"/>
       <path d="M142 204 C176 206 206 200 226 176" stroke="${m.gill}" stroke-width="7" stroke-linecap="round" fill="none" opacity=".45"/>
       <path d="M150 226 C186 226 216 212 234 190" stroke="${m.gill}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".3"/>
-      ${tailSpots}</g>`;
-  const legs = `<g class="axo-leg-l"><ellipse cx="72" cy="232" rx="18" ry="10" fill="${m.body}" stroke="${shade}" stroke-width="2.5"/>${toes([[56, 236], [62, 241], [70, 242]])}</g>
-      <g class="axo-leg-r"><ellipse cx="128" cy="232" rx="18" ry="10" fill="${m.body}" stroke="${shade}" stroke-width="2.5"/>${toes([[144, 236], [138, 241], [130, 242]])}</g>`;
+      ${tailSpots}${o.tail}</g>`;
+  const legs = `<g class="axo-leg-l"><ellipse cx="72" cy="232" rx="18" ry="10" fill="${m.body}" stroke="${shade}" stroke-width="2.5"/>${toes([[56, 236], [62, 241], [70, 242]])}${o.legL}</g>
+      <g class="axo-leg-r"><ellipse cx="128" cy="232" rx="18" ry="10" fill="${m.body}" stroke="${shade}" stroke-width="2.5"/>${toes([[144, 236], [138, 241], [130, 242]])}${o.legR}</g>`;
   // Tronco de una sola pieza que nace debajo de la cabeza: hombros suaves, sin "collar" ni hueco.
   const body = `<g class="axo-torso"><path d="M68 126 C60 146 50 160 50 188 C50 216 72 232 100 232 C128 232 150 216 150 188 C150 160 140 146 132 126 Z" fill="${m.body}"/>
-      <ellipse cx="100" cy="194" rx="31" ry="31" fill="${m.belly}"/></g>`;
+      <ellipse cx="100" cy="194" rx="31" ry="31" fill="${m.belly}"/>${o.torso}</g>`;
   // Libro (truco "read"): lo sostienen las dos manos frente a la panza. La página derecha se voltea.
   const book = `<g class="axo-prop axo-prop-book">
       <path d="M72 176 L100 182 L128 176 L128 210 L100 216 L72 210 Z" fill="#3E6FD8"/>
@@ -154,6 +156,6 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
   const scarf = (acc.includes('scarf') ? `<g transform="translate(0 6)">${ACC.scarf}</g>` : '') + (acc.includes('medal') ? `<g transform="translate(0 6)">${ACC.medal}</g>` : '');
   const extra = sparkles ? sparkle(10, 14, 1.1, '#F5B83D') + sparkle(196, 22, 0.9, '#3FD0A8') + sparkle(226, 130, 0.7, '#6CC4FF') + sparkle(14, 200, 0.8, '#A88BFF') : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size * 252 / 248}" viewBox="0 0 248 252" overflow="visible">
-    ${tail}${legs}${body}${scarf}<g class="axo-head">${headInner}</g>${armL}${armR}${book}${extra}
+    ${tail}${legs}${o.back}${body}${scarf}<g class="axo-head">${headInner}</g>${armL}${armR}${book}${extra}
   </svg>`;
 }

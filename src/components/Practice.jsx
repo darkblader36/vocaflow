@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { X, Volume2, Snail, Check, RotateCcw } from "lucide-react";
-import { speakWord, SLOW_RATE } from "../lib/audio";
+import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { retryOf, MAX_RETRIES } from "../lib/practice";
 
@@ -46,7 +46,7 @@ function Option({ children, state, onClick }) {
 // Escucha y elige (significado) o elige la palabra en inglés.
 function ChoiceExercise({ ex, status, picked, setPicked }) {
   const listen = ex.type === "listen";
-  useEffect(() => { if (listen) { const t = setTimeout(() => speakWord(ex.word.en), 350); return () => clearTimeout(t); } }, [ex.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (listen) speakLater(ex.word.en, NEXT_AUDIO_DELAY); }, [ex.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const stateOf = (o) => {
     if (!status) return picked === o.id ? "sel" : "idle";
     if (o.id === ex.word.id) return "ok";
@@ -172,6 +172,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
   const [status, setStatus] = useState(null); // null | ok | wrong
   const [picked, setPicked] = useState(plan[0]?.type === "build" ? [] : null); // id (opciones) o lista de letras (armar)
   const [firstTry, setFirstTry] = useState(0);
+  const checkedAt = useRef(0);
   const ex = queue[pos];
 
   const result = (ok) => {
@@ -183,9 +184,12 @@ export default function Practice({ plan, words, onExit, onFinish }) {
     const ok = ex.type === "build" ? picked.map((i) => ex.letters[i]).join("") === ex.word.en : picked === ex.word.id;
     sfx(ok ? "correct" : "wrong");
     result(ok);
-    setTimeout(() => speakWord(ex.word.en), 250);
+    checkedAt.current = Date.now();
+    speakLater(ex.word.en, 250);
   };
   const next = () => {
+    if (Date.now() - checkedAt.current < 400) return; // evita pasar sin querer con un doble toque
+    stopSpeech();
     if (pos + 1 < queue.length) {
       setPicked(queue[pos + 1].type === "build" ? [] : null);
       setStatus(null);

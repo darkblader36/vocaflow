@@ -6,7 +6,7 @@ import { loadProgress, saveProgress, clearProgress } from "../lib/storage";
 import { XP_PER_WORD, XP_EXAM_PASS, SHELLS_FIRST_PASS, levelFromXp } from "../lib/game";
 import { PASS_PCT, CHAPTERS, BOSS_XP, BOSS_SHELLS } from "../data/regions";
 import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
-import { itemById, isOwned, chestReward, MORPH_UNLOCKS } from "../data/items";
+import { itemById, isOwned, chestReward, MORPH_UNLOCKS, equip } from "../data/items";
 import { useToday } from "./useToday";
 
 const DEFAULT_DAILY_GOAL = 10;
@@ -199,13 +199,13 @@ export function useProgress() {
     });
   }, []);
 
-  // Poner o quitar un accesorio (uno por zona: cabeza, cara, cuello).
+  // Poner o quitar un accesorio (uno por zona; el disfraz reemplaza cabeza, pecho, abajo y cola).
   const toggleItem = useCallback((id) => {
     setState((prev) => {
       const item = itemById(id);
       if (!item || !isOwned(item, { owned: prev.owned, level: levelFromXp(prev.xp).level })) return prev;
       const acc = prev.axo.acc;
-      const next = acc.includes(id) ? acc.filter((a) => a !== id) : [...acc.filter((a) => itemById(a)?.slot !== item.slot), id];
+      const next = acc.includes(id) ? acc.filter((a) => a !== id) : equip(acc, id);
       return { ...prev, axo: { ...prev.axo, acc: next } };
     });
   }, []);

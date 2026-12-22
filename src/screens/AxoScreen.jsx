@@ -3,7 +3,7 @@ import { Shell, Pencil, Check, Lock, Gift } from "lucide-react";
 import Axo from "../components/Axo";
 import AxoPlayground from "../components/AxoPlayground";
 import { MORPHS } from "../lib/axo";
-import { ITEMS, SLOTS, MORPH_UNLOCKS, isOwned, itemById } from "../data/items";
+import { ITEMS, SLOTS, MORPH_UNLOCKS, isOwned, itemById, equip } from "../data/items";
 import { sfx } from "../lib/sound";
 
 const TABS = [["tricks", "Trucos"], ["style", "Estilo"]];
@@ -22,7 +22,7 @@ export default function AxoScreen({ store }) {
   const selOwned = sel && isOwned(sel, { owned, level: level.level });
   // Vista previa: lo que lleva puesto + el accesorio seleccionado (reemplaza el de su misma zona).
   const preview = sel && !axo.acc.includes(sel.id)
-    ? [...axo.acc.filter((a) => itemById(a)?.slot !== sel.slot), sel.id]
+    ? equip(axo.acc, sel.id)
     : axo.acc;
 
   const saveName = () => { store.setAxoName(name); setEditing(false); };
@@ -126,10 +126,10 @@ export default function AxoScreen({ store }) {
       </div>
 
       {/* Accesorios */}
-      <div className="flex gap-2 mt-5 mb-2.5">
+      <div className="flex gap-2 mt-5 mb-2.5 overflow-x-auto -mx-4 px-4 [scrollbar-width:none]">
         {FILTERS.map(([k, l]) => (
           <button key={k} onClick={() => setFilter(k)}
-            className={`text-[13px] font-bold px-3.5 py-1.5 rounded-full ${filter === k ? "bg-[#EAF2F7] text-[#0D2131]" : "bg-white/[.06] text-[#9FB3C2]"}`}>{l}</button>
+            className={`shrink-0 text-[13px] font-bold px-3.5 py-1.5 rounded-full ${filter === k ? "bg-[#EAF2F7] text-[#0D2131]" : "bg-white/[.06] text-[#9FB3C2]"}`}>{l}</button>
         ))}
       </div>
       <div className="grid grid-cols-3 gap-2">
@@ -152,7 +152,9 @@ export default function AxoScreen({ store }) {
                 borderColor: isSel ? "#F5B83D" : on ? "#3FD0A8" : "rgba(255,255,255,.08)",
               }}>
               <span style={{ opacity: have ? 1 : 0.45, filter: have ? "none" : "grayscale(.5)" }}>
-                <Axo morph="leucistico" acc={[item.id]} size={64} />
+                {["head", "face", "neck"].includes(item.slot)
+                  ? <Axo morph="leucistico" acc={[item.id]} size={64} />
+                  : <Axo morph="leucistico" acc={[item.id]} size={70} full />}
               </span>
               <span className="text-[11.5px] font-bold mt-0.5 text-center leading-tight">{item.name}</span>
               <span className="mt-1.5 [&>span]:text-[10.5px] [&>span]:font-extrabold [&>span]:px-2 [&>span]:py-0.5 [&>span]:rounded-full">{tag}</span>

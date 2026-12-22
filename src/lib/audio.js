@@ -2,7 +2,22 @@
 import { sfx } from "./sound";
 import { duckMusic } from "./music";
 
+// Voz programada (p. ej. repetir la palabra tras comprobar). Se cancela al pasar al siguiente ejercicio
+// para que el audio de uno no suene encima del siguiente.
+let pending = null;
+export function speakLater(text, ms = 300, rate) {
+  clearTimeout(pending);
+  pending = setTimeout(() => speakWord(text, rate), ms);
+}
+export function stopSpeech() {
+  clearTimeout(pending); pending = null;
+  try { window.speechSynthesis?.cancel(); } catch (e) { /* nada */ }
+}
+// Pausa entre un ejercicio y el siguiente antes de que suene el audio nuevo.
+export const NEXT_AUDIO_DELAY = 600;
+
 export function speakWord(text, rate = 0.85) {
+  clearTimeout(pending); pending = null;
   try {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
