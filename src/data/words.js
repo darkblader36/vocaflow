@@ -10,6 +10,7 @@ import { CHAPTER9_WORDS } from "./words10";
 import { CHAPTER10_WORDS } from "./words11";
 import { CHAPTER11_WORDS } from "./words12";
 import { CHAPTER12_WORDS } from "./words13";
+import { CHAPTER13_WORDS } from "./words14";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -231,10 +232,19 @@ export const CATEGORIES = [
   { key: "Economia", label: "Economía", icon: "📈", color: "emerald", premium: true },
   { key: "Marketing", label: "Marketing", icon: "📣", color: "pink", premium: true },
   { key: "Emprender", label: "Emprender un negocio", icon: "🚀", color: "orange", premium: true },
+  // Premium (capítulo 13)
+  { key: "Playa", label: "En la playa", icon: "🏖️", color: "sky", premium: true },
+  { key: "Crucero", label: "De crucero", icon: "🛳️", color: "blue", premium: true },
+  { key: "Feria", label: "Parque de diversiones", icon: "🎢", color: "pink", premium: true },
+  { key: "Jardineria", label: "Jardinería", icon: "🌷", color: "green", premium: true },
+  { key: "Esqui", label: "Deportes de invierno", icon: "⛷️", color: "slate", premium: true },
+  { key: "Fotografia", label: "Fotografía", icon: "📷", color: "violet", premium: true },
+  { key: "Vacaciones", label: "Vacaciones", icon: "🌴", color: "amber", premium: true },
+  { key: "Pesca", label: "La pesca", icon: "🎣", color: "teal", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS, ...CHAPTER11_WORDS, ...CHAPTER12_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS, ...CHAPTER11_WORDS, ...CHAPTER12_WORDS, ...CHAPTER13_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),

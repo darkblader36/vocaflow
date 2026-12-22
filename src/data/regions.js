@@ -28,6 +28,8 @@ export const CHAPTERS = [
     boss: { name: "Jaguar Esmeralda", emoji: "🐆", item: "hibiscus", story: "Entre las lianas de la selva vive un jaguar de ojos verdes. Solo deja salir de la selva a quien recuerda todo lo aprendido." } },
   { id: 12, title: "La Isla de los Inventos", premium: true,
     boss: { name: "Castor Inventor", emoji: "🦫", item: "brassgoggles", story: "En su taller lleno de engranes, un castor inventor reta a Axo con preguntas de todo lo que aprendió en la isla." } },
+  { id: 13, title: "La Costa del Sol", premium: true,
+    boss: { name: "Tiburón Rey", emoji: "🦈", item: "strawhat", story: "En las aguas de la costa nada un tiburón enorme con corona de coral. Solo deja navegar a quien domina el idioma del mar y del sol." } },
 ];
 
 export const REGIONS = [
@@ -133,6 +135,14 @@ export const REGIONS = [
   { cat: "Economia", name: "Bolsa de la Isla", emoji: "📈", chapter: 12, story: "En la bolsa de la isla se compran y venden inventos. ¿Subirá el precio?" },
   { cat: "Marketing", name: "Agencia de Anuncios", emoji: "📣", chapter: 12, story: "Axo ayuda a crear la campaña para el invento más nuevo de la isla." },
   { cat: "Emprender", name: "Taller del Emprendedor", emoji: "🚀", chapter: 12, story: "Axo tiene una gran idea y decide abrir su propio negocio." },
+  { cat: "Playa", name: "Playa del Sol", emoji: "🏖️", chapter: 13, story: "¡Por fin la costa! Axo se pone bloqueador y corre a la playa." },
+  { cat: "Crucero", name: "Muelle del Crucero", emoji: "🛳️", chapter: 13, story: "Un crucero gigante espera en el muelle. Axo sube a bordo para recorrer la costa." },
+  { cat: "Feria", name: "Feria del Malecón", emoji: "🎢", chapter: 13, story: "Junto al mar hay un parque de diversiones con montaña rusa y rueda de la fortuna." },
+  { cat: "Jardineria", name: "Jardines de la Costa", emoji: "🌷", chapter: 13, story: "Una abuela jardinera le enseña a Axo a cuidar plantas y flores." },
+  { cat: "Esqui", name: "Volcán Nevado", emoji: "⛷️", chapter: 13, story: "Cerca de la costa hay un volcán con nieve. ¡Axo prueba a esquiar!" },
+  { cat: "Fotografia", name: "Mirador de las Fotos", emoji: "📷", chapter: 13, story: "Desde el mirador se ven los mejores atardeceres. Axo saca su cámara." },
+  { cat: "Vacaciones", name: "Pueblo Vacacional", emoji: "🌴", chapter: 13, story: "Axo planea sus vacaciones perfectas: itinerario, maleta y aventuras." },
+  { cat: "Pesca", name: "Muelle de los Pescadores", emoji: "🎣", chapter: 13, story: "Los pescadores de la costa invitan a Axo a pescar al amanecer." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;

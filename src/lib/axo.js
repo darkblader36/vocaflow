@@ -23,6 +23,7 @@ function gills(c) {
 const sparkle = (x, y, s, c) => `<path transform="translate(${x},${y}) scale(${s})" d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10Z" fill="${c}"/>`;
 
 const ACC = {
+  strawhat: `<ellipse cx="100" cy="52" rx="74" ry="14" fill="#E8C872" stroke="#B8933E" stroke-width="2.5"/><path d="M66 52 Q64 16 100 14 Q136 16 134 52 Z" fill="#F2D98A" stroke="#B8933E" stroke-width="2.5"/><path d="M66 44 Q100 36 134 44 L134 52 Q100 44 66 52 Z" fill="#FF5C86"/><path d="M76 26 L124 26 M72 36 L128 36" stroke="#D9B860" stroke-width="2"/><circle cx="122" cy="46" r="5" fill="#FFF1B8"/>`,
   brassgoggles: `<circle cx="74" cy="92" r="18" fill="rgba(120,230,170,.45)" stroke="#B5803A" stroke-width="6"/><circle cx="126" cy="92" r="18" fill="rgba(120,230,170,.45)" stroke="#B5803A" stroke-width="6"/><circle cx="74" cy="92" r="22" fill="none" stroke="#8A5A2B" stroke-width="2" stroke-dasharray="3 4"/><circle cx="126" cy="92" r="22" fill="none" stroke="#8A5A2B" stroke-width="2" stroke-dasharray="3 4"/><rect x="92" y="88" width="16" height="7" rx="3" fill="#B5803A"/><path d="M66 84 q6 -5 12 -2" stroke="rgba(255,255,255,.85)" stroke-width="3" fill="none" stroke-linecap="round"/>`,
   hibiscus: `<g transform="translate(140,34)">${[0,72,144,216,288].map(a => `<ellipse cx="0" cy="-11" rx="8" ry="12" fill="#FF5C86" stroke="#D63A66" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#F5B83D"/><path d="M0 0 L4 -9 M0 0 L-4 -9 M0 0 L8 -4" stroke="#FFE08A" stroke-width="1.5"/></g><path d="M124 46 q-10 4 -16 -4 q10 -4 16 4z" fill="#3FA86B"/>`,
   sandgoggles: `<rect x="50" y="78" width="100" height="8" rx="4" fill="#8A5A2B"/><ellipse cx="76" cy="92" rx="20" ry="16" fill="rgba(255,170,60,.55)" stroke="#C98B1E" stroke-width="5"/><ellipse cx="124" cy="92" rx="20" ry="16" fill="rgba(255,170,60,.55)" stroke="#C98B1E" stroke-width="5"/><path d="M96 92 h8" stroke="#C98B1E" stroke-width="5"/><path d="M66 86 q6 -5 12 -3" stroke="rgba(255,255,255,.8)" stroke-width="3" fill="none" stroke-linecap="round"/>`,
@@ -113,7 +114,7 @@ function face(expr, m) {
 export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120, sparkles = expr === 'celebrate', full = false } = {}) {
   const m = MORPHS[morph];
   const spots = m.spots ? [[70, 62, 5], [128, 58, 4], [146, 80, 3.5], [56, 78, 3.5], [112, 70, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${m.spots}" opacity=".7"/>`).join('') : '';
-  const front = ['hat', 'cap', 'crown', 'captain', 'explorer', 'flowers', 'headphones', 'glasses', 'starglasses', 'aviator', 'visor', 'laurel', 'beanie', 'sandgoggles', 'hibiscus', 'brassgoggles'].filter(a => acc.includes(a)).map(a => ACC[a]).join('');
+  const front = ['hat', 'cap', 'crown', 'captain', 'explorer', 'flowers', 'headphones', 'glasses', 'starglasses', 'aviator', 'visor', 'laurel', 'beanie', 'sandgoggles', 'hibiscus', 'brassgoggles', 'strawhat'].filter(a => acc.includes(a)).map(a => ACC[a]).join('');
   const o = outfitLayers(acc); // ropa y disfraces (lib/outfits.js)
   const faces = full
     ? FACES.map(f => { const x = face(f, m); return `<g class="axo-face axo-face-${f}"><g class="axo-eyes">${x.eyes}</g><g class="axo-mouth">${x.mouth}</g></g>`; }).join('')

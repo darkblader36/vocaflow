@@ -309,4 +309,49 @@ export const TIPS = {
         examples: [["She decided to quit her job.", "Ella decidió dejar su trabajo."], ["I hope to break even.", "Espero salir tablas."]] },
     ],
   },
+  Playa: {
+    emoji: "🏖️", title: "too y enough",
+    screens: [
+      { text: "too + adjetivo = demasiado (y eso es un problema).",
+        examples: [["The water is too cold.", "El agua está demasiado fría."], ["It's too hot to walk.", "Hace demasiado calor para caminar."]] },
+      { text: "adjetivo + enough = suficiente. Ojo: enough va después.",
+        examples: [["The water is warm enough.", "El agua está lo bastante tibia."], ["He isn't tall enough.", "No es lo bastante alto."]] },
+    ],
+  },
+  Feria: {
+    emoji: "🎢", title: "¡Qué…! en inglés",
+    screens: [
+      { text: "What a + adjetivo + cosa = ¡Qué…!",
+        examples: [["What a fun ride!", "¡Qué juego tan divertido!"], ["What a big roller coaster!", "¡Qué montaña rusa tan grande!"]] },
+      { text: "How + adjetivo = ¡Qué…! (sin cosa).",
+        examples: [["How scary!", "¡Qué miedo!"], ["How cool!", "¡Qué padre!"]] },
+    ],
+  },
+  Esqui: {
+    emoji: "⛷️", title: "myself, yourself…",
+    screens: [
+      { text: "myself, yourself, himself, herself = a mí mismo, a ti mismo…",
+        examples: [["I hurt myself.", "Me lastimé."], ["She made it herself.", "Ella lo hizo sola."]] },
+      { text: "by myself = solo, sin ayuda.",
+        examples: [["I learned to ski by myself.", "Aprendí a esquiar solo."], ["Enjoy yourself!", "¡Diviértete!"]] },
+    ],
+  },
+  Fotografia: {
+    emoji: "📷", title: "look, look at, look like",
+    screens: [
+      { text: "look + adjetivo = verse. look at = mirar algo.",
+        examples: [["You look happy.", "Te ves feliz."], ["Look at the camera!", "¡Mira a la cámara!"]] },
+      { text: "look like = parecerse a.",
+        examples: [["You look like your dad.", "Te pareces a tu papá."], ["It looks like rain.", "Parece que va a llover."]] },
+    ],
+  },
+  Vacaciones: {
+    emoji: "🌴", title: "in, on, at para el tiempo",
+    screens: [
+      { text: "in = meses, años y estaciones. on = días y fechas.",
+        examples: [["We travel in July.", "Viajamos en julio."], ["I leave on Friday.", "Me voy el viernes."]] },
+      { text: "at = horas y momentos exactos.",
+        examples: [["The bus leaves at eight.", "El camión sale a las ocho."], ["See you at night!", "¡Nos vemos en la noche!"]] },
+    ],
+  },
 };
