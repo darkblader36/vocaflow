@@ -354,4 +354,49 @@ export const TIPS = {
         examples: [["The bus leaves at eight.", "El camión sale a las ocho."], ["See you at night!", "¡Nos vemos en la noche!"]] },
     ],
   },
+  Opiniones: {
+    emoji: "🗯️", title: "Dar tu opinión",
+    screens: [
+      { text: "Para opinar: I think…, In my opinion…, I don't think…",
+        examples: [["I think it's expensive.", "Creo que es caro."], ["I don't think he's coming.", "No creo que venga."]] },
+      { text: "Para responder: I agree / I disagree. Ojo: no se dice \"I am agree\".",
+        examples: [["I agree with you.", "Estoy de acuerdo contigo."], ["I disagree, it's too far.", "No estoy de acuerdo, está muy lejos."]] },
+    ],
+  },
+  Conectores2: {
+    emoji: "🔗", title: "although y however",
+    screens: [
+      { text: "although (aunque) une dos ideas en la misma frase.",
+        examples: [["Although it was late, we went out.", "Aunque era tarde, salimos."], ["I like him, although he's rude.", "Me cae bien, aunque es grosero."]] },
+      { text: "however (sin embargo) empieza una frase nueva, con coma.",
+        examples: [["It was late. However, we went out.", "Era tarde. Sin embargo, salimos."], ["It's cheap. However, it's slow.", "Es barato. Sin embargo, es lento."]] },
+    ],
+  },
+  Preposiciones: {
+    emoji: "📍", title: "in, on, at para lugares",
+    screens: [
+      { text: "in = dentro. on = sobre una superficie.",
+        examples: [["The milk is in the fridge.", "La leche está en el refri."], ["The phone is on the table.", "El teléfono está en la mesa."]] },
+      { text: "at = en un punto o lugar concreto.",
+        examples: [["I'm at school.", "Estoy en la escuela."], ["Meet me at the door.", "Te veo en la puerta."]] },
+    ],
+  },
+  Verbos3: {
+    emoji: "⚡", title: "make o do",
+    screens: [
+      { text: "make = crear o fabricar algo.",
+        examples: [["I make dinner.", "Hago la cena."], ["Don't make noise.", "No hagas ruido."]] },
+      { text: "do = tareas y actividades.",
+        examples: [["I do my homework.", "Hago mi tarea."], ["She does yoga.", "Ella hace yoga."]] },
+    ],
+  },
+  Adjetivos3: {
+    emoji: "🤩", title: "very o absolutely",
+    screens: [
+      { text: "Con adjetivos normales se usa very.",
+        examples: [["It's very good.", "Está muy bueno."], ["I'm very tired.", "Estoy muy cansado."]] },
+      { text: "Con adjetivos fuertes (amazing, awful, huge) se usa absolutely o really, no very.",
+        examples: [["It's absolutely amazing!", "¡Es absolutamente asombroso!"], ["The food was really awful.", "La comida estuvo realmente espantosa."]] },
+    ],
+  },
 };

@@ -30,6 +30,8 @@ export const CHAPTERS = [
     boss: { name: "Castor Inventor", emoji: "🦫", item: "brassgoggles", story: "En su taller lleno de engranes, un castor inventor reta a Axo con preguntas de todo lo que aprendió en la isla." } },
   { id: 13, title: "La Costa del Sol", premium: true,
     boss: { name: "Tiburón Rey", emoji: "🦈", item: "strawhat", story: "En las aguas de la costa nada un tiburón enorme con corona de coral. Solo deja navegar a quien domina el idioma del mar y del sol." } },
+  { id: 14, title: "El Castillo Sabio", premium: true,
+    boss: { name: "Gorila Sabio", emoji: "🦍", item: "gradcap", story: "En la biblioteca más alta del castillo vive un gorila que ha leído todos los libros. Su examen es el más difícil hasta ahora." } },
 ];
 
 export const REGIONS = [
@@ -143,6 +145,14 @@ export const REGIONS = [
   { cat: "Fotografia", name: "Mirador de las Fotos", emoji: "📷", chapter: 13, story: "Desde el mirador se ven los mejores atardeceres. Axo saca su cámara." },
   { cat: "Vacaciones", name: "Pueblo Vacacional", emoji: "🌴", chapter: 13, story: "Axo planea sus vacaciones perfectas: itinerario, maleta y aventuras." },
   { cat: "Pesca", name: "Muelle de los Pescadores", emoji: "🎣", chapter: 13, story: "Los pescadores de la costa invitan a Axo a pescar al amanecer." },
+  { cat: "Opiniones", name: "Salón del Debate", emoji: "🗯️", chapter: 14, story: "En el castillo se discute de todo. Axo aprende a decir lo que piensa." },
+  { cat: "Conectores2", name: "Puente de los Enlaces", emoji: "🔗", chapter: 14, story: "Para cruzar el puente hay que unir ideas con las palabras correctas." },
+  { cat: "Preposiciones", name: "Laberinto del Castillo", emoji: "📍", chapter: 14, story: "¿Arriba, abajo, a través? Axo necesita las preposiciones para salir del laberinto." },
+  { cat: "Verbos3", name: "Torre de los Verbos", emoji: "⚡", chapter: 14, story: "Cada piso de la torre guarda verbos que se usan todos los días." },
+  { cat: "Adjetivos3", name: "Galería de lo Increíble", emoji: "🤩", chapter: 14, story: "Una galería llena de cosas asombrosas, enormes y diminutas. ¿Cómo describirlas?" },
+  { cat: "Abstractos", name: "Jardín de las Ideas", emoji: "💭", chapter: 14, story: "En este jardín no crecen flores, sino ideas: verdad, valentía, amistad…" },
+  { cat: "Frasales3", name: "Pasillo de los Frasales", emoji: "🧩", chapter: 14, story: "Los guardias del castillo solo hablan con verbos frasales. ¡Axo ya casi los domina!" },
+  { cat: "Sentidos", name: "Cocina del Rey", emoji: "👂", chapter: 14, story: "En la cocina del rey todo se huele, se prueba, se toca y se escucha." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
