@@ -22,6 +22,8 @@ export const CHAPTERS = [
     boss: { name: "Mamut de las Ruinas", emoji: "🦣", item: "laurel", story: "Entre las ruinas del reino duerme un mamut sabio. Solo despierta para retar a quien conoce las historias del pasado." } },
   { id: 9, title: "Las Montañas Nevadas", premium: true,
     boss: { name: "Lobo de las Nieves", emoji: "🐺", item: "beanie", story: "En la cima nevada aúlla un lobo blanco. Solo deja pasar a quien sabe hablar de la vida diaria en inglés." } },
+  { id: 10, title: "El Desierto Dorado", premium: true,
+    boss: { name: "Escorpión del Oasis", emoji: "🦂", item: "sandgoggles", story: "En el corazón del desierto, un escorpión gigante cuida el último oasis. Solo deja beber a quien domina sus palabras." } },
 ];
 
 export const REGIONS = [
@@ -103,6 +105,14 @@ export const REGIONS = [
   { cat: "Bebes", name: "Casa de los Pequeños", emoji: "🍼", chapter: 9, story: "¡Nació un bebé en el pueblo! Axo ayuda a cuidarlo." },
   { cat: "Manualidades", name: "Taller de Tejido", emoji: "🧶", chapter: 9, story: "En el frío, todos tejen y cosen. Axo hace su propia bufanda." },
   { cat: "Llamadas", name: "Antena de la Cumbre", emoji: "📞", chapter: 9, story: "Desde la antena, Axo llama a sus amigos del lago para contarles su aventura." },
+  { cat: "Museo", name: "Museo de la Arena", emoji: "🖼️", chapter: 10, story: "En la entrada del desierto hay un museo con tesoros antiguos. Axo lo recorre con su audioguía." },
+  { cat: "Desierto", name: "Dunas Doradas", emoji: "🌵", chapter: 10, story: "Axo cruza las dunas en camello y descubre la vida del desierto." },
+  { cat: "Frasales2", name: "Caravana de los Verbos", emoji: "🐫", chapter: 10, story: "Los viajeros de la caravana hablan con verbos de dos palabras. ¡Axo aprende a entenderlos!" },
+  { cat: "Remoto", name: "Campamento Conectado", emoji: "💻", chapter: 10, story: "Hasta en el desierto se trabaja en línea. Axo aprende a trabajar desde cualquier lugar." },
+  { cat: "Caracter", name: "Plaza de los Caracteres", emoji: "🎭", chapter: 10, story: "En la plaza del oasis hay gente de todo tipo. Axo aprende a describir cómo es cada quien." },
+  { cat: "Nacionalidades", name: "Cruce de Caminos", emoji: "🌎", chapter: 10, story: "Viajeros de todos los países se encuentran en el cruce. ¿De dónde es cada uno?" },
+  { cat: "Supermercado", name: "Mercado del Oasis", emoji: "🛒", chapter: 10, story: "Axo hace las compras para el viaje con su lista del súper." },
+  { cat: "Dentista", name: "Consultorio de la Sonrisa", emoji: "🦷", chapter: 10, story: "¡A Axo le duele una muela! Visita al dentista del pueblo." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
