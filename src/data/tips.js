@@ -1,5 +1,5 @@
 // Tips de gramática: cortos y opcionales. Empiezan en el capítulo 5 (la app es para aprender palabras;
-// la gramática solo acompaña y aumenta poco a poco: 2 en el capítulo 5, 3 en el 6, 4 en el 7, 5 en el 8, y así).
+// la gramática solo acompaña y aumenta poco a poco: 2 en el capítulo 5, 3 en el 6, 4 en el 7, 5 en el 8 y como máximo 5 por capítulo, para que las palabras sigan siendo lo principal).
 // Se muestran la primera vez que se abre una lección de su región y quedan en la pantalla de la región.
 // Cada tip: 2 pantallas con una idea y ejemplos [inglés, español].
 export const TIPS = {
@@ -127,6 +127,51 @@ export const TIPS = {
         examples: [["If I study, I will pass.", "Si estudio, voy a aprobar."], ["If it rains, we will stay home.", "Si llueve, nos quedamos en casa."]] },
       { text: "Se puede voltear: will va primero y if después (sin coma).",
         examples: [["I will call you if I have time.", "Te llamo si tengo tiempo."], ["She will be happy if you come.", "Ella estará feliz si vienes."]] },
+    ],
+  },
+  Mascotas: {
+    emoji: "🐶", title: "De quién es: my, your, his, her…",
+    screens: [
+      { text: "my (mi), your (tu), his (su, de él), her (su, de ella), its (su, de una cosa o animal), our (nuestro), their (su, de ellos).",
+        examples: [["Her cat is white.", "Su gato (de ella) es blanco."], ["The dog wags its tail.", "El perro mueve la cola."]] },
+      { text: "Con nombres se usa 's: Ana's dog = el perro de Ana.",
+        examples: [["This is Ana's dog.", "Este es el perro de Ana."], ["My brother's hamster is small.", "El hámster de mi hermano es pequeño."]] },
+    ],
+  },
+  Vivienda: {
+    emoji: "🏘️", title: "For y since: desde cuándo",
+    screens: [
+      { text: "for + cuánto tiempo (for three years = desde hace tres años).",
+        examples: [["I have lived here for three years.", "Vivo aquí desde hace tres años."], ["We have had this car for a long time.", "Tenemos este carro desde hace mucho."]] },
+      { text: "since + el momento en que empezó (since 2020 = desde 2020).",
+        examples: [["She has lived in Mexico since 2020.", "Ella vive en México desde 2020."], ["I have known him since school.", "Lo conozco desde la escuela."]] },
+    ],
+  },
+  Modismos: {
+    emoji: "🍰", title: "Frases que no se traducen palabra por palabra",
+    screens: [
+      { text: "Un modismo significa otra cosa. Piece of cake no habla de pastel: significa \"muy fácil\".",
+        examples: [["The test was a piece of cake.", "El examen fue pan comido."], ["It's raining cats and dogs.", "Está lloviendo a cántaros."]] },
+      { text: "Apréndelos como una sola palabra y busca su equivalente en español.",
+        examples: [["Break a leg!", "¡Mucha suerte!"], ["Let's call it a day.", "Dejémoslo por hoy."]] },
+    ],
+  },
+  Manejar: {
+    emoji: "🚗", title: "Dar instrucciones",
+    screens: [
+      { text: "Para dar una instrucción se usa el verbo solo, sin you.",
+        examples: [["Turn left.", "Da vuelta a la izquierda."], ["Use your turn signal.", "Usa tu direccional."]] },
+      { text: "Para prohibir: Don't + verbo. Para invitar: Let's + verbo.",
+        examples: [["Don't drive fast.", "No manejes rápido."], ["Let's stop for gas.", "Paremos a cargar gasolina."]] },
+    ],
+  },
+  Llamadas: {
+    emoji: "📞", title: "Hablar por teléfono",
+    screens: [
+      { text: "Al contestar no se dice \"I am\", se dice This is…",
+        examples: [["Hello, this is Ana.", "Hola, habla Ana."], ["Can I speak to Leo?", "¿Puedo hablar con Leo?"]] },
+      { text: "Para dejar recado o despedirte:",
+        examples: [["Can I leave a message?", "¿Puedo dejar un recado?"], ["I'll call you back.", "Te devuelvo la llamada."]] },
     ],
   },
 };
