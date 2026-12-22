@@ -1,6 +1,6 @@
 // Música generada en vivo con Web Audio (sin archivos): composiciones originales.
 // "lake": aventura tranquila para el mapa y el menú. "lesson": ritmo suave para concentrarse.
-import { audio, buses, isUnlocked, getSettings, onSettings } from "./sound";
+import { audio, buses, isUnlocked, getSettings, onSettings, impulse } from "./sound";
 
 const N = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const STEPS = 8; // corcheas por compás
@@ -202,26 +202,120 @@ let wanted = null;
 let current = null;
 let duck = null;
 
+// Cada pista se "graba" una sola vez (OfflineAudioContext) con la misma composición e instrumentos,
+// y luego se reproduce en bucle como un audio normal. Así no se crean cientos de notas en vivo:
+// en Android eso provocaba pequeños chasquidos cuando el teléfono se atrasaba al programar las notas.
+const TAIL = 4; // segundos extra para colas de reverb y notas largas, que se suman al inicio del bucle
+const rendered = {};
+function renderTrack(name) {
+  if (rendered[name]) return rendered[name];
+  const c = audio();
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!c || !OAC) return null;
+  const def = TRACKS[name];
+  const e = 60 / def.bpm / 2;
+  const sr = c.sampleRate;
+  const L = Math.round(def.bars.length * STEPS * e * sr);
+  const total = L + Math.round(TAIL * sr);
+  let off;
+  try { off = new OAC(2, total, sr); } catch { return null; }
+  // Misma mezcla que en vivo: señal seca + envío a la reverb del lago (0.5 de salida).
+  const pre = off.createGain(); pre.connect(off.destination);
+  const conv = off.createConvolver(); conv.buffer = impulse(off);
+  const send = off.createGain(); send.gain.value = def.reverb * 0.5;
+  pre.connect(send); send.connect(conv); conv.connect(off.destination);
+  const addBar = (bi) => { for (let st = 0; st < STEPS; st++) def.step(off, pre, def.bars[bi], st, (bi * STEPS + st) * e, e, 1); };
+  // Las notas se crean compás por compás mientras avanza la grabación (pausándola un momento),
+  // como en vivo: crear miles de nodos de golpe hace la grabación mucho más lenta.
+  const barLen = STEPS * e;
+  const canSuspend = typeof off.suspend === "function";
+  if (canSuspend) {
+    addBar(0); if (def.bars.length > 1) addBar(1);
+    for (let bi = 2; bi < def.bars.length; bi++) {
+      const at = Math.max(0, (bi - 1) * barLen);
+      off.suspend(at).then(() => { addBar(bi); off.resume(); });
+    }
+  } else def.bars.forEach((_, bi) => addBar(bi));
+  const done = new Promise((resolve, reject) => {
+    off.oncomplete = (ev) => resolve(ev.renderedBuffer);
+    const p = off.startRendering();
+    if (p && p.then) p.then(resolve, reject);
+  });
+  rendered[name] = done.then((full) => {
+    const buf = c.createBuffer(2, L, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const src = full.getChannelData(ch), dst = buf.getChannelData(ch);
+      dst.set(src.subarray(0, L));
+      for (let i = 0; i < total - L; i++) dst[i] += src[L + i]; // la cola del final suena al volver a empezar
+    }
+    ready[name] = buf;
+    return buf;
+  }).catch(() => null);
+  return rendered[name];
+}
+const ready = {};
+
+// Al entrar: si la pista ya está grabada suena directo; si no, empieza en vivo y, en cuanto la grabación
+// está lista, cambia a ella justo en el siguiente compás (mismas notas en el mismo instante: no se nota).
 function startTrack(name) {
   const c = audio(); const b = buses();
   if (!c || !b) return;
   if (!duck) { duck = c.createGain(); duck.connect(b.music); }
   const def = TRACKS[name];
   const out = c.createGain();
-  out.gain.setValueAtTime(0.0001, c.currentTime);
-  out.gain.exponentialRampToValueAtTime(def.gain, c.currentTime + 1.2);
+  out.gain.value = 0.0001;
   out.connect(duck);
-  const send = c.createGain(); send.gain.value = def.reverb; out.connect(send); send.connect(b.reverb);
-  const tr = { name, def, out, send, bar: 0, step: 0, loop: 0, next: c.currentTime + 0.1 };
-  tr.timer = setInterval(() => schedule(tr), 25);
+  const tr = { name, def, out };
   current = tr;
+  fadeIn(tr);
+  if (ready[name]) { playBuffer(tr, ready[name], c.currentTime + 0.02, 0); return; }
+  startLive(tr);
+  const job = renderTrack(name);
+  if (job) job.then((buf) => {
+    if (buf && current === tr) switchToBuffer(tr, buf);
+    Object.keys(TRACKS).forEach((n) => renderTrack(n)); // deja lista la otra pista
+  });
+}
+function fadeIn(tr) {
+  const c = audio(), t = c.currentTime;
+  tr.out.gain.setValueAtTime(0.0001, t);
+  tr.out.gain.exponentialRampToValueAtTime(tr.def.gain, t + 1.2);
+}
+function playBuffer(tr, buf, when, offset) {
+  const src = audio().createBufferSource();
+  src.buffer = buf; src.loop = true;
+  src.connect(tr.out);
+  src.start(when, offset);
+  tr.src = src;
+}
+function switchToBuffer(tr, buf) {
+  const e = 60 / tr.def.bpm / 2;
+  const left = (STEPS - tr.step) % STEPS; // corcheas hasta el siguiente compás
+  const at = tr.next + left * e;
+  const bar = left === 0 ? tr.bar : (tr.bar + 1) % tr.def.bars.length;
+  tr.stopAt = at; // el programador en vivo ya no crea notas desde ahí
+  playBuffer(tr, buf, at, bar * STEPS * e);
+  tr.live.gain.setValueAtTime(1, at);
+  tr.live.gain.linearRampToValueAtTime(0, at + 0.03);
+  // la grabación ya trae su reverb: se apaga el envío en vivo (su cola sigue sonando sola)
+  tr.send.gain.setValueAtTime(tr.def.reverb, at);
+  tr.send.gain.linearRampToValueAtTime(0, at + 0.03);
+  setTimeout(() => { clearInterval(tr.timer); }, Math.max(0, (at - audio().currentTime) * 1000) + 500);
+}
+// En vivo (mientras se graba, o en navegadores sin OfflineAudioContext), con margen amplio de programación.
+function startLive(tr) {
+  const c = audio(); const b = buses();
+  tr.live = c.createGain(); tr.live.connect(tr.out);
+  tr.send = c.createGain(); tr.send.gain.value = tr.def.reverb; tr.out.connect(tr.send); tr.send.connect(b.reverb);
+  Object.assign(tr, { bar: 0, step: 0, loop: 0, next: c.currentTime + 0.1 });
+  tr.timer = setInterval(() => schedule(tr), 50);
 }
 function schedule(tr) {
   const c = audio(); if (!c || c.state !== "running") return;
   const e = 60 / tr.def.bpm / 2;
-  if (tr.next < c.currentTime) tr.next = c.currentTime + 0.05; // tras una pausa
-  while (tr.next < c.currentTime + 0.15) {
-    tr.def.step(c, tr.out, tr.def.bars[tr.bar], tr.step, tr.next, e, tr.loop);
+  if (tr.next < c.currentTime + 0.02) tr.next = c.currentTime + 0.05; // tras una pausa o un atraso
+  while (tr.next < c.currentTime + 0.4 && !(tr.stopAt && tr.next >= tr.stopAt - 0.001)) {
+    tr.def.step(c, tr.live, tr.def.bars[tr.bar], tr.step, tr.next, e, tr.loop);
     tr.next += e;
     tr.step += 1;
     if (tr.step >= STEPS) { tr.step = 0; tr.bar += 1; if (tr.bar >= tr.def.bars.length) { tr.bar = 0; tr.loop += 1; } }
@@ -230,10 +324,12 @@ function schedule(tr) {
 function stopTrack(tr, fade = 0.8) {
   const c = audio(); if (!tr || !c) return;
   clearInterval(tr.timer);
-  tr.out.gain.cancelScheduledValues(c.currentTime);
-  tr.out.gain.setValueAtTime(Math.max(tr.out.gain.value, 0.0001), c.currentTime);
-  tr.out.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + fade);
-  setTimeout(() => { tr.out.disconnect(); tr.send.disconnect(); }, (fade + 2.5) * 1000);
+  const t = c.currentTime;
+  tr.out.gain.cancelScheduledValues(t);
+  tr.out.gain.setValueAtTime(Math.max(tr.out.gain.value, 0.0001), t);
+  tr.out.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+  if (tr.src) tr.src.stop(t + fade + 0.05);
+  setTimeout(() => { tr.out.disconnect(); tr.live?.disconnect(); tr.send?.disconnect(); }, (fade + 2.5) * 1000);
 }
 
 function sync() {
