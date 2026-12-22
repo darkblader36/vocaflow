@@ -2,6 +2,7 @@ import { MORE_WORDS } from "./words2";
 import { PREMIUM_WORDS } from "./words3";
 import { CHAPTER3_WORDS } from "./words4";
 import { CHAPTER4_WORDS } from "./words5";
+import { CHAPTER5_WORDS } from "./words6";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -152,10 +153,19 @@ export const CATEGORIES = [
   { key: "Arte", label: "Música y arte", icon: "🎨", color: "purple", premium: true },
   { key: "Frasales", label: "Verbos frasales", icon: "🔁", color: "pink", premium: true },
   { key: "Mar", label: "El mar", icon: "🌊", color: "sky", premium: true },
+  // Premium (capítulo 5)
+  { key: "Granja", label: "La granja", icon: "🐓", color: "amber", premium: true },
+  { key: "Bichos", label: "Insectos y bichos", icon: "🐞", color: "emerald", premium: true },
+  { key: "Cuidado", label: "Cuidado personal", icon: "🪥", color: "sky", premium: true },
+  { key: "Moda", label: "Ropa y moda", icon: "👚", color: "pink", premium: true },
+  { key: "Momentos", label: "Expresiones de tiempo", icon: "🕰️", color: "violet", premium: true },
+  { key: "Pasado", label: "Verbos en pasado", icon: "📜", color: "orange", premium: true },
+  { key: "Clima", label: "El clima", icon: "⛈️", color: "indigo", premium: true },
+  { key: "Geografía", label: "Geografía", icon: "🧭", color: "teal", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),

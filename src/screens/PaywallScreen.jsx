@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { regionPrices, TRIAL_DAYS } from "../lib/pricing";
+import { PREMIUM_SUMMARY as P } from "../data/regions";
 import { X, Crown } from "lucide-react";
 
 // Premium (demo: aún no cobra; solo activa el modo premium en este dispositivo).
@@ -7,7 +8,7 @@ export default function PaywallScreen({ onUpgrade, onClose }) {
   const prices = regionPrices();
   const [plan, setPlan] = useState("yearly");
   const features = [
-    ["🗺️", "Capítulos 2, 3 y 4: más allá del lago", "26 regiones nuevas y 780 palabras más: viajes, animales, trabajo, escuela, salud, ciencia, verbos frasales, el mar y más"],
+    ["🗺️", `Capítulos ${P.firstChapter} a ${P.lastChapter}: más allá del lago`, `${P.regions} regiones nuevas y ${P.words} palabras más: viajes, animales, trabajo, escuela, salud, el mar, la granja, el clima, verbos en pasado y más`],
     ["📶", "Modo sin conexión completo", "Estudia donde sea"],
     ["📊", "Estadísticas avanzadas", "Sigue tu progreso con detalle"],
     ["🚫", "Sin anuncios que interrumpan", "Nunca verás publicidad a la fuerza"],

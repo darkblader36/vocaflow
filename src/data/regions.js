@@ -12,6 +12,8 @@ export const CHAPTERS = [
     boss: { name: "Dragón de las Linternas", emoji: "🐉", item: "starglasses", story: "El dragón de la feria guarda la puerta de la ciudad. Solo cruza quien domina todo el capítulo." } },
   { id: 4, title: "Rumbo al Mar", premium: true,
     boss: { name: "Ballena Guardiana", emoji: "🐋", item: "captain", story: "La gran ballena reta a Axo antes de dejarlo navegar por todos los mares." } },
+  { id: 5, title: "Las Islas Lejanas", premium: true,
+    boss: { name: "Pulpo Sabio", emoji: "🐙", item: "explorer", story: "En la isla más alta vive el pulpo sabio. Con sus ocho brazos le hace a Axo preguntas de todo el capítulo." } },
 ];
 
 export const REGIONS = [
@@ -53,9 +55,27 @@ export const REGIONS = [
   { cat: "Arte", name: "Teatro de la Bahía", emoji: "🎭", chapter: 4, story: "La noche antes de zarpar, Axo va al teatro y al concierto de la bahía." },
   { cat: "Frasales", name: "Muelle de la Partida", emoji: "🚢", chapter: 4, story: "Despertarse temprano, subirse al barco… Axo aprende los verbos del viaje." },
   { cat: "Mar", name: "Mar Abierto", emoji: "🌊", chapter: 4, story: "¡Por fin el mar! Axo explora las olas, los arrecifes y busca un tesoro." },
+  { cat: "Granja", name: "Isla Granja", emoji: "🐓", chapter: 5, story: "Tras cruzar el mar, Axo llega a una isla con granja. ¡El gallo lo despierta temprano!" },
+  { cat: "Bichos", name: "Jardín Zumbador", emoji: "🐞", chapter: 5, story: "En este jardín todo zumba, salta y se arrastra. Axo conoce a los bichos de la isla." },
+  { cat: "Cuidado", name: "Posada del Viajero", emoji: "🪥", chapter: 5, story: "Después de tanto viaje, Axo se baña, se peina y se arregla en la posada." },
+  { cat: "Moda", name: "Bazar de las Telas", emoji: "👚", chapter: 5, story: "En el bazar venden ropa de todas las islas. Axo se prueba de todo." },
+  { cat: "Momentos", name: "Torre del Reloj", emoji: "🕰️", chapter: 5, story: "El reloj de la torre se descompuso. Axo aprende a hablar del tiempo para arreglarlo." },
+  { cat: "Pasado", name: "Cueva de los Recuerdos", emoji: "📜", chapter: 5, story: "Las paredes de la cueva cuentan lo que pasó. Axo aprende a hablar en pasado." },
+  { cat: "Clima", name: "Faro de las Tormentas", emoji: "⛈️", chapter: 5, story: "Se acerca una tormenta. Desde el faro, Axo vigila el cielo y el viento." },
+  { cat: "Geografía", name: "Cumbre de los Mapas", emoji: "🧭", chapter: 5, story: "Desde la cima, Axo dibuja el mapa de todas las islas: norte, sur, este y oeste." },
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
+
+// Lo que incluye Premium (se calcula solo al agregar capítulos).
+const premiumChapters = CHAPTERS.filter((c) => c.premium);
+const premiumRegions = REGIONS.filter((r) => premiumChapters.some((c) => c.id === r.chapter));
+export const PREMIUM_SUMMARY = {
+  firstChapter: premiumChapters[0]?.id,
+  lastChapter: premiumChapters[premiumChapters.length - 1]?.id,
+  regions: premiumRegions.length,
+  words: premiumRegions.reduce((n, r) => n + wordsInCategory(r.cat).length, 0),
+};
 
 // Reparte las palabras en lecciones parejas de máximo CHUNK_SIZE (10 → 5+5, 30 → 8+8+7+7),
 // para que nunca quede una lección con 1 o 2 palabras sueltas.
