@@ -5,7 +5,7 @@ import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
 import { WORDS, CERTIFICATES } from "../data/words";
 import { starsFor } from "../lib/game";
-import { CHAPTERS } from "../data/regions";
+import { CHAPTERS, PREMIUM_SUMMARY } from "../data/regions";
 import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
 
 function Toggle({ on, onChange, label, icon: Icon }) {
@@ -150,7 +150,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress })
           <Crown size={26} color="#3A2600" strokeWidth={2.4} />
           <div className="flex-1 text-[#3A2600]">
             <p className="font-extrabold">Pasar a Premium</p>
-            <p className="text-xs font-semibold opacity-80">Capítulos 2 a 4: 780 palabras más</p>
+            <p className="text-xs font-semibold opacity-80">Capítulos {PREMIUM_SUMMARY.firstChapter} a {PREMIUM_SUMMARY.lastChapter}: {PREMIUM_SUMMARY.words} palabras más</p>
           </div>
         </button>
       )}
