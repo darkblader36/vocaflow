@@ -3,6 +3,7 @@ import { PREMIUM_WORDS } from "./words3";
 import { CHAPTER3_WORDS } from "./words4";
 import { CHAPTER4_WORDS } from "./words5";
 import { CHAPTER5_WORDS } from "./words6";
+import { CHAPTER6_WORDS } from "./words7";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -162,10 +163,19 @@ export const CATEGORIES = [
   { key: "Pasado", label: "Verbos en pasado", icon: "📜", color: "orange", premium: true },
   { key: "Clima", label: "El clima", icon: "⛈️", color: "indigo", premium: true },
   { key: "Geografía", label: "Geografía", icon: "🧭", color: "teal", premium: true },
+  // Premium (capítulo 6)
+  { key: "Aeropuerto", label: "Aeropuerto y avión", icon: "🛫", color: "sky", premium: true },
+  { key: "Hotel", label: "En el hotel", icon: "🛎️", color: "amber", premium: true },
+  { key: "Direcciones", label: "Direcciones", icon: "🪧", color: "emerald", premium: true },
+  { key: "Restaurante", label: "En el restaurante", icon: "🍤", color: "orange", premium: true },
+  { key: "Comparativos", label: "Comparar cosas", icon: "⚖️", color: "violet", premium: true },
+  { key: "Sentimientos", label: "Sentimientos", icon: "🥺", color: "pink", premium: true },
+  { key: "Pasado2", label: "Más verbos en pasado", icon: "📓", color: "indigo", premium: true },
+  { key: "Negocios", label: "Trabajo y negocios", icon: "📊", color: "blue", premium: true },
 ];
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
-export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS].map((w, i) => ({
+export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
   free: !PREMIUM_CATS.includes(w[3]),
