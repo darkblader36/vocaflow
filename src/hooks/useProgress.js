@@ -8,7 +8,7 @@ import { PASS_PCT, CHAPTERS, BOSS_XP, BOSS_SHELLS } from "../data/regions";
 import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
 import { itemById, isOwned, chestReward, MORPH_UNLOCKS, equip } from "../data/items";
 import { useToday } from "./useToday";
-import { CHALLENGE_TTL_MS } from "../lib/challenge";
+import { CHALLENGE_TTL_MS, DAILY_XP } from "../lib/challenge";
 
 // Retos enviados: { at, words, x, h, rival } (antes era `true`). Los que nadie contestó en 5 días se borran.
 function cleanChallenges(ch) {
@@ -50,6 +50,7 @@ function emptyState() {
     seenTips: [], // tips de gramática ya vistos (clave = categoría de la región)
     duelStats: { wins: 0, losses: 0, ties: 0, streak: 0, best: 0, seen: {} }, // récord de retador (contra amigos)
     bubbleSkin: "classic", // burbuja que lanza en los retos
+    daily: { day: null, me: null, sent: false }, // reto del día: el de hoy (resultado y si ya llegó al servidor)
     groups: {}, // retos de grupo (clave = id del servidor): { kind, seed, words, team, at, creator, from, players, seen }
     rivals: {}, // historial de retos por amigo (clave = nombre en minúsculas): { name, w, l, t, at }
     challenges: { played: {}, sent: {}, reward: { day: null, count: 0 } }, // retos por enlace (clave = semilla)
@@ -350,6 +351,15 @@ export function useProgress() {
       return outcome === "win" ? bump(base, today, { wins: 1 }) : base;
     });
   }, [today]);
+  // Reto del día: se juega una vez al día; da XP una vez y cuenta para la misión "Juega 1 reto".
+  const recordDaily = useCallback((me) => {
+    setState((prev) => {
+      if (prev.daily?.day === today && prev.daily?.me) return prev;
+      const next = bump({ ...prev, xp: prev.xp + DAILY_XP, daily: { day: today, me, sent: false } }, today, { challenges: 1 });
+      return next;
+    });
+  }, [today]);
+  const markDailySent = useCallback(() => setState((prev) => (prev.daily?.day === today ? { ...prev, daily: { ...prev.daily, sent: true } } : prev)), [today]);
   const setBubbleSkin = useCallback((id) => setState((prev) => ({ ...prev, bubbleSkin: id })), []);
 
   // Premio por ganar un reto: 1 concha por cada jugador vencido (una sola vez por reto).
@@ -477,6 +487,9 @@ export function useProgress() {
     recordOutcome,
     bubbleSkin: state.bubbleSkin || "classic",
     setBubbleSkin,
+    daily: state.daily?.day === today ? state.daily : { day: today, me: null, sent: false },
+    recordDaily,
+    markDailySent,
     awardWin,
     saveGroup,
     markGroupSeen,

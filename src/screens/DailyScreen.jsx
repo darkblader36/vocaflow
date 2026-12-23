@@ -1,0 +1,174 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { X, RefreshCw, Sunrise, Zap } from "lucide-react";
+import Axo from "../components/Axo";
+import QuestionRound from "../components/QuestionRound";
+import BattleShareCard from "../components/BattleShareCard";
+import { sfx } from "../lib/sound";
+import { buildQuestions, dailyWords, dailySeed, cleanPlayerData, DAILY_XP } from "../lib/challenge";
+import { cloudEnabled, cloudDailySubmit, cloudDailyBoard } from "../lib/cloud";
+
+const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #4A2E56 0%, #1E1A3A 55%, #0A1A27 100%)";
+const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
+const MEDAL = ["🥇", "🥈", "🥉"];
+
+const untilTomorrow = () => {
+  const now = new Date(), t = new Date(now); t.setHours(24, 0, 0, 0);
+  const m = Math.max(1, Math.round((t - now) / 60000));
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+};
+const niceDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+
+// Reto del día: las mismas 10 palabras para todos hoy. Se juega una vez y se ve el lugar entre todos.
+export default function DailyScreen({ store, onClose }) {
+  const day = store.today;
+  const words = useMemo(() => dailyWords(day), [day]);
+  const seed = useMemo(() => dailySeed(day), [day]);
+  const questions = useMemo(() => buildQuestions(words, seed), [words, seed]);
+  const played = store.daily.me;
+  const [phase, setPhase] = useState(played ? "board" : "intro");
+  const [board, setBoard] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [justXp, setJustXp] = useState(false);
+
+  const refresh = async () => {
+    if (!cloudEnabled()) { setOffline(true); return; }
+    setLoading(true);
+    const b = await cloudDailyBoard(day);
+    setLoading(false);
+    if (b) { setBoard(b); setOffline(false); } else setOffline(true);
+  };
+  // Si ya jugó pero su resultado no llegó al servidor (sin internet), se reintenta.
+  const send = async (me) => {
+    if (!cloudEnabled()) return false;
+    const ok = await cloudDailySubmit(day, me);
+    if (ok) store.markDailySent();
+    return ok;
+  };
+  useEffect(() => {
+    (async () => {
+      if (played && !store.daily.sent) await send(played);
+      refresh();
+    })();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const finish = async (scores) => {
+    const me = { n: store.axo.name || "Axo", m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin };
+    store.recordDaily(me);
+    setJustXp(true);
+    sfx("complete");
+    setPhase("board");
+    setLoading(true);
+    await send(me);
+    await refresh();
+  };
+
+  const shell = (children) => (
+    <div className="fixed inset-0 z-[45] flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>{children}</div>
+  );
+  const header = (
+    <div className="flex items-center px-5 pt-3">
+      <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>
+      <p className="flex-1 text-center text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] -ml-9">🌅 RETO DEL DÍA</p>
+    </div>
+  );
+  const top = (board?.top || []).map((t) => ({ ...(cleanPlayerData(t.r) || {}), me: t.me }));
+
+  if (phase === "play") return shell(<QuestionRound questions={questions} onClose={onClose} onFinish={finish} />);
+
+  if (phase === "intro") {
+    return shell(
+      <>
+        {header}
+        <div className="flex-1 overflow-y-auto px-5 pb-8 flex flex-col">
+          <div className="flex flex-col items-center text-center mt-2">
+            <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={120} full live />
+            <p className="text-[26px] font-black mt-1">Reto del día</p>
+            <p className="text-[14px] text-[#C9D6E0] capitalize">{niceDate(day)}</p>
+            <p className="text-[14.5px] text-[#C9D6E0] mt-2">Hoy <b className="text-white">todos</b> juegan las mismas 10 palabras. Tienes <b className="text-white">un solo intento</b>: ¿en qué lugar quedarás?</p>
+          </div>
+          <div className="mt-4 rounded-[18px] bg-white/[.06] border border-white/10 px-4 py-3">
+            {board ? (
+              <>
+                <p className="text-[13px] font-bold text-[#9FB3C2]">{board.total ? `${board.total} ${board.total === 1 ? "persona ya jugó" : "personas ya jugaron"} hoy` : "¡Sé el primero en jugar hoy!"}</p>
+                {top.slice(0, 3).map((p, i) => (
+                  <div key={i} className="flex items-center gap-2 mt-1.5 text-[14px]">
+                    <span className="w-6 text-center">{MEDAL[i]}</span><Axo morph={p.m} acc={p.a} size={28} />
+                    <span className="flex-1 font-bold truncate">{p.n}</span><span className="font-black tabular-nums">{p.p}</span>
+                  </div>
+                ))}
+              </>
+            ) : <p className="text-[13px] text-[#9FB3C2]">{offline ? "Sin conexión con el servidor: podrás jugar y ver tu lugar cuando vuelva." : "Cargando la tabla de hoy…"}</p>}
+          </div>
+          <p className="text-[12.5px] text-[#9FB3C2] mt-3 text-center">⚡ +{DAILY_XP} XP por jugar · cuenta para tu misión diaria</p>
+          <div className="flex-1" />
+          <button onClick={() => { sfx("whoosh"); setPhase("play"); }} className="mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2" style={GOLD}>
+            <Sunrise size={20} /> ¡A jugar!
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  // ----- Tabla del día -----
+  const me = store.daily.me;
+  const rank = board?.rank, total = board?.total;
+  const meInTop = top.some((p) => p.me);
+  return shell(
+    <>
+      {header}
+      <div className="flex-1 overflow-y-auto px-5 pb-8 flex flex-col items-center text-center">
+        <Axo morph={store.axo.morph} acc={store.axo.acc} expr={rank && rank <= 3 ? "celebrate" : "content"} size={104} full live />
+        {rank ? (
+          <>
+            <p className="text-[52px] font-black leading-none mt-1">{rank <= 3 ? MEDAL[rank - 1] : ""} #{rank}</p>
+            <p className="text-[14px] text-[#C9D6E0] mt-1">de {total} {total === 1 ? "jugador" : "jugadores"} hoy · {me?.p} puntos</p>
+          </>
+        ) : (
+          <>
+            <p className="text-[48px] font-black leading-none mt-1">{me?.p ?? 0}</p>
+            <p className="text-[14px] text-[#C9D6E0] mt-1">{loading ? "Buscando tu lugar…" : offline ? "Tu lugar aparecerá cuando haya conexión." : "puntos"}</p>
+          </>
+        )}
+        {justXp && <p className="flex items-center gap-1.5 text-[13px] text-[#C9D6E0] mt-2"><Zap size={14} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{DAILY_XP}</b> XP</p>}
+
+        {board && (
+          <div className="w-full mt-4 rounded-[18px] bg-white/[.05] border border-white/10 px-3 py-2 text-left">
+            <div className="flex items-center">
+              <p className="flex-1 text-[12px] font-extrabold tracking-[.12em] text-[#9FB3C2]">LOS MEJORES DE HOY</p>
+              <button onClick={refresh} aria-label="Actualizar" className="w-8 h-8 flex items-center justify-center"><RefreshCw size={15} color="#9FB3C2" className={loading ? "animate-spin" : ""} /></button>
+            </div>
+            {top.map((p, i) => (
+              <div key={i} className={`flex items-center gap-2 py-1.5 px-1.5 rounded-xl text-[14px] ${p.me ? "bg-[#3FD0A8]/15" : ""}`}>
+                <span className="w-7 text-center font-black text-[#9FB3C2]">{i < 3 ? MEDAL[i] : i + 1}</span>
+                <Axo morph={p.m} acc={p.a} size={30} />
+                <span className={`flex-1 font-bold truncate ${p.me ? "text-[#3FD0A8]" : ""}`}>{p.me ? `${p.n} (tú)` : p.n}</span>
+                <span className="font-black tabular-nums">{p.p}</span>
+              </div>
+            ))}
+            {!meInTop && rank && me && (
+              <>
+                <p className="text-center text-[#9FB3C2] leading-none">⋯</p>
+                <div className="flex items-center gap-2 py-1.5 px-1.5 rounded-xl text-[14px] bg-[#3FD0A8]/15">
+                  <span className="w-7 text-center font-black text-[#9FB3C2]">{rank}</span>
+                  <Axo morph={store.axo.morph} acc={store.axo.acc} size={30} />
+                  <span className="flex-1 font-bold truncate text-[#3FD0A8]">{me.n} (tú)</span>
+                  <span className="font-black tabular-nums">{me.p}</span>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        {me && (
+          <BattleShareCard key={`${rank || 0}-${total || 0}`} className="mt-3"
+            data={{ kind: "daily", label: "Reto del día", players: [{ ...me, me: true }], rank, total, title: rank ? (rank === 1 ? "¡Primer lugar del día!" : `Quedé #${rank} en el reto del día`) : "Reto del día",
+              detail: niceDate(day) }}
+            text={rank ? `🌅 Quedé #${rank} de ${total} en el reto del día de VocaFlow (${me.p} puntos). ¿Me ganas hoy?` : `🌅 Hice ${me.p} puntos en el reto del día de VocaFlow. ¿Me ganas?`} />
+        )}
+        <p className="text-[13px] text-[#9FB3C2] mt-3">Nuevo reto en {untilTomorrow()}</p>
+        <div className="flex-1" />
+        <button onClick={onClose} className="w-full mt-4 h-12 rounded-[18px] border-[1.5px] border-white/25 text-white font-extrabold">Volver a Retos</button>
+      </div>
+    </>
+  );
+}

@@ -66,7 +66,16 @@ async function draw(canvas, d) {
   const players = d.players;
   const me = players.find((p) => p.me) || players[0];
 
-  if (d.kind === "duel") {
+  if (d.kind === "daily") {
+    // Reto del día: mi Axo grande y mi lugar entre todos.
+    await drawAxo(ctx, me, (W - 520) / 2, 340, 520, { expr: d.rank && d.rank <= 3 ? "celebrate" : "content", crown: d.rank === 1, medal: d.rank === 2 });
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `900 220px ${FONT}`;
+    ctx.fillText(d.rank ? `#${d.rank}` : `${me.p}`, W / 2, 1080);
+    ctx.fillStyle = "#C9D6E0"; ctx.font = `700 52px ${FONT}`;
+    ctx.fillText(d.rank ? `de ${d.total} ${d.total === 1 ? "jugador" : "jugadores"} hoy` : "puntos", W / 2, 1160);
+    ctx.fillStyle = "#EAF2F7"; ctx.font = `700 44px ${FONT}`;
+    ctx.fillText(`${me.p} puntos · ${me.c}/10 correctas`, W / 2, 1240);
+  } else if (d.kind === "duel") {
     const rival = players.find((p) => !p.me) || players[1];
     const iWon = me.p > rival.p, tie = me.p === rival.p;
     const size = 400;

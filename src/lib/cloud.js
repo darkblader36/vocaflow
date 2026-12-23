@@ -203,3 +203,13 @@ export async function cloudLoadProgress() {
   if (!s || s.is_anonymous !== false) return null;
   return rpc("load_progress");
 }
+
+// ----- Reto del día -----
+export async function cloudDailySubmit(day, result) {
+  return (await rpc("submit_daily", { p_day: day, p_result: result })) === true;
+}
+// { total, rank, top: [{ r: jugador, me }] } o null (sin internet o sin la función en el servidor).
+export async function cloudDailyBoard(day) {
+  const r = await rpc("daily_board", { p_day: day });
+  return r && typeof r === "object" && Array.isArray(r.top) ? r : null;
+}
