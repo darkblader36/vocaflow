@@ -73,6 +73,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
   // Registro del reto en el servidor: "Mandar el reto" espera a tenerlo (máx. ~4 s) para meter su id al enlace.
   const [cloudId, setCloudId] = useState(() => store.challenges.sent[String(seed)]?.cloud || null);
   const [cloudWait, setCloudWait] = useState(false);
+  const [cloudSent, setCloudSent] = useState(false); // el resultado ya llegó al servidor (el amigo lo verá solo)
   useEffect(() => { if (mode === "reply") store.markChallengeSeen(seed); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const myName = store.axo.name || "Axo";
@@ -126,7 +127,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
             .then((id) => { if (id) { setCloudId(id); store.setChallengeCloudId(seed, id); } })
             .finally(() => { clearTimeout(stop); setCloudWait(false); });
         } else if (mode === "incoming" && data.i) {
-          cloudSubmitResult(data.i, mine, null);
+          cloudSubmitResult(data.i, mine, null).then((ok) => ok && setCloudSent(true));
         }
       }
       sfx("whoosh");
@@ -364,10 +365,15 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
       {mode === "incoming" && (
         <>
           {iWon && <div className="w-full mt-4"><PhrasePicker keys={WIN_PHRASES} value={chosen} onChange={setPhrase} title={`Elige qué decirle a ${opponent.n}:`} /></div>}
-          <button onClick={sendReply} className="w-full mt-4 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
-            <Share2 size={19} /> Mandarle el resultado a {opponent.n}
+          {cloudSent && (
+            <p className="w-full mt-4 text-[13px] font-bold rounded-2xl px-3 py-2.5 bg-[#3FD0A8]/12 border border-[#3FD0A8]/40 text-[#BFF3E3]">
+              ✅ {opponent.n} verá el resultado y la burbuja en su app.
+            </p>
+          )}
+          <button onClick={sendReply} className={`w-full ${cloudSent ? "mt-2" : "mt-4"} h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2`} style={GOLD}>
+            <Share2 size={19} /> {cloudSent ? `Mandarle un mensaje a ${opponent.n}` : `Mandarle el resultado a ${opponent.n}`}
           </button>
-          <p className="text-[12px] text-[#9FB3C2] mt-1.5">{opponent.n} solo verá quién ganó (y la burbuja) cuando le mandes esto.</p>
+          {!cloudSent && <p className="text-[12px] text-[#9FB3C2] mt-1.5">{opponent.n} solo verá quién ganó (y la burbuja) cuando le mandes esto.</p>}
           {!iWon && (
             <button onClick={rematch} className="w-full mt-3 h-12 rounded-[18px] bg-[#3FD0A8] text-[#08322A] font-extrabold flex items-center justify-center gap-2">
               🫧 {tie ? "Desempatar" : "Revancha: devuélvele la burbuja"}
