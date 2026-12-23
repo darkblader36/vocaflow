@@ -14,7 +14,7 @@ import { sfx } from "../lib/sound";
 const T = { charge: 700, throw: 1350, release: 1500, flight: 480 }; // ms (desde que la escena es visible)
 const IMPACT = T.release + T.flight;
 
-const BUBBLE_SVG = `<svg viewBox="0 0 60 60" width="100%" height="100%" overflow="visible">
+export const BUBBLE_SVG = `<svg viewBox="0 0 60 60" width="100%" height="100%" overflow="visible">
   <defs>
     <radialGradient id="bbFill" cx="42%" cy="38%" r="62%"><stop offset="0" stop-color="#E9F8FF" stop-opacity=".18"/><stop offset=".72" stop-color="#9FDcFF" stop-opacity=".22"/><stop offset="1" stop-color="#7FC8FF" stop-opacity=".55"/></radialGradient>
     <linearGradient id="bbRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9AD5"/><stop offset=".35" stop-color="#8FE8FF"/><stop offset=".7" stop-color="#FFF19A"/><stop offset="1" stop-color="#B39CFF"/></linearGradient>
@@ -25,9 +25,9 @@ const BUBBLE_SVG = `<svg viewBox="0 0 60 60" width="100%" height="100%" overflow
   <path d="M44 42 Q40 47 33 48" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".45"/>
 </svg>`;
 
-const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+export const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-function useCountUp(target, start, ms = 750) {
+export function useCountUp(target, start, ms = 750) {
   const [v, setV] = useState(start ? 0 : target);
   useEffect(() => {
     if (!start) { setV(target); return undefined; }
@@ -263,14 +263,16 @@ function endState(winner, loser) {
 }
 
 // Salpicadura: gotitas que salen disparadas (más hacia atrás del golpe), anillos y "¡PLOP!".
-function splash(layer, p, dir) {
+// opts: scale (tamaño de la salpicadura), text ("¡PLOP!", "¡SPLASH!", "¡plic!" o null).
+export function splash(layer, p, dir, { scale = 1, text = "¡PLOP!" } = {}) {
   if (!layer) return;
   const add = (cls, css) => { const e = document.createElement("i"); e.className = cls; Object.assign(e.style, css); layer.appendChild(e); return e; };
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2 + (i % 3) * 0.2;
-    const sp = 34 + ((i * 37) % 40);
+  const count = Math.round(14 * Math.max(0.6, scale));
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + (i % 3) * 0.2;
+    const sp = (34 + ((i * 37) % 40)) * scale;
     const dx = Math.cos(a) * sp + dir * 22, dy = Math.sin(a) * sp * 0.8 - 18;
-    const s = 5 + (i % 4) * 2.5;
+    const s = (5 + (i % 4) * 2.5) * Math.max(0.7, Math.min(1.3, scale));
     const d = add("bb-drop", { left: `${p.x - s / 2}px`, top: `${p.y - s / 2}px`, width: `${s}px`, height: `${s}px` });
     d.animate([
       { transform: "translate(0,0) scale(1)", opacity: 1 },
@@ -280,10 +282,16 @@ function splash(layer, p, dir) {
   }
   [0, 110].forEach((delay, k) => {
     const r = add("bb-ring", { left: `${p.x - 22}px`, top: `${p.y - 22}px` });
-    r.animate([{ transform: "scale(.3)", opacity: 0.9 }, { transform: `scale(${k ? 2.6 : 2})`, opacity: 0 }], { duration: 520, delay, easing: "ease-out", fill: "both" });
+    r.animate([{ transform: "scale(.3)", opacity: 0.9 }, { transform: `scale(${(k ? 2.6 : 2) * scale})`, opacity: 0 }], { duration: 520, delay, easing: "ease-out", fill: "both" });
   });
-  const t = add("bb-plop", { left: `${p.x}px`, top: `${p.y - 46}px` });
-  t.textContent = "¡PLOP!";
+  if (!text) return;
+  // El texto nunca se sale de la escena (cuando el golpe es en una orilla).
+  const fs = Math.round(30 * Math.max(0.6, Math.min(1.25, scale)));
+  const half = (text.length * fs * 0.62) / 2 + 4;
+  const W = layer.clientWidth || 340;
+  const cx = Math.max(half, Math.min(W - half, p.x));
+  const t = add("bb-plop", { left: `${cx}px`, top: `${p.y - 46 * Math.min(1.2, scale)}px`, fontSize: `${fs}px` });
+  t.textContent = text;
   t.animate([
     { transform: "translate(-50%,0) scale(0) rotate(-20deg)", opacity: 0 },
     { transform: "translate(-50%,-6px) scale(1.35) rotate(-8deg)", opacity: 1, offset: 0.18 },

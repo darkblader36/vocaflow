@@ -57,12 +57,101 @@ export function pointsFor(correct, ms, kind) {
   return BASE_POINTS + Math.max(0, MAX_BONUS - Math.floor(late / 200));
 }
 
+// Palabras que salieron en retos recientes: se evitan para que no se sientan siempre las mismas.
+const RECENT_KEY = "vocaflow.recentwords.v1";
+const RECENT_MAX = 120;
+const getRecent = () => { try { return new Set(JSON.parse(localStorage.getItem(RECENT_KEY) || "[]")); } catch (e) { return new Set(); } };
+export function rememberWords(ids) {
+  try {
+    const old = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]").filter((id) => !ids.includes(id));
+    localStorage.setItem(RECENT_KEY, JSON.stringify([...ids, ...old].slice(0, RECENT_MAX)));
+  } catch (e) { /* nada */ }
+}
+// Toma n palabras al azar de la lista, prefiriendo las que no salieron hace poco.
+function pickFresh(list, n) {
+  const recent = getRecent();
+  const fresh = list.filter((w) => !recent.has(w.id));
+  const base = fresh.length >= n ? fresh : list;
+  return shuffled(base, Math.random).slice(0, n);
+}
+
 // Palabras para un reto nuevo: las de una prueba, o al azar entre las que ya aprendió.
 // Si aún sabe pocas, se usan las primeras palabras gratis.
 export function pickWords(store, from) {
   const known = (from || WORDS).filter((w) => store.cards[w.id] && store.cards[w.id].stage !== "new");
   const base = known.length >= 5 ? known : FREE_WORDS.slice(0, 30);
-  return shuffled(base, Math.random).slice(0, CHALLENGE_SIZE).map((w) => w.id);
+  const ids = pickFresh(base, CHALLENGE_SIZE).map((w) => w.id);
+  rememberWords(ids);
+  return ids;
+}
+
+// ----- Retos de grupo (premium): 2 vs 2 y batalla de 5 -----
+export const GROUP_KINDS = {
+  team: { label: "2 vs 2", size: 4, icon: "🤝" },
+  group: { label: "Batalla de 5", size: 5, icon: "🏆" },
+};
+export const GROUP_DEADLINE_MS = 24 * 60 * 60 * 1000; // se juega en 24 h
+// Preguntas variadas: 7 de las 390 palabras gratis (todos los temas) y 3 "premium" de los capítulos 2 a 4,
+// que se marcan con ⭐ para que los jugadores gratis prueben lo que trae Premium sin que sea imposible.
+let groupPools = null;
+export function pickGroupWords() {
+  if (!groupPools) {
+    groupPools = {
+      free: FREE_WORDS,
+      premium: WORDS.filter((w) => !w.free && [2, 3, 4].includes(regionForCat(w.cat)?.chapter)),
+    };
+  }
+  const picked = [...pickFresh(groupPools.free, 7), ...pickFresh(groupPools.premium, 3)];
+  const ids = shuffled(picked, Math.random).map((w) => w.id);
+  rememberWords(ids);
+  return ids;
+}
+
+// Jugadores de un reto de grupo a partir de los resultados del servidor (en orden de llegada).
+// En 2 vs 2 cada equipo tiene máximo 2; en la batalla, máximo 5. Los que lleguen tarde no cuentan.
+export function groupPlayers(kind, results) {
+  const size = GROUP_KINDS[kind]?.size || 5;
+  const out = [], perTeam = { A: 0, B: 0 };
+  for (const r of results) {
+    const p = cleanPlayer(r.result);
+    if (!p) continue;
+    const t = kind === "team" ? (r.result?.t === "B" ? "B" : "A") : null;
+    if (t) { if (perTeam[t] >= 2) continue; perTeam[t]++; }
+    out.push({ ...p, t, me: !!r.player_is_me });
+    if (out.length >= size) break;
+  }
+  return out;
+}
+// Estado de un reto de grupo guardado: "ready" (ya se puede ver quién ganó), "open" (esperando jugadores)
+// o "empty" (se acabaron las 24 h sin rivales suficientes).
+export function groupStatus(g, now = Date.now()) {
+  const size = GROUP_KINDS[g.kind]?.size || 5;
+  const players = g.players || [];
+  const expired = now > (g.at || now) + GROUP_DEADLINE_MS;
+  const enough = g.kind === "team" ? players.some((p) => p.t === "A") && players.some((p) => p.t === "B") : players.length >= 2;
+  if (enough && (players.length >= size || expired)) return "ready";
+  return expired ? "empty" : "open";
+}
+// Enlace de invitación a un reto de grupo (tm = equipo al que se invita, en 2 vs 2).
+export function groupInviteUrl(id, g, tm) {
+  return challengeUrl({ seed: g.seed, words: g.words, from: g.from, i: id, k: g.kind, tm: g.kind === "team" ? tm : undefined, at: g.at });
+}
+export function groupInviteText(g, tm, myTeam) {
+  const who = g.from?.n || "Tu amigo";
+  if (g.kind === "team") {
+    return tm === myTeam
+      ? `🤝 ¡Únete a mi equipo en un 2 vs 2 de VocaFlow! 10 preguntas y el equipo que pierda se lleva una burbuja gigante 🫧 (24 h para jugar).`
+      : `🤝 ¡Te reto a un 2 vs 2 en VocaFlow con el equipo de ${who}! El equipo que pierda se lleva una burbuja gigante 🫧 (24 h para jugar).`;
+  }
+  return `🏆 ¡Batalla de 5 en VocaFlow! ${who} te invita: 10 preguntas y el último lugar recibe la burbuja 🫧. Tienes 24 h.`;
+}
+
+// Ranking (más puntos, luego más aciertos).
+export const rankPlayers = (players) => [...players].sort((a, b) => b.p - a.p || b.c - a.c);
+// Puntaje de equipo = promedio de sus jugadores (justo aunque un equipo tenga 1 solo).
+export function teamScores(players) {
+  const avg = (t) => { const xs = players.filter((p) => p.t === t); return xs.length ? Math.round(xs.reduce((a, p) => a + p.p, 0) / xs.length) : 0; };
+  return { A: avg("A"), B: avg("B") };
 }
 
 // Palabras para una revancha: otras 10 de los mismos temas (así nadie se sabe las respuestas).
@@ -116,9 +205,11 @@ const cleanTally = (h) => (Array.isArray(h) && h.length === 3 ? h.map((x) => Mat
 // h = historial desde el punto de vista de "from"; x = clave de frase (PHRASES).
 // d = minuto en que se creó el reto (para que venza a los 5 días).
 // i = id del reto en el servidor (si se pudo crear), para que el resultado del amigo llegue solo.
-export function encodeChallenge({ seed, words, from, vs, h, x, at, i }) {
+// k = tipo de reto de grupo ("team" | "group"); tm = equipo al que invita el enlace ("A" | "B").
+export function encodeChallenge({ seed, words, from, vs, h, x, at, i, k, tm }) {
   const d = at ? Math.floor(at / 60000) : undefined;
-  return toB64(JSON.stringify({ v: 1, s: seed, w: words, f: from, ...(vs ? { vs } : {}), ...(h ? { h } : {}), ...(x ? { x } : {}), ...(d ? { d } : {}), ...(isCloudId(i) ? { i } : {}) }));
+  return toB64(JSON.stringify({ v: 1, s: seed, w: words, f: from, ...(vs ? { vs } : {}), ...(h ? { h } : {}), ...(x ? { x } : {}), ...(d ? { d } : {}),
+    ...(isCloudId(i) ? { i } : {}), ...(GROUP_KINDS[k] ? { k } : {}), ...(tm === "A" || tm === "B" ? { tm } : {}) }));
 }
 // Para datos que llegan del servidor (mismas reglas que un enlace).
 export const cleanPlayerData = (p) => cleanPlayer(p);
@@ -132,7 +223,8 @@ export function decodeChallenge(code) {
     const from = cleanPlayer(d.f);
     if (words.length < 3 || !from) return null;
     const at = Number.isInteger(d.d) && d.d > 0 ? d.d * 60000 : null;
-    return { seed: d.s >>> 0, words, from, vs: cleanPlayer(d.vs), h: cleanTally(d.h), x: PHRASES[d.x] ? d.x : null, at, i: isCloudId(d.i) ? d.i : null };
+    return { seed: d.s >>> 0, words, from, vs: cleanPlayer(d.vs), h: cleanTally(d.h), x: PHRASES[d.x] ? d.x : null, at, i: isCloudId(d.i) ? d.i : null,
+      k: GROUP_KINDS[d.k] ? d.k : null, tm: d.tm === "B" ? "B" : d.tm === "A" ? "A" : null };
   } catch (e) { return null; }
 }
 

@@ -47,6 +47,7 @@ function emptyState() {
     owned: [], // accesorios comprados o ganados en cofres
     stats: { day: { key: null, ...emptyCounters() }, week: { key: null, ...emptyCounters() } },
     seenTips: [], // tips de gramática ya vistos (clave = categoría de la región)
+    groups: {}, // retos de grupo (clave = id del servidor): { kind, seed, words, team, at, creator, from, players, seen }
     rivals: {}, // historial de retos por amigo (clave = nombre en minúsculas): { name, w, l, t, at }
     challenges: { played: {}, sent: {}, reward: { day: null, count: 0 } }, // retos por enlace (clave = semilla)
     claimed: {}, // recompensas reclamadas: "d:<día>:<misión>", "w:<semana>:<misión>", "chest:<semana>"
@@ -321,11 +322,25 @@ export function useProgress() {
       const old = prev.rivals?.[rk] || { w: 0, l: 0, t: 0 };
       const diff = played.me.p - them.p;
       const rec = { w: old.w + (diff > 0 ? 1 : 0), l: old.l + (diff < 0 ? 1 : 0), t: old.t + (diff === 0 ? 1 : 0) };
+      // El historial NO se actualiza todavía: así "Mis retos" no revela quién ganó hasta ver la batalla.
       return {
         ...prev,
-        rivals: { ...(prev.rivals || {}), [rk]: { ...old, ...rec, name: them.n, m: them.m, a: them.a, seed: Number(key), at: Date.now() } },
-        challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them, fresh: true } } },
+        challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them, fresh: true, pendingRec: rec } } },
       };
+    });
+  }, []);
+  // ----- Retos de grupo -----
+  const saveGroup = useCallback((id, info) => {
+    setState((prev) => {
+      const old = prev.groups?.[id] || {};
+      return { ...prev, groups: { ...(prev.groups || {}), [id]: { seen: false, players: [], ...old, ...info } } };
+    });
+  }, []);
+  const markGroupSeen = useCallback((id) => {
+    setState((prev) => {
+      const g = prev.groups?.[id];
+      if (!g || g.seen) return prev;
+      return { ...prev, groups: { ...prev.groups, [id]: { ...g, seen: true } } };
     });
   }, []);
   // Ya vio la batalla de un resultado nuevo.
@@ -334,7 +349,13 @@ export function useProgress() {
       const key = String(seed);
       const played = prev.challenges?.played?.[key];
       if (!played?.fresh) return prev;
-      return { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, fresh: false } } } };
+      const next = { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, fresh: false, pendingRec: null } } } };
+      if (played.pendingRec && played.them) { // ahora sí: suma al historial con ese amigo
+        const rk = played.them.n.trim().toLowerCase();
+        const old = prev.rivals?.[rk] || {};
+        next.rivals = { ...(prev.rivals || {}), [rk]: { ...old, ...played.pendingRec, name: played.them.n, m: played.them.m, a: played.them.a, seed: Number(key), at: Date.now() } };
+      }
+      return next;
     });
   }, []);
   // Borrar un reto enviado que nadie contestó.
@@ -401,6 +422,9 @@ export function useProgress() {
     recordChallenge,
     saveChallengeReply,
     markChallengeSeen,
+    groups: state.groups || {},
+    saveGroup,
+    markGroupSeen,
     setChallengeCloudId,
     receiveCloudReply,
     deleteChallenge,

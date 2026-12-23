@@ -1,0 +1,111 @@
+import React, { useEffect, useRef, useState } from "react";
+import { X, Volume2 } from "lucide-react";
+import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY } from "../lib/audio";
+import { sfx } from "../lib/sound";
+import { pointsFor, QUESTION_MS } from "../lib/challenge";
+
+const PROMPT = { listen: "Escucha y elige qué significa", meaning: "¿Qué significa?", reverse: "¿Cómo se dice en inglés?" };
+const OPT = {
+  idle: { background: "rgba(255,255,255,.06)", borderColor: "rgba(255,255,255,.12)" },
+  ok: { background: "rgba(63,208,168,.16)", borderColor: "#3FD0A8" },
+  bad: { background: "rgba(255,143,171,.14)", borderColor: "#FF8FAB" },
+  dim: { background: "rgba(255,255,255,.03)", borderColor: "rgba(255,255,255,.06)", opacity: 0.45 },
+};
+
+// Ronda de 10 preguntas rápidas de un reto (1 vs 1, 2 vs 2 o batalla de 5).
+// ghost = { n, q } marcador en vivo del rival (solo 1 vs 1). Las palabras premium llevan una estrellita.
+export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
+  useEffect(() => stopSpeech, []);
+  const [idx, setIdx] = useState(0);
+  const [picked, setPicked] = useState(null);
+  const [scores, setScores] = useState([]);
+  const [gain, setGain] = useState(null);
+  const [elapsed, setElapsed] = useState(0);
+  const startRef = useRef(0);
+  const q = questions[idx];
+
+  useEffect(() => {
+    startRef.current = performance.now(); setElapsed(0);
+    if (q.kind === "listen") speakLater(q.word.en, idx === 0 ? 400 : NEXT_AUDIO_DELAY);
+    const t = setInterval(() => setElapsed(performance.now() - startRef.current), 100);
+    return () => clearInterval(t);
+  }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const answer = (opt) => {
+    if (picked) return;
+    const ok = opt.id === q.word.id;
+    const pts = pointsFor(ok, performance.now() - startRef.current, q.kind);
+    setPicked(opt.id); setGain(pts);
+    sfx(ok ? "correct" : "wrong");
+    if (q.kind !== "listen") speakLater(q.word.en, 250); // siempre se oye la palabra en inglés
+    const next = [...scores, pts];
+    setScores(next);
+    setTimeout(() => {
+      setPicked(null); setGain(null);
+      if (idx + 1 < questions.length) { stopSpeech(); setIdx(idx + 1); return; }
+      onFinish(next);
+    }, 1000);
+  };
+
+  const myTotal = scores.reduce((a, b) => a + b, 0);
+  const ghostTotal = ghost ? (ghost.q || []).slice(0, scores.length).reduce((a, b) => a + b, 0) : null;
+  const left = Math.max(0, 1 - elapsed / QUESTION_MS);
+  const showEs = q.kind !== "reverse";
+  return (
+    <div className="flex-1 flex flex-col px-5 pt-3 pb-6">
+      <div className="flex items-center gap-3">
+        <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>
+        <div className="flex-1 h-2.5 rounded-full bg-white/10 overflow-hidden">
+          <div className="h-full rounded-full bg-[#F5B83D] transition-all" style={{ width: `${(idx / questions.length) * 100}%` }} />
+        </div>
+        <span className="text-[13px] font-bold text-[#9FB3C2]">{idx + 1}/{questions.length}</span>
+      </div>
+      <div className="flex justify-between items-center mt-3 text-[13px] font-bold">
+        <span className="px-3 py-1.5 rounded-full bg-[#3FD0A8]/15 text-[#3FD0A8]">Tú · {myTotal}</span>
+        {ghost && <span className="px-3 py-1.5 rounded-full bg-white/[.08] text-[#C9D6E0]">{ghost.n} · {ghostTotal}</span>}
+      </div>
+
+      <div className="flex-1 flex flex-col items-center justify-center text-center relative">
+        {!q.word.free && (
+          <span className="mb-2 text-[11px] font-extrabold tracking-[.12em] px-2.5 py-1 rounded-full bg-[#F5B83D]/15 text-[#F5B83D] border border-[#F5B83D]/40">⭐ PALABRA PREMIUM</span>
+        )}
+        <p className="text-[15px] font-bold text-[#9FB3C2]">{PROMPT[q.kind]}</p>
+        {q.kind === "listen" && (
+          <button data-nosfx onClick={() => speakWord(q.word.en)} aria-label="Escuchar otra vez"
+            className="mt-4 w-24 h-24 rounded-full flex items-center justify-center"
+            style={{ background: "linear-gradient(160deg,#3FD0A8,#2BA886)", boxShadow: "0 0 30px rgba(63,208,168,.35)" }}>
+            <Volume2 size={42} color="#08322A" strokeWidth={2.4} />
+          </button>
+        )}
+        {q.kind === "meaning" && <p className="text-[44px] font-black mt-3 leading-tight">{q.word.en}</p>}
+        {q.kind === "reverse" && (
+          <>
+            <span className="text-[54px] leading-none mt-3">{q.word.emoji}</span>
+            <p className="text-[32px] font-black mt-2 leading-tight">{q.word.es}</p>
+          </>
+        )}
+        {gain !== null && (
+          <p className="absolute top-2 right-2 text-xl font-black animate-[fadeIn_0.2s_ease]" style={{ color: gain ? "#F5B83D" : "#FF8FAB" }}>
+            {gain ? `+${gain}` : "+0"}
+          </p>
+        )}
+      </div>
+
+      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3" title="Bono de rapidez">
+        <div className="h-full rounded-full" style={{ width: `${(picked ? 0 : left) * 100}%`, background: "linear-gradient(90deg,#F5B83D,#FF8FAB)", transition: "width .1s linear" }} />
+      </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        {q.options.map((o) => {
+          const st = !picked ? "idle" : o.id === q.word.id ? "ok" : o.id === picked ? "bad" : "dim";
+          return (
+            <button key={o.id} data-nosfx onClick={() => answer(o)}
+              className="rounded-[18px] border-2 px-2 py-3 min-h-[78px] flex flex-col items-center justify-center gap-1 transition-colors" style={OPT[st]}>
+              {showEs && q.kind === "listen" && <span className="text-2xl leading-none">{o.emoji}</span>}
+              <span className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

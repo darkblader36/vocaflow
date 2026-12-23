@@ -1,18 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { X, Volume2, Swords, Share2, Zap, Shell, Trophy } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { X, Swords, Share2, Zap, Shell, Trophy } from "lucide-react";
 import Axo from "../components/Axo";
 import BubbleBattle from "../components/BubbleBattle";
-import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY } from "../lib/audio";
+import QuestionRound from "../components/QuestionRound";
+import { stopSpeech } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import {
-  buildQuestions, pointsFor, topicOf, challengeUrl, shareLink, rematchWords,
-  QUESTION_MS, CHALLENGE_SIZE, PHRASES, WIN_PHRASES, REVENGE_PHRASES,
+  buildQuestions, topicOf, challengeUrl, shareLink, rematchWords,
+  CHALLENGE_SIZE, PHRASES, WIN_PHRASES, REVENGE_PHRASES,
 } from "../lib/challenge";
 import { CHALLENGE_XP, CHALLENGE_SHELLS } from "../hooks/useProgress";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult } from "../lib/cloud";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
-const PROMPT = { listen: "Escucha y elige qué significa", meaning: "¿Qué significa?", reverse: "¿Cómo se dice en inglés?" };
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
 const ZERO = { w: 0, l: 0, t: 0 };
 const addResult = (rec, diff) => ({ w: rec.w + (diff > 0 ? 1 : 0), l: rec.l + (diff < 0 ? 1 : 0), t: rec.t + (diff === 0 ? 1 : 0) });
@@ -61,15 +61,9 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
   const stored = store.challenges.played[String(seed)];
   const [phase, setPhase] = useState(mode === "reply" || stored ? "result" : "intro");
   const [name, setName] = useState(store.axo.name && store.axo.name !== "Axo" ? store.axo.name : "");
-  const [idx, setIdx] = useState(0);
-  const [picked, setPicked] = useState(null);
-  const [scores, setScores] = useState([]);
-  const [gain, setGain] = useState(null);
   const [reward, setReward] = useState(false);
   const [toast, setToast] = useState("");
-  const [elapsed, setElapsed] = useState(0);
   const [phrase, setPhrase] = useState(null);
-  const startRef = useRef(0);
   // Registro del reto en el servidor: "Mandar el reto" espera a tenerlo (máx. ~4 s) para meter su id al enlace.
   const [cloudId, setCloudId] = useState(() => store.challenges.sent[String(seed)]?.cloud || null);
   const [cloudWait, setCloudWait] = useState(false);
@@ -82,33 +76,14 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
   // Historial antes de esta partida, desde mi punto de vista.
   const baseRec = data.h ? { w: data.h[1], l: data.h[0], t: data.h[2] } : (rivalKey && store.rivals[rivalKey]) || ZERO;
 
-  const q = questions[idx];
-  useEffect(() => {
-    if (phase !== "play") return undefined;
-    startRef.current = performance.now(); setElapsed(0);
-    if (q.kind === "listen") speakLater(q.word.en, idx === 0 ? 400 : NEXT_AUDIO_DELAY);
-    const t = setInterval(() => setElapsed(performance.now() - startRef.current), 100);
-    return () => clearInterval(t);
-  }, [phase, idx]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const start = () => {
     if (!store.onboarded && name.trim()) store.setAxoName(name);
     sfx("whoosh"); setPhase("play");
   };
 
-  const answer = (opt) => {
-    if (picked) return;
-    const ms = performance.now() - startRef.current;
-    const ok = opt.id === q.word.id;
-    const pts = pointsFor(ok, ms, q.kind);
-    setPicked(opt.id); setGain(pts);
-    sfx(ok ? "correct" : "wrong");
-    if (q.kind !== "listen") speakLater(q.word.en, 250); // siempre se oye la palabra en inglés
-    const next = [...scores, pts];
-    setScores(next);
-    setTimeout(() => {
-      setPicked(null); setGain(null);
-      if (idx + 1 < questions.length) { stopSpeech(); setIdx(idx + 1); return; }
+  // Terminó las 10 preguntas (next = puntos por pregunta).
+  const finish = (next) => {
+    {
       const finalName = (!store.onboarded && name.trim()) ? name.trim().slice(0, 14) : myName;
       const mine = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: next.reduce((a, b) => a + b, 0), c: next.filter((x) => x > 0).length, q: next };
       let rec = null;
@@ -132,7 +107,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
       }
       sfx("whoosh");
       setPhase("result");
-    }, 1000);
+    }
   };
 
   const flash = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };
@@ -150,7 +125,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
   );
   const finishBtn = (
     <button onClick={onClose} className="w-full mt-2 h-12 rounded-[18px] border-[1.5px] border-white/25 text-white font-extrabold">
-      {store.onboarded ? (data.fromList ? "Volver a Mis retos" : "Volver al lago") : "¡Quiero aprender inglés!"}
+      {store.onboarded ? (data.fromList ? "Volver a Retos" : "Volver al lago") : "¡Quiero aprender inglés!"}
     </button>
   );
   const closeBtn = <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>;
@@ -224,71 +199,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
 
   // ----- Preguntas -----
   if (phase === "play") {
-    const myTotal = scores.reduce((a, b) => a + b, 0);
-    const rivalTotal = mode === "incoming" ? (rival.q || []).slice(0, scores.length).reduce((a, b) => a + b, 0) : null;
-    const left = Math.max(0, 1 - elapsed / QUESTION_MS);
-    const showEs = q.kind !== "reverse";
-    return shell(
-      <div className="flex-1 flex flex-col px-5 pt-3 pb-6">
-        <div className="flex items-center gap-3">
-          {closeBtn}
-          <div className="flex-1 h-2.5 rounded-full bg-white/10 overflow-hidden">
-            <div className="h-full rounded-full bg-[#F5B83D] transition-all" style={{ width: `${(idx / questions.length) * 100}%` }} />
-          </div>
-          <span className="text-[13px] font-bold text-[#9FB3C2]">{idx + 1}/{questions.length}</span>
-        </div>
-        <div className="flex justify-between items-center mt-3 text-[13px] font-bold">
-          <span className="px-3 py-1.5 rounded-full bg-[#3FD0A8]/15 text-[#3FD0A8]">Tú · {myTotal}</span>
-          {rivalTotal !== null && <span className="px-3 py-1.5 rounded-full bg-white/[.08] text-[#C9D6E0]">{rival.n} · {rivalTotal}</span>}
-        </div>
-
-        <div className="flex-1 flex flex-col items-center justify-center text-center relative">
-          <p className="text-[15px] font-bold text-[#9FB3C2]">{PROMPT[q.kind]}</p>
-          {q.kind === "listen" && (
-            <button data-nosfx onClick={() => speakWord(q.word.en)} aria-label="Escuchar otra vez"
-              className="mt-4 w-24 h-24 rounded-full flex items-center justify-center"
-              style={{ background: "linear-gradient(160deg,#3FD0A8,#2BA886)", boxShadow: "0 0 30px rgba(63,208,168,.35)" }}>
-              <Volume2 size={42} color="#08322A" strokeWidth={2.4} />
-            </button>
-          )}
-          {q.kind === "meaning" && <p className="text-[44px] font-black mt-3 leading-tight">{q.word.en}</p>}
-          {q.kind === "reverse" && (
-            <>
-              <span className="text-[54px] leading-none mt-3">{q.word.emoji}</span>
-              <p className="text-[32px] font-black mt-2 leading-tight">{q.word.es}</p>
-            </>
-          )}
-          {gain !== null && (
-            <p className="absolute top-2 right-2 text-xl font-black animate-[fadeIn_0.2s_ease]" style={{ color: gain ? "#F5B83D" : "#FF8FAB" }}>
-              {gain ? `+${gain}` : "+0"}
-            </p>
-          )}
-        </div>
-
-        <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3" title="Bono de rapidez">
-          <div className="h-full rounded-full" style={{ width: `${(picked ? 0 : left) * 100}%`, background: "linear-gradient(90deg,#F5B83D,#FF8FAB)", transition: "width .1s linear" }} />
-        </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          {q.options.map((o) => {
-            const isAns = o.id === q.word.id;
-            const st = !picked ? "idle" : isAns ? "ok" : o.id === picked ? "bad" : "dim";
-            const style = {
-              idle: { background: "rgba(255,255,255,.06)", borderColor: "rgba(255,255,255,.12)" },
-              ok: { background: "rgba(63,208,168,.16)", borderColor: "#3FD0A8" },
-              bad: { background: "rgba(255,143,171,.14)", borderColor: "#FF8FAB" },
-              dim: { background: "rgba(255,255,255,.03)", borderColor: "rgba(255,255,255,.06)", opacity: 0.45 },
-            }[st];
-            return (
-              <button key={o.id} data-nosfx onClick={() => answer(o)}
-                className="rounded-[18px] border-2 px-2 py-3 min-h-[78px] flex flex-col items-center justify-center gap-1 transition-colors" style={style}>
-                {showEs && q.kind === "listen" && <span className="text-2xl leading-none">{o.emoji}</span>}
-                <span className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
+    return shell(<QuestionRound questions={questions} ghost={mode === "incoming" ? rival : null} onClose={onClose} onFinish={finish} />);
   }
 
   // ----- Resultado -----
