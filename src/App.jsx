@@ -19,7 +19,8 @@ import Splash from "./components/Splash";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import { readChallengeFromUrl, newSeed, pickWords, isExpired } from "./lib/challenge";
 import ChallengesScreen from "./screens/ChallengesScreen";
-import { cloudEnabled, cloudMyChallenges } from "./lib/cloud";
+import { cloudEnabled, cloudMyChallenges, AUTH_METHODS, accountInfo, finishOAuthFromUrl, cloudSaveProgress } from "./lib/cloud";
+import AccountScreen, { LAST_SYNC_KEY } from "./screens/AccountScreen";
 import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS } from "./lib/challenge";
 import GroupChallengeScreen from "./screens/GroupChallengeScreen";
 import { regionStates } from "./data/regions";
@@ -44,6 +45,28 @@ export default function App() {
   // Reto por enlace: se lee una sola vez al abrir la app (?reto=...).
   const [challenge, setChallenge] = useState(null);
   const [group, setGroup] = useState(null); // reto de grupo abierto (crear, unirse o ver)
+  const [account, setAccount] = useState(null); // pantalla "Guardar mi progreso": null | "normal" | "afterOAuth"
+  const accountsOn = cloudEnabled() && Object.values(AUTH_METHODS).some(Boolean);
+  // Al volver de Google/Apple: guardar la sesión y preguntar qué progreso usar.
+  useEffect(() => { finishOAuthFromUrl().then((ok) => ok && setAccount("afterOAuth")); }, []);
+  // Copia automática del progreso en la cuenta (unos segundos después de cada cambio y al salir de la app).
+  const snapshotRef = useRef(null);
+  snapshotRef.current = store.exportSnapshot;
+  const saveNow = () => {
+    const a = accountInfo();
+    if (!a.saved || a.expired) return;
+    cloudSaveProgress(snapshotRef.current()).then((r) => r && localStorage.setItem(LAST_SYNC_KEY, String(Date.now())));
+  };
+  useEffect(() => {
+    if (!accountInfo().saved) return undefined;
+    const t = setTimeout(saveNow, 8000);
+    return () => clearTimeout(t);
+  }, [store.exportSnapshot]); // cambia cada vez que cambia el progreso // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === "hidden") saveNow(); };
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const c = readChallengeFromUrl();
     if (!c) return;
@@ -182,7 +205,7 @@ export default function App() {
         )}
         {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
         {tab === "axo" && <AxoScreen store={store} />}
-        {tab === "profile" && <ProfileScreen store={store} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
+        {tab === "profile" && <ProfileScreen store={store} onOpenAccount={accountsOn ? () => setAccount("normal") : undefined} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 max-w-sm mx-auto border-t border-white/10 z-10" style={{ background: "rgba(8,22,33,.95)" }}>
@@ -241,6 +264,7 @@ export default function App() {
           onClose={() => { const back = challenge.fromList; setChallenge(null); if (!back && store.onboarded) finishToMap(); }}
           onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, fromList: challenge.fromList })} />
       )}
+      {account && <AccountScreen store={store} mode={account} onClose={() => setAccount(null)} />}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (
         <PaywallScreen onUpgrade={() => { store.setPremium(true); closeOverlay(); }} onClose={closeOverlay} />

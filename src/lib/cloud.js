@@ -30,13 +30,24 @@ async function call(path, { method = "POST", body, token } = {}) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await res.json().catch(() => null);
-    if (!res.ok) throw new Error(data?.message || data?.msg || `HTTP ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(data?.msg || data?.message || data?.error_description || `HTTP ${res.status}`);
+      err.code = data?.error_code || data?.code || res.status;
+      err.status = res.status;
+      throw err;
+    }
     return data;
   } finally { clearTimeout(t); }
 }
 
-function fromAuth(d) {
-  return { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000, user_id: d.user?.id };
+// is_anonymous: cuenta automática (sin correo ni Google/Apple). email/provider: con qué se guardó la cuenta.
+function fromAuth(d, prev) {
+  const u = d.user || {};
+  return {
+    access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000,
+    user_id: u.id || prev?.user_id, is_anonymous: u.is_anonymous ?? prev?.is_anonymous ?? true,
+    email: u.email || prev?.email || null, provider: u.app_metadata?.provider || prev?.provider || null,
+  };
 }
 
 // Sesión válida: la guardada, la renovada o una cuenta anónima nueva.
@@ -51,8 +62,15 @@ async function session() {
       if (s?.refresh_token) {
         try {
           const d = await call("/auth/v1/token?grant_type=refresh_token", { body: { refresh_token: s.refresh_token } });
-          const ns = fromAuth(d); saveSession(ns); return ns;
-        } catch (e) { /* sesión vieja inválida: se crea otra */ }
+          const ns = fromAuth(d, s); saveSession(ns); return ns;
+        } catch (e) {
+          // Una cuenta guardada NUNCA se cambia por una anónima: sin internet se reintenta luego;
+          // si el servidor dice que la sesión ya no vale, hay que volver a entrar (Perfil → Entrar).
+          if (s.is_anonymous === false) {
+            if (e.status === 400 || e.status === 401) { saveSession({ ...s, access_token: null, expired: true }); }
+            return null;
+          }
+        }
       }
       const d = await call("/auth/v1/signup", { body: {} }); // cuenta anónima
       const ns = fromAuth(d); saveSession(ns); return ns;
@@ -100,4 +118,88 @@ export async function cloudGroupSlots(id) {
   if (!isCloudId(id)) return null;
   const r = await rpc("group_slots", { p_id: id });
   return r && typeof r === "object" && !Array.isArray(r) ? r : null;
+}
+
+// ----- Cuenta: guardar mi progreso -----
+// Qué formas de entrar están activadas en el servidor (se encienden cuando el dueño las configura en Supabase).
+export const AUTH_METHODS = { email: false, google: false, apple: false };
+export const SITE_URL = "https://darkblader36.github.io/vocaflow/";
+
+export function accountInfo() {
+  const s = loadSession();
+  if (!s) return { saved: false };
+  return { saved: s.is_anonymous === false, email: s.email, provider: s.provider, expired: !!s.expired };
+}
+
+// Guardar la cuenta automática con un correo: Supabase manda un código de 6 dígitos al correo.
+// Si ese correo ya tiene cuenta (de otro celular), se usa "entrar" en su lugar.
+export async function startEmailSave(email) {
+  const s = await session();
+  if (!s) throw Object.assign(new Error("Sin internet"), { code: "offline" });
+  try { await call("/auth/v1/user", { method: "PUT", body: { email }, token: s.access_token }); return "save"; } catch (e) {
+    if (e.code === "email_exists" || /already|registered|exists/i.test(e.message)) { await startEmailLogin(email); return "login"; }
+    throw e;
+  }
+}
+export async function verifyEmailSave(email, token) {
+  // Según la plantilla que mande Supabase, el código es de "cambio de correo" o de "correo".
+  let d;
+  try { d = await call("/auth/v1/verify", { body: { type: "email_change", email, token } }); }
+  catch (e) { d = await call("/auth/v1/verify", { body: { type: "email", email, token } }); }
+  const prev = loadSession();
+  const ns = d?.access_token ? fromAuth(d, prev) : { ...prev };
+  saveSession({ ...ns, is_anonymous: false, email });
+  return accountInfo();
+}
+// Entrar con un correo que ya tiene cuenta (otro celular, o Safari vs. la app instalada).
+export async function startEmailLogin(email) {
+  await call("/auth/v1/otp", { body: { email, create_user: false } });
+}
+export async function verifyEmailLogin(email, token) {
+  const d = await call("/auth/v1/verify", { body: { type: "email", email, token } });
+  saveSession({ ...fromAuth(d), is_anonymous: false });
+  return accountInfo();
+}
+
+// Google / Apple: se abre su pantalla y regresan a la app con la sesión en la dirección (#access_token=...).
+// Con la cuenta automática se "vincula" (mismo usuario, no se pierde nada); sin sesión, se entra.
+export async function startOAuth(provider, link = true) {
+  const redirect = encodeURIComponent(SITE_URL);
+  const s = link ? await session() : null;
+  if (s && s.is_anonymous !== false) {
+    const d = await call(`/auth/v1/user/identities/authorize?provider=${provider}&redirect_to=${redirect}&skip_http_redirect=true`, { method: "GET", token: s.access_token });
+    if (d?.url) window.location.href = d.url;
+    return;
+  }
+  window.location.href = `${CLOUD_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${redirect}`;
+}
+// Al volver de Google/Apple: guarda la sesión que viene en la dirección y la limpia. Devuelve true si había.
+export async function finishOAuthFromUrl() {
+  const h = window.location.hash || "";
+  if (!h.includes("access_token=")) return false;
+  const q = new URLSearchParams(h.slice(1));
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  const access = q.get("access_token");
+  try {
+    const u = await call("/auth/v1/user", { method: "GET", token: access });
+    saveSession(fromAuth({ access_token: access, refresh_token: q.get("refresh_token"), expires_in: Number(q.get("expires_in")) || 3600, user: u }));
+    return true;
+  } catch (e) { console.warn("cloud: oauth", e.message); return false; }
+}
+
+// Cerrar sesión en este celular: vuelve a una cuenta automática nueva (el progreso guardado queda en la cuenta).
+export function signOutHere() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* nada */ }
+}
+
+// ----- Copia del progreso -----
+export async function cloudSaveProgress(data) {
+  const s = await session();
+  if (!s || s.is_anonymous !== false) return null; // solo cuentas guardadas
+  return rpc("save_progress", { p_data: data });
+}
+export async function cloudLoadProgress() {
+  const s = await session();
+  if (!s || s.is_anonymous !== false) return null;
+  return rpc("load_progress");
 }
