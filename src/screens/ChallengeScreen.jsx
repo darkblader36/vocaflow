@@ -3,10 +3,11 @@ import { X, Swords, Share2, Zap, Shell, Trophy } from "lucide-react";
 import Axo from "../components/Axo";
 import BubbleBattle from "../components/BubbleBattle";
 import QuestionRound from "../components/QuestionRound";
+import BattleShareCard from "../components/BattleShareCard";
 import { stopSpeech } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import {
-  buildQuestions, topicOf, challengeUrl, shareLink, rematchWords, BOT_LEVELS,
+  buildQuestions, topicOf, challengeUrl, shareLink, rematchWords, BOT_LEVELS, titleFor,
   CHALLENGE_SIZE, PHRASES, WIN_PHRASES, REVENGE_PHRASES,
 } from "../lib/challenge";
 import { CHALLENGE_XP } from "../hooks/useProgress";
@@ -283,6 +284,18 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
           {iWon && !data.bot && <p className="bb-banner text-[14px] font-extrabold text-[#F5B83D] -mt-1">🐚 +1 concha por ganar</p>}
         </>} />
       <div className="mt-2"><Tally rec={rec} rival={opponent.n} /></div>
+      <BattleShareCard className="mt-3"
+        data={{
+          kind: "duel", label: data.bot ? "Entrenamiento" : "Reto 1 vs 1",
+          players: [{ ...me, me: true }, { ...opponent, me: false }],
+          title: iWon ? `¡Le gané a ${opponent.n}!` : tie ? "¡Empate!" : `${opponent.n} me ganó… ¡por ahora!`,
+          titleColor: iWon ? "#F5B83D" : tie ? "#FFFFFF" : "#FF8FAB",
+          detail: `${me.p} – ${opponent.p} · ${topic}`,
+          tally: rec && rec.w + rec.l + rec.t > 0 ? `Historial: Yo ${rec.w} – ${rec.l} ${opponent.n}` : null,
+          dueler: data.bot ? null : `Mi título: ${titleFor(store.duelStats.wins).title}`,
+        }}
+        text={iWon ? `🫧 ¡Le gané a ${opponent.n} en VocaFlow! ${me.p} – ${opponent.p}. ¿Tú me ganas?`
+          : tie ? `🤝 ¡Empatamos en VocaFlow! ${me.p} – ${opponent.p}.` : `😅 ${opponent.n} me ganó en VocaFlow (${opponent.p} – ${me.p}). ¡La revancha es mía!`} />
       {rewardLine}
 
       {mode === "incoming" && data.bot && (
