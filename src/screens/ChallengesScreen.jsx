@@ -39,7 +39,7 @@ export default function ChallengesScreen({ store, onClose, onNew, onOpen }) {
     if (!me || !entry.words) return flash("Este reto es de una versión anterior; manda uno nuevo");
     const x = entry.x;
     const text = `${x ? `${PHRASES[x]} ` : ""}⚔️ Te reto en VocaFlow: hice ${me.p} puntos (${me.c}/${CHALLENGE_SIZE}) con ${topicOf(entry.words)}. ¿Me ganas?`;
-    const r = await shareLink(text, challengeUrl({ seed: Number(key), words: entry.words, from: me, h: entry.h || undefined, x: x || undefined, at: entry.at }));
+    const r = await shareLink(text, challengeUrl({ seed: Number(key), words: entry.words, from: me, h: entry.h || undefined, x: x || undefined, at: entry.at, i: entry.cloud || undefined }));
     if (r === "copied") flash("¡Enlace copiado! Pégalo en WhatsApp");
     else if (r === "fail") flash("No se pudo compartir el enlace");
   };

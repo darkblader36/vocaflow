@@ -302,6 +302,32 @@ export function useProgress() {
       return { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them, fresh: true } } } };
     });
   }, []);
+  // Id del reto en el servidor (para reenviar el enlace con él).
+  const setChallengeCloudId = useCallback((seed, id) => {
+    setState((prev) => {
+      const key = String(seed);
+      const entry = prev.challenges?.sent?.[key];
+      if (!entry || entry.cloud === id) return prev;
+      return { ...prev, challenges: { ...prev.challenges, sent: { ...prev.challenges.sent, [key]: { ...entry, cloud: id } } } };
+    });
+  }, []);
+  // Resultado de un amigo que llegó solo por el servidor: se guarda, suma al historial y se marca como nuevo.
+  const receiveCloudReply = useCallback((seed, them) => {
+    setState((prev) => {
+      const key = String(seed);
+      const played = prev.challenges?.played?.[key];
+      if (!played?.me || played.them || !them) return prev;
+      const rk = them.n.trim().toLowerCase();
+      const old = prev.rivals?.[rk] || { w: 0, l: 0, t: 0 };
+      const diff = played.me.p - them.p;
+      const rec = { w: old.w + (diff > 0 ? 1 : 0), l: old.l + (diff < 0 ? 1 : 0), t: old.t + (diff === 0 ? 1 : 0) };
+      return {
+        ...prev,
+        rivals: { ...(prev.rivals || {}), [rk]: { ...old, ...rec, name: them.n, m: them.m, a: them.a, seed: Number(key), at: Date.now() } },
+        challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them, fresh: true } } },
+      };
+    });
+  }, []);
   // Ya vio la batalla de un resultado nuevo.
   const markChallengeSeen = useCallback((seed) => {
     setState((prev) => {
@@ -375,6 +401,8 @@ export function useProgress() {
     recordChallenge,
     saveChallengeReply,
     markChallengeSeen,
+    setChallengeCloudId,
+    receiveCloudReply,
     deleteChallenge,
   };
 }

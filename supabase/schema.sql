@@ -4,7 +4,7 @@
 -- todo pasa por funciones SECURITY DEFINER que validan lo que reciben. La clave pública de la app solo
 -- puede llamar a esas funciones, y solo con sesión iniciada.
 
-create extension if not exists pg_cron;
+create extension if not exists pg_cron with schema pg_catalog;
 
 -- Perfil público mínimo (lo que ven los amigos): nombre y aspecto del Axo.
 create table if not exists public.profiles (
