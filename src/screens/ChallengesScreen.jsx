@@ -122,7 +122,7 @@ export default function ChallengesScreen({ store, onClose, onNew, onOpen }) {
                 </div>
               );
             })}
-            <p className="text-[12px] text-[#9FB3C2] leading-snug">Verás la batalla cuando tu amigo te mande su resultado. Si nadie contesta en 5 días, el reto se borra solo.</p>
+            <p className="text-[12px] text-[#9FB3C2] leading-snug">Cuando tu amigo juegue, su resultado te llegará aquí solo. Si nadie contesta en 5 días, el reto se borra.</p>
           </Section>
         )}
 

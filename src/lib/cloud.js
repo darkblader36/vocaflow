@@ -6,7 +6,7 @@
 export const CLOUD_URL = "https://itwqkerlkqetjrkxyycj.supabase.co";
 // Clave pública ("publishable"/anon) del proyecto: es segura en la app porque las tablas están cerradas
 // y solo se pueden llamar las funciones de los retos con sesión. NUNCA poner aquí la clave "secret"/service_role.
-export const CLOUD_KEY = "";
+export const CLOUD_KEY = "sb_publishable_goj5gU8vJ9wh0oZxqrgslQ_bgXyNrgD";
 
 const SESSION_KEY = "vocaflow.cloud.v1";
 const TIMEOUT_MS = 7000;
