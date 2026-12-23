@@ -16,6 +16,8 @@ import QuestsScreen from "./screens/QuestsScreen";
 import AxoScreen from "./screens/AxoScreen";
 import OnboardingScreen from "./screens/OnboardingScreen";
 import Splash from "./components/Splash";
+import ChallengeScreen from "./screens/ChallengeScreen";
+import { readChallengeFromUrl, newSeed, pickWords } from "./lib/challenge";
 import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
@@ -34,6 +36,20 @@ export default function App() {
   const [tab, setTab] = useState("lake");
   const [overlay, setOverlay] = useState(null); // { type: 'region'|'lesson'|'exam'|'paywall', ... }
   const [splash, setSplash] = useState(true);
+  // Reto por enlace: se lee una sola vez al abrir la app (?reto=...).
+  const [challenge, setChallenge] = useState(null);
+  useEffect(() => {
+    const c = readChallengeFromUrl();
+    if (!c) return;
+    const key = String(c.seed);
+    const mine = !!store.challenges.sent[key];
+    if (mine && c.vs) { // el amigo respondió a mi reto
+      store.saveChallengeReply(c.seed, c.vs);
+      setChallenge({ mode: "reply", seed: c.seed, words: c.words, rival: c.vs, me: store.challenges.played[key]?.me || c.from });
+    } else if (mine) setChallenge({ mode: "create", seed: c.seed, words: c.words }); // abrió su propio enlace
+    else setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const startChallenge = (words) => setChallenge({ mode: "create", seed: newSeed(), words: pickWords(store, words) });
 
   // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
   useEffect(() => {
@@ -55,7 +71,7 @@ export default function App() {
   }, []);
 
   // Música: aventura en el lago y menús; otra pista al entrar a una lección o prueba.
-  const inStage = overlay?.type === "lesson" || overlay?.type === "exam" || overlay?.type === "boss";
+  const inStage = overlay?.type === "lesson" || overlay?.type === "exam" || overlay?.type === "boss" || !!challenge;
   useEffect(() => { playMusic(inStage ? "lesson" : "lake"); }, [inStage]);
 
   // Fanfarria al subir de nivel.
@@ -109,7 +125,7 @@ export default function App() {
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={() => { setTab("lake"); window.scrollTo(0, 0); }} />}
         {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
         {tab === "axo" && <AxoScreen store={store} />}
-        {tab === "profile" && <ProfileScreen store={store} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
+        {tab === "profile" && <ProfileScreen store={store} onChallenge={() => startChallenge()} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 max-w-sm mx-auto border-t border-white/10 z-10" style={{ background: "rgba(8,22,33,.95)" }}>
@@ -149,13 +165,19 @@ export default function App() {
       )}
       {overlay?.type === "exam" && (
         <ExamScreen title={overlay.title} catKey={overlay.catKey} candidates={overlay.words} store={store} onCorrect={store.markCorrect} onFail={store.markExamFailure}
-          onFinish={(pct, correct) => overlay.catKey && store.recordExam(overlay.catKey, pct, correct)} onClose={closeToPrevious} onDone={finishToMap} />
+          onFinish={(pct, correct) => overlay.catKey && store.recordExam(overlay.catKey, pct, correct)} onClose={closeToPrevious} onDone={finishToMap}
+          onChallenge={(words) => startChallenge(words)} />
       )}
       {overlay?.type === "boss" && (
         <BossExamScreen chapterId={overlay.chapterId} store={store} onClose={closeOverlay} onDone={finishToMap} onGoReview={goReview} />
       )}
       {!store.onboarded && (
         <OnboardingScreen store={store} onStart={() => play(regionStates(store)[0])} onExplore={() => { setTab("lake"); window.scrollTo(0, 0); }} />
+      )}
+      {challenge && (
+        <ChallengeScreen key={`${challenge.mode}:${challenge.seed}`} data={challenge} store={store}
+          onClose={() => { setChallenge(null); if (store.onboarded) finishToMap(); }}
+          onRematch={(words) => setChallenge({ mode: "create", seed: newSeed(), words })} />
       )}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown } from "lucide-react";
+import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown, Swords } from "lucide-react";
 import Axo from "../components/Axo";
 import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
@@ -31,7 +31,7 @@ function Stat({ icon: Icon, color, value, label }) {
 }
 
 // Pestaña Perfil: nivel, estadísticas, certificados y ajustes.
-export default function ProfileScreen({ store, onOpenPaywall, onResetProgress }) {
+export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, onChallenge }) {
   const { cards, isPremium, level, axo } = store;
   const [settings, setSettings] = useState(getSettings);
   const [openCert, setOpenCert] = useState(null);
@@ -71,6 +71,16 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress })
         <Stat icon={Crown} color="#F5B83D" value={mastered} label="dominadas" />
         <Stat icon={Star} color="#F5B83D" value={stars} label="estrellas" />
       </div>
+
+      {/* Reto 1 vs 1 por enlace */}
+      <button onClick={onChallenge} className="mt-3 w-full rounded-[20px] p-4 flex items-center gap-3 text-left border border-[#F5B83D]/40"
+        style={{ background: "linear-gradient(160deg, rgba(245,184,61,.18), rgba(255,143,171,.08))" }}>
+        <span className="w-11 h-11 rounded-2xl flex-none flex items-center justify-center bg-[#F5B83D]/20"><Swords size={22} color="#F5B83D" /></span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[15px] font-extrabold">Retar a un amigo</span>
+          <span className="block text-[12.5px] text-[#C9D6E0]">10 preguntas con tus palabras. Mándale el enlace y a ver quién gana.</span>
+        </span>
+      </button>
 
       {/* Certificados */}
       <p className="text-lg font-extrabold mt-6 mb-2">Certificados</p>
