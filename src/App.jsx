@@ -19,6 +19,8 @@ import Splash from "./components/Splash";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import { readChallengeFromUrl, newSeed, pickWords, isExpired } from "./lib/challenge";
 import ChallengesScreen from "./screens/ChallengesScreen";
+import { cloudEnabled, cloudMyChallenges } from "./lib/cloud";
+import { cleanPlayerData } from "./lib/challenge";
 import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
@@ -58,8 +60,21 @@ export default function App() {
       setChallenge({ mode: "reply", seed: c.seed, words: c.words, rival: c.vs, me: played?.me || c.from, rec, x: c.x });
     } else if (store.challenges.sent[key]) setChallenge({ mode: "create", seed: c.seed, words: c.words }); // abrió su propio enlace
     else if (!store.challenges.played[key] && isExpired(c.at)) setChallenge({ mode: "expired", seed: c.seed, words: c.words, rival: c.from, h: c.h });
-    else setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from, h: c.h, x: c.x });
+    else setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from, h: c.h, x: c.x, i: c.i });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Resultados de retos que llegaron solos por el servidor (al abrir la app y al abrir "Mis retos").
+  const syncCloud = () => {
+    if (!cloudEnabled()) return;
+    cloudMyChallenges().then((rows) => {
+      (rows || []).forEach((row) => {
+        if (!row.mine || !Array.isArray(row.results)) return;
+        const other = row.results.find((r) => !r.player_is_me);
+        const them = other && cleanPlayerData(other.result);
+        if (them) store.receiveCloudReply(row.seed, them);
+      });
+    });
+  };
+  useEffect(() => { syncCloud(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const startChallenge = (words, fromList = false) => setChallenge({ mode: "create", seed: newSeed(), words: pickWords(store, words), fromList });
   const [listOpen, setListOpen] = useState(false); // pantalla "Mis retos"
   const freshResults = Object.values(store.challenges.played).filter((p) => p.fresh && p.them).length;
@@ -138,7 +153,7 @@ export default function App() {
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={() => { setTab("lake"); window.scrollTo(0, 0); }} />}
         {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
         {tab === "axo" && <AxoScreen store={store} />}
-        {tab === "profile" && <ProfileScreen store={store} onChallenge={() => startChallenge()} onOpenChallenges={() => setListOpen(true)} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
+        {tab === "profile" && <ProfileScreen store={store} onChallenge={() => startChallenge()} onOpenChallenges={() => { setListOpen(true); syncCloud(); }} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 max-w-sm mx-auto border-t border-white/10 z-10" style={{ background: "rgba(8,22,33,.95)" }}>

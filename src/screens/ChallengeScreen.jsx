@@ -9,6 +9,7 @@ import {
   QUESTION_MS, CHALLENGE_SIZE, PHRASES, WIN_PHRASES, REVENGE_PHRASES,
 } from "../lib/challenge";
 import { CHALLENGE_XP, CHALLENGE_SHELLS } from "../hooks/useProgress";
+import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult } from "../lib/cloud";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
 const PROMPT = { listen: "Escucha y elige qué significa", meaning: "¿Qué significa?", reverse: "¿Cómo se dice en inglés?" };
@@ -69,6 +70,9 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
   const [elapsed, setElapsed] = useState(0);
   const [phrase, setPhrase] = useState(null);
   const startRef = useRef(0);
+  // Registro del reto en el servidor: "Mandar el reto" espera a tenerlo (máx. ~4 s) para meter su id al enlace.
+  const [cloudId, setCloudId] = useState(() => store.challenges.sent[String(seed)]?.cloud || null);
+  const [cloudWait, setCloudWait] = useState(false);
   useEffect(() => { if (mode === "reply") store.markChallengeSeen(seed); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const myName = store.axo.name || "Axo";
@@ -114,6 +118,17 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
       setReward(store.challengeRewardsLeft > 0);
       const sentInfo = mode === "create" ? { words, x: data.x || null, rival: data.rival?.n || null, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : null } : null;
       store.recordChallenge({ seed, me: mine, them: rival || null, sent: sentInfo, rec, words });
+      if (cloudEnabled()) {
+        if (mode === "create") {
+          setCloudWait(true);
+          const stop = setTimeout(() => setCloudWait(false), 4000);
+          cloudCreateChallenge({ seed, words, result: mine, phrase: data.x || null, tally: sentInfo.h })
+            .then((id) => { if (id) { setCloudId(id); store.setChallengeCloudId(seed, id); } })
+            .finally(() => { clearTimeout(stop); setCloudWait(false); });
+        } else if (mode === "incoming" && data.i) {
+          cloudSubmitResult(data.i, mine, null);
+        }
+      }
       sfx("whoosh");
       setPhase("result");
     }, 1000);
@@ -291,7 +306,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
     const at = store.challenges.sent[String(seed)]?.at || Date.now();
     const sendChallenge = () => share(
       `${x ? `${PHRASES[x]} ` : ""}⚔️ Te reto en VocaFlow: hice ${me.p} puntos (${me.c}/${CHALLENGE_SIZE}) con ${topic}. ¿Me ganas?`,
-      { seed, words, from: me, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : undefined, x, at },
+      { seed, words, from: me, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : undefined, x, at, i: cloudId },
     );
     return shell(
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
@@ -307,8 +322,8 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
         {rival && <div className="mt-3"><Tally rec={data.rec} rival={rival.n} /></div>}
         <p className="text-[14px] text-[#C9D6E0] mt-4">Mándale el enlace{rival ? ` a ${rival.n}` : " a un amigo"}. Jugará las mismas preguntas y quien gane lanza la burbuja.</p>
         <div className="flex-1" />
-        <button onClick={sendChallenge} className="w-full mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2" style={GOLD}>
-          <Share2 size={20} /> Mandar el reto
+        <button onClick={sendChallenge} disabled={cloudWait} className="w-full mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2 disabled:opacity-60" style={GOLD}>
+          <Share2 size={20} /> {cloudWait ? "Preparando el reto…" : "Mandar el reto"}
         </button>
         {finishBtn}
       </div>

@@ -6,6 +6,7 @@ import { WORDS, wordsInCategory, FREE_WORDS } from "../data/words";
 import { regionForCat } from "../data/regions";
 import { MORPHS } from "./axo";
 import { itemById } from "../data/items";
+import { isCloudId } from "./cloud";
 
 export const CHALLENGE_SIZE = 10;
 // Un reto sin contestar vence a los 5 días (se borra de "Mis retos" y el enlace ya no se puede jugar).
@@ -114,10 +115,13 @@ const cleanTally = (h) => (Array.isArray(h) && h.length === 3 ? h.map((x) => Mat
 // Jugador = { n: nombre, m: color de Axo, a: accesorios, p: puntos, c: aciertos, q: puntos por pregunta }
 // h = historial desde el punto de vista de "from"; x = clave de frase (PHRASES).
 // d = minuto en que se creó el reto (para que venza a los 5 días).
-export function encodeChallenge({ seed, words, from, vs, h, x, at }) {
+// i = id del reto en el servidor (si se pudo crear), para que el resultado del amigo llegue solo.
+export function encodeChallenge({ seed, words, from, vs, h, x, at, i }) {
   const d = at ? Math.floor(at / 60000) : undefined;
-  return toB64(JSON.stringify({ v: 1, s: seed, w: words, f: from, ...(vs ? { vs } : {}), ...(h ? { h } : {}), ...(x ? { x } : {}), ...(d ? { d } : {}) }));
+  return toB64(JSON.stringify({ v: 1, s: seed, w: words, f: from, ...(vs ? { vs } : {}), ...(h ? { h } : {}), ...(x ? { x } : {}), ...(d ? { d } : {}), ...(isCloudId(i) ? { i } : {}) }));
 }
+// Para datos que llegan del servidor (mismas reglas que un enlace).
+export const cleanPlayerData = (p) => cleanPlayer(p);
 
 // Lee un reto de un enlace. Devuelve null si está mal formado (nunca confía en lo que trae).
 export function decodeChallenge(code) {
@@ -128,7 +132,7 @@ export function decodeChallenge(code) {
     const from = cleanPlayer(d.f);
     if (words.length < 3 || !from) return null;
     const at = Number.isInteger(d.d) && d.d > 0 ? d.d * 60000 : null;
-    return { seed: d.s >>> 0, words, from, vs: cleanPlayer(d.vs), h: cleanTally(d.h), x: PHRASES[d.x] ? d.x : null, at };
+    return { seed: d.s >>> 0, words, from, vs: cleanPlayer(d.vs), h: cleanTally(d.h), x: PHRASES[d.x] ? d.x : null, at, i: isCloudId(d.i) ? d.i : null };
   } catch (e) { return null; }
 }
 
