@@ -7,6 +7,7 @@ import { WORDS, CERTIFICATES } from "../data/words";
 import { starsFor } from "../lib/game";
 import { CHAPTERS, PREMIUM_SUMMARY } from "../data/regions";
 import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
+import { accountInfo } from "../lib/cloud";
 
 function Toggle({ on, onChange, label, icon: Icon }) {
   return (
@@ -31,7 +32,7 @@ function Stat({ icon: Icon, color, value, label }) {
 }
 
 // Pestaña Perfil: nivel, estadísticas, certificados y ajustes.
-export default function ProfileScreen({ store, onOpenPaywall, onResetProgress }) {
+export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, onOpenAccount }) {
   const { cards, isPremium, level, axo } = store;
   const [settings, setSettings] = useState(getSettings);
   const [openCert, setOpenCert] = useState(null);
@@ -71,6 +72,23 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress })
         <Stat icon={Crown} color="#F5B83D" value={mastered} label="dominadas" />
         <Stat icon={Star} color="#F5B83D" value={stars} label="estrellas" />
       </div>
+
+      {/* Guardar mi progreso (cuenta) */}
+      {onOpenAccount && (() => {
+        const acc = accountInfo();
+        const on = acc.saved && !acc.expired;
+        return (
+          <button onClick={onOpenAccount} className="mt-3 w-full rounded-[20px] p-4 flex items-center gap-3 text-left border"
+            style={on ? { background: "rgba(63,208,168,.08)", borderColor: "rgba(63,208,168,.35)" } : { background: "linear-gradient(160deg, rgba(108,196,255,.16), rgba(63,208,168,.06))", borderColor: "rgba(108,196,255,.45)" }}>
+            <span className="text-2xl">{on ? "☁️" : "💾"}</span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[15px] font-extrabold">{on ? "Progreso guardado" : acc.expired ? "Vuelve a entrar a tu cuenta" : "Guardar mi progreso"}</span>
+              <span className="block text-[12.5px] text-[#C9D6E0] truncate">{on ? (acc.email || "Tu cuenta") : "Con Apple, Google o tu correo. Para no perderlo nunca."}</span>
+            </span>
+            <span className="text-[#9FB3C2] text-lg">›</span>
+          </button>
+        );
+      })()}
 
       {/* Certificados */}
       <p className="text-lg font-extrabold mt-6 mb-2">Certificados</p>

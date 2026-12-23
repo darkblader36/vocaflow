@@ -62,7 +62,11 @@ function withAllCards(cards) {
 }
 
 function initialState() {
-  const saved = loadProgress();
+  return hydrate(loadProgress());
+}
+
+// Arma el estado a partir de lo guardado (en este celular o en la cuenta).
+function hydrate(saved) {
   const base = emptyState();
   const state = saved ? { ...base, ...saved, axo: { ...base.axo, ...(saved.axo || {}) } } : base;
   // Quien ya tenía progreso antes de existir la bienvenida no la vuelve a ver.
@@ -370,6 +374,21 @@ export function useProgress() {
 
   const setPremium = useCallback((value) => setState((prev) => ({ ...prev, isPremium: value })), []);
 
+  // ----- Copia en la cuenta -----
+  // Lo que se sube: todo menos las tarjetas sin estudiar (se rellenan solas al restaurar).
+  const exportSnapshot = useCallback(() => {
+    const cards = {};
+    Object.entries(state.cards).forEach(([id, c]) => { if (c.stage && c.stage !== "new") cards[id] = c; });
+    return { v: 1, savedAt: Date.now(), ...state, cards };
+  }, [state]);
+  // Reemplazar el progreso de este celular por el de la cuenta.
+  const importSnapshot = useCallback((data) => {
+    if (!data || typeof data !== "object" || !data.cards) return false;
+    const { v, savedAt, ...rest } = data; // eslint-disable-line no-unused-vars
+    setState(hydrate({ ...rest, onboarded: true }));
+    return true;
+  }, []);
+
   const resetProgress = useCallback(() => {
     clearProgress();
     setState({ ...emptyState(), cards: withAllCards({}) });
@@ -415,6 +434,8 @@ export function useProgress() {
     markExamFailure,
     setPremium,
     resetProgress,
+    exportSnapshot,
+    importSnapshot,
     rivals: state.rivals || {},
     setRivalRecord,
     challenges: { played: {}, sent: {}, ...(state.challenges || {}) },
