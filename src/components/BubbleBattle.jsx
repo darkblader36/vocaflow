@@ -24,7 +24,7 @@ export function bubbleSvg(skinId = "classic") {
   const rimStops = k.rim.map((c, i) => `<stop offset="${(i / (k.rim.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join("");
   const dark = !!k.stars;
   const stars = k.stars ? [[20, 22, 1.4], [38, 30, 1.1], [27, 40, 1.6], [42, 18, 0.9], [16, 34, 0.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".9"/>`).join("") : "";
-  return `<svg viewBox="0 0 60 60" width="100%" height="100%" overflow="visible">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="100%" height="100%" overflow="visible">
   <defs>
     <radialGradient id="${u}f" cx="42%" cy="38%" r="62%"><stop offset="0" stop-color="${k.fill[0]}" stop-opacity="${dark ? 0.75 : 0.18}"/><stop offset=".72" stop-color="${k.fill[1]}" stop-opacity="${dark ? 0.8 : 0.24}"/><stop offset="1" stop-color="${k.fill[2]}" stop-opacity="${dark ? 0.9 : 0.55}"/></radialGradient>
     <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1">${rimStops}</linearGradient>

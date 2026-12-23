@@ -3,6 +3,7 @@ import { X, Share2, Swords, Zap, Shell, Clock } from "lucide-react";
 import Axo from "../components/Axo";
 import ArenaBattle from "../components/ArenaBattle";
 import QuestionRound from "../components/QuestionRound";
+import BattleShareCard from "../components/BattleShareCard";
 import { sfx } from "../lib/sound";
 import {
   buildQuestions, shareLink, GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText,
@@ -367,6 +368,15 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
           <p className="bb-banner text-[14px] font-extrabold text-[#F5B83D] -mt-1">🐚 +{beatenCount(kind, players)} {beatenCount(kind, players) === 1 ? "concha" : "conchas"} por ganar{kind === "team" ? "" : ` (le ganaste a ${beatenCount(kind, players)})`}</p>
         )}
       </>} />
+      {(() => {
+        const ranked = rankPlayers(players);
+        const place = me ? ranked.indexOf(me) : -1;
+        const sc = kind === "team" ? teamScores(players) : null;
+        const detail = kind === "team" ? `Mi equipo ${sc[me?.t || "A"]} – ${sc[me?.t === "B" ? "A" : "B"]} rivales` : me ? `Quedé en ${place + 1}.º lugar de ${players.length} · ${me.p} puntos` : "";
+        const text = kind === "team" ? `🤝 ${title.replace(/¡|!/g, "")} en un 2 vs 2 de VocaFlow. ¿Te animas a la revancha?`
+          : `${info.icon} Quedé en ${place + 1}.º lugar en una ${info.label} de VocaFlow. ¿Te unes a la próxima?`;
+        return <BattleShareCard className="mt-3" data={{ kind: kind === "team" ? "team" : "battle", label: info.label, players, title, titleColor: color, detail }} text={text} />;
+      })()}
       <div className="flex-1" />
       <button onClick={() => (store.isPremium ? onAgain(kind) : onAgain(null))} className="w-full mt-5 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
         <Swords size={19} /> {store.isPremium ? "Armar otro reto" : "Armar uno (Premium)"}
