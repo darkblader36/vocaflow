@@ -8,7 +8,7 @@ import {
   buildQuestions, shareLink, GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText,
   rankPlayers, teamScores,
 } from "../lib/challenge";
-import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult } from "../lib/cloud";
+import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult, cloudGroupSlots } from "../lib/cloud";
 import { CHALLENGE_XP, CHALLENGE_SHELLS } from "../hooks/useProgress";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
@@ -40,8 +40,26 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   const seed = data.seed ?? g?.seed;
   const words = data.words || g?.words || [];
   const questions = useMemo(() => buildQuestions(words, seed), [words, seed]);
-  const myTeam = mode === "gcreate" ? "A" : (data.tm || g?.team || "A");
-  const expiredJoin = mode === "gjoin" && data.at && Date.now() > data.at + GROUP_DEADLINE_MS && !store.groups[data.id];
+  // Equipo (2 vs 2): el del enlace, pero se puede cambiar al otro si el del enlace ya está lleno.
+  const [team, setTeam] = useState(mode === "gcreate" ? "A" : (data.tm || g?.team || "A"));
+  const myTeam = team;
+  const otherTeam = myTeam === "A" ? "B" : "A";
+  // Lugares ocupados (se consultan antes de jugar para avisar si ya está lleno).
+  const [slots, setSlots] = useState(null);
+  const [checking, setChecking] = useState(mode === "gjoin" && phase === "intro" && cloudEnabled());
+  const [fullAfter, setFullAfter] = useState(null); // se llenó mientras jugaba: { other: hay lugar en el otro equipo }
+  useEffect(() => {
+    if (!checking) return undefined;
+    const stop = setTimeout(() => setChecking(false), 3500); // si tarda, se deja jugar
+    cloudGroupSlots(data.id).then((r) => setSlots(r)).finally(() => { clearTimeout(stop); setChecking(false); });
+    return () => clearTimeout(stop);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const count = (t) => (t === "A" ? slots?.a : slots?.b) ?? 0;
+  const teamFull = (t) => !!slots && count(t) >= 2;
+  const groupFull = !!slots && kind === "group" && slots.total >= 5 && !slots.mine;
+  const bothFull = kind === "team" && teamFull("A") && teamFull("B") && !slots?.mine;
+  const expiredJoin = mode === "gjoin" && !store.groups[data.id]?.players?.some((p) => p.me)
+    && ((data.at && Date.now() > data.at + GROUP_DEADLINE_MS) || (slots?.expired && !slots?.mine));
 
   useEffect(() => { if (phase === "result" && id && g && groupStatus(g) === "ready") store.markGroupSeen(id); }, [phase, g?.players?.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -53,8 +71,9 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   };
 
   // Guardar el resultado en el servidor (crear el reto o unirse). Se puede reintentar si no hay internet.
-  const upload = async (me) => {
-    setBusy(true); setError("");
+  const upload = async (me, teamOverride) => {
+    const myTeam = teamOverride || team;
+    setBusy(true); setError(""); setFullAfter(null);
     const result = { ...me, k: kind, ...(kind === "team" ? { t: myTeam } : {}) };
     if (mode === "gcreate") {
       const newId = cloudEnabled() ? await cloudCreateChallenge({ seed, words, result }) : null;
@@ -64,7 +83,24 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
       setPhase("invite");
     } else {
       const ok = cloudEnabled() ? await cloudSubmitResult(data.id, result, null) : false;
-      if (!ok) { setBusy(false); setError("No se pudo enviar tu resultado. Revisa tu internet e intenta otra vez."); return; }
+      if (!ok) {
+        // ¿Se llenó mientras jugaba? (o solo falló el internet)
+        const now = await cloudGroupSlots(data.id);
+        setBusy(false);
+        if (now && kind === "team" && ((myTeam === "A" ? now.a : now.b) >= 2)) {
+          const other = (myTeam === "A" ? now.b : now.a) < 2;
+          setFullAfter({ other });
+          setError(other ? "Tu equipo se llenó mientras jugabas." : "Los dos equipos se llenaron mientras jugabas. Tu resultado no cuenta en este reto, pero sí ganaste tu XP.");
+          return;
+        }
+        if (now && kind === "group" && now.total >= 5) {
+          setError("La batalla se llenó mientras jugabas. Tu resultado no cuenta en este reto, pero sí ganaste tu XP.");
+          setFullAfter({ other: false });
+          return;
+        }
+        setError("No se pudo enviar tu resultado. Revisa tu internet e intenta otra vez.");
+        return;
+      }
       const prev = store.groups[data.id];
       store.saveGroup(data.id, {
         kind, seed, words, team: myTeam, at: data.at || prev?.at || Date.now(), creator: false, from: data.from,
@@ -128,9 +164,25 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
     );
   }
 
+  // ----- Ya no hay lugar (antes de jugar) -----
+  if (phase === "intro" && (bothFull || groupFull)) {
+    return shell(
+      <div className="flex-1 px-5 pt-3 pb-8 flex flex-col items-center text-center">
+        {header}
+        <div className="mt-6"><Axo morph={data.from.m} acc={data.from.a} expr="surprised" size={124} full live /></div>
+        <p className="text-2xl font-black mt-3">Este reto ya está completo</p>
+        <p className="text-[15px] text-[#C9D6E0] mt-2">{kind === "team" ? "Los dos equipos ya tienen 2 jugadores." : "Ya jugaron 5 personas."} Pídele a <b className="text-white">{data.from.n}</b> que arme otro y te invite desde el principio.</p>
+        <div className="flex-1" />
+        {doneBtn}
+      </div>
+    );
+  }
+
   // ----- Presentación -----
   if (phase === "intro") {
     const creating = mode === "gcreate";
+    const linkTeamFull = !creating && kind === "team" && teamFull(myTeam) && !slots?.mine;
+    const teamName = (t) => (t === "A" ? `equipo de ${data.from?.n}` : `equipo rival de ${data.from?.n}`);
     return shell(
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col">
         {header}
@@ -145,9 +197,23 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
             <>
               <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{data.from.n}</span> te invitó</p>
               <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">
-                {kind === "team" ? <>Reto <b className="text-white">2 vs 2</b> · juegas en el <b className="text-white">{myTeam === "A" ? `equipo de ${data.from.n}` : `equipo rival de ${data.from.n}`}</b>.</> : <>Batalla de hasta <b className="text-white">5 jugadores</b>.</>}
+                {kind === "team" ? <>Reto <b className="text-white">2 vs 2</b> · juegas en el <b className="text-white">{teamName(myTeam)}</b>.</> : <>Batalla de hasta <b className="text-white">5 jugadores</b>.</>}
                 {" "}Los puntos se ven al final, cuando jueguen todos.
               </p>
+              {slots && !linkTeamFull && (
+                <p className="mt-2 text-[12.5px] font-bold text-[#9FB3C2]">
+                  {kind === "team" ? `Equipo de ${data.from.n}: ${count("A")}/2 · Rivales: ${count("B")}/2` : `Van ${slots.total} de 5 jugadores`}
+                </p>
+              )}
+              {linkTeamFull && (
+                <div className="mt-3 w-full rounded-[18px] px-4 py-3 text-left border border-[#FF8FAB]/50 bg-[#FF8FAB]/10">
+                  <p className="text-[14.5px] font-extrabold">El {teamName(myTeam)} ya está completo (2/2)</p>
+                  <p className="text-[13px] text-[#C9D6E0] mt-0.5">Todavía hay lugar en el {teamName(otherTeam)} ({count(otherTeam)}/2).</p>
+                  <button onClick={() => setTeam(otherTeam)} className="mt-2 w-full h-11 rounded-full bg-[#3FD0A8] text-[#08322A] font-extrabold text-[14px]">
+                    Unirme al {teamName(otherTeam)}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </div>
@@ -164,8 +230,9 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
           </label>
         )}
         <div className="flex-1" />
-        <button onClick={() => { sfx("whoosh"); setPhase("play"); }} className="mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2" style={GOLD}>
-          <Swords size={20} /> {creating ? "¡A jugar!" : "Aceptar el reto"}
+        <button onClick={() => { sfx("whoosh"); setPhase("play"); }} disabled={checking || linkTeamFull}
+          className="mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2 disabled:opacity-50" style={GOLD}>
+          <Swords size={20} /> {checking ? "Revisando lugares…" : creating ? "¡A jugar!" : "Aceptar el reto"}
         </button>
       </div>
     );
@@ -184,7 +251,12 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         {rewardLine}
         <p className="text-[14px] text-[#C9D6E0] mt-5">{error || (busy ? "Guardando tu resultado…" : "")}</p>
         <div className="flex-1" />
-        {error && <button onClick={() => upload(mine)} disabled={busy} className="w-full h-14 rounded-[18px] font-extrabold text-[17px] disabled:opacity-60" style={GOLD}>Intentar otra vez</button>}
+        {fullAfter?.other && (
+          <button onClick={() => { setTeam(otherTeam); upload(mine, otherTeam); }} disabled={busy} className="w-full h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] font-extrabold text-[16px] disabled:opacity-60">
+            Contar mi resultado en el otro equipo
+          </button>
+        )}
+        {error && !fullAfter && <button onClick={() => upload(mine)} disabled={busy} className="w-full h-14 rounded-[18px] font-extrabold text-[17px] disabled:opacity-60" style={GOLD}>Intentar otra vez</button>}
         {doneBtn}
       </div>
     );
