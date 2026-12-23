@@ -47,7 +47,13 @@ html, body { background: #0D2131; }
 [data-face="surprised"] .axo-face-surprised, [data-face="wink"] .axo-face-wink, [data-face="content"] .axo-face-content,
 [data-face="chomp"] .axo-face-chomp, [data-face="sing"] .axo-face-sing, [data-face="squint"] .axo-face-squint,
 [data-face="xd"] .axo-face-xd, [data-face="achoo"] .axo-face-achoo, [data-face="yawn"] .axo-face-yawn,
-[data-face="think"] .axo-face-think { display: inline; }
+[data-face="think"] .axo-face-think, [data-face="dizzy"] .axo-face-dizzy, [data-face="sad"] .axo-face-sad { display: inline; }
+.axo-spiral { transform-box: fill-box; transform-origin: center; animation: axo-spin-eye .7s linear infinite; }
+@keyframes axo-spin-eye { to { transform: rotate(360deg); } }
+.axo-tear { transform-box: fill-box; transform-origin: 50% 0; animation: axo-tear 1.6s ease-in infinite; }
+@keyframes axo-tear { 0% { transform: translateY(-4px) scale(.4); opacity: 0; } 20% { opacity: 1; transform: translateY(0) scale(1); } 80% { opacity: 1; } 100% { transform: translateY(22px) scale(.8); opacity: 0; } }
+.axo-gill-side { transform-box: fill-box; transform-origin: 100% 50%; transition: transform .5s ease; }
+[data-face="sad"] .axo-gill-side { transform: rotate(-22deg) scale(.92); }
 [data-pose="up"] .axo-arm-l .axo-pose { transform: translate(-12px, -6px) rotate(120deg); }
 [data-pose="up"] .axo-arm-r .axo-pose { transform: translate(12px, -6px) rotate(-120deg); }
 
@@ -317,3 +323,110 @@ html, body { background: #0D2131; }
   .axo-live svg, .axo-live .axo-tail, .axo-live .axo-gills, .axo-live .axo-eyes, .axo-live .axo-head, .axo-live .axo-arm-l, .axo-live .axo-arm-r,
   .lake-float, .lake-emoji, .lake-ripple, .lake-boat, .lake-glow, .lake-firefly { animation: none; }
 }
+
+/* ---- Batalla de burbujas (final del reto 1 vs 1, components/BubbleBattle.jsx) ----
+   Coordenadas propias de cada Axo: "hacia el rival" = -x. Lanza con el brazo de atrás (axo-arm-r) por encima
+   del hombro, como pícher, y apunta con el de adelante (axo-arm-l). */
+.bb-a { position: relative; transform-origin: 50% 100%; }
+/* Cargar: se echa para atrás y sube el brazo con la burbuja */
+.bb-charge { animation: bb-charge .65s cubic-bezier(.3,.7,.4,1) forwards; }
+.bb-charge .axo-arm-r { animation: bb-arm-charge .65s cubic-bezier(.3,.7,.4,1) forwards; }
+.bb-charge .axo-arm-l { animation: bb-arm-aim .65s ease-out forwards; }
+.bb-charge .axo-head { animation: bb-head-back .65s ease-out forwards; }
+@keyframes bb-charge { 0% { transform: none; } 45% { transform: translateX(7px) rotate(7deg) scale(1.04,.95); } 100% { transform: translateX(10px) rotate(10deg) scale(1.02,.98); } }
+@keyframes bb-arm-charge { 0% { transform: rotate(0); } 60% { transform: rotate(-150deg); } 80% { transform: rotate(-132deg); } 100% { transform: rotate(-140deg); } }
+@keyframes bb-arm-aim { to { transform: rotate(58deg); } }
+@keyframes bb-head-back { to { transform: rotate(6deg) translateY(-2px); } }
+/* Lanzar: latigazo del brazo y el cuerpo se va hacia adelante */
+.bb-throw { animation: bb-throw .62s cubic-bezier(.2,.8,.3,1) forwards; }
+.bb-throw .axo-arm-r { animation: bb-arm-throw .62s cubic-bezier(.25,.8,.35,1) forwards; }
+.bb-throw .axo-arm-l { animation: bb-arm-aim-back .62s ease-out forwards; }
+.bb-throw .axo-head { animation: bb-head-throw .62s ease-out forwards; }
+@keyframes bb-throw { 0% { transform: translateX(10px) rotate(10deg); } 22% { transform: translateX(-14px) rotate(-13deg) scale(1.06,.94); } 55% { transform: translateX(-8px) rotate(-6deg); } 100% { transform: none; } }
+@keyframes bb-arm-throw { 0% { transform: rotate(-140deg); } 24% { transform: rotate(-238deg); } 55% { transform: rotate(-305deg); } 100% { transform: rotate(-360deg); } }
+@keyframes bb-arm-aim-back { 0% { transform: rotate(58deg); } 30% { transform: rotate(-20deg); } 100% { transform: rotate(0); } }
+@keyframes bb-head-throw { 0% { transform: rotate(6deg); } 25% { transform: rotate(-9deg) translateX(-3px); } 100% { transform: none; } }
+/* Festejo del ganador: dos saltos con aplastado y estirado, luego rebote suave */
+.bb-cheer { animation: bb-hop .72s cubic-bezier(.3,.7,.4,1) 2; }
+.bb-cheer .axo-tail { animation: axo-tail-fast .3s ease-in-out infinite; }
+.bb-happy { animation: bb-bounce 1s ease-in-out infinite; }
+.bb-happy .axo-tail { animation: axo-tail-fast .6s ease-in-out infinite; }
+@keyframes bb-hop {
+  0%, 100% { transform: translateY(0) scale(1); } 16% { transform: translateY(0) scale(1.12,.86); }
+  44% { transform: translateY(-30px) scale(.93,1.09) rotate(-4deg); } 70% { transform: translateY(0) scale(1.1,.9); } 85% { transform: scale(.97,1.03); }
+}
+@keyframes bb-bounce { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-5px) scale(.99,1.01); } 55% { transform: translateY(-5px); } }
+/* El rival ve venir la burbuja: se encoge */
+.bb-flinch { animation: bb-flinch .35s ease-out forwards; }
+@keyframes bb-flinch { to { transform: translateX(3px) scale(.97,1.02); } }
+/* Golpe: sale disparado hacia atrás, se aplasta, rebota y tambalea */
+.bb-hit { animation: bb-hit 1s cubic-bezier(.2,.8,.3,1) forwards; }
+.bb-hit .axo-head { animation: bb-hit-head 1s ease-out forwards; }
+.bb-hit .axo-arm-l { animation: bb-flail-l .5s ease-out 2; }
+.bb-hit .axo-arm-r { animation: bb-flail-r .5s ease-out 2; }
+.bb-hit .axo-gills, .bb-dizzy .axo-gills { animation: axo-gills-flutter .18s ease-in-out infinite; }
+@keyframes bb-hit {
+  0% { transform: none; } 6% { transform: translateX(14px) scale(1.2,.76) rotate(3deg); } 15% { transform: translateX(28px) scale(.84,1.16) rotate(19deg); }
+  27% { transform: translateX(24px) rotate(-9deg); } 40% { transform: translateX(21px) rotate(7deg); } 54% { transform: translateX(19px) rotate(-4deg); }
+  70% { transform: translateX(18px) rotate(2deg); } 100% { transform: translateX(17px) rotate(0); }
+}
+@keyframes bb-hit-head { 0% { transform: none; } 10% { transform: rotate(22deg) translateX(5px); } 35% { transform: rotate(-8deg); } 60% { transform: rotate(4deg); } 100% { transform: none; } }
+@keyframes bb-flail-l { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-70deg); } }
+@keyframes bb-flail-r { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(80deg); } }
+/* Mareado: el cuerpo se balancea y la cabeza da vueltas */
+.bb-dizzy { animation: bb-dizzy .9s ease-in-out infinite; }
+.bb-dizzy .axo-head { animation: bb-dizzy-head .9s linear infinite; }
+@keyframes bb-dizzy { 0%, 100% { transform: translateX(17px) rotate(-6deg); } 50% { transform: translateX(17px) rotate(6deg); } }
+@keyframes bb-dizzy-head { 0% { transform: rotate(-8deg) translateX(-2px); } 25% { transform: translateY(-3px); } 50% { transform: rotate(8deg) translateX(2px); } 75% { transform: translateY(2px); } 100% { transform: rotate(-8deg) translateX(-2px); } }
+/* Triste: encorvado, cabeza caída, suspiros lentos, cola caída */
+.bb-sad { animation: bb-sad 3s ease-in-out infinite; }
+.bb-sad .axo-head { animation: bb-sad-head 3s ease-in-out infinite; }
+.bb-sad .axo-tail { animation: bb-sad-tail 3s ease-in-out infinite; }
+.bb-sad .axo-arm-l, .bb-sad .axo-arm-r { animation: none; }
+@keyframes bb-sad { 0%, 100% { transform: translateX(17px) translateY(3px) scale(1.03,.95); } 50% { transform: translateX(17px) translateY(5px) scale(1.05,.93); } }
+@keyframes bb-sad-head { 0%, 100% { transform: rotate(9deg) translateY(7px); } 50% { transform: rotate(12deg) translateY(9px); } }
+@keyframes bb-sad-tail { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(16deg); } }
+/* Corona que cae sobre el ganador */
+.bb-crown { position: absolute; left: 40%; top: 2%; font-size: 30px; line-height: 1; transform: translate(-50%, -60%) rotate(-8deg);
+  animation: bb-crown .7s cubic-bezier(.3,1.4,.5,1) both; filter: drop-shadow(0 3px 6px rgba(245,184,61,.6)); }
+@keyframes bb-crown { 0% { transform: translate(-50%, -260%) rotate(-40deg); opacity: 0; } 55% { transform: translate(-50%, -52%) rotate(6deg) scale(1.15,.85); opacity: 1; }
+  75% { transform: translate(-50%, -70%) rotate(-12deg); } 100% { transform: translate(-50%, -60%) rotate(-8deg); } }
+/* Espuma de jabón que se queda en la cabeza del perdedor */
+.bb-foam { position: absolute; left: 40%; top: 12%; width: 0; height: 0; }
+.bb-foam i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #DDF3FF 70%, #A9DCF5); box-shadow: 0 1px 2px rgba(0,0,0,.15);
+  animation: bb-foam-in .35s cubic-bezier(.3,1.5,.5,1) both; }
+.bb-foam i:nth-child(1) { width: 18px; height: 18px; left: -20px; top: -10px; }
+.bb-foam i:nth-child(2) { width: 22px; height: 22px; left: -6px; top: -16px; animation-delay: .05s; }
+.bb-foam i:nth-child(3) { width: 15px; height: 15px; left: 12px; top: -9px; animation-delay: .1s; }
+.bb-foam i:nth-child(4) { width: 10px; height: 10px; left: -14px; top: 4px; animation-delay: .12s; }
+.bb-foam i:nth-child(5) { width: 8px; height: 8px; left: 20px; top: -20px; animation-delay: .16s; }
+@keyframes bb-foam-in { from { transform: scale(0); } to { transform: scale(1); } }
+/* Estrellitas girando alrededor de la cabeza */
+.bb-stars { position: absolute; left: 40%; top: 10%; width: 0; height: 0; }
+.bb-stars i { position: absolute; font-size: 15px; font-style: normal; margin: -9px 0 0 -8px; animation: bb-orbit 1s linear infinite; }
+.bb-stars i:nth-child(2) { animation-delay: -.33s; }
+.bb-stars i:nth-child(3) { animation-delay: -.66s; }
+@keyframes bb-orbit {
+  0% { transform: translate(-34px, 0) scale(.8); z-index: 0; } 25% { transform: translate(0, 9px) scale(1.15); } 50% { transform: translate(34px, 0) scale(.8); }
+  75% { transform: translate(0, -9px) scale(.6); opacity: .7; } 100% { transform: translate(-34px, 0) scale(.8); }
+}
+/* Gotas que escurren del perdedor mojado */
+.bb-drips { position: absolute; left: 40%; top: 20%; width: 0; height: 0; }
+.bb-drips i { position: absolute; font-size: 12px; font-style: normal; opacity: 0; animation: bb-drip 1.8s ease-in infinite; }
+.bb-drips i:nth-child(1) { left: -42px; }
+.bb-drips i:nth-child(2) { left: 30px; animation-delay: .9s; }
+@keyframes bb-drip { 0% { transform: translateY(0) scale(.5); opacity: 0; } 15% { opacity: 1; transform: translateY(2px) scale(1); } 100% { transform: translateY(46px) scale(.8); opacity: 0; } }
+/* Burbuja, estela, salpicadura, anillos y texto */
+.bb-bubble { position: absolute; left: 0; top: 0; width: 48px; height: 48px; will-change: transform; }
+.bb-bubble-in { width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgba(143,232,255,.55)); }
+.bb-trail { position: absolute; border-radius: 50%; border: 1.5px solid rgba(190,235,255,.8); background: rgba(190,235,255,.15); animation: bb-trail .6s ease-out forwards; }
+@keyframes bb-trail { from { transform: scale(1); opacity: .9; } to { transform: translateY(-14px) scale(.3); opacity: 0; } }
+.bb-drop { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8FE0FF 60%, #4FB0E8); }
+.bb-ring { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(160,230,255,.9); }
+.bb-plop { position: absolute; font-size: 30px; font-weight: 900; font-style: normal; color: #fff; letter-spacing: .02em; white-space: nowrap;
+  -webkit-text-stroke: 2px #2A6FB0; text-shadow: 0 3px 0 #2A6FB0, 0 6px 14px rgba(0,0,0,.35); }
+.bb-shake { animation: bb-shake .38s linear; }
+@keyframes bb-shake { 0%, 100% { transform: none; } 15% { transform: translate(-5px, 2px); } 30% { transform: translate(5px, -2px); } 45% { transform: translate(-4px, -1px); } 60% { transform: translate(3px, 2px); } 80% { transform: translate(-1px, 0); } }
+.bb-says { animation: vf-pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
+.bb-banner { animation: bb-banner .55s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes bb-banner { 0% { transform: scale(.3) rotate(-6deg); opacity: 0; } 60% { transform: scale(1.12) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }

@@ -82,6 +82,33 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
         </span>
       </button>
 
+      {/* Historial de retos contra cada amigo */}
+      {(() => {
+        const rows = Object.values(store.rivals).sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 6);
+        const waiting = Object.keys(store.challenges.sent || {}).filter((k) => !store.challenges.played[k]?.them).length;
+        if (!rows.length && !waiting) return null;
+        return (
+          <div className="mt-2 rounded-[20px] bg-white/[.05] border border-white/10 px-4 py-3">
+            <p className="text-[13px] font-extrabold text-[#F5B83D] tracking-[.08em]">MIS RETOS</p>
+            {rows.map((r) => {
+              const lead = r.w > r.l ? "#3FD0A8" : r.w < r.l ? "#FF8FAB" : "#C9D6E0";
+              return (
+                <div key={r.name} className="flex items-center gap-2 mt-2 text-[14px]">
+                  <span className="flex-1 font-bold truncate">vs {r.name}</span>
+                  <span className="font-black tabular-nums" style={{ color: lead }}>{r.w} – {r.l}</span>
+                  {r.t > 0 && <span className="text-[12px] text-[#9FB3C2]">({r.t} {r.t === 1 ? "empate" : "empates"})</span>}
+                </div>
+              );
+            })}
+            {waiting > 0 && (
+              <p className="text-[12.5px] text-[#9FB3C2] mt-2.5 leading-snug">
+                ⏳ {waiting === 1 ? "1 reto espera" : `${waiting} retos esperan`} respuesta. Verás quién ganó cuando tu amigo te mande su resultado con el botón "Mandarle el resultado".
+              </p>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Certificados */}
       <p className="text-lg font-extrabold mt-6 mb-2">Certificados</p>
       {/* Capítulos completados (examen final vencido) */}

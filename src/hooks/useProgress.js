@@ -32,7 +32,7 @@ function emptyState() {
     owned: [], // accesorios comprados o ganados en cofres
     stats: { day: { key: null, ...emptyCounters() }, week: { key: null, ...emptyCounters() } },
     seenTips: [], // tips de gramática ya vistos (clave = categoría de la región)
-    playerName: "", // nombre que ven los amigos en los retos
+    rivals: {}, // historial de retos por amigo (clave = nombre en minúsculas): { name, w, l, t, at }
     challenges: { played: {}, sent: {}, reward: { day: null, count: 0 } }, // retos por enlace (clave = semilla)
     claimed: {}, // recompensas reclamadas: "d:<día>:<misión>", "w:<semana>:<misión>", "chest:<semana>"
   };
@@ -247,12 +247,14 @@ export function useProgress() {
   }, []);
 
   // ----- Retos por enlace -----
-  const setPlayerName = useCallback((name) => {
-    const clean = name.replace(/[<>]/g, "").trim().slice(0, 16);
-    if (clean) setState((prev) => ({ ...prev, playerName: clean }));
+  // Historial contra un amigo (victorias, derrotas, empates de este jugador).
+  const setRivalRecord = useCallback((name, rec) => {
+    const key = String(name || "").trim().toLowerCase();
+    if (!key) return;
+    setState((prev) => ({ ...prev, rivals: { ...(prev.rivals || {}), [key]: { name, w: rec.w, l: rec.l, t: rec.t, at: Date.now() } } }));
   }, []);
   // Guarda un reto terminado. sent = lo creó este jugador (para reconocer la respuesta del amigo).
-  const recordChallenge = useCallback(({ seed, me, them, sent }) => {
+  const recordChallenge = useCallback(({ seed, me, them, sent, rec }) => {
     setState((prev) => {
       const ch = { played: {}, sent: {}, reward: { day: null, count: 0 }, ...(prev.challenges || {}) };
       const key = String(seed);
@@ -264,7 +266,7 @@ export function useProgress() {
         xp: prev.xp + (rewarded ? CHALLENGE_XP : 0),
         shells: prev.shells + (rewarded ? CHALLENGE_SHELLS : 0),
         challenges: {
-          played: { ...ch.played, [key]: { me, them: them || null } },
+          played: { ...ch.played, [key]: { me, them: them || null, rec: rec || null } },
           sent: sent ? { ...ch.sent, [key]: true } : ch.sent,
           reward: { day: today, count: used + (rewarded ? 1 : 0) },
         },
@@ -328,8 +330,8 @@ export function useProgress() {
     markExamFailure,
     setPremium,
     resetProgress,
-    playerName: state.playerName || "",
-    setPlayerName,
+    rivals: state.rivals || {},
+    setRivalRecord,
     challenges: { played: {}, sent: {}, ...(state.challenges || {}) },
     challengeRewardsLeft: Math.max(0, CHALLENGE_DAILY - (state.challenges?.reward?.day === today ? state.challenges.reward.count : 0)),
     recordChallenge,

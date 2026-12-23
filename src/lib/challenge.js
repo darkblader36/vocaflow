@@ -61,6 +61,14 @@ export function pickWords(store, from) {
   return shuffled(base, Math.random).slice(0, CHALLENGE_SIZE).map((w) => w.id);
 }
 
+// Palabras para una revancha: otras 10 de los mismos temas (así nadie se sabe las respuestas).
+export function rematchWords(wordIds) {
+  const cats = new Set(wordIds.map((id) => byId.get(id)?.cat));
+  const pool = WORDS.filter((w) => cats.has(w.cat) && !wordIds.includes(w.id));
+  const base = pool.length >= CHALLENGE_SIZE ? pool : WORDS.filter((w) => cats.has(w.cat));
+  return shuffled(base, Math.random).slice(0, CHALLENGE_SIZE).map((w) => w.id);
+}
+
 // Nombre del tema del reto ("🍎 Comida" o "palabras variadas").
 export function topicOf(wordIds) {
   const cats = new Set(wordIds.map((id) => byId.get(id)?.cat));
@@ -83,9 +91,27 @@ const cleanPlayer = (p) => p && typeof p === "object" ? {
   q: Array.isArray(p.q) ? p.q.slice(0, CHALLENGE_SIZE).map((x) => Math.max(0, Math.min(150, Math.round(Number(x) || 0)))) : [],
 } : null;
 
+// Frases para volver a retar. El ganador presume; el perdedor pide revancha ("devolver la burbuja").
+// En el enlace solo viaja su clave (nunca texto libre).
+export const PHRASES = {
+  w0: "¡Burbuja directa! ¿Quieres otra? 😎",
+  w1: "Te gané, pero te dejo intentarlo otra vez 😜",
+  w2: "¿Eso es todo? ¡Te reto de nuevo! 🫧",
+  w3: "Repasa tus palabras y vuelve 😏",
+  r0: "¡Vengo a devolverte la burbuja! 🫧",
+  r1: "Esa fue de suerte. ¡Revancha! 😤",
+  r2: "Ahora sí estoy listo. ¡Prepárate! 💪",
+};
+export const WIN_PHRASES = ["w0", "w1", "w2", "w3"];
+export const REVENGE_PHRASES = ["r0", "r1", "r2"];
+
+// Historial entre dos jugadores: [victorias de quien manda el enlace, victorias del otro, empates].
+const cleanTally = (h) => (Array.isArray(h) && h.length === 3 ? h.map((x) => Math.max(0, Math.min(9999, Math.round(Number(x) || 0)))) : null);
+
 // Jugador = { n: nombre, m: color de Axo, a: accesorios, p: puntos, c: aciertos, q: puntos por pregunta }
-export function encodeChallenge({ seed, words, from, vs }) {
-  return toB64(JSON.stringify({ v: 1, s: seed, w: words, f: from, ...(vs ? { vs } : {}) }));
+// h = historial desde el punto de vista de "from"; x = clave de frase (PHRASES).
+export function encodeChallenge({ seed, words, from, vs, h, x }) {
+  return toB64(JSON.stringify({ v: 1, s: seed, w: words, f: from, ...(vs ? { vs } : {}), ...(h ? { h } : {}), ...(x ? { x } : {}) }));
 }
 
 // Lee un reto de un enlace. Devuelve null si está mal formado (nunca confía en lo que trae).
@@ -96,7 +122,7 @@ export function decodeChallenge(code) {
     const words = [...new Set(d.w)].filter((id) => Number.isInteger(id) && byId.has(id)).slice(0, CHALLENGE_SIZE);
     const from = cleanPlayer(d.f);
     if (words.length < 3 || !from) return null;
-    return { seed: d.s >>> 0, words, from, vs: cleanPlayer(d.vs) };
+    return { seed: d.s >>> 0, words, from, vs: cleanPlayer(d.vs), h: cleanTally(d.h), x: PHRASES[d.x] ? d.x : null };
   } catch (e) { return null; }
 }
 
