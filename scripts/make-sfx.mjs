@@ -283,6 +283,39 @@ const SFX = {
     drop(b, 0.5, 900, 2.0, 0.03, 0.14);
     return reverb(b, { wet: 0.2, tail: 0.5 });
   },
+  // Lanzar burbuja (reto): burbujeo que crece y un "fium" de aire al soltarla.
+  throw() {
+    const b = buffer(0.8);
+    [0, 0.05, 0.1, 0.14, 0.18].forEach((t, i) => drop(b, t, 380 + i * 90, 2.0, 0.04, 0.16 + i * 0.03));
+    noise(b, 0.24, 0.34, (tt, d) => {
+      const x = tt / d;
+      return { cut: 500 + 3800 * x, gain: 0.75 * Math.pow(Math.sin(Math.PI * x), 1.3) };
+    }, 2.2);
+    return reverb(b, { wet: 0.18, tail: 0.4 });
+  },
+  // Burbuja que revienta en la cara: "¡plop!" con salpicadura de gotitas.
+  pop() {
+    const b = buffer(0.9);
+    drop(b, 0, 260, 3.4, 0.05, 0.9);
+    noise(b, 0, 0.09, (tt, d) => ({ cut: 2600 - 1600 * (tt / d), gain: 0.85 * (1 - tt / d) }), 0.9);
+    thump(b, 0, 120, 0.4, 0.07);
+    [0.05, 0.08, 0.11, 0.15, 0.2, 0.26].forEach((t, i) => drop(b, t, 900 + ((i * 337) % 700), 2.2, 0.03, 0.22 - i * 0.025));
+    return reverb(b, { wet: 0.22, tail: 0.45 });
+  },
+  // Golpe cómico: resorte que baja ("boing") y tambalea.
+  boing() {
+    const b = buffer(0.9);
+    const len = at(0.7);
+    let ph = 0;
+    for (let n = 0; n < len; n++) {
+      const tt = n / SR;
+      const f = 520 * Math.pow(0.42, tt / 0.7) * (1 + 0.12 * Math.sin(2 * Math.PI * 11 * tt));
+      ph += (2 * Math.PI * f) / SR;
+      const env = Math.min(1, tt / 0.006) * Math.exp(-tt * 3.2) * taper(n, len);
+      b[n] += 0.42 * env * (Math.sin(ph) + 0.25 * Math.sin(2 * ph) + 0.12 * Math.sin(3 * ph));
+    }
+    return reverb(b, { wet: 0.14, tail: 0.35 });
+  },
 };
 
 // ---------- salida ----------

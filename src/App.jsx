@@ -42,12 +42,21 @@ export default function App() {
     const c = readChallengeFromUrl();
     if (!c) return;
     const key = String(c.seed);
-    const mine = !!store.challenges.sent[key];
-    if (mine && c.vs) { // el amigo respondió a mi reto
+    if (c.vs) {
+      // Respuesta de un amigo a mi reto. Se muestra aunque este navegador no tenga guardado el reto
+      // (p. ej. en iPhone el enlace abre Safari y la app de la pantalla de inicio guarda aparte).
+      const played = store.challenges.played[key];
+      const rivalKey = c.vs.n.trim().toLowerCase();
+      const known = store.rivals[rivalKey] || { w: 0, l: 0, t: 0 };
+      const diff = c.from.p - c.vs.p;
+      const rec = c.h ? { w: c.h[0], l: c.h[1], t: c.h[2] }
+        : played?.them ? known // ya la había visto: no se cuenta dos veces
+        : { w: known.w + (diff > 0 ? 1 : 0), l: known.l + (diff < 0 ? 1 : 0), t: known.t + (diff === 0 ? 1 : 0) };
+      store.setRivalRecord(c.vs.n, rec);
       store.saveChallengeReply(c.seed, c.vs);
-      setChallenge({ mode: "reply", seed: c.seed, words: c.words, rival: c.vs, me: store.challenges.played[key]?.me || c.from });
-    } else if (mine) setChallenge({ mode: "create", seed: c.seed, words: c.words }); // abrió su propio enlace
-    else setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from });
+      setChallenge({ mode: "reply", seed: c.seed, words: c.words, rival: c.vs, me: played?.me || c.from, rec, x: c.x });
+    } else if (store.challenges.sent[key]) setChallenge({ mode: "create", seed: c.seed, words: c.words }); // abrió su propio enlace
+    else setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from, h: c.h, x: c.x });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const startChallenge = (words) => setChallenge({ mode: "create", seed: newSeed(), words: pickWords(store, words) });
 
@@ -177,7 +186,7 @@ export default function App() {
       {challenge && (
         <ChallengeScreen key={`${challenge.mode}:${challenge.seed}`} data={challenge} store={store}
           onClose={() => { setChallenge(null); if (store.onboarded) finishToMap(); }}
-          onRematch={(words) => setChallenge({ mode: "create", seed: newSeed(), words })} />
+          onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x })} />
       )}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (

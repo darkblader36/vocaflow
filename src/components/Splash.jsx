@@ -42,7 +42,7 @@ export default function Splash({ axo, onDone }) {
   }), []);
 
   return (
-    <div onClick={skip} className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden transition-opacity duration-400 ${leaving ? "opacity-0" : "opacity-100"}`}
+    <div data-splash onClick={skip} className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden transition-opacity duration-400 ${leaving ? "opacity-0" : "opacity-100"}`}
       style={{ background: "radial-gradient(120% 70% at 50% 40%, #17405A 0%, #0D2131 60%, #08141E 100%)", transitionDuration: "400ms" }}>
       {glyphs.map((g, i) => (
         <span key={i} className="absolute font-extrabold select-none vf-drift"

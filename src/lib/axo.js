@@ -18,7 +18,8 @@ function gills(c) {
     <circle cx="8" cy="84" r="8" fill="${c}"/><circle cx="24" cy="88" r="6" fill="${c}"/>
     <path d="M50 112 Q32 122 18 136" stroke="${c}" stroke-width="10" stroke-linecap="round" fill="none"/>
     <circle cx="18" cy="136" r="8" fill="${c}"/><circle cx="32" cy="124" r="6" fill="${c}"/>`;
-  return one + `<g transform="translate(200,0) scale(-1,1)">${one}</g>`;
+  // Cada lado en su grupo (axo-gill-side) para poder "bajar" las branquias cuando Axo está triste.
+  return `<g class="axo-gill-side">${one}</g><g transform="translate(200,0) scale(-1,1)"><g class="axo-gill-side">${one}</g></g>`;
 }
 const sparkle = (x, y, s, c) => `<path transform="translate(${x},${y}) scale(${s})" d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10Z" fill="${c}"/>`;
 
@@ -75,7 +76,13 @@ const ACC = {
 };
 
 // Caras de Axo. Devuelve { eyes, mouth } en coordenadas de la cabeza (centro 100,92).
-const FACES = ['happy', 'celebrate', 'sleep', 'surprised', 'wink', 'content', 'chomp', 'sing', 'squint', 'xd', 'achoo', 'yawn', 'think'];
+const FACES = ['happy', 'celebrate', 'sleep', 'surprised', 'wink', 'content', 'chomp', 'sing', 'squint', 'xd', 'achoo', 'yawn', 'think', 'dizzy', 'sad'];
+// Espiral de ojos mareados (centro x,y).
+const spiral = (x, y, col) => {
+  let d = '';
+  for (let i = 0; i <= 44; i++) { const a = i * 0.42, r = 1.2 + i * 0.27; d += `${i ? 'L' : 'M'}${(x + r * Math.cos(a)).toFixed(1)} ${(y + r * Math.sin(a)).toFixed(1)} `; }
+  return `<g class="axo-spiral"><path d="${d}" stroke="${col}" stroke-width="3.6" stroke-linecap="round" fill="none"/></g>`;
+};
 function face(expr, m) {
   const eyeCol = m.dark ? '#0B0D18' : INK;
   const line = m.dark ? '#FFE9F0' : INK;
@@ -104,6 +111,11 @@ function face(expr, m) {
     case 'xd': return { eyes: squint, mouth: open };
     case 'achoo': return { eyes: squint, mouth: `<ellipse cx="100" cy="117" rx="13" ry="11" fill="#7A2340"/><ellipse cx="100" cy="123" rx="7" ry="4" fill="${m.blush}"/>` };
     case 'yawn': return { eyes: arc(74, false) + arc(126, false), mouth: `<ellipse cx="100" cy="119" rx="10" ry="15" fill="#7A2340"/><ellipse cx="100" cy="128" rx="6" ry="4" fill="${m.blush}"/>` };
+    case 'dizzy': return { eyes: spiral(74, 92, line) + spiral(126, 92, line),
+      mouth: `<path d="M84 114 Q92 108 100 114 Q108 120 116 114" stroke="${line}" stroke-width="4.5" stroke-linecap="round" fill="none"/>` };
+    case 'sad': return { eyes: `<path d="M60 76 L84 69" stroke="${line}" stroke-width="4.5" stroke-linecap="round"/><path d="M140 76 L116 69" stroke="${line}" stroke-width="4.5" stroke-linecap="round"/>` + pupils(0, 4, 8.5)
+        + `<path class="axo-tear" d="M66 104 Q60 114 66 118 Q72 114 66 104 Z" fill="#7FD3FF" stroke="#4FA8E0" stroke-width="1.2"/>`,
+      mouth: `<path d="M86 120 Q100 106 114 120" stroke="${line}" stroke-width="4.5" stroke-linecap="round" fill="none"/>` };
     case 'think': return { eyes: pupils(-4, -5, 9), mouth: `<path d="M90 113 Q98 110 110 109" stroke="${line}" stroke-width="4.5" stroke-linecap="round" fill="none"/>` };
     default: return { eyes: pupils(), mouth: smile };
   }

@@ -77,8 +77,8 @@ export function unlockAudio() {
 export const isUnlocked = () => unlocked;
 
 // ---- Efectos de sonido ----
-export const SFX_NAMES = ["tap", "correct", "wrong", "reveal", "collect", "levelup", "complete", "claim", "chest", "whoosh"];
-const VOLUME = { tap: 0.4, correct: 0.75, wrong: 0.7, reveal: 0.6, collect: 0.75, levelup: 0.85, complete: 0.85, claim: 0.9, chest: 0.85, whoosh: 0.55 };
+export const SFX_NAMES = ["tap", "correct", "wrong", "reveal", "collect", "levelup", "complete", "claim", "chest", "whoosh", "throw", "pop", "boing"];
+const VOLUME = { tap: 0.4, correct: 0.75, wrong: 0.7, reveal: 0.6, collect: 0.75, levelup: 0.85, complete: 0.85, claim: 0.9, chest: 0.85, whoosh: 0.55, throw: 0.6, pop: 0.85, boing: 0.6 };
 const buffers = {};
 let preloading = null;
 
@@ -120,6 +120,9 @@ const FALLBACK = {
   claim: (c, o, t) => [88, 91, 96].forEach((m, i) => tone(c, o, t + i * 0.05, N(m), 0.2, "sine", 0.18)),
   chest: (c, o, t) => [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => tone(c, o, t + i * 0.07, N(m), 0.5, "triangle", 0.14)),
   whoosh: (c, o, t) => tone(c, o, t, 200, 0.4, "sine", 0.15, 900),
+  throw: (c, o, t) => tone(c, o, t, 300, 0.35, "sine", 0.14, 1200),
+  pop: (c, o, t) => { tone(c, o, t, 260, 0.06, "sine", 0.3, 900); tone(c, o, t + 0.06, 1100, 0.05, "sine", 0.1, 1600); },
+  boing: (c, o, t) => tone(c, o, t, 520, 0.6, "triangle", 0.16, 200),
 };
 
 let lastTap = 0;
