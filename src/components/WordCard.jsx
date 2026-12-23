@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Volume2, Snail } from "lucide-react";
-import { speakWord, speakLater, SLOW_RATE } from "../lib/audio";
+import { speakWord, speakLater, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
 import { regionForCat, cardNumber } from "../data/regions";
 
 // Colores del marco de la carta según el color de la categoría.
@@ -47,10 +47,10 @@ export default function WordCard({ word, revealed }) {
             className={`w-[54px] h-[54px] rounded-[18px] flex items-center justify-center transition-transform active:scale-95 ${speaking === "n" ? "bg-[#22A886]" : "bg-[#3FD0A8]"}`}>
             <Volume2 size={26} color="#08322A" strokeWidth={2.4} />
           </button>
-          <button onClick={() => say(SLOW_RATE, "s")} aria-label="Escuchar lento"
+          {SHOW_SLOW_AUDIO && <button onClick={() => say(SLOW_RATE, "s")} aria-label="Escuchar lento"
             className={`flex items-center gap-1.5 text-[13px] font-bold text-[#22A886] px-3 py-2.5 rounded-[14px] ${speaking === "s" ? "bg-[#BDEEDF]" : "bg-[#DDF6EF]"}`}>
             <Snail size={18} strokeWidth={2.3} /> Lento
-          </button>
+          </button>}
         </div>
         {revealed && (
           <div className="w-full flex flex-col items-center animate-[fadeIn_0.25s_ease]">

@@ -4,6 +4,8 @@ import { duckMusic } from "./music";
 
 export const NORMAL_RATE = 0.85;
 export const SLOW_RATE = 0.5;
+// Botón de audio lento: en pausa por decisión del dueño (la función sigue aquí; poner true para mostrarlo otra vez).
+export const SHOW_SLOW_AUDIO = false;
 // Pausa entre un ejercicio y el siguiente antes de que suene el audio nuevo.
 export const NEXT_AUDIO_DELAY = 600;
 

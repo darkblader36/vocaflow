@@ -1,5 +1,5 @@
 -- VocaFlow · esquema del servidor (Supabase). Se aplica una vez en el proyecto "vocaflow".
--- Después correr los cambios en orden: 002_cupos.sql.
+-- Después correr los cambios en orden: 002_cupos.sql, 003_progreso.sql, 004_trio.sql.
 -- Cuentas: anónimas automáticas (Auth → Anonymous sign-ins), luego se pueden "guardar" con Apple/Google/correo.
 -- Seguridad: las tablas tienen RLS activado y SIN políticas (nadie las lee ni escribe directo);
 -- todo pasa por funciones SECURITY DEFINER que validan lo que reciben. La clave pública de la app solo

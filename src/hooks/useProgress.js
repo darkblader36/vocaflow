@@ -27,7 +27,8 @@ function cleanChallenges(ch) {
 const DEFAULT_DAILY_GOAL = 10;
 // Retos por enlace: premio pequeño por terminar uno (máx. 3 al día, para que estudiar siempre rinda más).
 export const CHALLENGE_XP = 15;
-export const CHALLENGE_SHELLS = 5;
+// Las conchas de los retos se ganan GANANDO: 1 por cada jugador vencido (ver awardWin). Jugar solo da XP.
+export const CHALLENGE_SHELLS = 0;
 export const CHALLENGE_DAILY = 3;
 
 function emptyState() {
@@ -47,6 +48,8 @@ function emptyState() {
     owned: [], // accesorios comprados o ganados en cofres
     stats: { day: { key: null, ...emptyCounters() }, week: { key: null, ...emptyCounters() } },
     seenTips: [], // tips de gramática ya vistos (clave = categoría de la región)
+    duelStats: { wins: 0, losses: 0, ties: 0, streak: 0, best: 0, seen: {} }, // récord de retador (contra amigos)
+    bubbleSkin: "classic", // burbuja que lanza en los retos
     groups: {}, // retos de grupo (clave = id del servidor): { kind, seed, words, team, at, creator, from, players, seen }
     rivals: {}, // historial de retos por amigo (clave = nombre en minúsculas): { name, w, l, t, at }
     challenges: { played: {}, sent: {}, reward: { day: null, count: 0 } }, // retos por enlace (clave = semilla)
@@ -283,6 +286,7 @@ export function useProgress() {
       const ch = { played: {}, sent: {}, reward: { day: null, count: 0 }, ...(prev.challenges || {}) };
       const key = String(seed);
       if (ch.played[key]) return prev; // cada reto se juega (y se premia) una sola vez
+      prev = bump(prev, today, { challenges: 1 }); // misión "Juega 1 reto"
       const used = ch.reward.day === today ? ch.reward.count : 0;
       const rewarded = used < CHALLENGE_DAILY;
       return {
@@ -333,6 +337,30 @@ export function useProgress() {
       };
     });
   }, []);
+  // Resultado de un reto contra amigos (una vez por reto): "win" | "loss" | "tie" | "mid" (lugar intermedio).
+  const recordOutcome = useCallback((key, outcome) => {
+    setState((prev) => {
+      const st = { wins: 0, losses: 0, ties: 0, streak: 0, best: 0, seen: {}, ...(prev.duelStats || {}) };
+      if (st.seen[key]) return prev;
+      const next = { ...st, seen: { ...st.seen, [key]: outcome } };
+      if (outcome === "win") { next.wins += 1; next.streak += 1; next.best = Math.max(next.best, next.streak); }
+      else if (outcome === "loss") { next.losses += 1; next.streak = 0; }
+      else if (outcome === "tie") next.ties += 1;
+      const base = { ...prev, duelStats: next };
+      return outcome === "win" ? bump(base, today, { wins: 1 }) : base;
+    });
+  }, [today]);
+  const setBubbleSkin = useCallback((id) => setState((prev) => ({ ...prev, bubbleSkin: id })), []);
+
+  // Premio por ganar un reto: 1 concha por cada jugador vencido (una sola vez por reto).
+  const awardWin = useCallback((key, shells) => {
+    setState((prev) => {
+      const won = prev.winAwards || {};
+      if (won[key] !== undefined || !(shells > 0)) return prev;
+      return { ...prev, shells: prev.shells + shells, winAwards: { ...won, [key]: shells } };
+    });
+  }, []);
+
   // ----- Retos de grupo -----
   const saveGroup = useCallback((id, info) => {
     setState((prev) => {
@@ -444,6 +472,12 @@ export function useProgress() {
     saveChallengeReply,
     markChallengeSeen,
     groups: state.groups || {},
+    winAwards: state.winAwards || {},
+    duelStats: { wins: 0, losses: 0, ties: 0, streak: 0, best: 0, seen: {}, ...(state.duelStats || {}) },
+    recordOutcome,
+    bubbleSkin: state.bubbleSkin || "classic",
+    setBubbleSkin,
+    awardWin,
     saveGroup,
     markGroupSeen,
     setChallengeCloudId,

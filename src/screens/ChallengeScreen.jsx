@@ -6,10 +6,10 @@ import QuestionRound from "../components/QuestionRound";
 import { stopSpeech } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import {
-  buildQuestions, topicOf, challengeUrl, shareLink, rematchWords,
+  buildQuestions, topicOf, challengeUrl, shareLink, rematchWords, BOT_LEVELS,
   CHALLENGE_SIZE, PHRASES, WIN_PHRASES, REVENGE_PHRASES,
 } from "../lib/challenge";
-import { CHALLENGE_XP, CHALLENGE_SHELLS } from "../hooks/useProgress";
+import { CHALLENGE_XP } from "../hooks/useProgress";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult } from "../lib/cloud";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
@@ -53,7 +53,7 @@ function PhrasePicker({ keys, value, onChange, title }) {
 //               (data.rival / data.rec / data.x si es una revancha o un "otra vez").
 //  "incoming" → llegó un reto de un amigo (data.rival, data.h, data.x): jugar las mismas preguntas y comparar.
 //  "reply"    → el amigo respondió a un reto propio: batalla de burbujas con el resultado.
-export default function ChallengeScreen({ data, store, onClose, onRematch }) {
+export default function ChallengeScreen({ data, store, onClose, onRematch, onPlayBot }) {
   useEffect(() => stopSpeech, []);
   const { mode, seed, words, rival } = data;
   const questions = useMemo(() => buildQuestions(words, seed), [words, seed]);
@@ -69,9 +69,19 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
   const [cloudWait, setCloudWait] = useState(false);
   const [cloudSent, setCloudSent] = useState(false); // el resultado ya llegó al servidor (el amigo lo verá solo)
   useEffect(() => { if (mode === "reply") store.markChallengeSeen(seed); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Al ver el resultado contra un amigo: récord de retador y premio por ganar (1 concha: venciste a 1 jugador).
+  // Contra Burbu (entrenamiento) no cuenta para el récord ni da conchas.
+  const playedRec = store.challenges.played[String(seed)];
+  useEffect(() => {
+    if (phase !== "result" || mode === "create" || mode === "expired" || !rival || data.bot) return;
+    const mine = mode === "reply" ? data.me : playedRec?.me;
+    if (!mine) return;
+    store.recordOutcome(`d:${seed}`, mine.p > rival.p ? "win" : mine.p < rival.p ? "loss" : "tie");
+    if (mine.p > rival.p) store.awardWin(`d:${seed}`, 1);
+  }, [phase, playedRec]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const myName = store.axo.name || "Axo";
-  const me = mode === "reply" ? data.me : stored?.me || { n: myName, m: store.axo.morph, a: store.axo.acc, p: 0, c: 0, q: [] };
+  const me = mode === "reply" ? data.me : stored?.me || { n: myName, m: store.axo.morph, a: store.axo.acc, p: 0, c: 0, q: [], b: store.bubbleSkin };
   const rivalKey = rival?.n?.trim().toLowerCase();
   // Historial antes de esta partida, desde mi punto de vista.
   const baseRec = data.h ? { w: data.h[1], l: data.h[0], t: data.h[2] } : (rivalKey && store.rivals[rivalKey]) || ZERO;
@@ -85,7 +95,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
   const finish = (next) => {
     {
       const finalName = (!store.onboarded && name.trim()) ? name.trim().slice(0, 14) : myName;
-      const mine = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: next.reduce((a, b) => a + b, 0), c: next.filter((x) => x > 0).length, q: next };
+      const mine = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: next.reduce((a, b) => a + b, 0), c: next.filter((x) => x > 0).length, q: next, b: store.bubbleSkin };
       let rec = null;
       if (mode === "incoming") {
         rec = addResult(baseRec, mine.p - rival.p);
@@ -101,7 +111,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
           cloudCreateChallenge({ seed, words, result: mine, phrase: data.x || null, tally: sentInfo.h })
             .then((id) => { if (id) { setCloudId(id); store.setChallengeCloudId(seed, id); } })
             .finally(() => { clearTimeout(stop); setCloudWait(false); });
-        } else if (mode === "incoming" && data.i) {
+        } else if (mode === "incoming" && data.i && !data.bot) {
           cloudSubmitResult(data.i, mine, null).then((ok) => ok && setCloudSent(true));
         }
       }
@@ -154,7 +164,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col">
         <div className="flex">{closeBtn}</div>
         <div className="flex flex-col items-center text-center mt-1">
-          <p className="text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center gap-1.5"><Swords size={14} /> RETO 1 VS 1</p>
+          <p className="text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center gap-1.5"><Swords size={14} /> {data.bot ? `ENTRENAMIENTO · ${BOT_LEVELS[data.bot].label.toUpperCase()}` : "RETO 1 VS 1"}</p>
           {mode === "incoming" ? (
             <>
               {data.x && (
@@ -164,7 +174,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
                 </div>
               )}
               <div className="mt-2"><Axo morph={rival.m} acc={rival.a} expr="wink" size={124} full live /></div>
-              <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{rival.n}</span> te reta</p>
+              <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{rival.n}</span> {data.bot ? "quiere entrenar contigo" : "te reta"}</p>
               <p className="text-[15px] text-[#C9D6E0] mt-1.5">Hizo <b className="text-white">{rival.p} puntos</b> ({rival.c}/{CHALLENGE_SIZE}) con {topic}. ¿Le ganas?</p>
               <div className="mt-3"><Tally rec={baseRec} rival={rival.n} /></div>
             </>
@@ -206,7 +216,6 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
   const rewardLine = reward && (
     <div className="flex items-center justify-center gap-2 text-sm rounded-2xl px-3 py-2 mt-3 bg-white/[.06] text-[#C9D6E0] w-full">
       <Zap size={16} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{CHALLENGE_XP}</b> XP
-      <span className="mx-1 opacity-40">·</span><Shell size={16} color="#F5B83D" strokeWidth={2.2} /> <b className="text-white">+{CHALLENGE_SHELLS}</b> conchas
     </div>
   );
 
@@ -265,15 +274,31 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
     <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
       <div className="flex w-full items-center">
         {closeBtn}
-        <p className="flex-1 text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center justify-center gap-1.5 -ml-8"><Swords size={14} /> RETO 1 VS 1</p>
+        <p className="flex-1 text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center justify-center gap-1.5 -ml-8"><Swords size={14} /> {data.bot ? "ENTRENAMIENTO" : "RETO 1 VS 1"}</p>
       </div>
       {mode === "reply" && <p className="text-[13px] text-[#C9D6E0] -mt-1">{opponent.n} respondió tu reto · {topic}</p>}
       <BubbleBattle left={me} right={opponent} outcome={tie ? "tie" : iWon ? "left" : "right"} says={says}
-        banner={<p className={`bb-banner text-[30px] font-black ${iWon ? "text-[#F5B83D]" : tie ? "text-white" : "text-[#FF8FAB]"}`}>{title}</p>} />
+        banner={<>
+          <p className={`bb-banner text-[30px] font-black ${iWon ? "text-[#F5B83D]" : tie ? "text-white" : "text-[#FF8FAB]"}`}>{title}</p>
+          {iWon && !data.bot && <p className="bb-banner text-[14px] font-extrabold text-[#F5B83D] -mt-1">🐚 +1 concha por ganar</p>}
+        </>} />
       <div className="mt-2"><Tally rec={rec} rival={opponent.n} /></div>
       {rewardLine}
 
-      {mode === "incoming" && (
+      {mode === "incoming" && data.bot && (
+        <>
+          <p className="w-full mt-4 text-[12.5px] text-[#9FB3C2]">Entrenar da XP. Las conchas y tu récord de retador se ganan contra amigos.</p>
+          <p className="w-full mt-3 text-[12.5px] font-bold text-[#9FB3C2] text-left">Jugar otra vez contra Burbu:</p>
+          <div className="w-full grid grid-cols-3 gap-2 mt-1.5">
+            {Object.entries(BOT_LEVELS).map(([lv, L]) => (
+              <button key={lv} onClick={() => onPlayBot(lv)} className="h-12 rounded-2xl font-extrabold text-[14px] border"
+                style={lv === data.bot ? { ...GOLD, borderColor: "transparent" } : { background: "rgba(255,255,255,.06)", borderColor: "rgba(255,255,255,.14)", color: "#EAF2F7" }}>{L.label}</button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {mode === "incoming" && !data.bot && (
         <>
           {iWon && <div className="w-full mt-4"><PhrasePicker keys={WIN_PHRASES} value={chosen} onChange={setPhrase} title={`Elige qué decirle a ${opponent.n}:`} /></div>}
           {cloudSent && (

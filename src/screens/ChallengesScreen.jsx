@@ -4,7 +4,9 @@ import Axo from "../components/Axo";
 import {
   topicOf, challengeUrl, shareLink, rematchWords, CHALLENGE_TTL_MS, CHALLENGE_SIZE, PHRASES,
   GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText,
+  BUBBLE_SKINS, skinUnlocked, titleFor, BOT_LEVELS, BOT_NAME,
 } from "../lib/challenge";
+import { bubbleSvg } from "../components/BubbleBattle";
 
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
 const FRESH_CARD = { background: "linear-gradient(160deg, rgba(245,184,61,.16), rgba(255,143,171,.06))" };
@@ -31,6 +33,7 @@ function NewChallengeSheet({ premium, onPick, onPremium, onClose }) {
   const opts = [
     { kind: "duel", icon: "⚔️", title: "1 vs 1", text: "Reta a un amigo con tus palabras." },
     { kind: "team", icon: "🤝", title: "2 vs 2", text: "Tu equipo contra otro. El que pierda se lleva una burbuja gigante.", premium: true },
+    { kind: "trio", icon: "🎯", title: "Batalla de 3", text: "Tú y dos amigos, cada quien por su cuenta. El último recibe la burbuja.", premium: true },
     { kind: "group", icon: "🏆", title: "Batalla de 5", text: "Hasta 5 amigos. Podio para los mejores y burbuja para el último.", premium: true },
   ];
   return (
@@ -68,7 +71,73 @@ function NewChallengeSheet({ premium, onPick, onPremium, onClose }) {
 
 // Pestaña "Retos": crear retos, resultados nuevos (sin revelar quién ganó hasta ver la batalla), retos de grupo
 // en curso, retos 1 vs 1 esperando respuesta (vencen a los 5 días) e historial con cada amigo.
-export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen, onOpenGroup, onOpenPaywall }) {
+// Tu récord de retador: título, victorias, racha y la burbuja que lanzas (se desbloquean ganando).
+function DuelerCard({ store }) {
+  const st = store.duelStats;
+  const { title, next } = titleFor(st.wins);
+  const pct = next ? Math.min(100, (st.wins / next.n) * 100) : 100;
+  return (
+    <div className="mt-3 rounded-[22px] border border-white/10 p-3.5" style={{ background: "linear-gradient(160deg, rgba(245,184,61,.14), rgba(108,196,255,.06))" }}>
+      <div className="flex items-center gap-3">
+        <div className="w-[64px] h-[64px] rounded-full flex-none flex items-center justify-center" style={{ background: "radial-gradient(circle, #3A3270, #141A33)" }}>
+          <Axo morph={store.axo.morph} acc={store.axo.acc} size={60} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-[11px] font-extrabold tracking-[.14em] text-[#F5B83D]">TU TÍTULO</p>
+          <p className="text-[17px] font-black leading-tight">{title}</p>
+          <div className="h-1.5 rounded-full bg-white/10 mt-1.5 overflow-hidden"><div className="h-full rounded-full bg-[#F5B83D]" style={{ width: `${pct}%` }} /></div>
+          <p className="text-[11.5px] text-[#9FB3C2] mt-1">{next ? `${next.n - st.wins} victorias más para "${next.name}"` : "¡El título más alto!"}</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-4 gap-1.5 mt-3 text-center">
+        {[["🏆", st.wins, "ganados"], ["🫧", st.losses, "perdidos"], ["🔥", st.streak, "racha"], ["⭐", st.best, "mejor racha"]].map(([e, v, l]) => (
+          <div key={l} className="rounded-xl bg-white/[.06] py-1.5">
+            <p className="text-[15px] font-black">{e} {v}</p>
+            <p className="text-[10.5px] text-[#9FB3C2] font-semibold">{l}</p>
+          </div>
+        ))}
+      </div>
+      <p className="text-[12px] font-bold text-[#9FB3C2] mt-3 mb-1.5">Tu burbuja (tus rivales la ven cuando se la lanzas)</p>
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        {Object.entries(BUBBLE_SKINS).map(([id, k]) => {
+          const open = skinUnlocked(id, st.wins);
+          const on = store.bubbleSkin === id;
+          return (
+            <button key={id} onClick={() => open && store.setBubbleSkin(id)} disabled={!open}
+              className="flex-none w-[62px] rounded-2xl py-1.5 flex flex-col items-center border"
+              style={{ borderColor: on ? "#F5B83D" : "rgba(255,255,255,.1)", background: on ? "rgba(245,184,61,.14)" : "rgba(255,255,255,.04)" }}>
+              <span className="w-9 h-9 relative" style={{ opacity: open ? 1 : 0.35 }} dangerouslySetInnerHTML={{ __html: bubbleSvg(id) }} />
+              <span className="text-[10.5px] font-bold mt-0.5">{open ? k.name : `🔒 ${k.wins}`}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Entrenar con Burbu: rival de práctica para jugar ya, aunque no tengas amigos en la app.
+function BotCard({ store, onPlayBot }) {
+  const r = store.rivals[BOT_NAME.toLowerCase()];
+  return (
+    <div className="mt-3 rounded-[20px] bg-white/[.05] border border-white/10 p-3.5">
+      <div className="flex items-center gap-3">
+        <Axo morph="lavanda" acc={["visor"]} size={50} />
+        <div className="flex-1 min-w-0">
+          <p className="text-[15px] font-extrabold">Entrena con Burbu 🤖</p>
+          <p className="text-[12.5px] text-[#C9D6E0] leading-snug">Un ajolote robot para practicar. Da XP{r ? ` · Tú ${r.w} – ${r.l}` : ""}.</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2 mt-2.5">
+        {Object.entries(BOT_LEVELS).map(([lv, L]) => (
+          <button key={lv} onClick={() => onPlayBot(lv)} className="h-10 rounded-full text-[13px] font-extrabold border border-white/15 bg-white/[.06]">{L.label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen, onOpenGroup, onOpenPaywall, onPlayBot }) {
   const [toast, setToast] = useState("");
   const [sheet, setSheet] = useState(false);
   const { played, sent } = store.challenges;
@@ -81,7 +150,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
 
   const fresh = Object.entries(played).filter(([, p]) => p.fresh && p.them).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
   const waiting = Object.entries(sent).filter(([k]) => !played[k]?.them).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
-  const rivals = Object.values(store.rivals).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const rivals = Object.values(store.rivals).filter((r) => r.name !== BOT_NAME).sort((a, b) => (b.at || 0) - (a.at || 0));
   const groups = Object.entries(store.groups).map(([id, g]) => ({ id, g, status: groupStatus(g) })).sort((a, b) => (b.g.at || 0) - (a.g.at || 0));
   const groupsNew = groups.filter((x) => x.status === "ready" && !x.g.seen);
   const groupsOpen = groups.filter((x) => x.status === "open");
@@ -114,15 +183,14 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
     <div className="text-[#EAF2F7] px-4 pt-4 pb-28">
       <p className="text-[30px] font-extrabold">Retos</p>
       <p className="text-[13.5px] text-[#9FB3C2] -mt-0.5">Juega contra tus amigos. Quien pierde se lleva la burbuja 🫧</p>
+      <DuelerCard store={store} />
       <button onClick={() => setSheet(true)} className="w-full mt-3 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
-        <Swords size={19} /> Nuevo reto
+        <Swords size={19} /> Retar a mis amigos
       </button>
+      <BotCard store={store} onPlayBot={onPlayBot} />
 
       {empty && (
-        <div className="flex flex-col items-center text-center mt-8">
-          <Axo morph={store.axo.morph} acc={store.axo.acc} expr="think" size={110} full live />
-          <p className="text-[15px] text-[#C9D6E0] mt-3">Aún no tienes retos. Reta a un amigo y aquí verás quién va ganando.</p>
-        </div>
+        <p className="text-[13.5px] text-[#9FB3C2] text-center mt-5 px-4">Cuando retes a tus amigos, aquí verás los resultados y quién va ganando.</p>
       )}
 
       {(fresh.length > 0 || groupsNew.length > 0) && (
