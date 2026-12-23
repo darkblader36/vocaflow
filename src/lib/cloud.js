@@ -93,3 +93,11 @@ export async function cloudMyChallenges() {
   const rows = await rpc("my_challenges");
   return Array.isArray(rows) ? rows : null;
 }
+
+// Lugares ocupados en un reto de grupo (sin puntos): { kind, a, b, total, mine, expired } o null
+// (null también si el servidor aún no tiene esta función: entonces no se avisa y se juega normal).
+export async function cloudGroupSlots(id) {
+  if (!isCloudId(id)) return null;
+  const r = await rpc("group_slots", { p_id: id });
+  return r && typeof r === "object" && !Array.isArray(r) ? r : null;
+}
