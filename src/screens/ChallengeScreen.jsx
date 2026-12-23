@@ -69,6 +69,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
   const [elapsed, setElapsed] = useState(0);
   const [phrase, setPhrase] = useState(null);
   const startRef = useRef(0);
+  useEffect(() => { if (mode === "reply") store.markChallengeSeen(seed); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const myName = store.axo.name || "Axo";
   const me = mode === "reply" ? data.me : stored?.me || { n: myName, m: store.axo.morph, a: store.axo.acc, p: 0, c: 0, q: [] };
@@ -108,10 +109,11 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
       let rec = null;
       if (mode === "incoming") {
         rec = addResult(baseRec, mine.p - rival.p);
-        store.setRivalRecord(rival.n, rec);
+        store.setRivalRecord(rival.n, rec, { m: rival.m, a: rival.a, seed });
       }
       setReward(store.challengeRewardsLeft > 0);
-      store.recordChallenge({ seed, me: mine, them: rival || null, sent: mode === "create", rec });
+      const sentInfo = mode === "create" ? { words, x: data.x || null, rival: data.rival?.n || null, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : null } : null;
+      store.recordChallenge({ seed, me: mine, them: rival || null, sent: sentInfo, rec, words });
       sfx("whoosh");
       setPhase("result");
     }, 1000);
@@ -130,7 +132,30 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
       {toast && <div className="fixed bottom-8 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-2xl bg-[#0B1C29] border border-white/15 text-sm font-bold shadow-xl whitespace-nowrap">{toast}</div>}
     </div>
   );
+  const finishBtn = (
+    <button onClick={onClose} className="w-full mt-2 h-12 rounded-[18px] border-[1.5px] border-white/25 text-white font-extrabold">
+      {store.onboarded ? (data.fromList ? "Volver a Mis retos" : "Volver al lago") : "¡Quiero aprender inglés!"}
+    </button>
+  );
   const closeBtn = <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>;
+
+  // ----- Reto vencido (nadie lo contestó en 5 días) -----
+  if (mode === "expired") {
+    return shell(
+      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
+        <div className="flex w-full">{closeBtn}</div>
+        <div className="mt-6"><Axo morph={rival.m} acc={rival.a} expr="sleep" size={124} full live /></div>
+        <p className="text-2xl font-black mt-3">Este reto ya venció</p>
+        <p className="text-[15px] text-[#C9D6E0] mt-2">Los retos duran 5 días. Pídele a <b className="text-white">{rival.n}</b> que te mande uno nuevo, o rétalo tú.</p>
+        <div className="flex-1" />
+        <button onClick={() => onRematch({ words: rematchWords(words), rival, rec: baseRec, x: null })}
+          className="w-full mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2" style={GOLD}>
+          <Swords size={20} /> Retar a {rival.n}
+        </button>
+        {finishBtn}
+      </div>
+    );
+  }
 
   // ----- Presentación -----
   if (phase === "intro") {
@@ -257,18 +282,16 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
       <span className="mx-1 opacity-40">·</span><Shell size={16} color="#F5B83D" strokeWidth={2.2} /> <b className="text-white">+{CHALLENGE_SHELLS}</b> conchas
     </div>
   );
-  const finishBtn = (
-    <button onClick={onClose} className="w-full mt-2 h-12 rounded-[18px] border-[1.5px] border-white/25 text-white font-extrabold">
-      {store.onboarded ? "Volver al lago" : "¡Quiero aprender inglés!"}
-    </button>
-  );
 
   // Récord propio, listo para mandarse.
   if (mode === "create") {
-    const x = data.x;
+    // Volver a retar desde "Mis retos": se puede elegir frase (presumir si vas ganando, revancha si vas perdiendo).
+    const pickKeys = rival && !data.x && data.rec ? (data.rec.w > data.rec.l ? WIN_PHRASES : data.rec.l > data.rec.w ? REVENGE_PHRASES : null) : null;
+    const x = data.x || (pickKeys ? phrase : null);
+    const at = store.challenges.sent[String(seed)]?.at || Date.now();
     const sendChallenge = () => share(
       `${x ? `${PHRASES[x]} ` : ""}⚔️ Te reto en VocaFlow: hice ${me.p} puntos (${me.c}/${CHALLENGE_SIZE}) con ${topic}. ¿Me ganas?`,
-      { seed, words, from: me, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : undefined, x },
+      { seed, words, from: me, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : undefined, x, at },
     );
     return shell(
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
@@ -278,7 +301,9 @@ export default function ChallengeScreen({ data, store, onClose, onRematch }) {
         <p className="text-[54px] font-black leading-none mt-1">{me.p}</p>
         <p className="text-sm text-[#9FB3C2] mt-1">puntos · {me.c}/{CHALLENGE_SIZE} correctas · {topic}</p>
         {rewardLine}
-        {x && <p className="mt-3 text-[14px] font-bold rounded-2xl bg-white text-[#1E2140] px-3.5 py-2">{PHRASES[x]}</p>}
+        {pickKeys ? (
+          <div className="w-full mt-4"><PhrasePicker keys={pickKeys} value={phrase} onChange={(k) => setPhrase(phrase === k ? null : k)} title="Agrega una frase (opcional):" /></div>
+        ) : x && <p className="mt-3 text-[14px] font-bold rounded-2xl bg-white text-[#1E2140] px-3.5 py-2">{PHRASES[x]}</p>}
         {rival && <div className="mt-3"><Tally rec={data.rec} rival={rival.n} /></div>}
         <p className="text-[14px] text-[#C9D6E0] mt-4">Mándale el enlace{rival ? ` a ${rival.n}` : " a un amigo"}. Jugará las mismas preguntas y quien gane lanza la burbuja.</p>
         <div className="flex-1" />

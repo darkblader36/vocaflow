@@ -8,6 +8,21 @@ import { PASS_PCT, CHAPTERS, BOSS_XP, BOSS_SHELLS } from "../data/regions";
 import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
 import { itemById, isOwned, chestReward, MORPH_UNLOCKS, equip } from "../data/items";
 import { useToday } from "./useToday";
+import { CHALLENGE_TTL_MS } from "../lib/challenge";
+
+// Retos enviados: { at, words, x, h, rival } (antes era `true`). Los que nadie contestó en 5 días se borran.
+function cleanChallenges(ch) {
+  if (!ch) return ch;
+  const now = Date.now();
+  const sent = {}, played = { ...(ch.played || {}) };
+  Object.entries(ch.sent || {}).forEach(([key, v]) => {
+    const entry = v && typeof v === "object" ? v : { at: now };
+    const answered = !!played[key]?.them;
+    if (!answered && now - (entry.at || now) > CHALLENGE_TTL_MS) { delete played[key]; return; }
+    sent[key] = entry;
+  });
+  return { ...ch, sent, played };
+}
 
 const DEFAULT_DAILY_GOAL = 10;
 // Retos por enlace: premio pequeño por terminar uno (máx. 3 al día, para que estudiar siempre rinda más).
@@ -53,7 +68,7 @@ function initialState() {
   if (saved && saved.onboarded === undefined) {
     state.onboarded = (saved.xp || 0) > 0 || Object.values(saved.cards || {}).some((c) => c.stage && c.stage !== "new");
   }
-  return { ...state, cards: withAllCards(state.cards) };
+  return { ...state, cards: withAllCards(state.cards), challenges: cleanChallenges(state.challenges) };
 }
 
 // Registra actividad de hoy: actualiza racha y contador diario.
@@ -248,13 +263,17 @@ export function useProgress() {
 
   // ----- Retos por enlace -----
   // Historial contra un amigo (victorias, derrotas, empates de este jugador).
-  const setRivalRecord = useCallback((name, rec) => {
+  // extra: { m, a } (Axo del amigo, para dibujarlo en "Mis retos") y seed (última partida, para ver su batalla).
+  const setRivalRecord = useCallback((name, rec, extra = {}) => {
     const key = String(name || "").trim().toLowerCase();
     if (!key) return;
-    setState((prev) => ({ ...prev, rivals: { ...(prev.rivals || {}), [key]: { name, w: rec.w, l: rec.l, t: rec.t, at: Date.now() } } }));
+    setState((prev) => {
+      const old = prev.rivals?.[key] || {};
+      return { ...prev, rivals: { ...(prev.rivals || {}), [key]: { ...old, ...extra, name, w: rec.w, l: rec.l, t: rec.t, at: Date.now() } } };
+    });
   }, []);
   // Guarda un reto terminado. sent = lo creó este jugador (para reconocer la respuesta del amigo).
-  const recordChallenge = useCallback(({ seed, me, them, sent, rec }) => {
+  const recordChallenge = useCallback(({ seed, me, them, sent, rec, words }) => {
     setState((prev) => {
       const ch = { played: {}, sent: {}, reward: { day: null, count: 0 }, ...(prev.challenges || {}) };
       const key = String(seed);
@@ -266,8 +285,8 @@ export function useProgress() {
         xp: prev.xp + (rewarded ? CHALLENGE_XP : 0),
         shells: prev.shells + (rewarded ? CHALLENGE_SHELLS : 0),
         challenges: {
-          played: { ...ch.played, [key]: { me, them: them || null, rec: rec || null } },
-          sent: sent ? { ...ch.sent, [key]: true } : ch.sent,
+          played: { ...ch.played, [key]: { me, them: them || null, rec: rec || null, words: words || null, at: Date.now() } },
+          sent: sent ? { ...ch.sent, [key]: { at: Date.now(), ...(typeof sent === "object" ? sent : {}) } } : ch.sent,
           reward: { day: today, count: used + (rewarded ? 1 : 0) },
         },
       };
@@ -279,7 +298,26 @@ export function useProgress() {
       const key = String(seed);
       const played = prev.challenges?.played?.[key];
       if (!played) return prev;
-      return { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them } } } };
+      if (played.them) return prev;
+      return { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them, fresh: true } } } };
+    });
+  }, []);
+  // Ya vio la batalla de un resultado nuevo.
+  const markChallengeSeen = useCallback((seed) => {
+    setState((prev) => {
+      const key = String(seed);
+      const played = prev.challenges?.played?.[key];
+      if (!played?.fresh) return prev;
+      return { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, fresh: false } } } };
+    });
+  }, []);
+  // Borrar un reto enviado que nadie contestó.
+  const deleteChallenge = useCallback((seed) => {
+    setState((prev) => {
+      const key = String(seed);
+      const sent = { ...(prev.challenges?.sent || {}) }, played = { ...(prev.challenges?.played || {}) };
+      delete sent[key]; if (!played[key]?.them) delete played[key];
+      return { ...prev, challenges: { ...prev.challenges, sent, played } };
     });
   }, []);
 
@@ -336,5 +374,7 @@ export function useProgress() {
     challengeRewardsLeft: Math.max(0, CHALLENGE_DAILY - (state.challenges?.reward?.day === today ? state.challenges.reward.count : 0)),
     recordChallenge,
     saveChallengeReply,
+    markChallengeSeen,
+    deleteChallenge,
   };
 }

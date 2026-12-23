@@ -31,7 +31,7 @@ function Stat({ icon: Icon, color, value, label }) {
 }
 
 // Pestaña Perfil: nivel, estadísticas, certificados y ajustes.
-export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, onChallenge }) {
+export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, onChallenge, onOpenChallenges }) {
   const { cards, isPremium, level, axo } = store;
   const [settings, setSettings] = useState(getSettings);
   const [openCert, setOpenCert] = useState(null);
@@ -82,30 +82,24 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
         </span>
       </button>
 
-      {/* Historial de retos contra cada amigo */}
+      {/* Mis retos: resultados, retos pendientes e historial con cada amigo */}
       {(() => {
-        const rows = Object.values(store.rivals).sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 6);
-        const waiting = Object.keys(store.challenges.sent || {}).filter((k) => !store.challenges.played[k]?.them).length;
-        if (!rows.length && !waiting) return null;
+        const played = store.challenges.played;
+        const fresh = Object.values(played).filter((p) => p.fresh && p.them).length;
+        const waiting = Object.keys(store.challenges.sent || {}).filter((k) => !played[k]?.them).length;
+        const rivals = Object.keys(store.rivals).length;
         return (
-          <div className="mt-2 rounded-[20px] bg-white/[.05] border border-white/10 px-4 py-3">
-            <p className="text-[13px] font-extrabold text-[#F5B83D] tracking-[.08em]">MIS RETOS</p>
-            {rows.map((r) => {
-              const lead = r.w > r.l ? "#3FD0A8" : r.w < r.l ? "#FF8FAB" : "#C9D6E0";
-              return (
-                <div key={r.name} className="flex items-center gap-2 mt-2 text-[14px]">
-                  <span className="flex-1 font-bold truncate">vs {r.name}</span>
-                  <span className="font-black tabular-nums" style={{ color: lead }}>{r.w} – {r.l}</span>
-                  {r.t > 0 && <span className="text-[12px] text-[#9FB3C2]">({r.t} {r.t === 1 ? "empate" : "empates"})</span>}
-                </div>
-              );
-            })}
-            {waiting > 0 && (
-              <p className="text-[12.5px] text-[#9FB3C2] mt-2.5 leading-snug">
-                ⏳ {waiting === 1 ? "1 reto espera" : `${waiting} retos esperan`} respuesta. Verás quién ganó cuando tu amigo te mande su resultado con el botón "Mandarle el resultado".
-              </p>
-            )}
-          </div>
+          <button onClick={onOpenChallenges} className="mt-2 w-full rounded-[20px] bg-white/[.05] border border-white/10 px-4 py-3 flex items-center gap-3 text-left">
+            <span className="text-2xl">🫧</span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[15px] font-extrabold">Mis retos</span>
+              <span className="block text-[12.5px] text-[#9FB3C2]">
+                {rivals ? `${rivals} ${rivals === 1 ? "rival" : "rivales"}` : "Historial y revanchas"}{waiting ? ` · ${waiting} esperando respuesta` : ""}
+              </span>
+            </span>
+            {fresh > 0 && <span className="text-[11.5px] font-extrabold rounded-full px-2.5 py-1 bg-[#FF8FAB] text-[#3A0A18]">{fresh} {fresh === 1 ? "nuevo" : "nuevos"}</span>}
+            <span className="text-[#9FB3C2] text-lg">›</span>
+          </button>
         );
       })()}
 

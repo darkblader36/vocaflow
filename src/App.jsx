@@ -17,7 +17,8 @@ import AxoScreen from "./screens/AxoScreen";
 import OnboardingScreen from "./screens/OnboardingScreen";
 import Splash from "./components/Splash";
 import ChallengeScreen from "./screens/ChallengeScreen";
-import { readChallengeFromUrl, newSeed, pickWords } from "./lib/challenge";
+import { readChallengeFromUrl, newSeed, pickWords, isExpired } from "./lib/challenge";
+import ChallengesScreen from "./screens/ChallengesScreen";
 import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
@@ -52,13 +53,16 @@ export default function App() {
       const rec = c.h ? { w: c.h[0], l: c.h[1], t: c.h[2] }
         : played?.them ? known // ya la había visto: no se cuenta dos veces
         : { w: known.w + (diff > 0 ? 1 : 0), l: known.l + (diff < 0 ? 1 : 0), t: known.t + (diff === 0 ? 1 : 0) };
-      store.setRivalRecord(c.vs.n, rec);
+      store.setRivalRecord(c.vs.n, rec, { m: c.vs.m, a: c.vs.a, seed: c.seed });
       store.saveChallengeReply(c.seed, c.vs);
       setChallenge({ mode: "reply", seed: c.seed, words: c.words, rival: c.vs, me: played?.me || c.from, rec, x: c.x });
     } else if (store.challenges.sent[key]) setChallenge({ mode: "create", seed: c.seed, words: c.words }); // abrió su propio enlace
+    else if (!store.challenges.played[key] && isExpired(c.at)) setChallenge({ mode: "expired", seed: c.seed, words: c.words, rival: c.from, h: c.h });
     else setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from, h: c.h, x: c.x });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const startChallenge = (words) => setChallenge({ mode: "create", seed: newSeed(), words: pickWords(store, words) });
+  const startChallenge = (words, fromList = false) => setChallenge({ mode: "create", seed: newSeed(), words: pickWords(store, words), fromList });
+  const [listOpen, setListOpen] = useState(false); // pantalla "Mis retos"
+  const freshResults = Object.values(store.challenges.played).filter((p) => p.fresh && p.them).length;
 
   // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
   useEffect(() => {
@@ -134,7 +138,7 @@ export default function App() {
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={() => { setTab("lake"); window.scrollTo(0, 0); }} />}
         {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
         {tab === "axo" && <AxoScreen store={store} />}
-        {tab === "profile" && <ProfileScreen store={store} onChallenge={() => startChallenge()} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
+        {tab === "profile" && <ProfileScreen store={store} onChallenge={() => startChallenge()} onOpenChallenges={() => setListOpen(true)} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 max-w-sm mx-auto border-t border-white/10 z-10" style={{ background: "rgba(8,22,33,.95)" }}>
@@ -144,7 +148,7 @@ export default function App() {
             const color = active ? "#3FD0A8" : "#7F95A6";
             return (
               <button key={t.key} onClick={() => { setTab(t.key); window.scrollTo(0, 0); }} className="relative flex flex-col items-center gap-1 px-2 py-1 w-16">
-                {t.key === "quests" && store.quests.claimable > 0 && (
+                {((t.key === "quests" && store.quests.claimable > 0) || (t.key === "profile" && freshResults > 0)) && (
                   <i className="absolute top-0 right-3 w-[9px] h-[9px] rounded-full bg-[#FF8FAB] border-2 border-[#0B1C29]" />
                 )}
                 {t.icon ? (
@@ -183,10 +187,14 @@ export default function App() {
       {!store.onboarded && (
         <OnboardingScreen store={store} onStart={() => play(regionStates(store)[0])} onExplore={() => { setTab("lake"); window.scrollTo(0, 0); }} />
       )}
+      {listOpen && (
+        <ChallengesScreen store={store} onClose={() => setListOpen(false)} onNew={() => startChallenge(undefined, true)}
+          onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })} />
+      )}
       {challenge && (
         <ChallengeScreen key={`${challenge.mode}:${challenge.seed}`} data={challenge} store={store}
-          onClose={() => { setChallenge(null); if (store.onboarded) finishToMap(); }}
-          onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x })} />
+          onClose={() => { const back = challenge.fromList; setChallenge(null); if (!back && store.onboarded) finishToMap(); }}
+          onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, fromList: challenge.fromList })} />
       )}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (
