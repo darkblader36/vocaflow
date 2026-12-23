@@ -10,6 +10,10 @@ import { itemById, isOwned, chestReward, MORPH_UNLOCKS, equip } from "../data/it
 import { useToday } from "./useToday";
 
 const DEFAULT_DAILY_GOAL = 10;
+// Retos por enlace: premio pequeño por terminar uno (máx. 3 al día, para que estudiar siempre rinda más).
+export const CHALLENGE_XP = 15;
+export const CHALLENGE_SHELLS = 5;
+export const CHALLENGE_DAILY = 3;
 
 function emptyState() {
   return {
@@ -28,6 +32,8 @@ function emptyState() {
     owned: [], // accesorios comprados o ganados en cofres
     stats: { day: { key: null, ...emptyCounters() }, week: { key: null, ...emptyCounters() } },
     seenTips: [], // tips de gramática ya vistos (clave = categoría de la región)
+    playerName: "", // nombre que ven los amigos en los retos
+    challenges: { played: {}, sent: {}, reward: { day: null, count: 0 } }, // retos por enlace (clave = semilla)
     claimed: {}, // recompensas reclamadas: "d:<día>:<misión>", "w:<semana>:<misión>", "chest:<semana>"
   };
 }
@@ -240,6 +246,41 @@ export function useProgress() {
     }));
   }, []);
 
+  // ----- Retos por enlace -----
+  const setPlayerName = useCallback((name) => {
+    const clean = name.replace(/[<>]/g, "").trim().slice(0, 16);
+    if (clean) setState((prev) => ({ ...prev, playerName: clean }));
+  }, []);
+  // Guarda un reto terminado. sent = lo creó este jugador (para reconocer la respuesta del amigo).
+  const recordChallenge = useCallback(({ seed, me, them, sent }) => {
+    setState((prev) => {
+      const ch = { played: {}, sent: {}, reward: { day: null, count: 0 }, ...(prev.challenges || {}) };
+      const key = String(seed);
+      if (ch.played[key]) return prev; // cada reto se juega (y se premia) una sola vez
+      const used = ch.reward.day === today ? ch.reward.count : 0;
+      const rewarded = used < CHALLENGE_DAILY;
+      return {
+        ...prev,
+        xp: prev.xp + (rewarded ? CHALLENGE_XP : 0),
+        shells: prev.shells + (rewarded ? CHALLENGE_SHELLS : 0),
+        challenges: {
+          played: { ...ch.played, [key]: { me, them: them || null } },
+          sent: sent ? { ...ch.sent, [key]: true } : ch.sent,
+          reward: { day: today, count: used + (rewarded ? 1 : 0) },
+        },
+      };
+    });
+  }, [today]);
+  // Cuando llega la respuesta de un amigo a un reto propio, se guarda su resultado.
+  const saveChallengeReply = useCallback((seed, them) => {
+    setState((prev) => {
+      const key = String(seed);
+      const played = prev.challenges?.played?.[key];
+      if (!played) return prev;
+      return { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them } } } };
+    });
+  }, []);
+
   const setPremium = useCallback((value) => setState((prev) => ({ ...prev, isPremium: value })), []);
 
   const resetProgress = useCallback(() => {
@@ -287,5 +328,11 @@ export function useProgress() {
     markExamFailure,
     setPremium,
     resetProgress,
+    playerName: state.playerName || "",
+    setPlayerName,
+    challenges: { played: {}, sent: {}, ...(state.challenges || {}) },
+    challengeRewardsLeft: Math.max(0, CHALLENGE_DAILY - (state.challenges?.reward?.day === today ? state.challenges.reward.count : 0)),
+    recordChallenge,
+    saveChallengeReply,
   };
 }

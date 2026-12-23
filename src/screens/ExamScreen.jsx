@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { X, Zap, Volume2, Shell, MapPin, Crown, RotateCcw } from "lucide-react";
+import { X, Zap, Volume2, Shell, MapPin, Crown, RotateCcw, Swords } from "lucide-react";
 import Axo from "../components/Axo";
 import ShareCard from "../components/ShareCard";
 import { playPositive, playNegative, speakWord, speakLater, stopSpeech } from "../lib/audio";
@@ -25,7 +25,7 @@ function Stars({ n, size = 26 }) {
   );
 }
 
-function Result({ region, title, stats, store, startLevel, prevBest, failed, onRetry, onDone }) {
+function Result({ region, title, stats, store, startLevel, prevBest, failed, onRetry, onDone, onChallenge }) {
   const pct = Math.round(((stats.ok + stats.almost) / stats.total) * 100);
   const passed = pct >= PASS_PCT;
   const firstPass = passed && (prevBest === null || prevBest < PASS_PCT);
@@ -88,6 +88,12 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
         <ShareCard axo={store.axo} pct={pct} stars={stars} passed={passed} regionName={region?.name || title}
           correct={stats.ok + stats.almost} total={stats.total} level={store.level.level} streak={store.streak} words={collected} />
       </div>
+      {onChallenge && (
+        <button onClick={onChallenge} className="w-full mt-2 h-14 rounded-[18px] font-extrabold flex items-center justify-center gap-2"
+          style={{ background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" }}>
+          <Swords size={19} /> Retar a un amigo
+        </button>
+      )}
       <div className="w-full flex gap-2 mt-2">
         {!passed && (
           <button onClick={onRetry} className="flex-1 h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] font-extrabold flex items-center justify-center gap-2">
@@ -105,7 +111,7 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
 // Prueba de región: el usuario escribe la palabra en inglés.
 const EXAM_MAX = 20;
 
-export default function ExamScreen({ title, catKey, candidates, store, onCorrect, onFail, onFinish, onClose, onDone }) {
+export default function ExamScreen({ title, catKey, candidates, store, onCorrect, onFail, onFinish, onClose, onDone, onChallenge }) {
   useEffect(() => stopSpeech, []); // al salir, que no siga sonando la voz
   const region = regionForCat(catKey);
   // Máximo EXAM_MAX palabras al azar por intento (las regiones grandes tienen hasta 45).
@@ -159,7 +165,8 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
     return (
       <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
         <Result key={round} region={region} title={title} stats={stats} store={store} startLevel={startLevel}
-          prevBest={prevBest} failed={failed} onRetry={retry} onDone={onDone} />
+          prevBest={prevBest} failed={failed} onRetry={retry} onDone={onDone}
+          onChallenge={onChallenge ? () => onChallenge(candidates) : undefined} />
       </div>
     );
   }

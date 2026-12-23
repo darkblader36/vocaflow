@@ -1,0 +1,126 @@
+// Reto por enlace (1 vs 1 por turnos, sin servidor).
+// Quien reta juega 10 preguntas rápidas y manda un enlace. El reto viaja DENTRO del enlace
+// (palabras, semilla, puntos y su Axo), así que el amigo recibe exactamente las mismas preguntas,
+// en el mismo orden y con las mismas opciones. Al terminar puede responder con otro enlace.
+import { WORDS, wordsInCategory, FREE_WORDS } from "../data/words";
+import { regionForCat } from "../data/regions";
+import { MORPHS } from "./axo";
+import { itemById } from "../data/items";
+
+export const CHALLENGE_SIZE = 10;
+export const QUESTION_MS = 10000; // el bono de rapidez se acaba a los 10 s
+const BASE_POINTS = 100;
+const MAX_BONUS = 50;
+
+// Generador pseudoaleatorio con semilla (igual en todos los teléfonos).
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const shuffled = (list, rand) => {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+};
+export const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+const byId = new Map(WORDS.map((w) => [w.id, w]));
+
+// Preguntas del reto: tipo (escuchar / qué significa / cómo se dice) y 4 opciones de la misma categoría.
+export function buildQuestions(wordIds, seed) {
+  const rand = rng(seed);
+  const kinds = ["listen", "meaning", "reverse"];
+  return wordIds.map((id) => {
+    const word = byId.get(id);
+    const pool = wordsInCategory(word.cat).filter((w) => w.id !== id);
+    const options = shuffled([word, ...shuffled(pool, rand).slice(0, 3)], rand);
+    return { word, kind: kinds[Math.floor(rand() * kinds.length)], options };
+  });
+}
+
+// Puntos de una respuesta: 100 por acertar + hasta 50 por rapidez (baja 5 por segundo).
+// En "escuchar" el reloj da 1.5 s extra para oír el audio.
+export function pointsFor(correct, ms, kind) {
+  if (!correct) return 0;
+  const grace = kind === "listen" ? 1500 : 600;
+  const late = Math.max(0, ms - grace);
+  return BASE_POINTS + Math.max(0, MAX_BONUS - Math.floor(late / 200));
+}
+
+// Palabras para un reto nuevo: las de una prueba, o al azar entre las que ya aprendió.
+// Si aún sabe pocas, se usan las primeras palabras gratis.
+export function pickWords(store, from) {
+  const known = (from || WORDS).filter((w) => store.cards[w.id] && store.cards[w.id].stage !== "new");
+  const base = known.length >= 5 ? known : FREE_WORDS.slice(0, 30);
+  return shuffled(base, Math.random).slice(0, CHALLENGE_SIZE).map((w) => w.id);
+}
+
+// Nombre del tema del reto ("🍎 Comida" o "palabras variadas").
+export function topicOf(wordIds) {
+  const cats = new Set(wordIds.map((id) => byId.get(id)?.cat));
+  if (cats.size !== 1) return "palabras variadas";
+  const r = regionForCat([...cats][0]);
+  return r ? `${r.category.icon} ${r.category.label}` : "palabras variadas";
+}
+
+// ----- Enlace -----
+const toB64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const fromB64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+
+const cleanName = (n) => String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || "Tu amigo";
+const cleanPlayer = (p) => p && typeof p === "object" ? {
+  n: cleanName(p.n),
+  m: MORPHS[p.m] ? p.m : "leucistico",
+  a: Array.isArray(p.a) ? p.a.filter((id) => typeof id === "string" && itemById(id)).slice(0, 8) : [],
+  p: Math.max(0, Math.min(1500, Math.round(Number(p.p) || 0))),
+  c: Math.max(0, Math.min(CHALLENGE_SIZE, Math.round(Number(p.c) || 0))),
+  q: Array.isArray(p.q) ? p.q.slice(0, CHALLENGE_SIZE).map((x) => Math.max(0, Math.min(150, Math.round(Number(x) || 0)))) : [],
+} : null;
+
+// Jugador = { n: nombre, m: color de Axo, a: accesorios, p: puntos, c: aciertos, q: puntos por pregunta }
+export function encodeChallenge({ seed, words, from, vs }) {
+  return toB64(JSON.stringify({ v: 1, s: seed, w: words, f: from, ...(vs ? { vs } : {}) }));
+}
+
+// Lee un reto de un enlace. Devuelve null si está mal formado (nunca confía en lo que trae).
+export function decodeChallenge(code) {
+  try {
+    const d = JSON.parse(fromB64(code));
+    if (!d || d.v !== 1 || !Number.isInteger(d.s) || !Array.isArray(d.w)) return null;
+    const words = [...new Set(d.w)].filter((id) => Number.isInteger(id) && byId.has(id)).slice(0, CHALLENGE_SIZE);
+    const from = cleanPlayer(d.f);
+    if (words.length < 3 || !from) return null;
+    return { seed: d.s >>> 0, words, from, vs: cleanPlayer(d.vs) };
+  } catch (e) { return null; }
+}
+
+export function challengeUrl(payload) {
+  const { origin, pathname } = window.location;
+  return `${origin}${pathname}?reto=${encodeChallenge(payload)}`;
+}
+
+// Reto que viene en la dirección (?reto=...). Lo quita de la barra para que no se repita al recargar.
+export function readChallengeFromUrl() {
+  try {
+    const code = new URLSearchParams(window.location.search).get("reto");
+    if (!code) return null;
+    window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    return decodeChallenge(code);
+  } catch (e) { return null; }
+}
+
+// Compartir: hoja de compartir del teléfono (WhatsApp, etc.) o, si no hay, copiar el enlace.
+export async function shareLink(text, url) {
+  try {
+    if (navigator.share) { await navigator.share({ title: "Reto VocaFlow", text, url }); return "shared"; }
+  } catch (e) {
+    if (e?.name === "AbortError") return "cancel";
+  }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); return "copied"; } catch (e) { return "fail"; }
+}
