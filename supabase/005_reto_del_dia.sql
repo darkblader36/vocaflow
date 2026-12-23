@@ -51,4 +51,4 @@ grant execute on function public.submit_daily(date, jsonb) to authenticated;
 grant execute on function public.daily_board(date) to authenticated;
 
 -- Limpieza: se guardan solo los últimos 30 días.
-select cron.schedule('vocaflow-daily-cleanup', '23 9 * * *', $$ delete from public.daily_results where day < current_date - 30; $$);
+select cron.schedule('vocaflow-daily-cleanup', '23 9 * * *', 'delete from public.daily_results where day < current_date - 30');
