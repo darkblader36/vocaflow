@@ -76,7 +76,7 @@ const ACC = {
 };
 
 // Caras de Axo. Devuelve { eyes, mouth } en coordenadas de la cabeza (centro 100,92).
-const FACES = ['happy', 'celebrate', 'sleep', 'surprised', 'wink', 'content', 'chomp', 'sing', 'squint', 'xd', 'achoo', 'yawn', 'think', 'dizzy', 'sad'];
+const FACES = ['happy', 'celebrate', 'sleep', 'surprised', 'wink', 'content', 'chomp', 'sing', 'squint', 'xd', 'achoo', 'yawn', 'think', 'dizzy', 'sad', 'grumpy'];
 // Espiral de ojos mareados (centro x,y).
 const spiral = (x, y, col) => {
   let d = '';
@@ -116,6 +116,13 @@ function face(expr, m) {
     case 'sad': return { eyes: `<path d="M60 76 L84 69" stroke="${line}" stroke-width="4.5" stroke-linecap="round"/><path d="M140 76 L116 69" stroke="${line}" stroke-width="4.5" stroke-linecap="round"/>` + pupils(0, 4, 8.5)
         + `<path class="axo-tear" d="M66 104 Q60 114 66 118 Q72 114 66 104 Z" fill="#7FD3FF" stroke="#4FA8E0" stroke-width="1.2"/>`,
       mouth: `<path d="M86 120 Q100 106 114 120" stroke="${line}" stroke-width="4.5" stroke-linecap="round" fill="none"/>` };
+    case 'grumpy': return { // molesto: párpados a media asta, ceño y boca de puchero
+      eyes: `${ring(74, 95, 10)}${ring(126, 95, 10)}<circle cx="74" cy="97" r="7.5" fill="${eyeCol}"/><circle cx="126" cy="97" r="7.5" fill="${eyeCol}"/>
+        <path d="M60 89 Q74 84 88 91 L88 84 L60 84 Z" fill="${m.body}"/><path d="M140 89 Q126 84 112 91 L112 84 L140 84 Z" fill="${m.body}"/>
+        <path d="M60 89 Q74 84 88 92" stroke="${line}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M140 89 Q126 84 112 92" stroke="${line}" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M62 78 L86 83" stroke="${line}" stroke-width="4" stroke-linecap="round"/><path d="M138 78 L114 83" stroke="${line}" stroke-width="4" stroke-linecap="round"/>`,
+      mouth: `<ellipse cx="56" cy="110" rx="12" ry="7" fill="${m.blush}" opacity=".75"/><ellipse cx="144" cy="110" rx="12" ry="7" fill="${m.blush}" opacity=".75"/>
+        <path d="M89 117 Q95 112 100 116 Q105 120 111 115" stroke="${line}" stroke-width="4.5" stroke-linecap="round" fill="none"/>` };
     case 'think': return { eyes: pupils(-4, -5, 9), mouth: `<path d="M90 113 Q98 110 110 109" stroke="${line}" stroke-width="4.5" stroke-linecap="round" fill="none"/>` };
     default: return { eyes: pupils(), mouth: smile };
   }

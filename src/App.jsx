@@ -1,7 +1,7 @@
 import GrammarTip from "./components/GrammarTip";
 import { TIPS } from "./data/tips";
 import React, { useEffect, useRef, useState } from "react";
-import { Compass, RotateCcw, ScrollText, User } from "lucide-react";
+import { Compass, RotateCcw, ScrollText, User, Swords } from "lucide-react";
 import { useProgress } from "./hooks/useProgress";
 import Axo from "./components/Axo";
 import LakeMapScreen from "./screens/LakeMapScreen";
@@ -20,7 +20,8 @@ import ChallengeScreen from "./screens/ChallengeScreen";
 import { readChallengeFromUrl, newSeed, pickWords, isExpired } from "./lib/challenge";
 import ChallengesScreen from "./screens/ChallengesScreen";
 import { cloudEnabled, cloudMyChallenges } from "./lib/cloud";
-import { cleanPlayerData } from "./lib/challenge";
+import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS } from "./lib/challenge";
+import GroupChallengeScreen from "./screens/GroupChallengeScreen";
 import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
@@ -28,6 +29,7 @@ import { playMusic, resumeMusic } from "./lib/music";
 const TABS = [
   { key: "lake", icon: Compass, label: "Lago" },
   { key: "review", icon: RotateCcw, label: "Repaso" },
+  { key: "retos", icon: Swords, label: "Retos" },
   { key: "quests", icon: ScrollText, label: "Misiones" },
   { key: "axo", icon: null, label: "Axo" },
   { key: "profile", icon: User, label: "Perfil" },
@@ -41,10 +43,15 @@ export default function App() {
   const [splash, setSplash] = useState(true);
   // Reto por enlace: se lee una sola vez al abrir la app (?reto=...).
   const [challenge, setChallenge] = useState(null);
+  const [group, setGroup] = useState(null); // reto de grupo abierto (crear, unirse o ver)
   useEffect(() => {
     const c = readChallengeFromUrl();
     if (!c) return;
     const key = String(c.seed);
+    if (c.k && c.i) { // invitación a un reto de grupo
+      setGroup({ mode: "gjoin", id: c.i, kind: c.k, seed: c.seed, words: c.words, from: c.from, tm: c.tm, at: c.at });
+      return;
+    }
     if (c.vs) {
       // Respuesta de un amigo a mi reto. Se muestra aunque este navegador no tenga guardado el reto
       // (p. ej. en iPhone el enlace abre Safari y la app de la pantalla de inicio guarda aparte).
@@ -67,7 +74,18 @@ export default function App() {
     if (!cloudEnabled()) return;
     cloudMyChallenges().then((rows) => {
       (rows || []).forEach((row) => {
-        if (!row.mine || !Array.isArray(row.results)) return;
+        if (!Array.isArray(row.results) || !row.results.length) return;
+        const kind = row.results[0]?.result?.k; // el creador guarda el tipo de reto de grupo en su resultado
+        if (GROUP_KINDS[kind]) {
+          const mineR = row.results.find((r) => r.player_is_me);
+          store.saveGroup(row.id, {
+            kind, seed: row.seed, words: row.words, at: Date.parse(row.created_at) || Date.now(), creator: !!row.mine,
+            team: kind === "team" ? (mineR?.result?.t === "B" ? "B" : "A") : null,
+            from: cleanPlayerData(row.results[0].result), players: groupPlayers(kind, row.results),
+          });
+          return;
+        }
+        if (!row.mine) return;
         const other = row.results.find((r) => !r.player_is_me);
         const them = other && cleanPlayerData(other.result);
         if (them) store.receiveCloudReply(row.seed, them);
@@ -76,8 +94,14 @@ export default function App() {
   };
   useEffect(() => { syncCloud(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const startChallenge = (words, fromList = false) => setChallenge({ mode: "create", seed: newSeed(), words: pickWords(store, words), fromList });
-  const [listOpen, setListOpen] = useState(false); // pantalla "Mis retos"
-  const freshResults = Object.values(store.challenges.played).filter((p) => p.fresh && p.them).length;
+  const freshResults = Object.values(store.challenges.played).filter((p) => p.fresh && p.them).length
+    + Object.values(store.groups).filter((g) => !g.seen && groupStatus(g) === "ready").length;
+  // Reto de grupo nuevo: solo Premium lo crea (los invitados pueden ser gratis).
+  const startGroup = (kind) => {
+    if (!kind || !store.isPremium) { setGroup(null); setChallenge(null); setOverlay({ type: "paywall" }); return; }
+    setGroup({ mode: "gcreate", kind, seed: newSeed(), words: pickGroupWords() });
+  };
+  const goTab = (key) => { setTab(key); window.scrollTo(0, 0); if (key === "retos") syncCloud(); };
 
   // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
   useEffect(() => {
@@ -99,7 +123,7 @@ export default function App() {
   }, []);
 
   // Música: aventura en el lago y menús; otra pista al entrar a una lección o prueba.
-  const inStage = overlay?.type === "lesson" || overlay?.type === "exam" || overlay?.type === "boss" || !!challenge;
+  const inStage = overlay?.type === "lesson" || overlay?.type === "exam" || overlay?.type === "boss" || !!challenge || !!group;
   useEffect(() => { playMusic(inStage ? "lesson" : "lake"); }, [inStage]);
 
   // Fanfarria al subir de nivel.
@@ -151,9 +175,14 @@ export default function App() {
       <div className="max-w-sm mx-auto">
         {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} onOpenBoss={openBoss} />}
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={() => { setTab("lake"); window.scrollTo(0, 0); }} />}
+        {tab === "retos" && (
+          <ChallengesScreen store={store} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
+            onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
+            onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
+        )}
         {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
         {tab === "axo" && <AxoScreen store={store} />}
-        {tab === "profile" && <ProfileScreen store={store} onChallenge={() => startChallenge()} onOpenChallenges={() => { setListOpen(true); syncCloud(); }} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
+        {tab === "profile" && <ProfileScreen store={store} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 max-w-sm mx-auto border-t border-white/10 z-10" style={{ background: "rgba(8,22,33,.95)" }}>
@@ -162,8 +191,8 @@ export default function App() {
             const active = tab === t.key;
             const color = active ? "#3FD0A8" : "#7F95A6";
             return (
-              <button key={t.key} onClick={() => { setTab(t.key); window.scrollTo(0, 0); }} className="relative flex flex-col items-center gap-1 px-2 py-1 w-16">
-                {((t.key === "quests" && store.quests.claimable > 0) || (t.key === "profile" && freshResults > 0)) && (
+              <button key={t.key} onClick={() => goTab(t.key)} className="relative flex flex-col items-center gap-1 px-1 py-1 flex-1 min-w-0">
+                {((t.key === "quests" && store.quests.claimable > 0) || (t.key === "retos" && freshResults > 0)) && (
                   <i className="absolute top-0 right-3 w-[9px] h-[9px] rounded-full bg-[#FF8FAB] border-2 border-[#0B1C29]" />
                 )}
                 {t.icon ? (
@@ -202,9 +231,10 @@ export default function App() {
       {!store.onboarded && (
         <OnboardingScreen store={store} onStart={() => play(regionStates(store)[0])} onExplore={() => { setTab("lake"); window.scrollTo(0, 0); }} />
       )}
-      {listOpen && (
-        <ChallengesScreen store={store} onClose={() => setListOpen(false)} onNew={() => startChallenge(undefined, true)}
-          onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })} />
+      {group && (
+        <GroupChallengeScreen key={`${group.mode}:${group.id || group.seed}`} data={group} store={store}
+          onClose={() => { setGroup(null); if (store.onboarded) goTab("retos"); }}
+          onAgain={(kind) => startGroup(kind)} onSync={syncCloud} />
       )}
       {challenge && (
         <ChallengeScreen key={`${challenge.mode}:${challenge.seed}`} data={challenge} store={store}

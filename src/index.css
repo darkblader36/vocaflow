@@ -47,7 +47,7 @@ html, body { background: #0D2131; }
 [data-face="surprised"] .axo-face-surprised, [data-face="wink"] .axo-face-wink, [data-face="content"] .axo-face-content,
 [data-face="chomp"] .axo-face-chomp, [data-face="sing"] .axo-face-sing, [data-face="squint"] .axo-face-squint,
 [data-face="xd"] .axo-face-xd, [data-face="achoo"] .axo-face-achoo, [data-face="yawn"] .axo-face-yawn,
-[data-face="think"] .axo-face-think, [data-face="dizzy"] .axo-face-dizzy, [data-face="sad"] .axo-face-sad { display: inline; }
+[data-face="think"] .axo-face-think, [data-face="dizzy"] .axo-face-dizzy, [data-face="sad"] .axo-face-sad, [data-face="grumpy"] .axo-face-grumpy { display: inline; }
 .axo-spiral { transform-box: fill-box; transform-origin: center; animation: axo-spin-eye .7s linear infinite; }
 @keyframes axo-spin-eye { to { transform: rotate(360deg); } }
 .axo-tear { transform-box: fill-box; transform-origin: 50% 0; animation: axo-tear 1.6s ease-in infinite; }
@@ -368,7 +368,7 @@ html, body { background: #0D2131; }
 @keyframes bb-hit {
   0% { transform: none; } 6% { transform: translateX(14px) scale(1.2,.76) rotate(3deg); } 15% { transform: translateX(28px) scale(.84,1.16) rotate(19deg); }
   27% { transform: translateX(24px) rotate(-9deg); } 40% { transform: translateX(21px) rotate(7deg); } 54% { transform: translateX(19px) rotate(-4deg); }
-  70% { transform: translateX(18px) rotate(2deg); } 100% { transform: translateX(17px) rotate(0); }
+  70% { transform: translateX(18px) rotate(2deg); } 100% { transform: translateX(var(--kb, 17px)) rotate(0); }
 }
 @keyframes bb-hit-head { 0% { transform: none; } 10% { transform: rotate(22deg) translateX(5px); } 35% { transform: rotate(-8deg); } 60% { transform: rotate(4deg); } 100% { transform: none; } }
 @keyframes bb-flail-l { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-70deg); } }
@@ -376,14 +376,14 @@ html, body { background: #0D2131; }
 /* Mareado: el cuerpo se balancea y la cabeza da vueltas */
 .bb-dizzy { animation: bb-dizzy .9s ease-in-out infinite; }
 .bb-dizzy .axo-head { animation: bb-dizzy-head .9s linear infinite; }
-@keyframes bb-dizzy { 0%, 100% { transform: translateX(17px) rotate(-6deg); } 50% { transform: translateX(17px) rotate(6deg); } }
+@keyframes bb-dizzy { 0%, 100% { transform: translateX(var(--kb, 17px)) rotate(-6deg); } 50% { transform: translateX(var(--kb, 17px)) rotate(6deg); } }
 @keyframes bb-dizzy-head { 0% { transform: rotate(-8deg) translateX(-2px); } 25% { transform: translateY(-3px); } 50% { transform: rotate(8deg) translateX(2px); } 75% { transform: translateY(2px); } 100% { transform: rotate(-8deg) translateX(-2px); } }
 /* Triste: encorvado, cabeza caída, suspiros lentos, cola caída */
 .bb-sad { animation: bb-sad 3s ease-in-out infinite; }
 .bb-sad .axo-head { animation: bb-sad-head 3s ease-in-out infinite; }
 .bb-sad .axo-tail { animation: bb-sad-tail 3s ease-in-out infinite; }
 .bb-sad .axo-arm-l, .bb-sad .axo-arm-r { animation: none; }
-@keyframes bb-sad { 0%, 100% { transform: translateX(17px) translateY(3px) scale(1.03,.95); } 50% { transform: translateX(17px) translateY(5px) scale(1.05,.93); } }
+@keyframes bb-sad { 0%, 100% { transform: translateX(var(--kb, 17px)) translateY(3px) scale(1.03,.95); } 50% { transform: translateX(var(--kb, 17px)) translateY(5px) scale(1.05,.93); } }
 @keyframes bb-sad-head { 0%, 100% { transform: rotate(9deg) translateY(7px); } 50% { transform: rotate(12deg) translateY(9px); } }
 @keyframes bb-sad-tail { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(16deg); } }
 /* Corona que cae sobre el ganador */
@@ -430,3 +430,71 @@ html, body { background: #0D2131; }
 .bb-says { animation: vf-pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
 .bb-banner { animation: bb-banner .55s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes bb-banner { 0% { transform: scale(.3) rotate(-6deg); opacity: 0; } 60% { transform: scale(1.12) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+
+/* ---- Batallas de grupo (components/ArenaBattle.jsx): 2 vs 2 y batalla de 5 ---- */
+/* Levantar una burbuja gigante con los dos brazos */
+.bb-lift { animation: bb-lift .9s cubic-bezier(.3,.7,.4,1) forwards; }
+.bb-lift .axo-arm-l { animation: bb-lift-l .9s cubic-bezier(.3,.7,.4,1) forwards; }
+.bb-lift .axo-arm-r { animation: bb-lift-r .9s cubic-bezier(.3,.7,.4,1) forwards; }
+@keyframes bb-lift { 0% { transform: none; } 25% { transform: translateY(4px) scale(1.08,.9); } 60% { transform: translateY(-4px) scale(.96,1.06); } 100% { transform: translateY(-2px) scale(.98,1.03); } }
+@keyframes bb-lift-l { 0% { transform: rotate(0); } 60% { transform: rotate(158deg); } 100% { transform: rotate(150deg); } }
+@keyframes bb-lift-r { 0% { transform: rotate(0); } 60% { transform: rotate(-158deg); } 100% { transform: rotate(-150deg); } }
+/* Lanzar de empujón con los dos brazos */
+.bb-heave { animation: bb-heave .7s cubic-bezier(.25,.8,.35,1) forwards; }
+.bb-heave .axo-arm-l { animation: bb-heave-l .7s cubic-bezier(.25,.8,.35,1) forwards; }
+.bb-heave .axo-arm-r { animation: bb-heave-r .7s cubic-bezier(.25,.8,.35,1) forwards; }
+@keyframes bb-heave { 0% { transform: translateY(-2px); } 15% { transform: translateX(6px) rotate(8deg) scale(1.04,.94); } 35% { transform: translateX(-12px) rotate(-12deg) scale(1.03,.97); } 70% { transform: translateX(-6px) rotate(-5deg); } 100% { transform: none; } }
+@keyframes bb-heave-l { 0% { transform: rotate(150deg); } 15% { transform: rotate(175deg); } 38% { transform: rotate(78deg); } 100% { transform: rotate(0); } }
+@keyframes bb-heave-r { 0% { transform: rotate(-150deg); } 15% { transform: rotate(-175deg); } 38% { transform: rotate(-245deg); } 100% { transform: rotate(-360deg); } }
+/* Golpe medio (2 vs 2) y ligero (4.º lugar) */
+.bb-hit-med { animation: bb-hit-med .9s cubic-bezier(.2,.8,.3,1) forwards; }
+.bb-hit-med .axo-head { animation: bb-hit-head .8s ease-out forwards; }
+.bb-hit-med .axo-arm-l { animation: bb-flail-l .45s ease-out; }
+.bb-hit-med .axo-arm-r { animation: bb-flail-r .45s ease-out; }
+@keyframes bb-hit-med { 0% { transform: none; } 8% { transform: translateX(calc(var(--kb, 17px) * .6)) scale(1.14,.82); } 20% { transform: translateX(var(--kb, 17px)) scale(.9,1.1) rotate(12deg); }
+  38% { transform: translateX(calc(var(--kb, 17px) * .8)) rotate(-5deg); } 60% { transform: translateX(calc(var(--kb, 17px) * .7)) rotate(3deg); } 100% { transform: translateX(calc(var(--kb, 17px) * .6)); } }
+.bb-hit-light { animation: bb-hit-light .7s ease-out forwards; }
+.bb-hit-light .axo-head { animation: bb-hit-light-head .7s ease-out; }
+@keyframes bb-hit-light { 0% { transform: none; } 12% { transform: translateX(6px) scale(1.08,.88); } 30% { transform: translateX(3px) scale(.96,1.05); } 50% { transform: translateX(5px) rotate(3deg); } 75% { transform: translateX(3px) rotate(-2deg); } 100% { transform: translateX(3px); } }
+@keyframes bb-hit-light-head { 0%, 100% { transform: none; } 15% { transform: rotate(12deg); } 40% { transform: rotate(-4deg); } }
+/* Molesto y mojado: brazos cruzados, resopla de vez en cuando */
+.bb-grumpy { animation: bb-grumpy 2.4s ease-in-out infinite; }
+.bb-grumpy .axo-arm-l { animation: none; transform: rotate(62deg); transition: transform .3s; }
+.bb-grumpy .axo-arm-r { animation: none; transform: rotate(-62deg); transition: transform .3s; }
+.bb-grumpy .axo-head { animation: bb-hmph 2.4s ease-in-out infinite; }
+@keyframes bb-grumpy { 0%, 100% { transform: translateX(var(--kb2, 3px)); } 50% { transform: translateX(var(--kb2, 3px)) translateY(1px) scale(1.01,.99); } }
+@keyframes bb-hmph { 0%, 60%, 100% { transform: rotate(0); } 68% { transform: rotate(-9deg); } 76% { transform: rotate(6deg); } 84% { transform: rotate(-3deg); } }
+/* Agacharse cubriéndose la cabeza (la burbuja grande le pasa por encima) */
+.bb-duck { animation: bb-duck .35s cubic-bezier(.3,.7,.4,1) forwards; }
+.bb-duck .axo-arm-l { animation: bb-cover-l .35s ease-out forwards; }
+.bb-duck .axo-arm-r { animation: bb-cover-r .35s ease-out forwards; }
+.bb-duck .axo-head { animation: bb-duck-head .35s ease-out forwards; }
+@keyframes bb-duck { to { transform: translateY(12px) scale(1.16,.72); } }
+@keyframes bb-cover-l { to { transform: rotate(145deg) translate(6px, 4px); } }
+@keyframes bb-cover-r { to { transform: rotate(-145deg) translate(-6px, 4px); } }
+@keyframes bb-duck-head { to { transform: translateY(6px) rotate(4deg); } }
+/* Alivio: se levanta, se limpia el sudor y respira */
+.bb-relief { animation: bb-relief 1s cubic-bezier(.3,1.4,.5,1) forwards; }
+.bb-relief .axo-arm-r { animation: bb-wipe 1s ease-in-out; }
+@keyframes bb-relief { 0% { transform: translateY(12px) scale(1.16,.72); } 30% { transform: translateY(-6px) scale(.94,1.08); } 55% { transform: none; } 70% { transform: scale(1.04,.96); } 100% { transform: none; } }
+@keyframes bb-wipe { 0%, 100% { transform: rotate(0); } 35%, 65% { transform: rotate(-150deg); } 50% { transform: rotate(-130deg); } }
+.bb-calm { animation: bb-calm 3s ease-in-out infinite; }
+@keyframes bb-calm { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.025,.975); } }
+/* Aplaudir */
+.bb-clap { animation: bb-bounce .5s ease-in-out infinite; }
+.bb-clap .axo-arm-l { animation: bb-clap-l .26s ease-in-out infinite alternate; }
+.bb-clap .axo-arm-r { animation: bb-clap-r .26s ease-in-out infinite alternate; }
+@keyframes bb-clap-l { from { transform: rotate(40deg); } to { transform: rotate(78deg); } }
+@keyframes bb-clap-r { from { transform: rotate(-40deg); } to { transform: rotate(-78deg); } }
+/* Medalla de plata y textos chicos */
+.bb-medal { position: absolute; left: 40%; top: 58%; font-size: 22px; line-height: 1; transform: translate(-50%, 0);
+  animation: bb-medal .7s cubic-bezier(.3,1.5,.5,1) both; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+@keyframes bb-medal { 0% { transform: translate(-50%, -120px) rotate(-30deg); opacity: 0; } 60% { transform: translate(-50%, 4px) rotate(10deg); opacity: 1; } 80% { transform: translate(-50%, -4px) rotate(-6deg); } 100% { transform: translate(-50%, 0) rotate(0); } }
+.bb-sweat { position: absolute; left: 66%; top: 6%; font-size: 14px; line-height: 1; animation: bb-sweat 1.2s ease-in both; }
+@keyframes bb-sweat { 0% { transform: translateY(-6px) scale(0); opacity: 0; } 20% { transform: none; opacity: 1; } 100% { transform: translateY(26px) scale(.7); opacity: 0; } }
+.bb-uf { position: absolute; left: 50%; top: -6px; font-size: 13px; font-weight: 900; color: #1E2140; background: #fff; border-radius: 12px; padding: 2px 8px; white-space: nowrap;
+  transform: translate(-50%, -100%); animation: vf-pop .45s cubic-bezier(.2,.9,.3,1.3) both; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+.bb-place { animation: bb-place .5s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes bb-place { 0% { transform: scale(0) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.25) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+.bb-podium { animation: bb-podium .5s cubic-bezier(.3,1.3,.5,1) both; transform-origin: 50% 100%; }
+@keyframes bb-podium { from { transform: scaleY(0); } to { transform: scaleY(1); } }

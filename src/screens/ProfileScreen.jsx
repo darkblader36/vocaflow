@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown, Swords } from "lucide-react";
+import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown } from "lucide-react";
 import Axo from "../components/Axo";
 import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
@@ -31,7 +31,7 @@ function Stat({ icon: Icon, color, value, label }) {
 }
 
 // Pestaña Perfil: nivel, estadísticas, certificados y ajustes.
-export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, onChallenge, onOpenChallenges }) {
+export default function ProfileScreen({ store, onOpenPaywall, onResetProgress }) {
   const { cards, isPremium, level, axo } = store;
   const [settings, setSettings] = useState(getSettings);
   const [openCert, setOpenCert] = useState(null);
@@ -71,37 +71,6 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
         <Stat icon={Crown} color="#F5B83D" value={mastered} label="dominadas" />
         <Stat icon={Star} color="#F5B83D" value={stars} label="estrellas" />
       </div>
-
-      {/* Reto 1 vs 1 por enlace */}
-      <button onClick={onChallenge} className="mt-3 w-full rounded-[20px] p-4 flex items-center gap-3 text-left border border-[#F5B83D]/40"
-        style={{ background: "linear-gradient(160deg, rgba(245,184,61,.18), rgba(255,143,171,.08))" }}>
-        <span className="w-11 h-11 rounded-2xl flex-none flex items-center justify-center bg-[#F5B83D]/20"><Swords size={22} color="#F5B83D" /></span>
-        <span className="flex-1 min-w-0">
-          <span className="block text-[15px] font-extrabold">Retar a un amigo</span>
-          <span className="block text-[12.5px] text-[#C9D6E0]">10 preguntas con tus palabras. Mándale el enlace y a ver quién gana.</span>
-        </span>
-      </button>
-
-      {/* Mis retos: resultados, retos pendientes e historial con cada amigo */}
-      {(() => {
-        const played = store.challenges.played;
-        const fresh = Object.values(played).filter((p) => p.fresh && p.them).length;
-        const waiting = Object.keys(store.challenges.sent || {}).filter((k) => !played[k]?.them).length;
-        const rivals = Object.keys(store.rivals).length;
-        return (
-          <button onClick={onOpenChallenges} className="mt-2 w-full rounded-[20px] bg-white/[.05] border border-white/10 px-4 py-3 flex items-center gap-3 text-left">
-            <span className="text-2xl">🫧</span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-[15px] font-extrabold">Mis retos</span>
-              <span className="block text-[12.5px] text-[#9FB3C2]">
-                {rivals ? `${rivals} ${rivals === 1 ? "rival" : "rivales"}` : "Historial y revanchas"}{waiting ? ` · ${waiting} esperando respuesta` : ""}
-              </span>
-            </span>
-            {fresh > 0 && <span className="text-[11.5px] font-extrabold rounded-full px-2.5 py-1 bg-[#FF8FAB] text-[#3A0A18]">{fresh} {fresh === 1 ? "nuevo" : "nuevos"}</span>}
-            <span className="text-[#9FB3C2] text-lg">›</span>
-          </button>
-        );
-      })()}
 
       {/* Certificados */}
       <p className="text-lg font-extrabold mt-6 mb-2">Certificados</p>
