@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { X, Volume2, Snail, Check, RotateCcw } from "lucide-react";
-import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE } from "../lib/audio";
+import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { retryOf, MAX_RETRIES } from "../lib/practice";
 
@@ -20,10 +20,10 @@ function SpeakButtons({ word, big = false }) {
         style={{ background: "linear-gradient(160deg,#3FD0A8,#2BA886)", boxShadow: "0 0 30px rgba(63,208,168,.35)" }}>
         <Volume2 size={big ? 42 : 22} color="#08322A" strokeWidth={2.4} />
       </button>
-      <button data-nosfx onClick={() => speakWord(word.en, SLOW_RATE)} aria-label="Escuchar lento"
+      {SHOW_SLOW_AUDIO && <button data-nosfx onClick={() => speakWord(word.en, SLOW_RATE)} aria-label="Escuchar lento"
         className={`${big ? "w-14 h-14" : "w-10 h-10"} rounded-full border-[1.5px] border-white/25 flex items-center justify-center`}>
         <Snail size={big ? 24 : 18} color="#C9D6E0" strokeWidth={2.2} />
-      </button>
+      </button>}
     </div>
   );
 }

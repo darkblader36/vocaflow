@@ -21,7 +21,7 @@ import { readChallengeFromUrl, newSeed, pickWords, isExpired } from "./lib/chall
 import ChallengesScreen from "./screens/ChallengesScreen";
 import { cloudEnabled, cloudMyChallenges, AUTH_METHODS, accountInfo, finishOAuthFromUrl, cloudSaveProgress } from "./lib/cloud";
 import AccountScreen, { LAST_SYNC_KEY } from "./screens/AccountScreen";
-import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS } from "./lib/challenge";
+import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS, buildQuestions, makeBot } from "./lib/challenge";
 import GroupChallengeScreen from "./screens/GroupChallengeScreen";
 import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
@@ -124,6 +124,12 @@ export default function App() {
     if (!kind || !store.isPremium) { setGroup(null); setChallenge(null); setOverlay({ type: "paywall" }); return; }
     setGroup({ mode: "gcreate", kind, seed: newSeed(), words: pickGroupWords() });
   };
+  // Entrenar contra Burbu (sin amigos ni servidor): mismas reglas que un reto 1 vs 1.
+  const startBot = (level) => {
+    const seed = newSeed();
+    const words = pickWords(store);
+    setChallenge({ mode: "incoming", seed, words, rival: makeBot(level, buildQuestions(words, seed), seed), bot: level, fromList: true });
+  };
   const goTab = (key) => { setTab(key); window.scrollTo(0, 0); if (key === "retos") syncCloud(); };
 
   // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
@@ -199,7 +205,7 @@ export default function App() {
         {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} onOpenBoss={openBoss} />}
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={() => { setTab("lake"); window.scrollTo(0, 0); }} />}
         {tab === "retos" && (
-          <ChallengesScreen store={store} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
+          <ChallengesScreen store={store} onPlayBot={startBot} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
             onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
         )}
@@ -262,7 +268,8 @@ export default function App() {
       {challenge && (
         <ChallengeScreen key={`${challenge.mode}:${challenge.seed}`} data={challenge} store={store}
           onClose={() => { const back = challenge.fromList; setChallenge(null); if (!back && store.onboarded) finishToMap(); }}
-          onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, fromList: challenge.fromList })} />
+          onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, fromList: challenge.fromList })}
+          onPlayBot={startBot} />
       )}
       {account && <AccountScreen store={store} mode={account} onClose={() => setAccount(null)} />}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}

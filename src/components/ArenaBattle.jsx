@@ -1,13 +1,13 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import Axo from "./Axo";
-import { BUBBLE_SVG, splash, reduced, useCountUp } from "./BubbleBattle";
+import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
 import { rankPlayers, teamScores } from "../lib/challenge";
 import { sfx } from "../lib/sound";
 
 // Final de los retos de grupo, con castigos según el lugar.
 //
-// Batalla de 5 (kind "group"): se revelan los lugares del 5.º al 1.º sobre podios. El 1.º le lanza la burbuja
+// Batalla de 3 o de 5 (kind "trio" / "group"): se revelan los lugares del 5.º al 1.º sobre podios. El 1.º le lanza la burbuja
 // grande al último (en un arco alto que pasa sobre el 3.º, que se agacha y se cubre la cabeza), y el 2.º le lanza
 // una burbujita al 4.º. Después: 1.º corona y festeja; 2.º medalla de plata y aplaude; 3.º "¡uf!" de alivio;
 // 4.º mojado y molesto (brazos cruzados, sin mareo); último: golpe completo, mareo y tristeza (como el 1 vs 1).
@@ -84,7 +84,7 @@ function Seat({ seat, W, st, innerRef, revealed, started, kind, mvp }) {
           {st.uf && <span className="bb-uf" style={seat.flip ? { transform: "translate(-50%,-100%) scaleX(-1)" } : undefined}>¡uf!</span>}
         </div>
       </div>
-      {kind === "group" && (
+      {kind !== "team" && (
         // Lugar: en el podio (1.º a 3.º) o en una plaquita a los pies (4.º y 5.º).
         <div className="w-[86%] flex items-start justify-center rounded-t-lg" style={{ height: Math.max(seat.podium, 16), background: seat.podium ? ps.bg : "transparent", opacity: revealed || !seat.podium ? 1 : 0.35 }}>
           {revealed && <span className={`bb-place text-[11px] font-black leading-none rounded-full px-1.5 py-0.5 ${seat.podium ? "" : "mt-0.5"}`}
@@ -158,11 +158,11 @@ function Arena({ kind, players, banner, onReplay }) {
     };
     const face = (key) => { const r = rel(inner(key).querySelector(".axo-head")); return { x: r.x + r.w / 2, y: r.y + r.h * 0.56 }; };
     const headTop = (key) => { const r = rel(inner(key).querySelector(".axo-head")); return { x: r.x + r.w / 2, y: r.y }; };
-    const makeBubble = (size) => {
+    const makeBubble = (size, skin = "classic") => {
       const el = document.createElement("div");
       el.className = "bb-bubble";
       el.style.width = el.style.height = `${size}px`;
-      el.innerHTML = `<div class="bb-bubble-in">${BUBBLE_SVG}</div>`;
+      el.innerHTML = `<div class="bb-bubble-in" style="filter:drop-shadow(0 0 ${Math.round(size / 5)}px ${bubbleGlow(skin)})">${bubbleSvg(skin)}</div>`;
       fx.current.appendChild(el);
       const b = { el, size, flying: false };
       bubbles.push(b);
@@ -202,7 +202,7 @@ function Arena({ kind, players, banner, onReplay }) {
     const pop = (b, p, dir, opts) => { b.el.remove(); splash(fx.current, p, dir, opts); };
     const startFollow = (fn) => { const loop = () => { fn(); raf = requestAnimationFrame(loop); }; loop(); };
 
-    if (kind === "group") {
+    if (kind !== "team") {
       const { roles } = lay;
       const keyOf = (k) => k; // la clave del asiento es el lugar
       const n = lay.seats.length;
@@ -217,8 +217,9 @@ function Arena({ kind, players, banner, onReplay }) {
       let big, small;
       at(base, () => {
         setSeat(F, { face: "squint", cls: "bb-charge" });
-        big = makeBubble(Math.round(lay.seats[0].size * 0.78)); grow(big, 640);
-        if (LT !== null) { setSeat(S, { face: "squint", cls: "bb-charge" }); small = makeBubble(Math.round(lay.seats[0].size * 0.44)); grow(small, 640); }
+        const skinOf = (place) => lay.seats.find((x) => x.place === place)?.p.b || "classic";
+        big = makeBubble(Math.round(lay.seats[0].size * 0.78), skinOf(F)); grow(big, 640);
+        if (LT !== null) { setSeat(S, { face: "squint", cls: "bb-charge" }); small = makeBubble(Math.round(lay.seats[0].size * 0.44), skinOf(S)); grow(small, 640); }
         // La burbuja va en la mano levantada, un poco por encima (para no tapar caras de los vecinos).
         const lifted = (k, b) => { const h = hand(k); return { x: h.x, y: h.y - b.size * 0.28 }; };
         startFollow(() => { if (big && !big.flying) place(big, lifted(F, big)); if (small && !small.flying) place(small, lifted(S, small)); });
@@ -287,7 +288,11 @@ function Arena({ kind, players, banner, onReplay }) {
       const giants = [];
       at(base, () => {
         throwers.forEach((k) => setSeat(k, { face: "squint", cls: "bb-lift" }));
-        groups.forEach((g) => { const b = makeBubble(winner ? 92 : 70); b.group = g; grow(b, 1100); giants.push(b); });
+        groups.forEach((g) => {
+          // La burbuja gigante es la del mejor del equipo (el MVP si ganaron).
+          const best = rankPlayers(lay.seats.filter((x) => g.includes(x.key)).map((x) => x.p))[0];
+          const b = makeBubble(winner ? 92 : 70, best?.b || "classic"); b.group = g; grow(b, 1100); giants.push(b);
+        });
         startFollow(() => giants.forEach((b) => !b.flying && place(b, above(b.group))));
       });
       at(base + 500, () => losers.forEach((k) => setSeat(k, { face: "surprised", cls: "bb-flinch" })));
@@ -353,7 +358,7 @@ function Arena({ kind, players, banner, onReplay }) {
           })}
         </div>
       )}
-      <div className="h-12 flex items-center justify-center">{showBanner && banner}</div>
+      <div className="min-h-12 flex flex-col items-center justify-center">{showBanner && banner}</div>
       {!skip && (
         <button data-nosfx onClick={onReplay} className="mx-auto flex items-center gap-1.5 text-[12.5px] font-bold text-[#9FB3C2] px-3 py-1.5 rounded-full bg-white/[.06]">
           <RotateCcw size={13} /> Ver otra vez
@@ -366,7 +371,7 @@ function Arena({ kind, players, banner, onReplay }) {
 // Estado final (para "reducir movimiento"): cada quien con su cara y sus objetos, sin animación.
 function finalState(kind, lay) {
   const out = {};
-  if (kind === "group") {
+  if (kind !== "team") {
     const { first, last, second, light, middle } = lay.roles;
     out[first] = { face: "content", crown: true };
     out[last] = { face: "sad", foam: true, wet: true };

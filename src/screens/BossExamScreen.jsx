@@ -3,7 +3,7 @@ import { X, Zap, Volume2, Shell, Crown, RotateCcw, Gift } from "lucide-react";
 import Axo from "../components/Axo";
 import ShareCard from "../components/ShareCard";
 import StageIntro from "../components/StageIntro";
-import { playPositive, playNegative, speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE } from "../lib/audio";
+import { playPositive, playNegative, speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { checkAnswer } from "../lib/answers";
 import { XP_EXAM_PASS } from "../lib/game";
@@ -226,8 +226,8 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
                 className="w-[76px] h-[76px] rounded-full bg-[#3FD0A8] flex items-center justify-center" style={{ boxShadow: "0 0 28px rgba(63,208,168,.4)" }}>
                 <Volume2 size={34} color="#08322A" strokeWidth={2.4} />
               </button>
-              <button data-nosfx onClick={() => speakWord(q.word.en, SLOW_RATE)} aria-label="Escuchar despacio"
-                className="w-12 h-12 rounded-full bg-white/10 border border-white/15 text-[22px]">🐌</button>
+              {SHOW_SLOW_AUDIO && <button data-nosfx onClick={() => speakWord(q.word.en, SLOW_RATE)} aria-label="Escuchar despacio"
+                className="w-12 h-12 rounded-full bg-white/10 border border-white/15 text-[22px]">🐌</button>}
             </div>
           )}
           {q.kind === "choose" && (

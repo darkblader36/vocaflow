@@ -9,12 +9,38 @@ import {
   rankPlayers, teamScores,
 } from "../lib/challenge";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult, cloudGroupSlots } from "../lib/cloud";
-import { CHALLENGE_XP, CHALLENGE_SHELLS } from "../hooks/useProgress";
+import { CHALLENGE_XP } from "../hooks/useProgress";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
+
+// Resultado para el récord de retador: 2 vs 2 = ganar/perder/empatar en equipo; batallas: 1.º gana, último pierde.
+function groupOutcome(kind, players) {
+  const me = players.find((p) => p.me);
+  if (!me) return null;
+  if (kind === "team") {
+    const sc = teamScores(players);
+    const other = me.t === "A" ? "B" : "A";
+    return sc[me.t] > sc[other] ? "win" : sc[me.t] < sc[other] ? "loss" : "tie";
+  }
+  const i = rankPlayers(players).indexOf(me);
+  return i === 0 ? "win" : i === players.length - 1 ? "loss" : "mid";
+}
+
+// Jugadores vencidos por "mí": en 2 vs 2, los del equipo perdedor (si ganó mi equipo); en batallas, los que quedaron debajo.
+function beatenCount(kind, players) {
+  const me = players.find((p) => p.me);
+  if (!me) return 0;
+  if (kind === "team") {
+    const sc = teamScores(players);
+    const other = me.t === "A" ? "B" : "A";
+    return sc[me.t] > sc[other] ? players.filter((p) => p.t === other).length : 0;
+  }
+  const ranked = rankPlayers(players);
+  return ranked.length - 1 - ranked.indexOf(me);
+}
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
 
-// Retos de grupo (premium): 2 vs 2 y batalla de 5.
+// Retos de grupo (premium): 2 vs 2, batalla de 3 y batalla de 5.
 //  "gcreate" → el creador (Premium) juega sus 10 preguntas, se crea el reto en el servidor y comparte invitaciones.
 //  "gjoin"   → un amigo (gratis o premium) abre la invitación, juega y espera a los demás.
 //  "gresult" → todos jugaron (o pasaron 24 h): batalla con castigos según el lugar.
@@ -56,12 +82,20 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const count = (t) => (t === "A" ? slots?.a : slots?.b) ?? 0;
   const teamFull = (t) => !!slots && count(t) >= 2;
-  const groupFull = !!slots && kind === "group" && slots.total >= 5 && !slots.mine;
+  const groupFull = !!slots && kind !== "team" && slots.total >= (info?.size || 5) && !slots.mine;
   const bothFull = kind === "team" && teamFull("A") && teamFull("B") && !slots?.mine;
   const expiredJoin = mode === "gjoin" && !store.groups[data.id]?.players?.some((p) => p.me)
     && ((data.at && Date.now() > data.at + GROUP_DEADLINE_MS) || (slots?.expired && !slots?.mine));
 
-  useEffect(() => { if (phase === "result" && id && g && groupStatus(g) === "ready") store.markGroupSeen(id); }, [phase, g?.players?.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Al ver el resultado: se marca como visto y se da el premio por ganar (1 concha por jugador vencido).
+  useEffect(() => {
+    if (phase !== "result" || !id || !g || groupStatus(g) !== "ready") return;
+    store.markGroupSeen(id);
+    const beaten = beatenCount(g.kind, g.players || []);
+    if (beaten > 0) store.awardWin(`g:${id}`, beaten);
+    const o = groupOutcome(g.kind, g.players || []);
+    if (o) store.recordOutcome(`g:${id}`, o);
+  }, [phase, g?.players?.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const flash = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };
   const share = async (text, url) => {
@@ -93,7 +127,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
           setError(other ? "Tu equipo se llenó mientras jugabas." : "Los dos equipos se llenaron mientras jugabas. Tu resultado no cuenta en este reto, pero sí ganaste tu XP.");
           return;
         }
-        if (now && kind === "group" && now.total >= 5) {
+        if (now && kind !== "team" && now.total >= info.size) {
           setError("La batalla se llenó mientras jugabas. Tu resultado no cuenta en este reto, pero sí ganaste tu XP.");
           setFullAfter({ other: false });
           return;
@@ -115,7 +149,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   const finish = (scores) => {
     if (!store.onboarded && name.trim()) store.setAxoName(name);
     const finalName = (!store.onboarded && name.trim()) ? name.trim().slice(0, 14) : (store.axo.name || "Axo");
-    const me = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores };
+    const me = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin };
     setMine(me);
     setReward(store.challengeRewardsLeft > 0);
     store.recordChallenge({ seed, me, them: null, sent: null, words });
@@ -139,7 +173,6 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   const rewardLine = reward && (
     <div className="flex items-center justify-center gap-2 text-sm rounded-2xl px-3 py-2 mt-3 bg-white/[.06] text-[#C9D6E0] w-full">
       <Zap size={16} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{CHALLENGE_XP}</b> XP
-      <span className="mx-1 opacity-40">·</span><Shell size={16} color="#F5B83D" strokeWidth={2.2} /> <b className="text-white">+{CHALLENGE_SHELLS}</b> conchas
     </div>
   );
   const header = (
@@ -171,7 +204,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         {header}
         <div className="mt-6"><Axo morph={data.from.m} acc={data.from.a} expr="surprised" size={124} full live /></div>
         <p className="text-2xl font-black mt-3">Este reto ya está completo</p>
-        <p className="text-[15px] text-[#C9D6E0] mt-2">{kind === "team" ? "Los dos equipos ya tienen 2 jugadores." : "Ya jugaron 5 personas."} Pídele a <b className="text-white">{data.from.n}</b> que arme otro y te invite desde el principio.</p>
+        <p className="text-[15px] text-[#C9D6E0] mt-2">{kind === "team" ? "Los dos equipos ya tienen 2 jugadores." : `Ya jugaron ${info.size} personas.`} Pídele a <b className="text-white">{data.from.n}</b> que arme otro y te invite desde el principio.</p>
         <div className="flex-1" />
         {doneBtn}
       </div>
@@ -191,18 +224,18 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
           {creating ? (
             <>
               <p className="text-2xl font-black mt-1">Arma tu {info.label}</p>
-              <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">Juega primero y luego invita a tus amigos{kind === "team" ? ": uno a tu equipo y dos rivales" : " (hasta 4)"}. Tienen <b className="text-white">24 horas</b> para jugar las mismas preguntas.</p>
+              <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">Juega primero y luego invita a tus amigos{kind === "team" ? ": uno a tu equipo y dos rivales" : ` (hasta ${info.size - 1})`}. Tienen <b className="text-white">24 horas</b> para jugar las mismas preguntas.</p>
             </>
           ) : (
             <>
               <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{data.from.n}</span> te invitó</p>
               <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">
-                {kind === "team" ? <>Reto <b className="text-white">2 vs 2</b> · juegas en el <b className="text-white">{teamName(myTeam)}</b>.</> : <>Batalla de hasta <b className="text-white">5 jugadores</b>.</>}
+                {kind === "team" ? <>Reto <b className="text-white">2 vs 2</b> · juegas en el <b className="text-white">{teamName(myTeam)}</b>.</> : <>Batalla de hasta <b className="text-white">{info.size} jugadores</b>.</>}
                 {" "}Los puntos se ven al final, cuando jueguen todos.
               </p>
               {slots && !linkTeamFull && (
                 <p className="mt-2 text-[12.5px] font-bold text-[#9FB3C2]">
-                  {kind === "team" ? `Equipo de ${data.from.n}: ${count("A")}/2 · Rivales: ${count("B")}/2` : `Van ${slots.total} de 5 jugadores`}
+                  {kind === "team" ? `Equipo de ${data.from.n}: ${count("A")}/2 · Rivales: ${count("B")}/2` : `Van ${slots.total} de ${info.size} jugadores`}
                 </p>
               )}
               {linkTeamFull && (
@@ -272,7 +305,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         <p className="text-[50px] font-black leading-none mt-1">{mine?.p}</p>
         <p className="text-sm text-[#9FB3C2] mt-1">puntos · {mine?.c}/10 correctas · nadie verá tus puntos hasta el final</p>
         {rewardLine}
-        <p className="text-[14px] text-[#C9D6E0] mt-4">{kind === "team" ? "Invita a 1 amigo a tu equipo y a 2 rivales." : "Invita hasta 4 amigos. Puedes mandar el enlace a varios."} Tienen 24 horas.</p>
+        <p className="text-[14px] text-[#C9D6E0] mt-4">{kind === "team" ? "Invita a 1 amigo a tu equipo y a 2 rivales." : `Invita hasta ${info.size - 1} amigos. Puedes mandar el enlace a varios.`} Tienen 24 horas.</p>
         <div className="flex-1" />
         {kind === "team" ? (
           <>
@@ -300,7 +333,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         {rewardLine}
         <p className="flex items-center gap-1 text-[12.5px] text-[#9FB3C2] mt-3"><Clock size={12} /> {players.length}/{info.size} jugaron</p>
         <div className="flex-1" />
-        {kind === "group" && g && (
+        {kind !== "team" && g && (
           <button onClick={() => share(groupInviteText(g), groupInviteUrl(id, g))} className="w-full mt-5 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}><Share2 size={19} /> Invitar a más amigos</button>
         )}
         {kind === "team" && g && (
@@ -328,7 +361,12 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   return shell(
     <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
       {header}
-      <ArenaBattle kind={kind} players={players} banner={<p className="bb-banner text-[28px] font-black" style={{ color }}>{title}</p>} />
+      <ArenaBattle kind={kind} players={players} banner={<>
+        <p className="bb-banner text-[28px] font-black" style={{ color }}>{title}</p>
+        {beatenCount(kind, players) > 0 && (
+          <p className="bb-banner text-[14px] font-extrabold text-[#F5B83D] -mt-1">🐚 +{beatenCount(kind, players)} {beatenCount(kind, players) === 1 ? "concha" : "conchas"} por ganar{kind === "team" ? "" : ` (le ganaste a ${beatenCount(kind, players)})`}</p>
+        )}
+      </>} />
       <div className="flex-1" />
       <button onClick={() => (store.isPremium ? onAgain(kind) : onAgain(null))} className="w-full mt-5 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
         <Swords size={19} /> {store.isPremium ? "Armar otro reto" : "Armar uno (Premium)"}

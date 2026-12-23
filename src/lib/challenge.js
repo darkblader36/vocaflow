@@ -88,6 +88,7 @@ export function pickWords(store, from) {
 // ----- Retos de grupo (premium): 2 vs 2 y batalla de 5 -----
 export const GROUP_KINDS = {
   team: { label: "2 vs 2", size: 4, icon: "🤝" },
+  trio: { label: "Batalla de 3", size: 3, icon: "🎯" },
   group: { label: "Batalla de 5", size: 5, icon: "🏆" },
 };
 export const GROUP_DEADLINE_MS = 24 * 60 * 60 * 1000; // se juega en 24 h
@@ -143,7 +144,8 @@ export function groupInviteText(g, tm, myTeam) {
       ? `🤝 ¡Únete a mi equipo en un 2 vs 2 de VocaFlow! 10 preguntas y el equipo que pierda se lleva una burbuja gigante 🫧 (24 h para jugar).`
       : `🤝 ¡Te reto a un 2 vs 2 en VocaFlow con el equipo de ${who}! El equipo que pierda se lleva una burbuja gigante 🫧 (24 h para jugar).`;
   }
-  return `🏆 ¡Batalla de 5 en VocaFlow! ${who} te invita: 10 preguntas y el último lugar recibe la burbuja 🫧. Tienes 24 h.`;
+  const k = GROUP_KINDS[g.kind] || GROUP_KINDS.group;
+  return `${k.icon} ¡${k.label} en VocaFlow! ${who} te invita: 10 preguntas y el último lugar recibe la burbuja 🫧. Tienes 24 h.`;
 }
 
 // Ranking (más puntos, luego más aciertos).
@@ -182,7 +184,48 @@ const cleanPlayer = (p) => p && typeof p === "object" ? {
   p: Math.max(0, Math.min(1500, Math.round(Number(p.p) || 0))),
   c: Math.max(0, Math.min(CHALLENGE_SIZE, Math.round(Number(p.c) || 0))),
   q: Array.isArray(p.q) ? p.q.slice(0, CHALLENGE_SIZE).map((x) => Math.max(0, Math.min(150, Math.round(Number(x) || 0)))) : [],
+  b: BUBBLE_SKINS[p.b] ? p.b : "classic",
 } : null;
+
+// ----- Burbujas especiales (se desbloquean ganando retos contra amigos; los rivales ven la tuya) -----
+export const BUBBLE_SKINS = {
+  classic: { name: "Clásica", wins: 0, fill: ["#E9F8FF", "#9FDCFF", "#7FC8FF"], rim: ["#FF9AD5", "#8FE8FF", "#FFF19A", "#B39CFF"], glow: "rgba(143,232,255,.55)" },
+  candy: { name: "Chicle", wins: 3, fill: ["#FFE6F3", "#FFB3D9", "#FF7EB6"], rim: ["#FF7EB6", "#FFC1E0", "#FF4F9A", "#FFD6EA"], glow: "rgba(255,126,182,.6)" },
+  fire: { name: "Fuego", wins: 10, fill: ["#FFF1D6", "#FFB15C", "#FF6A2B"], rim: ["#FF3D1F", "#FFB21F", "#FFE45C", "#FF6A2B"], glow: "rgba(255,120,40,.7)" },
+  rainbow: { name: "Arcoíris", wins: 20, fill: ["#F4F0FF", "#C9E8FF", "#FFD6F0"], rim: ["#FF5C5C", "#FFC93D", "#4FD18B", "#5BA8FF", "#B77BFF"], glow: "rgba(200,170,255,.65)" },
+  galaxy: { name: "Galaxia", wins: 35, fill: ["#6B5BD6", "#3A2A8F", "#1E1450"], rim: ["#8F7BFF", "#4FD1FF", "#FF8FE0", "#8F7BFF"], glow: "rgba(130,110,255,.75)", stars: true },
+  gold: { name: "Oro", wins: 50, fill: ["#FFF6D6", "#FFD866", "#E8A91E"], rim: ["#FFE27A", "#C9901E", "#FFF3B0", "#E8A91E"], glow: "rgba(255,200,60,.75)" },
+};
+export const skinUnlocked = (id, wins) => (BUBBLE_SKINS[id]?.wins ?? 999) <= wins;
+
+// ----- Títulos de retador (por victorias contra amigos) -----
+export const CHALLENGE_TITLES = [
+  [0, "Renacuajo de la burbuja"], [3, "Lanzaburbujas"], [10, "Capitán de las burbujas"], [25, "Maestro del ¡PLOP!"], [50, "Leyenda del lago"],
+];
+export function titleFor(wins) {
+  let t = CHALLENGE_TITLES[0][1], next = null;
+  for (const [n, name] of CHALLENGE_TITLES) { if (wins >= n) t = name; else { next = { n, name }; break; } }
+  return { title: t, next };
+}
+
+// ----- Burbu: ajolote robot para entrenar (sin amigos, sin servidor) -----
+export const BOT_LEVELS = {
+  easy: { label: "Fácil", acc: 0.5, min: 3200, max: 7000, skin: "classic" },
+  normal: { label: "Normal", acc: 0.72, min: 1800, max: 4800, skin: "candy" },
+  hard: { label: "Difícil", acc: 0.9, min: 900, max: 2800, skin: "fire" },
+};
+export const BOT_NAME = "Burbu";
+// Respuestas de Burbu para estas preguntas (con la misma semilla siempre salen iguales).
+export function makeBot(level, questions, seed) {
+  const L = BOT_LEVELS[level] || BOT_LEVELS.normal;
+  const rand = rng((seed ^ 0x5bd1e995) >>> 0);
+  const q = questions.map((qq) => {
+    const ok = rand() < L.acc;
+    const ms = L.min + rand() * (L.max - L.min);
+    return pointsFor(ok, ms, qq.kind);
+  });
+  return { n: BOT_NAME, m: "lavanda", a: ["visor"], p: q.reduce((a, b) => a + b, 0), c: q.filter((x) => x > 0).length, q, b: L.skin };
+}
 
 // Frases para volver a retar. El ganador presume; el perdedor pide revancha ("devolver la burbuja").
 // En el enlace solo viaja su clave (nunca texto libre).
@@ -205,7 +248,7 @@ const cleanTally = (h) => (Array.isArray(h) && h.length === 3 ? h.map((x) => Mat
 // h = historial desde el punto de vista de "from"; x = clave de frase (PHRASES).
 // d = minuto en que se creó el reto (para que venza a los 5 días).
 // i = id del reto en el servidor (si se pudo crear), para que el resultado del amigo llegue solo.
-// k = tipo de reto de grupo ("team" | "group"); tm = equipo al que invita el enlace ("A" | "B").
+// k = tipo de reto de grupo ("team" | "trio" | "group"); tm = equipo al que invita el enlace ("A" | "B").
 export function encodeChallenge({ seed, words, from, vs, h, x, at, i, k, tm }) {
   const d = at ? Math.floor(at / 60000) : undefined;
   return toB64(JSON.stringify({ v: 1, s: seed, w: words, f: from, ...(vs ? { vs } : {}), ...(h ? { h } : {}), ...(x ? { x } : {}), ...(d ? { d } : {}),
