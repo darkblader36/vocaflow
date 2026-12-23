@@ -108,6 +108,20 @@ export function pickGroupWords() {
   return ids;
 }
 
+// ----- Reto del día: las mismas 10 palabras para todos (salen de la fecha) -----
+export const DAILY_XP = 20;
+export function dailySeed(day) {
+  let h = 2166136261;
+  for (const ch of `vocaflow-${day}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+export function dailyWords(day) {
+  const free = FREE_WORDS;
+  const premium = WORDS.filter((w) => !w.free && [2, 3, 4].includes(regionForCat(w.cat)?.chapter));
+  const rand = rng(dailySeed(day));
+  return shuffled([...shuffled(free, rand).slice(0, 7), ...shuffled(premium, rand).slice(0, 3)], rand).map((w) => w.id);
+}
+
 // Jugadores de un reto de grupo a partir de los resultados del servidor (en orden de llegada).
 // En 2 vs 2 cada equipo tiene máximo 2; en la batalla, máximo 5. Los que lleguen tarde no cuentan.
 export function groupPlayers(kind, results) {

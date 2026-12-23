@@ -137,7 +137,23 @@ function BotCard({ store, onPlayBot }) {
   );
 }
 
-export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen, onOpenGroup, onOpenPaywall, onPlayBot }) {
+// Reto del día: las mismas 10 palabras para todos; aquí se juega o se ve el lugar.
+function DailyCard({ store, onOpenDaily }) {
+  const me = store.daily.me;
+  return (
+    <button onClick={onOpenDaily} data-testid="daily-card" className="mt-3 w-full rounded-[22px] p-3.5 flex items-center gap-3 text-left border"
+      style={me ? { background: "rgba(255,255,255,.05)", borderColor: "rgba(255,255,255,.12)" } : { background: "linear-gradient(160deg, rgba(255,143,171,.22), rgba(245,184,61,.16))", borderColor: "rgba(255,170,120,.55)" }}>
+      <span className="text-[34px] leading-none">🌅</span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[15.5px] font-extrabold">Reto del día</span>
+        <span className="block text-[12.5px] text-[#E9DCEB] leading-snug">{me ? `Hiciste ${me.p} puntos hoy. Mira en qué lugar vas.` : "Las mismas 10 palabras para todos. Un intento. ¿Qué lugar sacas?"}</span>
+      </span>
+      <span className="text-[12px] font-extrabold rounded-full px-3 py-1.5" style={me ? { background: "rgba(255,255,255,.1)", color: "#fff" } : GOLD}>{me ? "Ver tabla" : "¡A jugar!"}</span>
+    </button>
+  );
+}
+
+export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen, onOpenGroup, onOpenPaywall, onPlayBot, onOpenDaily }) {
   const [toast, setToast] = useState("");
   const [sheet, setSheet] = useState(false);
   const { played, sent } = store.challenges;
@@ -183,6 +199,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
     <div className="text-[#EAF2F7] px-4 pt-4 pb-28">
       <p className="text-[30px] font-extrabold">Retos</p>
       <p className="text-[13.5px] text-[#9FB3C2] -mt-0.5">Juega contra tus amigos. Quien pierde se lleva la burbuja 🫧</p>
+      <DailyCard store={store} onOpenDaily={onOpenDaily} />
       <DuelerCard store={store} />
       <button onClick={() => setSheet(true)} className="w-full mt-3 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
         <Swords size={19} /> Retar a mis amigos

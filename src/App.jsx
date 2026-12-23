@@ -23,6 +23,7 @@ import { cloudEnabled, cloudMyChallenges, AUTH_METHODS, accountInfo, finishOAuth
 import AccountScreen, { LAST_SYNC_KEY } from "./screens/AccountScreen";
 import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS, buildQuestions, makeBot } from "./lib/challenge";
 import GroupChallengeScreen from "./screens/GroupChallengeScreen";
+import DailyScreen from "./screens/DailyScreen";
 import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
@@ -45,6 +46,7 @@ export default function App() {
   // Reto por enlace: se lee una sola vez al abrir la app (?reto=...).
   const [challenge, setChallenge] = useState(null);
   const [group, setGroup] = useState(null); // reto de grupo abierto (crear, unirse o ver)
+  const [dailyOpen, setDailyOpen] = useState(false); // reto del día
   const [account, setAccount] = useState(null); // pantalla "Guardar mi progreso": null | "normal" | "afterOAuth"
   const accountsOn = cloudEnabled() && Object.values(AUTH_METHODS).some(Boolean);
   // Al volver de Google/Apple: guardar la sesión y preguntar qué progreso usar.
@@ -152,7 +154,7 @@ export default function App() {
   }, []);
 
   // Música: aventura en el lago y menús; otra pista al entrar a una lección o prueba.
-  const inStage = overlay?.type === "lesson" || overlay?.type === "exam" || overlay?.type === "boss" || !!challenge || !!group;
+  const inStage = overlay?.type === "lesson" || overlay?.type === "exam" || overlay?.type === "boss" || !!challenge || !!group || dailyOpen;
   useEffect(() => { playMusic(inStage ? "lesson" : "lake"); }, [inStage]);
 
   // Fanfarria al subir de nivel.
@@ -205,7 +207,7 @@ export default function App() {
         {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} onOpenBoss={openBoss} />}
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={() => { setTab("lake"); window.scrollTo(0, 0); }} />}
         {tab === "retos" && (
-          <ChallengesScreen store={store} onPlayBot={startBot} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
+          <ChallengesScreen store={store} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
             onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
         )}
@@ -221,7 +223,7 @@ export default function App() {
             const color = active ? "#3FD0A8" : "#7F95A6";
             return (
               <button key={t.key} onClick={() => goTab(t.key)} className="relative flex flex-col items-center gap-1 px-1 py-1 flex-1 min-w-0">
-                {((t.key === "quests" && store.quests.claimable > 0) || (t.key === "retos" && freshResults > 0)) && (
+                {((t.key === "quests" && store.quests.claimable > 0) || (t.key === "retos" && (freshResults > 0 || (store.onboarded && !store.daily.me)))) && (
                   <i className="absolute top-0 right-3 w-[9px] h-[9px] rounded-full bg-[#FF8FAB] border-2 border-[#0B1C29]" />
                 )}
                 {t.icon ? (
@@ -271,6 +273,7 @@ export default function App() {
           onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, fromList: challenge.fromList })}
           onPlayBot={startBot} />
       )}
+      {dailyOpen && <DailyScreen store={store} onClose={() => setDailyOpen(false)} />}
       {account && <AccountScreen store={store} mode={account} onClose={() => setAccount(null)} />}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (
