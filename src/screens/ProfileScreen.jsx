@@ -5,7 +5,7 @@ import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
 import { WORDS, CERTIFICATES } from "../data/words";
 import { starsFor } from "../lib/game";
-import { CHAPTERS, PREMIUM_SUMMARY } from "../data/regions";
+import { CHAPTERS, PREMIUM_SUMMARY, bossAl, bossEl } from "../data/regions";
 import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
 import { accountInfo } from "../lib/cloud";
 
@@ -109,7 +109,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
                 <div className="flex-1 min-w-0">
                   <p className="text-[15px] font-bold truncate">Capítulo {ch.id} · {ch.title}</p>
                   <p className={`text-xs font-semibold ${unlocked ? "text-[#FF8FAB]" : "text-[#9FB3C2]"}`}>
-                    {unlocked ? `Venciste al ${ch.boss.name} · ${rec.best}% · Toca para compartirlo` : `Vence su examen final con 80%${ch.premium && !isPremium ? " (Premium)" : ""}`}
+                    {unlocked ? `Venciste ${bossAl(ch.boss.name)} · ${rec.best}% · Toca para compartirlo` : `Vence su examen final con 80%${ch.premium && !isPremium ? " (Premium)" : ""}`}
                   </p>
                 </div>
                 {unlocked && <ChevronDown size={18} color="#FF8FAB" className={`transition-transform ${open ? "rotate-180" : ""}`} />}

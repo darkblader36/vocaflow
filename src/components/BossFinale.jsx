@@ -3,8 +3,8 @@ import Axo from "./Axo";
 import Boss from "./Boss";
 import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
 import { sfx } from "../lib/sound";
-import { BOSS_SCORE, PASS_PCT } from "../data/regions";
-import { bossPoint, BOSS_ATTACK } from "../lib/bosses";
+import { BOSS_SCORE, PASS_PCT, bossAl, bossEl } from "../data/regions";
+import { bossPoint, BOSS_ATTACK, ANCHOR_SVG } from "../lib/bosses";
 
 // Escena final del examen de capítulo: tu porcentaje contra el del jefe (siempre 79%) y el vencedor ataca.
 // Ganas: el jefe se burla y alza el tridente, Axo carga una burbuja gigante y se la revienta en la cara,
@@ -13,6 +13,7 @@ import { bossPoint, BOSS_ATTACK } from "../lib/bosses";
 // que empapa a Axo (mareado y luego triste) mientras el jefe se ríe.
 const BOSS_LINES = {
   1: { taunt: "¡Nadie cruza MI lago!", win: "¡Vuelve cuando estés listo, renacuajo!", lose: "¡Mi casco! Im… imposible…" },
+  4: { taunt: "¡Todos a bordo… del fondo del mar!", win: "¡Al agua, grumete!", lose: "¡Mi gorra! Abandonen… el barco…" },
   3: { taunt: "¡Mis linternas iluminarán tu derrota!", win: "¡Te dejé tostadito, renacuajo!", lose: "¡Mi diadema! Mis… linternas…" },
   2: { taunt: "¡Desde aquí arriba eres un renacuajo!", win: "¡La tormenta siempre gana!", lose: "¡Mi cresta! Me… me desplumaste…" },
 };
@@ -105,7 +106,20 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       at(3000, () => { splash(fx.current, rel(bossRef.current, ...bossPoint(chapter, "weapon")), -1, { scale: 0.6, text: "¡plic!" }); sfx("pop"); set({ axoFace: "surprised" }); });
       at(3600, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: "¡Ja, ja, ja!" }); sfx("boing"); });
       at(4600, () => { const fire = BOSS_ATTACK[chapter] === "fire";
-        set({ say: null, bossFace: fire ? "laugh" : "angry", rigCls: fire ? "bs-glow bs-breath" : "bs-slam bs-glow", bossCls: "boss-step" }); shake(); sfx("throw");
+        const thrown = BOSS_ATTACK[chapter] === "anchor";
+        set({ say: null, bossFace: fire ? "laugh" : "angry", rigCls: fire ? "bs-glow bs-breath" : `bs-slam bs-glow${thrown ? " bs-staff-thrown" : ""}`, bossCls: "boss-step" }); shake(); sfx("throw");
+        if (BOSS_ATTACK[chapter] === "anchor") {
+          // El ancla sale girando en arco con su cadena y cae sobre Axo.
+          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.2);
+          const an = document.createElement("i");
+          an.className = "absolute pointer-events-none";
+          Object.assign(an.style, { left: `${a.x - 23}px`, top: `${a.y - 32}px`, width: "46px", height: "64px" });
+          an.innerHTML = ANCHOR_SVG;
+          fx.current.appendChild(an);
+          const frames = Array.from({ length: 11 }, (_, i) => { const k = i / 10; return { transform: `translate(${(b.x - a.x) * k}px, ${(b.y - a.y) * k - Math.sin(Math.PI * k) * 110}px) rotate(${-k * 540}deg)` }; });
+          an.animate(frames, { duration: 600, easing: "cubic-bezier(.3,.1,.6,1)", fill: "forwards" }).onfinish = () => an.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).onfinish = () => an.remove();
+          return;
+        }
         if (fire) {
           // Llamarada: un chorro de fuego que sale de la boca del dragón hasta Axo.
           const a = rel(bossRef.current, ...bossPoint(chapter, "mouth")), b = rel(axoRef.current, 0.55, 0.45);
@@ -146,7 +160,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         an.onfinish = () => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = () => w.remove();
       });
       at(5200, () => {
-        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: "¡ZAS!", fire: "¡FUAAA!" }[BOSS_ATTACK[chapter]] || "¡SPLASH!", drop: BOSS_ATTACK[chapter] === "fire" ? "bb-ember" : "bb-drop" }); sfx("pop"); shake();
+        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: "¡ZAS!", fire: "¡FUAAA!", anchor: "¡CLONC!" }[BOSS_ATTACK[chapter]] || "¡SPLASH!", drop: BOSS_ATTACK[chapter] === "fire" ? "bb-ember" : "bb-drop" }); sfx("pop"); shake();
         set({ axoFace: "dizzy", stars: true });
         axoRef.current?.animate([{ transform: "none" }, { transform: "translateX(22px) rotate(-12deg)" }, { transform: "translateX(14px) rotate(-6deg)" }], { duration: 500, easing: "ease-out", fill: "forwards" });
       });
@@ -198,7 +212,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       </div>
       </div>
 
-      <p className="text-[14px] text-[#C9D6E0] font-bold min-h-5">{s.done ? (won ? `¡Venciste al ${boss.name}!` : `El ${boss.name} resistió esta vez.`) : ""}</p>
+      <p className="text-[14px] text-[#C9D6E0] font-bold min-h-5">{s.done ? (won ? `¡Venciste ${bossAl(boss.name)}!` : `${bossEl(boss.name)} resistió esta vez.`) : ""}</p>
       <div className="w-full flex flex-col gap-2 pt-3">
         <button onClick={onDone} className={`h-[54px] rounded-[18px] font-extrabold text-[17px] ${s.done ? "bg-[#3FD0A8] text-[#08322A]" : "bg-white/[.07] text-[#9FB3C2]"}`}>
           {s.done ? (won ? "Ver mis premios" : "Ver resultado") : "Saltar"}

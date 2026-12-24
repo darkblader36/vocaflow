@@ -168,6 +168,9 @@ export const REGIONS = [
 export const PASS_PCT = 80;
 // El jefe siempre saca 79% en su examen: con 80% o más lo vences.
 export const BOSS_SCORE = 79;
+// "al" o "a la" según el jefe (la Ballena Guardiana es femenina; el Águila usa "el").
+export const bossAl = (name) => (/^Ballena/.test(name) ? `a la ${name}` : `al ${name}`);
+export const bossEl = (name) => (/^Ballena/.test(name) ? `La ${name}` : `El ${name}`);
 
 // Lo que incluye Premium (se calcula solo al agregar capítulos).
 const premiumChapters = CHAPTERS.filter((c) => c.premium);
