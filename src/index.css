@@ -822,3 +822,33 @@ html, body { background: #0D2131; }
 .fall-c9.boss-fall-done .boss-c9 svg > .bs-leg-l, .fall-c9.boss-fall-done .boss-c9 svg > .bs-leg-r { display: none; }
 .fall-c9.boss-fall .boss-c9 .bs-arm-l, .fall-c9.boss-fall-done .boss-c9 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
 .fall-c9.boss-fall .boss-c9 .bs-arm-r, .fall-c9.boss-fall-done .boss-c9 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+/* Capítulo 10 (Escorpión Bandido): cola que se mece, veneno que gotea, disparo de veneno, Axo verde y caída */
+.boss-c10 .bs-head { transform-origin: 98px 104px; }
+.boss-c10 .bs-arm-l { transform-origin: 70px 116px; }
+.boss-c10 .bs-arm-r { transform-box: view-box; transform-origin: 134px 112px; }
+.boss-c10 .bs-tail { transform-origin: 136px 160px; }
+.boss-c10 .bs-crown { transform-origin: 100px 40px; }
+.boss-c10 .bs-leg-l { transform-box: view-box; transform-origin: 80px 168px; }
+.boss-c10 .bs-leg-r { transform-box: view-box; transform-origin: 124px 168px; }
+.boss-c10 .bs-venom { transform-box: fill-box; transform-origin: center; }
+@keyframes bs10-tail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+@keyframes bs10-drip { 0%, 60% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+@keyframes bs10-pinch { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+@keyframes bs10-pinch-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+.boss-live.boss-c10 .bs-tail { animation: bs10-tail 1.8s ease-in-out infinite; }
+.boss-live.boss-c10 .bs-venom:last-of-type { animation: bs10-drip 1.4s ease-in infinite; }
+.boss-live.boss-c10 .bs-arm-l { animation: bs10-pinch 1.1s ease-in-out infinite; }
+.boss-live.boss-c10 .bs-arm-r { animation: bs10-pinch-r 1.3s ease-in-out infinite; }
+.boss-c10.bs-raise .bs-tail { animation: bs10-strike .45s ease-out forwards; }
+@keyframes bs10-strike { 0% { transform: rotate(0); } 60% { transform: rotate(-16deg); } 100% { transform: rotate(-10deg); } }
+.boss-venomball { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E8FFD8, #7AFF5A 45%, #2A8A1A); box-shadow: 0 0 12px rgba(122,255,90,.8); }
+.bb-venom { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E8FFD8, #7AFF5A 55%, #2A8A1A); }
+.boss-poisoned > span { filter: hue-rotate(70deg) saturate(1.6) brightness(.9); transition: filter .4s; }
+.fall-c10.boss-fall { transform-origin: 50% 90%; animation: bs4-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c10.boss-fall-done { transform-origin: 50% 90%; transform: translate(-58px, -36px) rotate(88deg); animation: none; }
+@keyframes bs10-legs { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+.fall-c10.boss-fall-done .boss-c10 .bs-leg-l { animation: bs10-legs .4s ease-in-out infinite; }
+.fall-c10.boss-fall-done .boss-c10 .bs-leg-r { animation: bs10-legs .4s ease-in-out .2s infinite; }
+.fall-c10.boss-fall .boss-c10 .bs-arm-l, .fall-c10.boss-fall-done .boss-c10 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+.fall-c10.boss-fall .boss-c10 .bs-arm-r, .fall-c10.boss-fall-done .boss-c10 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+.fall-c10.boss-fall-done .boss-c10 .bs-tail { transform: rotate(18deg); }
