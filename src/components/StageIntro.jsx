@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import Axo from "./Axo";
+import Boss from "./Boss";
+import { hasBossArt } from "../lib/bosses";
+import { BOSS_SCORE } from "../data/regions";
 import { sfx } from "../lib/sound";
 
 // Pantalla de carga al entrar a una lección, repaso o prueba (4 s; tocar la salta después de 1 s).
@@ -44,7 +47,7 @@ export default function StageIntro({ kind = "lesson", title, count, axo, boss, o
       <div className="relative vf-swim flex items-end gap-2">
         <div className="absolute inset-0 -m-6 rounded-full" style={{ background: `radial-gradient(circle, ${accent}55, transparent 65%)` }} />
         <Axo morph={axo.morph} acc={axo.acc} expr={exam ? "happy" : "celebrate"} size={isBoss ? 120 : 140} full live />
-        {isBoss && <><span className="relative text-[28px] font-black text-[#FF8FAB] mb-12">VS</span><span className="relative text-[84px] leading-none mb-4 boss-idle">{boss.emoji}</span></>}
+        {isBoss && <><span className="relative text-[28px] font-black text-[#FF8FAB] mb-12">VS</span>{hasBossArt(boss.chapter) ? <Boss chapter={boss.chapter} size={150} face="angry" live className="relative" /> : <span className="relative text-[84px] leading-none mb-4 boss-idle">{boss.emoji}</span>}</>}
       </div>
 
       <p className="text-[12px] font-extrabold tracking-[.22em] mt-4 vf-rise" style={{ color: accent, animationDelay: ".1s" }}>
@@ -70,7 +73,7 @@ export default function StageIntro({ kind = "lesson", title, count, axo, boss, o
       )}
       {isBoss && (
         <p className="text-[15px] font-semibold text-[#C9D6E0] mt-4 vf-rise" style={{ animationDelay: ".3s" }}>
-          {count} preguntas de todo el capítulo · necesitas 80% para vencerlo
+          {count} preguntas de todo el capítulo · el jefe sacó {BOSS_SCORE}%: necesitas 80% para vencerlo
         </p>
       )}
 

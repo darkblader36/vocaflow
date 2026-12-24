@@ -1,3 +1,5 @@
+import Boss from "../components/Boss";
+import { hasBossArt, SHOW_BOSS_SILHOUETTES } from "../lib/bosses";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Shell, Flame, Lock, Crown, Flag, Play, Swords, RotateCcw } from "lucide-react";
 import Axo from "../components/Axo";
@@ -104,6 +106,9 @@ function BossIsland({ boss, pos, onTap, innerRef }) {
   const { state } = boss;
   const hidden = state === "locked" || state === "premium";
   const live = state === "ready" || state === "cooldown";
+  const art = hasBossArt(boss.chapter);
+  // Silueta negra del jefe que aún no alcanzas (se enciende con SHOW_BOSS_SILHOUETTES).
+  const silhouette = hidden && SHOW_BOSS_SILHOUETTES;
   return (
     <button ref={innerRef} data-current={innerRef ? "" : undefined} onClick={() => onTap(boss)} className="absolute flex flex-col items-center" style={{ left: pos.x - 8, top: pos.y - 10, width: ISLE_W + 16 }}
       aria-label={`Examen final: ${boss.name}`}>
@@ -115,8 +120,13 @@ function BossIsland({ boss, pos, onTap, innerRef }) {
           <path d="M18 44 Q24 22 56 22 Q100 14 124 30 Q130 40 118 46 Q88 56 58 54 Q26 56 18 44Z" fill={hidden ? "#2E3A4E" : "#7A4E9A"} />
           {!hidden && [[30, 40], [118, 38], [74, 50]].map(([x, y], i) => <path key={i} d={`M${x} ${y} L${x - 5} ${y - 14} L${x + 5} ${y - 14} Z`} fill="#F5B83D" opacity=".85" />)}
         </svg>
-        {!hidden && <span className={`absolute text-[50px] ${state === "done" ? "" : "boss-idle"}`} style={{ top: -22, filter: state === "done" ? "grayscale(.6) opacity(.75)" : "drop-shadow(0 4px 6px rgba(0,0,0,.35))" }}>{boss.emoji}</span>}
-        {hidden && (
+        {art && (!hidden || silhouette) && (
+          <span className="absolute" style={{ top: -40, filter: state === "done" ? "grayscale(.5) opacity(.8)" : silhouette ? undefined : "drop-shadow(0 4px 6px rgba(0,0,0,.4))" }}>
+            <Boss chapter={boss.chapter} size={78} face={state === "done" ? "defeated" : "angry"} live={!silhouette && state !== "done"} silhouette={silhouette} />
+          </span>
+        )}
+        {!art && !hidden && <span className={`absolute text-[50px] ${state === "done" ? "" : "boss-idle"}`} style={{ top: -22, filter: state === "done" ? "grayscale(.6) opacity(.75)" : "drop-shadow(0 4px 6px rgba(0,0,0,.35))" }}>{boss.emoji}</span>}
+        {hidden && !silhouette && (
           <div className="absolute w-[36px] h-[36px] rounded-full flex items-center justify-center" style={{ top: 12, background: "rgba(8,22,33,.7)" }}>
             {state === "premium" ? <Crown size={17} color="#F5B83D" strokeWidth={2.4} /> : <Lock size={17} color="#C9D6E0" strokeWidth={2.4} />}
           </div>

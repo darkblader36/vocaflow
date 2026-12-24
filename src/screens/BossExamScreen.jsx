@@ -7,9 +7,12 @@ import { playPositive, playNegative, speakWord, speakLater, stopSpeech, NEXT_AUD
 import { sfx } from "../lib/sound";
 import { checkAnswer } from "../lib/answers";
 import { XP_EXAM_PASS } from "../lib/game";
-import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, bossQuestions } from "../data/regions";
+import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, BOSS_SCORE, bossQuestions } from "../data/regions";
 import { itemById } from "../data/items";
 import { bubbleSvg } from "../components/BubbleBattle";
+import Boss from "../components/Boss";
+import BossFinale from "../components/BossFinale";
+import { hasBossArt } from "../lib/bosses";
 import { WORDS } from "../data/words";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #3A2347 0%, #1A1830 55%, #0A1A27 100%)";
@@ -27,7 +30,9 @@ function BossBar({ boss, hits, total, shake }) {
   return (
     <div className="px-5 mt-3">
       <div className="flex items-center gap-2">
-        <span className={`text-[34px] leading-none ${shake ? "boss-hit" : ""}`} key={hits}>{boss.emoji}</span>
+        {hasBossArt(boss.chapter)
+          ? <span className={shake ? "boss-hit" : ""} key={hits}><Boss chapter={boss.chapter} head size={44} face={shake ? "hit" : "angry"} /></span>
+          : <span className={`text-[34px] leading-none ${shake ? "boss-hit" : ""}`} key={hits}>{boss.emoji}</span>}
         <div className="flex-1">
           <div className="flex justify-between text-[11px] font-bold">
             <span className="text-[#FFC2D2]">{boss.name}</span>
@@ -62,6 +67,7 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
       <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{passed ? "¡JEFE VENCIDO!" : "EL JEFE RESISTIÓ"}</p>
       <p className="text-[56px] font-black leading-none mt-1">{pct}%</p>
       <p className="text-base font-extrabold mt-2">{passed ? `Venciste al ${boss.name}` : `${boss.emoji} ${boss.name}`}</p>
+      <p className="text-[13px] font-bold text-[#C9D6E0] mt-0.5">Tú {pct}% · {boss.name} {BOSS_SCORE}%</p>
       <p className="text-sm text-[#9FB3C2] mt-1">
         {passed ? `Dominas el capítulo ${chapter.id}: ${chapter.title}.` : `Necesitas ${PASS_PCT}% para abrir el capítulo ${chapter.id + 1}.`}
       </p>
@@ -139,7 +145,7 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
 export default function BossExamScreen({ chapterId, store, onClose, onDone, onGoReview }) {
   useEffect(() => stopSpeech, []); // al salir, que no siga sonando la voz
   const chapter = CHAPTERS.find((c) => c.id === chapterId);
-  const boss = chapter.boss;
+  const boss = useMemo(() => ({ ...chapter.boss, chapter: chapter.id }), [chapter]);
   const [round, setRound] = useState(0);
   const questions = useMemo(() => bossQuestions(chapterId, store.cards), [chapterId, round]); // eslint-disable-line react-hooks/exhaustive-deps
   const total = questions.length;
@@ -153,6 +159,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
   const [intro, setIntro] = useState(true);
   const [startLevel] = useState(store.level.level);
   const [firstPass, setFirstPass] = useState(false);
+  const [finale, setFinale] = useState(hasBossArt(chapterId)); // escena del ataque antes del resultado
   const inputRef = useRef(null);
   const q = questions[idx];
 
@@ -172,14 +179,16 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
 
   const retry = () => {
     setRound((r) => r + 1); setIdx(0); setAnswer(""); setCheck(null);
-    setStats({ ok: 0, almost: 0, wrong: 0, total }); setFailed([]); setCombo(0); setFinished(false);
+    setStats({ ok: 0, almost: 0, wrong: 0, total }); setFailed([]); setCombo(0); setFinished(false); setFinale(hasBossArt(chapterId));
   };
 
   if (finished) {
     return (
       <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
-        <Result chapter={chapter} boss={boss} stats={stats} failed={failed} store={store} firstPass={firstPass} startLevel={startLevel}
-          onRetry={retry} onReview={onGoReview} onDone={onDone} />
+        {finale ? (
+          <BossFinale chapter={chapter.id} boss={boss} axo={store.axo} skin={store.bubbleSkin} pct={Math.round(((stats.ok + stats.almost) / stats.total) * 100)} onDone={() => setFinale(false)} />
+        ) : <Result chapter={chapter} boss={boss} stats={stats} failed={failed} store={store} firstPass={firstPass} startLevel={startLevel}
+          onRetry={retry} onReview={onGoReview} onDone={onDone} />}
       </div>
     );
   }
