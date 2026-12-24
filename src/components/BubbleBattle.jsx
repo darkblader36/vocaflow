@@ -277,7 +277,7 @@ function endState(winner, loser) {
 
 // Salpicadura: gotitas que salen disparadas (más hacia atrás del golpe), anillos y "¡PLOP!".
 // opts: scale (tamaño de la salpicadura), text ("¡PLOP!", "¡SPLASH!", "¡plic!" o null).
-export function splash(layer, p, dir, { scale = 1, text = "¡PLOP!" } = {}) {
+export function splash(layer, p, dir, { scale = 1, text = "¡PLOP!", drop = "bb-drop" } = {}) {
   if (!layer) return;
   try { navigator.vibrate?.(scale >= 1 ? [40, 30, 60] : 25); } catch (e) { /* sin vibración (p. ej. iPhone) */ }
   const add = (cls, css) => { const e = document.createElement("i"); e.className = cls; Object.assign(e.style, css); layer.appendChild(e); return e; };
@@ -287,7 +287,7 @@ export function splash(layer, p, dir, { scale = 1, text = "¡PLOP!" } = {}) {
     const sp = (34 + ((i * 37) % 40)) * scale;
     const dx = Math.cos(a) * sp + dir * 22, dy = Math.sin(a) * sp * 0.8 - 18;
     const s = (5 + (i % 4) * 2.5) * Math.max(0.7, Math.min(1.3, scale));
-    const d = add("bb-drop", { left: `${p.x - s / 2}px`, top: `${p.y - s / 2}px`, width: `${s}px`, height: `${s}px` });
+    const d = add(drop, { left: `${p.x - s / 2}px`, top: `${p.y - s / 2}px`, width: `${s}px`, height: `${s}px` });
     d.animate([
       { transform: "translate(0,0) scale(1)", opacity: 1 },
       { transform: `translate(${dx * 0.75}px, ${dy * 0.75}px) scale(1)`, opacity: 1, offset: 0.45 },

@@ -586,10 +586,56 @@ html, body { background: #0D2131; }
 @keyframes bs2-arm-flop { 0% { transform: none; } 100% { transform: rotate(-38deg) translate(-4px, 6px); } }
 .fall-c2.boss-fall .boss-c2 .bs-arm-l, .fall-c2.boss-fall-done .boss-c2 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
 /* En el K.O. las patas del águila se dibujan delante del cuerpo (copia) para que se vean al aire */
-.boss-c2 .bs-ko-legs { display: none; }
+.boss-rig .bs-ko-legs { display: none; }
 @keyframes bs2-show { 0%, 45% { opacity: 0; } 55%, 100% { opacity: 1; } }
 @keyframes bs2-hide { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
 .boss-fall .boss-c2 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
 .boss-fall .boss-c2 svg > .bs-leg-l, .boss-fall .boss-c2 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
 .boss-fall-done .boss-c2 .bs-ko-legs { display: inline; }
 .boss-fall-done .boss-c2 svg > .bs-leg-l, .boss-fall-done .boss-c2 svg > .bs-leg-r { display: none; }
+/* Capítulo 3 (Dragón de las Linternas): alas que aletean, fuego de la cola, llamarada y caída de espaldas */
+.boss-c3 .bs-head { transform-origin: 100px 94px; }
+.boss-c3 .bs-arm-l { transform-origin: 80px 102px; }
+.boss-c3 .bs-tail { transform-origin: 130px 152px; }
+.boss-c3 .bs-crown { transform-origin: 100px 30px; }
+.boss-c3 .bs-wings { transform-box: view-box; transform-origin: 122px 100px; }
+.boss-c3 .bs-tailfire { transform-box: view-box; transform-origin: 180px 110px; }
+.boss-c3 .bs-leg-l { transform-box: view-box; transform-origin: 78px 150px; }
+.boss-c3 .bs-leg-r { transform-box: view-box; transform-origin: 126px 150px; }
+@keyframes bs3-wings { 0%, 100% { transform: rotate(0) scaleX(1); } 50% { transform: rotate(-9deg) scaleX(1.05); } }
+@keyframes bs3-fire { 0%, 100% { transform: scale(1); } 33% { transform: scale(1.12, .92); } 66% { transform: scale(.92, 1.1); } }
+.boss-live.boss-c3 .bs-wings { animation: bs3-wings 1.6s ease-in-out infinite; }
+.boss-live.boss-c3 .bs-tailfire { animation: bs3-fire .5s ease-in-out infinite; }
+.boss-live.boss-c3 .bs-spark { animation: bs2-spark 1.3s ease-in-out infinite; }
+.boss-c3.bs-breath .bs-head { animation: bs3-breath 1s ease-in-out forwards; }
+@keyframes bs3-breath { 0% { transform: none; } 20% { transform: rotate(10deg); } 40%, 85% { transform: rotate(-10deg) translateX(-4px); } 100% { transform: none; } }
+.boss-fire { position: absolute; height: 52px; transform-origin: 0 50%; pointer-events: none; border-radius: 40% 60% 60% 40% / 50%;
+  background: linear-gradient(90deg, #FFF6C8 0%, #FFE27A 15%, #FF8A1E 45%, #E0303A 80%, rgba(224,48,58,0) 100%);
+  filter: drop-shadow(0 0 14px rgba(255,138,30,.85)); animation: boss-fire-flicker .12s linear infinite alternate; }
+@keyframes boss-fire-flicker { 0% { height: 46px; margin-top: 3px; } 100% { height: 58px; margin-top: -3px; } }
+.boss-soot i { filter: grayscale(1) brightness(.6); }
+@keyframes bs3-fall { 0% { transform: none; } 28% { transform: translateY(-14px) rotate(-8deg); } 68% { transform: translate(-58px, -42px) rotate(98deg); } 84% { transform: translate(-62px, -56px) rotate(82deg); } 100% { transform: translate(-62px, -48px) rotate(88deg); } }
+.fall-c3.boss-fall { transform-origin: 50% 90%; animation: bs3-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c3.boss-fall-done { transform-origin: 50% 90%; transform: translate(-62px, -48px) rotate(88deg); animation: none; }
+.fall-c3.boss-fall .boss-c3 .bs-leg-l { animation: bs2-kick-l 1s ease-out forwards; }
+.fall-c3.boss-fall .boss-c3 .bs-leg-r { animation: bs2-kick-r 1s ease-out forwards; }
+.fall-c3.boss-fall-done .boss-c3 .bs-leg-l { animation: bs2-twitch-l 1.3s ease-in-out infinite; }
+.fall-c3.boss-fall-done .boss-c3 .bs-leg-r { animation: bs2-twitch-r 1.3s ease-in-out .2s infinite; }
+.fall-c3.boss-fall .boss-c3 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
+.fall-c3.boss-fall .boss-c3 svg > .bs-leg-l, .fall-c3.boss-fall .boss-c3 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
+.fall-c3.boss-fall-done .boss-c3 .bs-ko-legs { display: inline; }
+.fall-c3.boss-fall-done .boss-c3 svg > .bs-leg-l, .fall-c3.boss-fall-done .boss-c3 svg > .bs-leg-r { display: none; }
+@keyframes bs3-wing-flop { 0% { transform: none; } 100% { transform: rotate(22deg) scale(.9); } }
+.fall-c3.boss-fall .boss-c3 .bs-wings, .fall-c3.boss-fall-done .boss-c3 .bs-wings { animation: bs3-wing-flop .8s ease-out forwards; }
+.fall-c3.boss-fall .boss-c3 .bs-arm-l, .fall-c3.boss-fall-done .boss-c3 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+.fall-c3.boss-fall .boss-c3 .bs-tailfire, .fall-c3.boss-fall-done .boss-c3 .bs-tailfire { opacity: 0; transition: opacity .6s; }
+.boss-fall .bs-shadow, .boss-fall-done .bs-shadow { opacity: 0; }
+@keyframes bs3-kick-l { 0% { transform: none; } 35% { transform: rotate(-25deg); } 70% { transform: rotate(80deg); } 100% { transform: rotate(62deg); } }
+@keyframes bs3-kick-r { 0% { transform: none; } 35% { transform: rotate(20deg); } 70% { transform: rotate(95deg); } 100% { transform: rotate(78deg); } }
+@keyframes bs3-twitch-l { 0%, 100% { transform: rotate(62deg); } 30% { transform: rotate(76deg); } 45% { transform: rotate(58deg); } }
+@keyframes bs3-twitch-r { 0%, 100% { transform: rotate(78deg); } 55% { transform: rotate(90deg); } 70% { transform: rotate(74deg); } }
+.fall-c3.boss-fall .boss-c3 .bs-leg-l { animation: bs3-kick-l 1s ease-out forwards; }
+.fall-c3.boss-fall .boss-c3 .bs-leg-r { animation: bs3-kick-r 1s ease-out forwards; }
+.fall-c3.boss-fall-done .boss-c3 .bs-leg-l { animation: bs3-twitch-l 1.3s ease-in-out infinite; }
+.fall-c3.boss-fall-done .boss-c3 .bs-leg-r { animation: bs3-twitch-r 1.3s ease-in-out .2s infinite; }
+.bb-ember { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6C8, #FFB347 55%, #E0303A); }
