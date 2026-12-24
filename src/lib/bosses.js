@@ -11,113 +11,113 @@ export const SHOW_BOSS_SILHOUETTES = false;
 const FACES = ["angry", "laugh", "hit", "dizzy", "defeated"];
 
 // ——— Capítulo 1: Guardián del Lago ———
-// Tortuga caimán anciana y guerrera: caparazón con púas y musgo, capa rasgada, corona de hierro,
-// ojos ámbar que brillan, cicatriz y tridente de madera de naufragio con una gema verde.
+// Tortuga guerrera estilo chibi, panzona y desafiante (diseño elegido por el dueño): casco de caparazón
+// con púas (sale volando con el golpe), ojos ámbar que brillan, colmillos, brazaletes de algas con
+// conchitas y un mazo de erizo de mar con gema. Contorno con brillo morado.
 function guardian(uid) {
   const g = (id) => `${uid}${id}`;
-  const skin = "#5C7A4E", skinD = "#3E5636", line = "#1A2416";
-  const claw = (x, y) => `<path d="M${x} ${y} l-7 2 l6 -6 Z" fill="#E8E0C8" stroke="${line}" stroke-width="1"/>`;
-  const spike = (x1, y1, x2, y2, tx, ty) =>
-    `<path d="M${x1} ${y1} L${tx} ${ty} L${x2} ${y2} Z" fill="#1C2614" stroke="${line}" stroke-width="1.5"/><path d="M${(x1 + tx) / 2} ${(y1 + ty) / 2} L${tx} ${ty}" stroke="#5F7A48" stroke-width="1.2"/>`;
+  const skin = "#4E8C46", skinD = "#3A6E36", line = "#141018", rim = "#B45ACB", bone = "#E6DCE0";
+  const claw = (x, y) => `<path d="M${x - 4} ${y - 6} l-6 6 l11 0 Z" fill="${bone}" stroke="${line}" stroke-width="1.6"/>`;
+  const spike = (x1, y1, x2, y2, tx, ty, c = bone) =>
+    `<path d="M${x1} ${y1} L${tx} ${ty} L${x2} ${y2} Z" fill="${c}" stroke="${line}" stroke-width="2"/>`;
+  const wrap = (cx, cy, rot) => `<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${cx - 13}" y="${cy - 6}" width="26" height="12" rx="5" fill="#2E5E4A" stroke="${line}" stroke-width="2"/>
+    <path d="M${cx - 10} ${cy - 4} l4 8 M${cx - 3} ${cy - 5} l4 9 M${cx + 4} ${cy - 5} l4 9" stroke="#1E4234" stroke-width="2"/>
+    <path d="M${cx - 2} ${cy + 5} q4 6 8 0 q-4 -3 -8 0Z" fill="#F2C9B0" stroke="${line}" stroke-width="1.2"/></g>`;
+  const eye = (x, y, flip) => `<path d="M${x - 12} ${y + (flip ? -3 : 3)} Q${x} ${y - 9} ${x + 12} ${y + (flip ? 3 : -3)} Q${x + 3} ${y + 10} ${x - 12} ${y + (flip ? -3 : 3)}Z" fill="#FFB020" stroke="${line}" stroke-width="2.4"/>
+    <path d="M${x - 8} ${y + (flip ? 0 : 3)} Q${x} ${y + 7} ${x + 8} ${y + (flip ? 3 : 0)}" stroke="#FF7A00" stroke-width="3" fill="none" opacity=".7"/>
+    <ellipse cx="${x + (flip ? -1 : 1)}" cy="${y + 1}" rx="3" ry="6" fill="#3A1400"/><circle cx="${x + (flip ? 3 : -3)}" cy="${y - 2}" r="1.8" fill="#FFF6D8"/>`;
+  const fangs = (y) => `<path d="M66 ${y} l3 9 l4 -9Z M92 ${y - 1} l3 9 l4 -9Z" fill="#FFFFFF" stroke="${line}" stroke-width="1.4"/>`;
+  const browsAngry = `<path d="M56 50 Q68 52 80 60" stroke="${line}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M116 47 Q102 50 90 59" stroke="${line}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
 
   const faces = {
-    angry: `
-      <path d="M48 64 Q58 78 70 77 Q82 75 86 66 Q66 72 48 64Z" fill="${skinD}" stroke="${line}" stroke-width="2"/>
-      <path d="M52 65 l2 7 l3 -6Z M64 68 l2 7 l3 -7Z" fill="#F4EEDC"/>
-      <circle cx="59" cy="45" r="9" fill="#FFB627" opacity=".25"/><circle cx="83" cy="43" r="10" fill="#FFB627" opacity=".25"/>
-      <ellipse cx="59" cy="45" rx="6" ry="4.6" fill="#FFC23A" stroke="${line}" stroke-width="1.5"/><rect x="58" y="41" width="2.2" height="8" rx="1" fill="#2A0A00"/>
-      <ellipse cx="83" cy="43" rx="7" ry="5.2" fill="#FFC23A" stroke="${line}" stroke-width="1.5"/><rect x="81.8" y="38.6" width="2.4" height="9" rx="1" fill="#2A0A00"/>
-      <path d="M49 36 L67 42" stroke="${line}" stroke-width="5" stroke-linecap="round"/><path d="M95 33 L75 39" stroke="${line}" stroke-width="5" stroke-linecap="round"/>`,
-    laugh: `
-      <path d="M46 64 Q50 86 68 88 Q84 86 88 66 Q66 72 46 64Z" fill="#5A0F1E" stroke="${line}" stroke-width="2"/>
-      <path d="M54 80 Q66 74 78 80 Q70 86 60 85Z" fill="#C2415A"/>
-      <path d="M52 65 l2 7 l3 -6Z M64 68 l2 7 l3 -7Z M76 68 l2 6 l2 -6Z" fill="#F4EEDC"/>
-      <path d="M52 47 Q59 40 66 46" stroke="#FFC23A" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <path d="M76 45 Q83 37 91 44" stroke="#FFC23A" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-      <path d="M49 37 L66 40" stroke="${line}" stroke-width="5" stroke-linecap="round"/><path d="M95 32 L76 36" stroke="${line}" stroke-width="5" stroke-linecap="round"/>`,
-    hit: `
-      <path d="M48 64 Q60 76 72 74 Q82 72 86 66 Q66 72 48 64Z" fill="${skinD}" stroke="${line}" stroke-width="2"/>
-      <path d="M52 66 h30" stroke="#F4EEDC" stroke-width="3"/>
-      <path d="M53 41 L64 45 L53 49" stroke="${line}" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M90 38 L78 43 L90 48" stroke="${line}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M50 34 L66 39" stroke="${line}" stroke-width="5" stroke-linecap="round"/><path d="M95 31 L77 37" stroke="${line}" stroke-width="5" stroke-linecap="round"/>`,
-    dizzy: `
-      <path d="M48 64 Q58 80 70 79 Q82 76 86 66 Q66 72 48 64Z" fill="${skinD}" stroke="${line}" stroke-width="2"/>
-      <path d="M62 72 Q60 86 66 88 Q72 86 70 74Z" fill="#E86A86" stroke="${line}" stroke-width="1.5"/>
-      <path d="M59 45 m-5 0 a5 5 0 1 1 5 5 a3.4 3.4 0 1 1 -3.4 -3.4 a1.8 1.8 0 1 1 1.8 1.8" stroke="#FFC23A" stroke-width="2" fill="none"/>
-      <path d="M83 43 m-6 0 a6 6 0 1 1 6 6 a4 4 0 1 1 -4 -4 a2 2 0 1 1 2 2" stroke="#FFC23A" stroke-width="2.2" fill="none"/>
-      <path d="M50 34 Q58 30 66 35" stroke="${line}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M94 30 Q85 27 76 33" stroke="${line}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
-    defeated: `
-      <path d="M48 66 Q56 72 62 68 Q68 74 74 69 Q80 74 86 67 Q66 80 48 66Z" fill="${skinD}" stroke="${line}" stroke-width="2"/>
-      <path d="M53 47 Q59 50 65 47" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M77 45 Q83 49 89 45" stroke="${line}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-      <path d="M51 41 L65 37" stroke="${line}" stroke-width="4.5" stroke-linecap="round"/><path d="M93 38 L78 34" stroke="${line}" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M100 30 q4 7 0 10 q-4 -3 0 -10Z" fill="#8FE0FF" stroke="#2C6E8F" stroke-width="1"/>`,
+    angry: `${browsAngry}
+      
+      ${eye(68, 66, false)}${eye(102, 64, true)}
+      <path d="M60 84 Q80 92 106 82" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round"/>${fangs(86)}`,
+    laugh: `<path d="M58 48 Q68 46 78 52" stroke="${line}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M112 46 Q100 44 90 51" stroke="${line}" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M61 64 Q69 57 77 64" stroke="#FFB020" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M92 62 Q100 55 108 62" stroke="#FFB020" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M58 80 Q80 88 108 78 Q104 104 82 104 Q62 102 58 80Z" fill="#5A0F22" stroke="${line}" stroke-width="2.5"/>
+      <path d="M68 96 Q82 90 96 96 Q88 103 76 102Z" fill="#D9506E"/>${fangs(82)}`,
+    hit: `<path d="M58 52 Q68 50 78 54" stroke="${line}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M112 50 Q100 48 90 53" stroke="${line}" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M62 59 L76 64 L62 69" stroke="${line}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M107 57 L93 62 L107 67" stroke="${line}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M62 84 Q72 80 82 85 Q92 80 104 83 Q96 94 82 92 Q68 94 62 84Z" fill="#5A0F22" stroke="${line}" stroke-width="2.5"/><path d="M66 85 h34" stroke="#FFF" stroke-width="3"/>`,
+    dizzy: `<path d="M58 48 Q68 44 78 49" stroke="${line}" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M112 46 Q100 42 90 48" stroke="${line}" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M69 64 m-7 0 a7 7 0 1 1 7 7 a4.6 4.6 0 1 1 -4.6 -4.6 a2.4 2.4 0 1 1 2.4 2.4" stroke="#FFB020" stroke-width="2.6" fill="none"/>
+      <path d="M100 62 m-7 0 a7 7 0 1 1 7 7 a4.6 4.6 0 1 1 -4.6 -4.6 a2.4 2.4 0 1 1 2.4 2.4" stroke="#FFB020" stroke-width="2.6" fill="none"/>
+      <path d="M62 86 Q72 82 80 87 Q90 82 104 86" stroke="${line}" stroke-width="3" fill="none"/>
+      <path d="M78 87 Q76 102 84 104 Q90 100 88 88Z" fill="#E86A86" stroke="${line}" stroke-width="1.8"/>`,
+    defeated: `<path d="M60 58 L76 52" stroke="${line}" stroke-width="5" stroke-linecap="round"/><path d="M108 56 L92 50" stroke="${line}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M62 66 Q69 70 76 66" stroke="${line}" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M93 64 Q100 68 107 64" stroke="${line}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      <path d="M64 90 Q72 84 80 89 Q88 84 98 89" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M120 44 q5 8 0 12 q-5 -4 0 -12Z" fill="#8FE0FF" stroke="#2C6E8F" stroke-width="1.2"/>`,
   };
 
   return `
   <defs>
-    <radialGradient id="${g("orb")}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#E6FFF2"/><stop offset=".45" stop-color="#7CFFB2"/><stop offset="1" stop-color="#7CFFB2" stop-opacity="0"/></radialGradient>
-    <linearGradient id="${g("shell")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46583A"/><stop offset="1" stop-color="#232E1C"/></linearGradient>
-    <linearGradient id="${g("cape")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A2460"/><stop offset="1" stop-color="#2A0F30"/></linearGradient>
-    <linearGradient id="${g("belly")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDB27A"/><stop offset="1" stop-color="#9A7E4C"/></linearGradient>
+    <radialGradient id="${g("gem")}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE6FF"/><stop offset=".45" stop-color="#FF7AD9"/><stop offset="1" stop-color="#FF7AD9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${g("shell")}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#3E7A3E"/><stop offset="1" stop-color="#1C3A22"/></radialGradient>
+    <radialGradient id="${g("head")}" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#62A458"/><stop offset="1" stop-color="${skin}"/></radialGradient>
+    <radialGradient id="${g("ball")}" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#5A3A6E"/><stop offset="1" stop-color="#1E1028"/></radialGradient>
   </defs>
-  <ellipse cx="108" cy="192" rx="64" ry="7" fill="rgba(0,0,0,.35)"/>
-  <g class="bs-tail"><path d="M146 164 Q178 166 190 186 Q168 186 142 176Z" fill="${skinD}" stroke="${line}" stroke-width="2.5"/>
-    <path d="M158 170 l4 -6 l3 7 M170 175 l4 -6 l3 8" stroke="${line}" stroke-width="2" fill="#1C2614"/></g>
-  <g class="bs-leg-r"><path d="M114 148 Q110 176 114 188 L142 188 Q144 168 138 148Z" fill="${skinD}" stroke="${line}" stroke-width="2.5"/>${claw(115, 188)}${claw(123, 189)}</g>
+  <ellipse cx="102" cy="192" rx="72" ry="7" fill="rgba(0,0,0,.38)"/>
+  <g class="bs-tail"><path d="M148 170 Q172 170 180 186 Q162 188 144 180Z" fill="${skinD}" stroke="${line}" stroke-width="2.5"/></g>
+  <g class="bs-leg-r"><path d="M114 150 Q110 172 114 182 L146 182 Q150 164 142 150Z" fill="${skin}" stroke="${line}" stroke-width="2.5"/>
+    <path d="M110 176 Q110 192 128 192 L150 192 Q156 178 146 174Z" fill="#221A2A" stroke="${line}" stroke-width="2.5"/>${claw(116, 194)}${claw(128, 195)}${claw(140, 195)}</g>
   <g class="bs-upper">
-    <g class="bs-cape"><path d="M84 70 Q140 58 170 92 Q184 132 180 180 L170 170 L162 186 L152 172 L142 188 L132 174 L122 186 Q104 138 84 70Z" fill="url(#${g("cape")})" stroke="#16061A" stroke-width="2.5"/>
-      <path d="M150 100 Q160 140 156 168 M132 96 Q140 140 138 172" stroke="#2A0F30" stroke-width="2.5" fill="none" opacity=".7"/></g>
-    <g class="bs-arm-r"><path d="M112 92 Q132 104 136 126 Q130 134 124 128 Q118 112 104 104Z" fill="${skinD}" stroke="${line}" stroke-width="2.5"/>${claw(126, 132)}${claw(132, 130)}</g>
     <g class="bs-shell">
-      <path d="M94 64 Q158 50 172 108 Q178 156 134 166 Q104 172 96 150Z" fill="url(#${g("shell")})" stroke="${line}" stroke-width="3"/>
-      <path d="M112 74 L134 70 L146 88 L134 104 L112 102 L104 86Z M134 104 L146 88 L164 104 L160 126 L142 128Z M112 102 L134 104 L142 128 L128 146 L108 136Z M142 128 L160 126 L162 148 L144 156 L128 146Z" fill="none" stroke="#5F7A48" stroke-width="2" opacity=".75"/>
-      ${spike(124, 58, 138, 58, 132, 42)}${spike(146, 66, 158, 76, 160, 56)}${spike(164, 88, 170, 102, 182, 88)}${spike(172, 116, 172, 132, 188, 124)}${spike(168, 144, 160, 156, 180, 160)}
-      <path d="M118 80 q6 -6 12 0 q-2 6 -12 0Z M150 132 q6 -5 11 1 q-4 5 -11 -1Z M120 140 q5 -4 9 1 q-4 4 -9 -1Z" fill="#6FA048" opacity=".85"/>
+      <path d="M100 66 Q164 54 176 116 Q182 168 132 174 Q104 176 100 150Z" fill="url(#${g("shell")})" stroke="${line}" stroke-width="3"/>
+      <path d="M176 116 Q182 168 132 174" stroke="${rim}" stroke-width="3" fill="none" opacity=".8"/>
+      <path d="M124 82 L148 78 L160 98 L148 118 L124 116 L114 98Z M148 118 L160 98 L174 116 L168 142 L152 140Z M124 116 L148 118 L152 140 L138 160 L118 150Z" fill="none" stroke="#5FA85A" stroke-width="2.4" opacity=".8"/>
+      ${spike(132, 62, 146, 62, 144, 40)}${spike(158, 72, 168, 86, 182, 64)}${spike(174, 104, 176, 120, 198, 110)}${spike(176, 138, 170, 152, 194, 156)}${spike(160, 164, 148, 172, 168, 190)}
     </g>
+    <g class="bs-arm-r"><path d="M128 104 Q146 112 148 134 Q140 140 132 134 Q130 120 120 114Z" fill="${skin}" stroke="${line}" stroke-width="2.5"/>
+      ${wrap(140, 132, 70)}<circle cx="142" cy="146" r="11" fill="${skin}" stroke="${line}" stroke-width="2.5"/>
+      <path d="M134 144 h14 M135 150 h12" stroke="${skinD}" stroke-width="2"/></g>
     <g class="bs-body">
-      <path d="M66 84 Q58 120 70 154 Q90 168 112 156 Q122 120 112 82 Q88 72 66 84Z" fill="url(#${g("belly")})" stroke="#5E4A28" stroke-width="2.5"/>
-      <path d="M66 102 Q90 108 114 100 M64 120 Q90 126 116 118 M66 138 Q90 144 114 136" stroke="#7A6236" stroke-width="2" fill="none"/>
-      <path d="M90 104 l4 9 l-5 7 l4 9" stroke="#5E4A28" stroke-width="1.6" fill="none"/>
-      <path d="M66 86 Q88 100 112 86" stroke="#2A1A10" stroke-width="2.2" fill="none"/>
-      <path d="M72 90 l2 8 l3 -7Z M80 94 l2 9 l3 -8Z M96 94 l2 9 l3 -9Z M104 90 l2 8 l3 -8Z" fill="#F4EEDC" stroke="#2A1A10" stroke-width=".8"/>
-      <path d="M86 95 l3 10 l3 -10Z" fill="#7CFFB2" stroke="#1F5E3E" stroke-width="1"/>
+      <path d="M64 96 Q50 140 70 174 Q100 188 132 174 Q148 140 134 94 Q100 82 64 96Z" fill="${skin}" stroke="${line}" stroke-width="3"/>
+      <path d="M72 104 Q64 140 78 168 Q100 180 124 168 Q136 140 128 104 Q100 94 72 104Z" fill="#DDB27C" stroke="#9A6E40" stroke-width="2.5"/>
+      <path d="M68 124 Q100 132 132 124 M70 146 Q100 154 130 146" stroke="#A97A46" stroke-width="2.4" fill="none"/><path d="M100 100 L100 176" stroke="#A97A46" stroke-width="2.4"/>
     </g>
     <g class="bs-arm-l">
       <g class="bs-staff">
-        <path d="M44 34 L56 192" stroke="#3E2814" stroke-width="7.5" stroke-linecap="round"/>
-        <path d="M44 34 L56 192" stroke="#6E4A28" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M47 70 l4 -2 M50 120 l4 -1 M53 160 l4 -2" stroke="#3E2814" stroke-width="2"/>
-        <path d="M28 30 Q44 38 62 26 L60 32 Q44 44 30 36Z" fill="#8B6A3A" stroke="#3E2814" stroke-width="1.8"/>
-        <path d="M30 34 L24 10 L32 22Z M45 36 L43 4 L50 26Z M60 30 L64 8 L56 24Z" fill="#A9A08A" stroke="#3E2814" stroke-width="1.6"/>
-        <circle class="bs-orb" cx="45" cy="30" r="13" fill="url(#${g("orb")})"/>
-        <circle cx="45" cy="31" r="4" fill="#B8FFD6" stroke="#1F5E3E" stroke-width="1.2"/>
+        <path d="M42 46 L58 186" stroke="#3A2010" stroke-width="9" stroke-linecap="round"/>
+        <path d="M42 46 L58 186" stroke="#7A4A2A" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M45 80 l4 -1 M50 130 l4 -1 M54 166 l4 -1" stroke="#3A2010" stroke-width="2"/>
+        ${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const r = (a * Math.PI) / 180, c = Math.cos(r), sn = Math.sin(r), cx = 40, cy = 34;
+          return spike(cx + c * 16 - sn * 5, cy + sn * 16 + c * 5, cx + c * 16 + sn * 5, cy + sn * 16 - c * 5, cx + c * 31, cy + sn * 31); }).join("")}
+        <circle cx="40" cy="34" r="19" fill="url(#${g("ball")})" stroke="${line}" stroke-width="2.5"/>
+        <path d="M30 26 q6 -6 14 -4" stroke="#8E6AA8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle class="bs-orb" cx="40" cy="36" r="12" fill="url(#${g("gem")})"/>
+        <circle cx="40" cy="36" r="4.2" fill="#FFC2F0" stroke="#7A1E66" stroke-width="1.4"/>
       </g>
-      <path d="M82 86 Q64 94 52 108 Q46 120 54 124 Q70 114 92 100Z" fill="${skin}" stroke="${line}" stroke-width="2.5"/>
-      <ellipse cx="52" cy="116" rx="9" ry="8" fill="${skin}" stroke="${line}" stroke-width="2.5"/>
-      ${claw(46, 112)}${claw(46, 120)}
-      <path d="M70 80 Q86 72 100 84 Q94 96 80 98 Q68 94 70 80Z" fill="url(#${g("shell")})" stroke="${line}" stroke-width="2.5"/>
-      ${spike(74, 80, 82, 76, 72, 66)}${spike(86, 76, 94, 78, 92, 62)}
+      <path d="M74 100 Q58 104 52 116 Q54 126 62 124 Q68 114 82 112Z" fill="${skin}" stroke="${line}" stroke-width="2.5"/>
+      ${wrap(58, 120, -30)}
+      <circle cx="50" cy="108" r="12" fill="${skin}" stroke="${line}" stroke-width="2.5"/>
+      <path d="M42 104 q8 -2 14 2 M42 110 q8 -1 14 2" stroke="${skinD}" stroke-width="2" fill="none"/>
     </g>
     <g class="bs-head">
-      <path d="M76 70 Q80 86 98 88 Q106 76 98 62Z" fill="${skinD}" stroke="${line}" stroke-width="2.5"/>
-      <path d="M44 52 Q46 30 72 26 Q98 24 104 44 Q106 62 92 72 Q76 80 58 76 Q44 70 44 52Z" fill="${skin}" stroke="${line}" stroke-width="3"/>
-      <path d="M50 40 Q72 26 102 38 L100 46 Q74 36 52 48Z" fill="${skinD}"/>
-      <path d="M88 58 q4 2 8 0 M92 64 q3 1 6 -1 M84 66 q3 2 6 0" stroke="${skinD}" stroke-width="1.6" fill="none"/>
+      <path d="M86 92 Q100 104 118 94 L114 84 L90 84Z" fill="${skinD}" stroke="${line}" stroke-width="2.5"/>
+      <path d="M56 70 Q50 30 94 26 Q138 24 140 62 Q142 96 108 100 Q86 104 68 98 Q46 96 42 82 Q40 70 56 70Z" fill="url(#${g("head")})" stroke="${line}" stroke-width="3"/>
+      <path d="M138 56 Q144 88 112 98" stroke="${rim}" stroke-width="3" fill="none" opacity=".75"/>
+      <circle cx="118" cy="48" r="5" fill="${skinD}"/><circle cx="126" cy="60" r="3.4" fill="${skinD}"/><circle cx="112" cy="40" r="3" fill="${skinD}"/>
+      <circle cx="48" cy="78" r="2" fill="${line}"/><circle cx="55" cy="79" r="2" fill="${line}"/>
       ${FACES.map((f) => `<g class="bs-face bs-face-${f}">${faces[f]}</g>`).join("")}
-      <path d="M42 52 Q32 57 33 71 Q38 65 46 65 L70 63 Q66 55 56 54Z" fill="#33332A" stroke="${line}" stroke-width="2.2"/>
-      <path d="M40 54 Q38 58 38 63" stroke="#6A6A58" stroke-width="1.6" fill="none"/>
-      <path d="M77 30 L91 54 M80 38 l6 -2 M84 45 l6 -2" stroke="#D08F8F" stroke-width="2" stroke-linecap="round"/>
       <g class="bs-crown">
-        <path d="M54 32 Q76 22 100 31 L98 38 Q76 29 56 39Z" fill="#5A4A2E" stroke="#241A0C" stroke-width="2"/>
-        <path d="M58 34 L56 16 L64 30Z M68 30 L68 10 L75 28Z M80 28 L84 8 L87 28Z M92 30 L98 14 L98 33Z" fill="#3A3028" stroke="#241A0C" stroke-width="1.6"/>
-        <circle cx="77" cy="32" r="3.4" fill="#7CFFB2" stroke="#1F5E3E" stroke-width="1.2"/>
+        <path d="M60 42 Q70 14 100 12 Q132 12 138 42 Q120 32 100 32 Q76 32 60 42Z" fill="#2A2232" stroke="${line}" stroke-width="2.5"/>
+        <path d="M68 34 Q86 20 104 20" stroke="#5E4A72" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        ${spike(72, 28, 84, 20, 70, 0, "#2A2232")}${spike(94, 16, 106, 16, 102, -12, "#2A2232")}${spike(116, 18, 128, 26, 136, 0, "#2A2232")}
+        <path d="M70 0 L78 24 M102 -12 L100 16 M136 0 L122 22" stroke="${rim}" stroke-width="1.6" opacity=".8"/>
       </g>
     </g>
   </g>
-  <g class="bs-leg-l"><path d="M72 150 Q68 178 72 190 L102 190 Q104 168 98 150Z" fill="${skin}" stroke="${line}" stroke-width="2.5"/>${claw(73, 190)}${claw(81, 191)}${claw(89, 191)}</g>`;
+  <g class="bs-leg-l"><path d="M64 150 Q60 172 64 182 L96 182 Q100 164 92 150Z" fill="${skin}" stroke="${line}" stroke-width="2.5"/>
+    <path d="M58 176 Q58 192 76 192 L98 192 Q104 178 94 174Z" fill="#221A2A" stroke="${line}" stroke-width="2.5"/>${claw(62, 194)}${claw(74, 195)}${claw(86, 195)}</g>`;
 }
+
+// Puntos de cada jefe para la escena final (fracción de su caja): cara y arma.
+export const BOSS_POINTS = { 1: { head: [0.42, 0.32], weapon: [0.2, 0.17], feet: [0.3, 0.95] } };
+export const bossPoint = (chapterId, name) => (BOSS_POINTS[chapterId] || BOSS_POINTS[1])[name];
 
 const BOSS_ART = { 1: guardian };
 export const hasBossArt = (chapterId) => !!BOSS_ART[chapterId];
@@ -128,6 +128,6 @@ export function bossSvg(chapterId, { size = 160, head = false } = {}) {
   const art = BOSS_ART[chapterId];
   if (!art) return "";
   const uid = `bs${chapterId}_${++seq}_`;
-  const vb = head ? "26 2 84 84" : "0 0 200 200";
+  const vb = head ? "40 0 104 104" : "0 0 200 200";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${size}" height="${size}" style="overflow:${head ? "hidden" : "visible"}">${art(uid)}</svg>`;
 }
