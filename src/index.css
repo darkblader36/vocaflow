@@ -928,3 +928,30 @@ html, body { background: #0D2131; }
 .fall-c13.boss-fall-done .boss-c13 .bs-leg-l { animation: bs4-fluke 1.1s ease-in-out infinite; }
 .fall-c13.boss-fall .boss-c13 .bs-arm-l, .fall-c13.boss-fall-done .boss-c13 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
 .fall-c13.boss-fall .boss-c13 .bs-arm-r, .fall-c13.boss-fall-done .boss-c13 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+/* Capítulo 14 (Gorila Profesor Sabio): borla que se mece, toga, libro gigante y caída */
+.boss-c14 .bs-head { transform-origin: 100px 106px; }
+.boss-c14 .bs-arm-l { transform-origin: 66px 108px; }
+.boss-c14 .bs-arm-r { transform-box: view-box; transform-origin: 134px 108px; }
+.boss-c14 .bs-crown { transform-origin: 100px 40px; }
+.boss-c14 .bs-cape { transform-origin: 100px 100px; }
+.boss-c14 .bs-tassel { transform-box: view-box; transform-origin: 100px 25px; }
+.boss-c14 .bs-leg-l { transform-box: view-box; transform-origin: 76px 150px; }
+.boss-c14 .bs-leg-r { transform-box: view-box; transform-origin: 128px 150px; }
+@keyframes bs14-tassel { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(8deg); } }
+@keyframes bs14-thump { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg) translateY(-2px); } }
+.boss-live.boss-c14 .bs-tassel { animation: bs14-tassel 1.4s ease-in-out infinite; }
+.boss-live.boss-c14 .bs-arm-r { animation: bs14-thump 1.8s ease-in-out infinite; }
+.bb-paper { position: absolute; background: #F2E6C8; border: 1px solid #8A7A5A; border-radius: 2px; }
+.fall-c14.boss-fall { transform-origin: 50% 90%; animation: bs3-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c14.boss-fall-done { transform-origin: 50% 90%; transform: translate(-62px, -48px) rotate(88deg); animation: none; }
+.fall-c14.boss-fall .boss-c14 .bs-leg-l { animation: bs3-kick-l 1s ease-out forwards; }
+.fall-c14.boss-fall .boss-c14 .bs-leg-r { animation: bs3-kick-r 1s ease-out forwards; }
+.fall-c14.boss-fall-done .boss-c14 .bs-leg-l { animation: bs3-twitch-l 1.3s ease-in-out infinite; }
+.fall-c14.boss-fall-done .boss-c14 .bs-leg-r { animation: bs3-twitch-r 1.3s ease-in-out .2s infinite; }
+.fall-c14.boss-fall .boss-c14 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
+.fall-c14.boss-fall .boss-c14 svg > .bs-leg-l, .fall-c14.boss-fall .boss-c14 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
+.fall-c14.boss-fall-done .boss-c14 .bs-ko-legs { display: inline; }
+.fall-c14.boss-fall-done .boss-c14 svg > .bs-leg-l, .fall-c14.boss-fall-done .boss-c14 svg > .bs-leg-r { display: none; }
+.fall-c14.boss-fall .boss-c14 .bs-arm-l, .fall-c14.boss-fall-done .boss-c14 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+.fall-c14.boss-fall .boss-c14 .bs-arm-r, .fall-c14.boss-fall-done .boss-c14 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+.fall-c14.boss-fall .boss-c14 .bs-cape, .fall-c14.boss-fall-done .boss-c14 .bs-cape { opacity: .0; transition: opacity .4s; }
