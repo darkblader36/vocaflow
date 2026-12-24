@@ -4,7 +4,7 @@ import Axo from "../components/Axo";
 import QuestionRound from "../components/QuestionRound";
 import BattleShareCard from "../components/BattleShareCard";
 import { sfx } from "../lib/sound";
-import { buildQuestions, dailyWords, dailySeed, cleanPlayerData, DAILY_XP } from "../lib/challenge";
+import { buildQuestions, dailyWords, dailySeed, cleanPlayerData, DAILY_XP, badgesFor } from "../lib/challenge";
 import { cloudEnabled, cloudDailySubmit, cloudDailyBoard } from "../lib/cloud";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #4A2E56 0%, #1E1A3A 55%, #0A1A27 100%)";
@@ -72,6 +72,13 @@ export default function DailyScreen({ store, onClose }) {
       <p className="flex-1 text-center text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] -ml-9">🌅 RETO DEL DÍA</p>
     </div>
   );
+  // Logros del reto del día (perfecto, rayo, podio del día, 7 días seguidos).
+  useEffect(() => {
+    const me = store.daily.me;
+    if (!me) return;
+    store.unlockBadges(badgesFor({ me, dailyRank: board?.rank, dailyStreak: store.dailyStreak }));
+  }, [store.daily.me, board?.rank, store.dailyStreak]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const top = (board?.top || []).map((t) => ({ ...(cleanPlayerData(t.r) || {}), me: t.me }));
 
   if (phase === "play") return shell(<QuestionRound questions={questions} onClose={onClose} onFinish={finish} />);
@@ -100,7 +107,7 @@ export default function DailyScreen({ store, onClose }) {
               </>
             ) : <p className="text-[13px] text-[#9FB3C2]">{offline ? "Sin conexión con el servidor: podrás jugar y ver tu lugar cuando vuelva." : "Cargando la tabla de hoy…"}</p>}
           </div>
-          <p className="text-[12.5px] text-[#9FB3C2] mt-3 text-center">⚡ +{DAILY_XP} XP por jugar · cuenta para tu misión diaria</p>
+          <p className="text-[12.5px] text-[#9FB3C2] mt-3 text-center">⚡ +{DAILY_XP} XP por jugar · cuenta para tu misión diaria{store.dailyStreak > 0 ? ` · 🔥 llevas ${store.dailyStreak} ${store.dailyStreak === 1 ? "día" : "días"}` : ""}</p>
           <div className="flex-1" />
           <button onClick={() => { sfx("whoosh"); setPhase("play"); }} className="mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2" style={GOLD}>
             <Sunrise size={20} /> ¡A jugar!
@@ -130,7 +137,10 @@ export default function DailyScreen({ store, onClose }) {
             <p className="text-[14px] text-[#C9D6E0] mt-1">{loading ? "Buscando tu lugar…" : offline ? "Tu lugar aparecerá cuando haya conexión." : "puntos"}</p>
           </>
         )}
-        {justXp && <p className="flex items-center gap-1.5 text-[13px] text-[#C9D6E0] mt-2"><Zap size={14} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{DAILY_XP}</b> XP</p>}
+        <div className="flex items-center gap-3 mt-2 text-[13px] text-[#C9D6E0]">
+          {justXp && <span className="flex items-center gap-1.5"><Zap size={14} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{DAILY_XP}</b> XP</span>}
+          {store.dailyStreak > 0 && <span>🔥 <b className="text-white">{store.dailyStreak}</b> {store.dailyStreak === 1 ? "día" : "días seguidos"}</span>}
+        </div>
 
         {board && (
           <div className="w-full mt-4 rounded-[18px] bg-white/[.05] border border-white/10 px-3 py-2 text-left">

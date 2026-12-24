@@ -4,7 +4,7 @@ import Axo from "../components/Axo";
 import {
   topicOf, challengeUrl, shareLink, rematchWords, CHALLENGE_TTL_MS, CHALLENGE_SIZE, PHRASES,
   GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText,
-  BUBBLE_SKINS, skinUnlocked, titleFor, BOT_LEVELS, BOT_NAME,
+  BUBBLE_SKINS, skinUnlocked, titleFor, BOT_LEVELS, BOT_NAME, BADGES,
 } from "../lib/challenge";
 import { bubbleSvg } from "../components/BubbleBattle";
 
@@ -137,6 +137,33 @@ function BotCard({ store, onPlayBot }) {
   );
 }
 
+// Logros de retos: medallas ganadas (a color) y por ganar (apagadas); al tocar se ve cómo se gana.
+function BadgesSection({ store }) {
+  const [open, setOpen] = useState(null);
+  const got = store.badges;
+  const count = BADGES.filter((b) => got[b.id]).length;
+  const sel = BADGES.find((b) => b.id === open);
+  return (
+    <Section title={`LOGROS · ${count}/${BADGES.length}`}>
+      <div className="grid grid-cols-5 gap-2">
+        {BADGES.map((b) => (
+          <button key={b.id} onClick={() => setOpen(open === b.id ? null : b.id)} aria-label={b.name}
+            className="aspect-square rounded-2xl flex items-center justify-center text-[26px] border"
+            style={got[b.id] ? { background: "linear-gradient(160deg, rgba(245,184,61,.25), rgba(255,143,171,.1))", borderColor: "rgba(245,184,61,.55)" }
+              : { background: "rgba(255,255,255,.04)", borderColor: open === b.id ? "rgba(255,255,255,.3)" : "rgba(255,255,255,.08)", filter: "grayscale(1)", opacity: 0.45 }}>
+            {b.emoji}
+          </button>
+        ))}
+      </div>
+      {sel && (
+        <p className="text-[13px] rounded-2xl px-3 py-2 bg-white/[.06] text-[#C9D6E0]">
+          <b className="text-white">{sel.emoji} {sel.name}</b> · {sel.text} {got[sel.id] ? "✅ ¡Lo tienes!" : ""}
+        </p>
+      )}
+    </Section>
+  );
+}
+
 // Reto del día: las mismas 10 palabras para todos; aquí se juega o se ve el lugar.
 function DailyCard({ store, onOpenDaily }) {
   const me = store.daily.me;
@@ -147,6 +174,7 @@ function DailyCard({ store, onOpenDaily }) {
       <span className="flex-1 min-w-0">
         <span className="block text-[15.5px] font-extrabold">Reto del día</span>
         <span className="block text-[12.5px] text-[#E9DCEB] leading-snug">{me ? `Hiciste ${me.p} puntos hoy. Mira en qué lugar vas.` : "Las mismas 10 palabras para todos. Un intento. ¿Qué lugar sacas?"}</span>
+        {store.dailyStreak > 0 && <span className="block text-[12px] font-bold text-[#FFC37A] mt-0.5">🔥 {store.dailyStreak} {store.dailyStreak === 1 ? "día" : "días seguidos"}{me ? "" : " · ¡no la rompas!"}</span>}
       </span>
       <span className="text-[12px] font-extrabold rounded-full px-3 py-1.5" style={me ? { background: "rgba(255,255,255,.1)", color: "#fff" } : GOLD}>{me ? "Ver tabla" : "¡A jugar!"}</span>
     </button>
@@ -199,17 +227,6 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
     <div className="text-[#EAF2F7] px-4 pt-4 pb-28">
       <p className="text-[30px] font-extrabold">Retos</p>
       <p className="text-[13.5px] text-[#9FB3C2] -mt-0.5">Juega contra tus amigos. Quien pierde se lleva la burbuja 🫧</p>
-      <DailyCard store={store} onOpenDaily={onOpenDaily} />
-      <DuelerCard store={store} />
-      <button onClick={() => setSheet(true)} className="w-full mt-3 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
-        <Swords size={19} /> Retar a mis amigos
-      </button>
-      <BotCard store={store} onPlayBot={onPlayBot} />
-
-      {empty && (
-        <p className="text-[13.5px] text-[#9FB3C2] text-center mt-5 px-4">Cuando retes a tus amigos, aquí verás los resultados y quién va ganando.</p>
-      )}
-
       {(fresh.length > 0 || groupsNew.length > 0) && (
         <Section title="RESULTADOS NUEVOS">
           {groupsNew.map(({ id, g }) => (
@@ -233,6 +250,16 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
             </button>
           ))}
         </Section>
+      )}
+      <DailyCard store={store} onOpenDaily={onOpenDaily} />
+      <DuelerCard store={store} />
+      <button onClick={() => setSheet(true)} className="w-full mt-3 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
+        <Swords size={19} /> Retar a mis amigos
+      </button>
+      <BotCard store={store} onPlayBot={onPlayBot} />
+
+      {empty && (
+        <p className="text-[13.5px] text-[#9FB3C2] text-center mt-5 px-4">Cuando retes a tus amigos, aquí verás los resultados y quién va ganando.</p>
       )}
 
       {groupsOpen.length > 0 && (
@@ -348,6 +375,8 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
           ))}
         </Section>
       )}
+
+      <BadgesSection store={store} />
 
       {sheet && <NewChallengeSheet premium={store.isPremium} onPick={pick} onClose={() => setSheet(false)} onPremium={() => { setSheet(false); onOpenPaywall(); }} />}
       {toast && <div className="fixed bottom-24 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-2xl bg-[#0B1C29] border border-white/15 text-sm font-bold shadow-xl whitespace-nowrap z-50">{toast}</div>}

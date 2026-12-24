@@ -279,6 +279,7 @@ function endState(winner, loser) {
 // opts: scale (tamaño de la salpicadura), text ("¡PLOP!", "¡SPLASH!", "¡plic!" o null).
 export function splash(layer, p, dir, { scale = 1, text = "¡PLOP!" } = {}) {
   if (!layer) return;
+  try { navigator.vibrate?.(scale >= 1 ? [40, 30, 60] : 25); } catch (e) { /* sin vibración (p. ej. iPhone) */ }
   const add = (cls, css) => { const e = document.createElement("i"); e.className = cls; Object.assign(e.style, css); layer.appendChild(e); return e; };
   const count = Math.round(14 * Math.max(0.6, scale));
   for (let i = 0; i < count; i++) {

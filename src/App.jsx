@@ -24,6 +24,7 @@ import AccountScreen, { LAST_SYNC_KEY } from "./screens/AccountScreen";
 import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS, buildQuestions, makeBot } from "./lib/challenge";
 import GroupChallengeScreen from "./screens/GroupChallengeScreen";
 import DailyScreen from "./screens/DailyScreen";
+import BadgeToast from "./components/BadgeToast";
 import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
@@ -273,6 +274,7 @@ export default function App() {
           onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, fromList: challenge.fromList })}
           onPlayBot={startBot} />
       )}
+      {store.badgeToast.length > 0 && <BadgeToast ids={store.badgeToast} onDone={store.clearBadgeToast} />}
       {dailyOpen && <DailyScreen store={store} onClose={() => setDailyOpen(false)} />}
       {account && <AccountScreen store={store} mode={account} onClose={() => setAccount(null)} />}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}

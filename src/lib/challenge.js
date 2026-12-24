@@ -222,6 +222,34 @@ export function titleFor(wins) {
   return { title: t, next };
 }
 
+// ----- Logros de retos (medallas; solo estéticos) -----
+export const BADGES = [
+  { id: "first_win", emoji: "🫧", name: "Primera burbuja", text: "Gana tu primer reto contra un amigo." },
+  { id: "streak3", emoji: "🔥", name: "En racha", text: "Gana 3 retos seguidos contra amigos." },
+  { id: "streak5", emoji: "⚡", name: "Imparable", text: "Gana 5 retos seguidos contra amigos." },
+  { id: "perfect", emoji: "💯", name: "Perfecto", text: "Contesta las 10 bien en un reto." },
+  { id: "speed", emoji: "🚀", name: "Rayo", text: "Haz 1300 puntos o más en un reto." },
+  { id: "bot_hard", emoji: "🤖", name: "Domador de Burbu", text: "Gánale a Burbu en Difícil." },
+  { id: "team_win", emoji: "🤝", name: "Buen equipo", text: "Gana un 2 vs 2." },
+  { id: "group_win", emoji: "👑", name: "Rey del lago", text: "Queda en 1.er lugar en una batalla de 3 o de 5." },
+  { id: "daily_top3", emoji: "🌅", name: "Podio del día", text: "Queda entre los 3 mejores del reto del día." },
+  { id: "daily_streak7", emoji: "📅", name: "Constante", text: "Juega el reto del día 7 días seguidos." },
+];
+export const badgeById = (id) => BADGES.find((b) => b.id === id);
+// Logros que da un resultado (los nuevos se filtran después contra los que ya tiene).
+export function badgesFor({ me, won, mode, bot, place, total, kind, streak, dailyRank, dailyStreak }) {
+  const out = [];
+  if (me?.c >= 10) out.push("perfect");
+  if (me?.p >= 1300) out.push("speed");
+  if (bot === "hard" && won) out.push("bot_hard");
+  if (mode === "friend" && won) { out.push("first_win"); if (streak >= 3) out.push("streak3"); if (streak >= 5) out.push("streak5"); }
+  if (kind === "team" && won) out.push("team_win");
+  if ((kind === "trio" || kind === "group") && place === 0 && total >= 3) out.push("group_win");
+  if (dailyRank && dailyRank <= 3) out.push("daily_top3");
+  if (dailyStreak >= 7) out.push("daily_streak7");
+  return out;
+}
+
 // ----- Burbu: ajolote robot para entrenar (sin amigos, sin servidor) -----
 export const BOT_LEVELS = {
   easy: { label: "Fácil", acc: 0.5, min: 3200, max: 7000, skin: "classic" },
