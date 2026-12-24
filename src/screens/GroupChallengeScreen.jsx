@@ -7,7 +7,7 @@ import BattleShareCard from "../components/BattleShareCard";
 import { sfx } from "../lib/sound";
 import {
   buildQuestions, shareLink, GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText,
-  rankPlayers, teamScores,
+  rankPlayers, teamScores, badgesFor,
 } from "../lib/challenge";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult, cloudGroupSlots } from "../lib/cloud";
 import { CHALLENGE_XP } from "../hooks/useProgress";
@@ -96,6 +96,9 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
     if (beaten > 0) store.awardWin(`g:${id}`, beaten);
     const o = groupOutcome(g.kind, g.players || []);
     if (o) store.recordOutcome(`g:${id}`, o);
+    const meP = (g.players || []).find((p) => p.me);
+    // Los logros se avisan cuando termina la animación (para no adelantar el resultado).
+    if (meP) setTimeout(() => store.unlockBadges(badgesFor({ me: meP, won: o === "win", kind: g.kind, place: rankPlayers(g.players).indexOf(meP), total: g.players.length })), 7000);
   }, [phase, g?.players?.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const flash = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };

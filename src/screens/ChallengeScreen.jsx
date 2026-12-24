@@ -7,7 +7,7 @@ import BattleShareCard from "../components/BattleShareCard";
 import { stopSpeech } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import {
-  buildQuestions, topicOf, challengeUrl, shareLink, rematchWords, BOT_LEVELS, titleFor,
+  buildQuestions, topicOf, challengeUrl, shareLink, rematchWords, BOT_LEVELS, titleFor, badgesFor,
   CHALLENGE_SIZE, PHRASES, WIN_PHRASES, REVENGE_PHRASES,
 } from "../lib/challenge";
 import { CHALLENGE_XP } from "../hooks/useProgress";
@@ -74,11 +74,19 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
   // Contra Burbu (entrenamiento) no cuenta para el récord ni da conchas.
   const playedRec = store.challenges.played[String(seed)];
   useEffect(() => {
-    if (phase !== "result" || mode === "create" || mode === "expired" || !rival || data.bot) return;
+    if (phase !== "result" || mode === "create" || mode === "expired" || !rival) return;
     const mine = mode === "reply" ? data.me : playedRec?.me;
     if (!mine) return;
-    store.recordOutcome(`d:${seed}`, mine.p > rival.p ? "win" : mine.p < rival.p ? "loss" : "tie");
-    if (mine.p > rival.p) store.awardWin(`d:${seed}`, 1);
+    const won = mine.p > rival.p;
+    // Los logros se avisan después de la batalla (para no adelantar quién ganó).
+    const later = (ids) => setTimeout(() => store.unlockBadges(ids), mode === "reply" || mode === "incoming" ? 4800 : 0);
+    if (data.bot) { later(badgesFor({ me: mine, won, bot: data.bot })); return; }
+    const key = `d:${seed}`;
+    const already = store.duelStats.seen[key];
+    const streak = already ? store.duelStats.streak : won ? store.duelStats.streak + 1 : 0;
+    store.recordOutcome(key, won ? "win" : mine.p < rival.p ? "loss" : "tie");
+    if (won) store.awardWin(key, 1);
+    later(badgesFor({ me: mine, won, mode: "friend", streak }));
   }, [phase, playedRec]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const myName = store.axo.name || "Axo";

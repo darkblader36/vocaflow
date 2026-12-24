@@ -21,22 +21,36 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
   const [scores, setScores] = useState([]);
   const [gain, setGain] = useState(null);
   const [elapsed, setElapsed] = useState(0);
+  const [count, setCount] = useState(4); // cuenta regresiva: 4 → "3", 3 → "2", 2 → "1", 1 → "¡Ya!" (0 = jugando)
+  const [combo, setCombo] = useState(0); // aciertos seguidos (solo se celebra; no cambia los puntos)
   const startRef = useRef(0);
   const q = questions[idx];
 
+  // 3, 2, 1, ¡Ya!: el reloj del bono de rapidez arranca hasta que empieza la primera pregunta.
   useEffect(() => {
+    if (count <= 0) return undefined;
+    sfx(count === 1 ? "reveal" : "tap");
+    const t = setTimeout(() => setCount((c) => c - 1), count === 1 ? 650 : 600);
+    return () => clearTimeout(t);
+  }, [count]);
+
+  useEffect(() => {
+    if (count > 0) return undefined;
     startRef.current = performance.now(); setElapsed(0);
     if (q.kind === "listen") speakLater(q.word.en, idx === 0 ? 400 : NEXT_AUDIO_DELAY);
     const t = setInterval(() => setElapsed(performance.now() - startRef.current), 100);
     return () => clearInterval(t);
-  }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [idx, count > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = (opt) => {
-    if (picked) return;
+    if (picked || count > 0) return;
     const ok = opt.id === q.word.id;
     const pts = pointsFor(ok, performance.now() - startRef.current, q.kind);
     setPicked(opt.id); setGain(pts);
     sfx(ok ? "correct" : "wrong");
+    const nextCombo = ok ? combo + 1 : 0;
+    setCombo(nextCombo);
+    if (nextCombo >= 3 && [3, 5, 7, 10].includes(nextCombo)) setTimeout(() => sfx("claim"), 220);
     if (q.kind !== "listen") speakLater(q.word.en, 250); // siempre se oye la palabra en inglés
     const next = [...scores, pts];
     setScores(next);
@@ -52,7 +66,7 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
   const left = Math.max(0, 1 - elapsed / QUESTION_MS);
   const showEs = q.kind !== "reverse";
   return (
-    <div className="flex-1 flex flex-col px-5 pt-3 pb-6">
+    <div className="flex-1 flex flex-col px-5 pt-3 pb-6 relative">
       <div className="flex items-center gap-3">
         <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>
         <div className="flex-1 h-2.5 rounded-full bg-white/10 overflow-hidden">
@@ -61,10 +75,19 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
         <span className="text-[13px] font-bold text-[#9FB3C2]">{idx + 1}/{questions.length}</span>
       </div>
       <div className="flex justify-between items-center mt-3 text-[13px] font-bold">
-        <span className="px-3 py-1.5 rounded-full bg-[#3FD0A8]/15 text-[#3FD0A8]">Tú · {myTotal}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="px-3 py-1.5 rounded-full bg-[#3FD0A8]/15 text-[#3FD0A8]">Tú · {myTotal}</span>
+          {combo >= 3 && <span key={combo} className="bb-banner px-2.5 py-1.5 rounded-full bg-[#FF8F3D]/20 text-[#FFB070]">🔥 Racha x{combo}</span>}
+        </span>
         {ghost && <span className="px-3 py-1.5 rounded-full bg-white/[.08] text-[#C9D6E0]">{ghost.n} · {ghostTotal}</span>}
       </div>
 
+      {count > 0 && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0A1A27]/70 backdrop-blur-[2px]" data-testid="countdown">
+          <p className="text-[13px] font-extrabold tracking-[.2em] text-[#9FB3C2]">¿LISTO?</p>
+          <p key={count} className="bb-banner text-[120px] font-black leading-none text-white">{count === 1 ? "¡Ya!" : count - 1}</p>
+        </div>
+      )}
       <div className="flex-1 flex flex-col items-center justify-center text-center relative">
         {!q.word.free && (
           <span className="mb-2 text-[11px] font-extrabold tracking-[.12em] px-2.5 py-1 rounded-full bg-[#F5B83D]/15 text-[#F5B83D] border border-[#F5B83D]/40">⭐ PALABRA PREMIUM</span>
