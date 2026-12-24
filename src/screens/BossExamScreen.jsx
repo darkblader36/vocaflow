@@ -9,6 +9,7 @@ import { checkAnswer } from "../lib/answers";
 import { XP_EXAM_PASS } from "../lib/game";
 import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, bossQuestions } from "../data/regions";
 import { itemById } from "../data/items";
+import { bubbleSvg } from "../components/BubbleBattle";
 import { WORDS } from "../data/words";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #3A2347 0%, #1A1830 55%, #0A1A27 100%)";
@@ -86,6 +87,13 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
           {firstPass && item && (
             <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-[#FF8FAB]/12 border border-[#FF8FAB]/40 text-[#FFE1E8]">
               <Gift size={16} color="#FF8FAB" strokeWidth={2.4} /> Accesorio exclusivo: <b className="text-white">{item.name}</b>
+            </div>
+          )}
+          {firstPass && (
+            <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2 bg-[#6CC4FF]/12 border border-[#6CC4FF]/40 text-[#DDF1FF]">
+              <span className="w-8 h-8 flex-none" dangerouslySetInnerHTML={{ __html: bubbleSvg(`c:${chapter.id}`) }} />
+              <span className="flex-1">Burbuja nueva para tus retos: <b className="text-white">la del {chapter.boss.name}</b></span>
+              <button onClick={() => store.setBubbleSkin(`c:${chapter.id}`)} className="text-[12px] font-extrabold rounded-full px-2.5 py-1 bg-white/15">{store.bubbleSkin === `c:${chapter.id}` ? "✓ Puesta" : "Usar"}</button>
             </div>
           )}
           {next && (

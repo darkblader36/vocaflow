@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import Axo from "./Axo";
 import { sfx } from "../lib/sound";
-import { BUBBLE_SKINS } from "../lib/challenge";
+import { BUBBLE_SKINS, skinDef } from "../lib/challenge";
 
 // Final de un reto 1 vs 1: el Axo ganador carga una burbuja, se la lanza al perdedor en arco,
 // revienta en su cara ("¡PLOP!"), el perdedor sale golpeado, se marea y queda triste y mojado,
@@ -19,7 +19,7 @@ const IMPACT = T.release + T.flight;
 // distintas en pantalla no compartan degradados.
 let bubbleUid = 0;
 export function bubbleSvg(skinId = "classic") {
-  const k = BUBBLE_SKINS[skinId] || BUBBLE_SKINS.classic;
+  const k = skinDef(skinId) || BUBBLE_SKINS.classic;
   const u = `bb${++bubbleUid}`;
   const rimStops = k.rim.map((c, i) => `<stop offset="${(i / (k.rim.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join("");
   const dark = !!k.stars;
@@ -29,13 +29,13 @@ export function bubbleSvg(skinId = "classic") {
     <radialGradient id="${u}f" cx="42%" cy="38%" r="62%"><stop offset="0" stop-color="${k.fill[0]}" stop-opacity="${dark ? 0.75 : 0.18}"/><stop offset=".72" stop-color="${k.fill[1]}" stop-opacity="${dark ? 0.8 : 0.24}"/><stop offset="1" stop-color="${k.fill[2]}" stop-opacity="${dark ? 0.9 : 0.55}"/></radialGradient>
     <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1">${rimStops}</linearGradient>
   </defs>
-  <circle cx="30" cy="30" r="27" fill="url(#${u}f)" stroke="url(#${u}r)" stroke-width="2.8"/>${stars}
+  <circle cx="30" cy="30" r="27" fill="url(#${u}f)" stroke="url(#${u}r)" stroke-width="2.8"/>${stars}${k.emoji ? `<text x="30" y="38" font-size="22" text-anchor="middle">${k.emoji}</text>` : ""}
   <path d="M14 22 Q19 12 30 10" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"/>
   <circle cx="40" cy="15" r="2.6" fill="#fff" opacity=".85"/>
   <path d="M44 42 Q40 47 33 48" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".45"/>
 </svg>`;
 }
-export const bubbleGlow = (skinId) => (BUBBLE_SKINS[skinId] || BUBBLE_SKINS.classic).glow;
+export const bubbleGlow = (skinId) => (skinDef(skinId) || BUBBLE_SKINS.classic).glow;
 
 export const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
