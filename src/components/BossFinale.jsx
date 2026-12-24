@@ -4,7 +4,7 @@ import Boss from "./Boss";
 import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
 import { sfx } from "../lib/sound";
 import { BOSS_SCORE, PASS_PCT, bossAl, bossEl } from "../data/regions";
-import { bossPoint, BOSS_ATTACK, ANCHOR_SVG, BILL_SVG, GEAR_SVG, ROCK_SVG, FLAKE_SVG } from "../lib/bosses";
+import { bossPoint, BOSS_ATTACK, ANCHOR_SVG, BILL_SVG, GEAR_SVG, ROCK_SVG, FLAKE_SVG, BOMB_SVG } from "../lib/bosses";
 
 // Escena final del examen de capítulo: tu porcentaje contra el del jefe (siempre 79%) y el vencedor ataca.
 // Ganas: el jefe se burla y alza el tridente, Axo carga una burbuja gigante y se la revienta en la cara,
@@ -13,6 +13,7 @@ import { bossPoint, BOSS_ATTACK, ANCHOR_SVG, BILL_SVG, GEAR_SVG, ROCK_SVG, FLAKE
 // que empapa a Axo (mareado y luego triste) mientras el jefe se ríe.
 const BOSS_LINES = {
   1: { taunt: "¡Nadie cruza MI lago!", win: "¡Vuelve cuando estés listo, renacuajo!", lose: "¡Mi casco! Im… imposible…" },
+  12: { taunt: "¡Prepárate para mi nuevo invento!", win: "¡Experimento exitoso! Je, je.", lose: "¡Mis lentes! Mi invento… falló…" },
   11: { taunt: "¡En mi selva, yo soy el cazador!", win: "¡La selva te atrapó, renacuajo!", lose: "¡Mi corona de hojas! La selva… me abandona…" },
   10: { taunt: "¡Un piquete y te quedas verde, renacuajo!", win: "¡Nadie le gana al rey del oasis!", lose: "¡Mis gafas! No veo… nada…" },
   9: { taunt: "¡Te voy a congelar hasta los bigotes!", win: "¡Quédate quietecito… para siempre!", lose: "¡Mis hombreras! Qué… frío… hace…" },
@@ -115,6 +116,27 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       at(4600, () => { const fire = BOSS_ATTACK[chapter] === "fire" || BOSS_ATTACK[chapter] === "ink";
         const thrown = BOSS_ATTACK[chapter] === "anchor";
         set({ say: null, bossFace: fire ? "laugh" : "angry", rigCls: fire ? "bs-glow bs-breath" : `bs-slam bs-glow${thrown ? " bs-staff-thrown" : ""}`, bossCls: "boss-step" }); shake(); sfx("throw");
+        if (BOSS_ATTACK[chapter] === "bomb") {
+          // Invento-bomba: sale en arco girando y explota sobre Axo.
+          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.35);
+          const bm = document.createElement("i");
+          bm.className = "absolute pointer-events-none";
+          Object.assign(bm.style, { left: `${a.x - 20}px`, top: `${a.y - 21}px`, width: "40px", height: "42px" });
+          bm.innerHTML = BOMB_SVG;
+          fx.current.appendChild(bm);
+          const frames = Array.from({ length: 11 }, (_, k) => { const t = k / 10; return { transform: `translate(${(b.x - a.x) * t}px, ${(b.y - a.y) * t - Math.sin(Math.PI * t) * 120}px) rotate(${-t * 400}deg)` }; });
+          bm.animate(frames, { duration: 600, easing: "cubic-bezier(.3,.1,.6,1)", fill: "forwards" }).onfinish = () => {
+            bm.remove();
+            for (let i = 0; i < 7; i++) {
+              const p = document.createElement("i"); p.className = "boss-smoke";
+              const ang = (i / 7) * Math.PI * 2, r = 26 + (i % 3) * 8;
+              Object.assign(p.style, { left: `${b.x - 18}px`, top: `${b.y - 18}px` });
+              fx.current.appendChild(p);
+              p.animate([{ transform: "translate(0,0) scale(.3)", opacity: 1 }, { transform: `translate(${Math.cos(ang) * r}px, ${Math.sin(ang) * r - 10}px) scale(1.3)`, opacity: 0 }], { duration: 900, easing: "ease-out", fill: "forwards" }).onfinish = () => p.remove();
+            }
+          };
+          return;
+        }
         if (BOSS_ATTACK[chapter] === "vines") return; // las enredaderas salen del suelo y atrapan a Axo (ver abajo)
         if (BOSS_ATTACK[chapter] === "venom") {
           // Disparo de veneno: tres gotas verdes salen del aguijón en arco hacia Axo.
@@ -270,7 +292,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       }
       if (BOSS_ATTACK[chapter] === "venom") at(5200, () => set({ poisoned: true }));
       at(5200, () => {
-        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: "¡ZAS!", fire: "¡FUAAA!", anchor: "¡CLONC!", ink: "¡SPLOTCH!", cash: "¡PLAF!", gears: "¡CLANG!", rocks: "¡CRASH!", venom: "¡PIC!" }[BOSS_ATTACK[chapter]] || "¡SPLASH!", drop: { fire: "bb-ember", ink: "bb-inkdrop", cash: "bb-coin", gears: "bb-ember", rocks: "bb-dust", venom: "bb-venom" }[BOSS_ATTACK[chapter]] || "bb-drop" }); sfx("pop"); shake();
+        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: "¡ZAS!", fire: "¡FUAAA!", anchor: "¡CLONC!", ink: "¡SPLOTCH!", cash: "¡PLAF!", gears: "¡CLANG!", rocks: "¡CRASH!", venom: "¡PIC!", bomb: "¡KABUM!" }[BOSS_ATTACK[chapter]] || "¡SPLASH!", drop: { fire: "bb-ember", ink: "bb-inkdrop", cash: "bb-coin", gears: "bb-ember", rocks: "bb-dust", venom: "bb-venom", bomb: "bb-ember" }[BOSS_ATTACK[chapter]] || "bb-drop" }); sfx("pop"); shake();
         set({ axoFace: "dizzy", stars: true });
         axoRef.current?.animate([{ transform: "none" }, { transform: "translateX(22px) rotate(-12deg)" }, { transform: "translateX(14px) rotate(-6deg)" }], { duration: 500, easing: "ease-out", fill: "forwards" });
       });
@@ -315,7 +337,8 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
               {s.drips && BOSS_ATTACK[chapter] === "freeze" && <span className="bb-drips boss-cash"><i>❄️</i><i>🧊</i></span>}
               {s.drips && BOSS_ATTACK[chapter] === "venom" && <span className="bb-drips boss-cash"><i>🫧</i><i>🤢</i></span>}
               {s.drips && BOSS_ATTACK[chapter] === "vines" && <span className="bb-drips boss-cash"><i>🍃</i><i>🌿</i></span>}
-              {s.drips && BOSS_ATTACK[chapter] !== "ink" && BOSS_ATTACK[chapter] !== "cash" && BOSS_ATTACK[chapter] !== "gears" && BOSS_ATTACK[chapter] !== "rocks" && BOSS_ATTACK[chapter] !== "freeze" && BOSS_ATTACK[chapter] !== "venom" && BOSS_ATTACK[chapter] !== "vines" && (BOSS_ATTACK[chapter] === "fire"
+              {s.drips && BOSS_ATTACK[chapter] === "bomb" && <span className="bb-drips boss-soot"><i>💨</i><i>🔩</i></span>}
+              {s.drips && BOSS_ATTACK[chapter] !== "ink" && BOSS_ATTACK[chapter] !== "cash" && BOSS_ATTACK[chapter] !== "gears" && BOSS_ATTACK[chapter] !== "rocks" && BOSS_ATTACK[chapter] !== "freeze" && BOSS_ATTACK[chapter] !== "venom" && BOSS_ATTACK[chapter] !== "vines" && BOSS_ATTACK[chapter] !== "bomb" && (BOSS_ATTACK[chapter] === "fire"
                 ? <span className="bb-drips boss-soot"><i>💨</i><i>💨</i></span>
                 : <span className="bb-drips"><i>💧</i><i>💧</i></span>)}
               {!won && s.stars && <span className="bb-stars"><i>⭐</i><i>💫</i><i>⭐</i></span>}
