@@ -3,7 +3,7 @@
 // (palabras, semilla, puntos y su Axo), así que el amigo recibe exactamente las mismas preguntas,
 // en el mismo orden y con las mismas opciones. Al terminar puede responder con otro enlace.
 import { WORDS, wordsInCategory, FREE_WORDS } from "../data/words";
-import { regionForCat } from "../data/regions";
+import { regionForCat, CHAPTERS } from "../data/regions";
 import { MORPHS } from "./axo";
 import { itemById } from "../data/items";
 import { isCloudId } from "./cloud";
@@ -198,7 +198,7 @@ const cleanPlayer = (p) => p && typeof p === "object" ? {
   p: Math.max(0, Math.min(1500, Math.round(Number(p.p) || 0))),
   c: Math.max(0, Math.min(CHALLENGE_SIZE, Math.round(Number(p.c) || 0))),
   q: Array.isArray(p.q) ? p.q.slice(0, CHALLENGE_SIZE).map((x) => Math.max(0, Math.min(150, Math.round(Number(x) || 0)))) : [],
-  b: BUBBLE_SKINS[p.b] ? p.b : "classic",
+  b: skinDef(p.b, true) ? p.b : "classic",
 } : null;
 
 // ----- Burbujas especiales (se desbloquean ganando retos contra amigos; los rivales ven la tuya) -----
@@ -210,7 +210,29 @@ export const BUBBLE_SKINS = {
   galaxy: { name: "Galaxia", wins: 35, fill: ["#6B5BD6", "#3A2A8F", "#1E1450"], rim: ["#8F7BFF", "#4FD1FF", "#FF8FE0", "#8F7BFF"], glow: "rgba(130,110,255,.75)", stars: true },
   gold: { name: "Oro", wins: 50, fill: ["#FFF6D6", "#FFD866", "#E8A91E"], rim: ["#FFE27A", "#C9901E", "#FFF3B0", "#E8A91E"], glow: "rgba(255,200,60,.75)" },
 };
-export const skinUnlocked = (id, wins) => (BUBBLE_SKINS[id]?.wins ?? 999) <= wins;
+// Burbujas de capítulo: una por cada capítulo del lago (id "c:<número>"), con el emoji de su jefe y su color.
+// Se ganan al vencer el examen final de ese capítulo.
+const CHAPTER_COLORS = ["#3FD0A8", "#4F8EF7", "#FF9548", "#26B5A8", "#A46BE8", "#F2A93B", "#22C3D6", "#E8C547", "#8FB8E8", "#F2637E", "#34C48B", "#C08A4E", "#3FAEE8", "#8C7BFF", "#DDEBFF"];
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const chapterSkinCache = {};
+// Definición de una burbuja por id (las de victorias o las de capítulo). quiet: solo saber si existe.
+export function skinDef(id, quiet = false) {
+  if (BUBBLE_SKINS[id]) return BUBBLE_SKINS[id];
+  if (typeof id !== "string" || !id.startsWith("c:")) return null;
+  if (chapterSkinCache[id]) return chapterSkinCache[id];
+  const ch = CHAPTERS.find((c) => String(c.id) === id.slice(2));
+  if (!ch) return null;
+  if (quiet) return true;
+  const c = CHAPTER_COLORS[(ch.id - 1) % CHAPTER_COLORS.length];
+  return (chapterSkinCache[id] = { name: ch.boss.name, chapter: ch.id, emoji: ch.boss.emoji, fill: ["#F6FCFF", c, c], rim: [c, "#FFFFFF", c, "#FFE9A8"], glow: rgba(c, 0.6) });
+}
+export const CHAPTER_SKIN_IDS = CHAPTERS.map((c) => `c:${c.id}`);
+// ¿Ya tiene esta burbuja? Victorias contra amigos (las especiales) o examen final del capítulo vencido.
+export function skinUnlocked(id, { wins = 0, chapterExams = {} } = {}) {
+  if (BUBBLE_SKINS[id]) return BUBBLE_SKINS[id].wins <= wins;
+  if (typeof id === "string" && id.startsWith("c:")) return !!chapterExams[id.slice(2)]?.passed;
+  return false;
+}
 
 // ----- Títulos de retador (por victorias contra amigos) -----
 export const CHALLENGE_TITLES = [

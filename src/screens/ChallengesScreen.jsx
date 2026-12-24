@@ -4,7 +4,7 @@ import Axo from "../components/Axo";
 import {
   topicOf, challengeUrl, shareLink, rematchWords, CHALLENGE_TTL_MS, CHALLENGE_SIZE, PHRASES,
   GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText,
-  BUBBLE_SKINS, skinUnlocked, titleFor, BOT_LEVELS, BOT_NAME, BADGES,
+  BUBBLE_SKINS, skinUnlocked, skinDef, CHAPTER_SKIN_IDS, titleFor, BOT_LEVELS, BOT_NAME, BADGES,
 } from "../lib/challenge";
 import { bubbleSvg } from "../components/BubbleBattle";
 
@@ -71,6 +71,42 @@ function NewChallengeSheet({ premium, onPick, onPremium, onClose }) {
 
 // Pestaña "Retos": crear retos, resultados nuevos (sin revelar quién ganó hasta ver la batalla), retos de grupo
 // en curso, retos 1 vs 1 esperando respuesta (vencen a los 5 días) e historial con cada amigo.
+// Una burbuja para elegir (apagada si aún no se gana).
+function SkinChip({ id, name, open, on, hint, onPick }) {
+  return (
+    <button onClick={() => open && onPick(id)} disabled={!open} title={hint}
+      className="flex-none w-[66px] rounded-2xl py-1.5 flex flex-col items-center border"
+      style={{ borderColor: on ? "#F5B83D" : "rgba(255,255,255,.1)", background: on ? "rgba(245,184,61,.14)" : "rgba(255,255,255,.04)" }}>
+      <span className="w-9 h-9 relative" style={{ opacity: open ? 1 : 0.3, filter: open ? "none" : "grayscale(1)" }} dangerouslySetInnerHTML={{ __html: bubbleSvg(id) }} />
+      <span className="text-[10px] font-bold mt-0.5 px-1 leading-tight text-center line-clamp-2">{open ? name : hint}</span>
+    </button>
+  );
+}
+
+// Burbujas: las especiales se ganan venciendo amigos; las de capítulo, venciendo el examen final de cada capítulo.
+function BubblePicker({ store }) {
+  const ctx = { wins: store.duelStats.wins, chapterExams: store.chapterExams };
+  const chapterOpen = CHAPTER_SKIN_IDS.filter((id) => skinUnlocked(id, ctx));
+  const nextLocked = CHAPTER_SKIN_IDS.filter((id) => !skinUnlocked(id, ctx)).slice(0, 2);
+  const pick = (id) => store.setBubbleSkin(id);
+  return (
+    <>
+      <p className="text-[11px] font-extrabold tracking-[.1em] text-[#F5B83D] mt-2 mb-1">DE VICTORIAS</p>
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        {Object.entries(BUBBLE_SKINS).map(([id, k]) => (
+          <SkinChip key={id} id={id} name={k.name} open={skinUnlocked(id, ctx)} on={store.bubbleSkin === id} hint={`🔒 ${k.wins} victorias`} onPick={pick} />
+        ))}
+      </div>
+      <p className="text-[11px] font-extrabold tracking-[.1em] text-[#F5B83D] mt-2 mb-1">DE CAPÍTULOS · {chapterOpen.length}/{CHAPTER_SKIN_IDS.length}</p>
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        {chapterOpen.map((id) => <SkinChip key={id} id={id} name={`Cap. ${skinDef(id).chapter}`} open on={store.bubbleSkin === id} onPick={pick} />)}
+        {nextLocked.map((id) => <SkinChip key={id} id={id} open={false} hint={`🔒 Cap. ${skinDef(id).chapter}`} onPick={pick} />)}
+      </div>
+      <p className="text-[11px] text-[#9FB3C2] mt-0.5">Vence el examen final de cada capítulo para ganar su burbuja (con el emoji de su jefe).</p>
+    </>
+  );
+}
+
 // Tu récord de retador: título, victorias, racha y la burbuja que lanzas (se desbloquean ganando).
 function DuelerCard({ store }) {
   const st = store.duelStats;
@@ -97,21 +133,8 @@ function DuelerCard({ store }) {
           </div>
         ))}
       </div>
-      <p className="text-[12px] font-bold text-[#9FB3C2] mt-3 mb-1.5">Tu burbuja (tus rivales la ven cuando se la lanzas)</p>
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-        {Object.entries(BUBBLE_SKINS).map(([id, k]) => {
-          const open = skinUnlocked(id, st.wins);
-          const on = store.bubbleSkin === id;
-          return (
-            <button key={id} onClick={() => open && store.setBubbleSkin(id)} disabled={!open}
-              className="flex-none w-[62px] rounded-2xl py-1.5 flex flex-col items-center border"
-              style={{ borderColor: on ? "#F5B83D" : "rgba(255,255,255,.1)", background: on ? "rgba(245,184,61,.14)" : "rgba(255,255,255,.04)" }}>
-              <span className="w-9 h-9 relative" style={{ opacity: open ? 1 : 0.35 }} dangerouslySetInnerHTML={{ __html: bubbleSvg(id) }} />
-              <span className="text-[10.5px] font-bold mt-0.5">{open ? k.name : `🔒 ${k.wins}`}</span>
-            </button>
-          );
-        })}
-      </div>
+      <p className="text-[12px] font-bold text-[#9FB3C2] mt-3">Tu burbuja (tus rivales la ven cuando se la lanzas)</p>
+      <BubblePicker store={store} />
     </div>
   );
 }
