@@ -502,13 +502,13 @@ html, body { background: #0D2131; }
 .boss-rig .bs-face { display: none; }
 [data-bface="angry"] .bs-face-angry, [data-bface="laugh"] .bs-face-laugh, [data-bface="hit"] .bs-face-hit,
 [data-bface="dizzy"] .bs-face-dizzy, [data-bface="defeated"] .bs-face-defeated { display: inline; }
-.boss-rig .bs-upper { transform-box: view-box; transform-origin: 104px 160px; }
-.boss-rig .bs-head { transform-box: view-box; transform-origin: 92px 80px; }
-.boss-rig .bs-arm-l { transform-box: view-box; transform-origin: 84px 90px; }
-.boss-rig .bs-arm-r { transform-box: view-box; transform-origin: 110px 94px; }
+.boss-rig .bs-upper { transform-box: view-box; transform-origin: 100px 172px; }
+.boss-rig .bs-head { transform-box: view-box; transform-origin: 100px 96px; }
+.boss-rig .bs-arm-l { transform-box: view-box; transform-origin: 72px 104px; }
+.boss-rig .bs-arm-r { transform-box: view-box; transform-origin: 128px 106px; }
 .boss-rig .bs-cape { transform-box: view-box; transform-origin: 96px 70px; }
-.boss-rig .bs-tail { transform-box: view-box; transform-origin: 146px 170px; }
-.boss-rig .bs-crown { transform-box: view-box; transform-origin: 77px 30px; }
+.boss-rig .bs-tail { transform-box: view-box; transform-origin: 148px 176px; }
+.boss-rig .bs-crown { transform-box: view-box; transform-origin: 100px 30px; }
 .boss-rig .bs-orb { transform-box: fill-box; transform-origin: center; }
 @keyframes bs-breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(1.5px) scaleY(.985); } }
 @keyframes bs-head { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg) translateY(1px); } }

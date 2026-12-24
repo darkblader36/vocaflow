@@ -4,6 +4,7 @@ import Boss from "./Boss";
 import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
 import { sfx } from "../lib/sound";
 import { BOSS_SCORE, PASS_PCT } from "../data/regions";
+import { bossPoint } from "../lib/bosses";
 
 // Escena final del examen de capítulo: tu porcentaje contra el del jefe (siempre 79%) y el vencedor ataca.
 // Ganas: el jefe se burla y alza el tridente, Axo carga una burbuja gigante y se la revienta en la cara,
@@ -11,7 +12,7 @@ import { BOSS_SCORE, PASS_PCT } from "../data/regions";
 // Pierdes: tu burbuja se revienta contra el tridente, el jefe golpea el suelo y lanza una ola verde
 // que empapa a Axo (mareado y luego triste) mientras el jefe se ríe.
 const BOSS_LINES = {
-  1: { taunt: "¡Nadie cruza MI lago!", win: "¡Vuelve cuando estés listo, renacuajo!", lose: "Im… imposible…" },
+  1: { taunt: "¡Nadie cruza MI lago!", win: "¡Vuelve cuando estés listo, renacuajo!", lose: "¡Mi casco! Im… imposible…" },
 };
 
 export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, onDone }) {
@@ -77,11 +78,11 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         charge?.remove();
         set({ axoFace: "celebrate" });
         sfx("throw");
-        const from = rel(axoRef.current, 0.5, -0.1), to = rel(bossRef.current, 0.34, 0.24);
+        const from = rel(axoRef.current, 0.5, -0.1), to = rel(bossRef.current, ...bossPoint(chapter, "head"));
         lob(from, to, 80, 650, 140);
       });
       at(5250, () => {
-        const p = rel(bossRef.current, 0.34, 0.24);
+        const p = rel(bossRef.current, ...bossPoint(chapter, "head"));
         splash(fx.current, p, 1, { scale: 1.5, text: "¡PLOP!" }); sfx("pop"); shake();
         set({ bossFace: "hit", rigCls: "bs-crown-fly bs-staff-drop", bossCls: "boss-hit-anim" });
       });
@@ -96,13 +97,13 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       at(9700, () => set({ done: true }));
     } else {
       at(1900, () => set({ axoFace: "squint", axoSay: "¡Toma esto!" }));
-      at(2400, () => { set({ axoSay: null }); sfx("throw"); lob(rel(axoRef.current, 0.5, 0), rel(bossRef.current, 0.25, 0.2), 46, 600, 90); });
+      at(2400, () => { set({ axoSay: null }); sfx("throw"); lob(rel(axoRef.current, 0.5, 0), rel(bossRef.current, ...bossPoint(chapter, "weapon")), 46, 600, 90); });
       at(2700, () => set({ rigCls: "bs-raise bs-glow" }));
-      at(3000, () => { splash(fx.current, rel(bossRef.current, 0.22, 0.18), -1, { scale: 0.6, text: "¡plic!" }); sfx("pop"); set({ axoFace: "surprised" }); });
+      at(3000, () => { splash(fx.current, rel(bossRef.current, ...bossPoint(chapter, "weapon")), -1, { scale: 0.6, text: "¡plic!" }); sfx("pop"); set({ axoFace: "surprised" }); });
       at(3600, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: "¡Ja, ja, ja!" }); sfx("boing"); });
       at(4600, () => { set({ say: null, bossFace: "angry", rigCls: "bs-slam bs-glow", bossCls: "boss-step" }); shake(); sfx("throw");
         // Ola verde que corre del tridente hacia Axo.
-        const from = rel(bossRef.current, 0.25, 0.92), to = rel(axoRef.current, 0.5, 0.7);
+        const from = rel(bossRef.current, ...bossPoint(chapter, "feet")), to = rel(axoRef.current, 0.5, 0.7);
         const w = document.createElement("i");
         w.className = "absolute pointer-events-none boss-wave";
         Object.assign(w.style, { left: `${from.x - 50}px`, top: `${from.y - 60}px` });
@@ -156,7 +157,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         <div className="absolute right-0 bottom-2" style={{ width: 190, height: 190 }}>
           <div ref={bossRef} className={`relative ${s.bossCls}`} style={{ width: 190, height: 190 }}>
             <Boss chapter={chapter} size={190} face={s.bossFace} live={!s.ko} className={s.rigCls} />
-            {won && s.stars && <span className="bb-stars" style={{ left: "36%", top: "6%" }}><i>⭐</i><i>💫</i><i>⭐</i></span>}
+            {won && s.stars && <span className="bb-stars" style={{ left: "46%", top: "10%" }}><i>⭐</i><i>💫</i><i>⭐</i></span>}
           </div>
           {s.say && <Bubble side="right">{s.say}</Bubble>}
         </div>
