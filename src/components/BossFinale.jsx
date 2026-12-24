@@ -4,7 +4,7 @@ import Boss from "./Boss";
 import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
 import { sfx } from "../lib/sound";
 import { BOSS_SCORE, PASS_PCT, bossAl, bossEl } from "../data/regions";
-import { bossPoint, BOSS_ATTACK, ANCHOR_SVG, BILL_SVG, GEAR_SVG, ROCK_SVG } from "../lib/bosses";
+import { bossPoint, BOSS_ATTACK, ANCHOR_SVG, BILL_SVG, GEAR_SVG, ROCK_SVG, FLAKE_SVG } from "../lib/bosses";
 
 // Escena final del examen de capítulo: tu porcentaje contra el del jefe (siempre 79%) y el vencedor ataca.
 // Ganas: el jefe se burla y alza el tridente, Axo carga una burbuja gigante y se la revienta en la cara,
@@ -13,6 +13,7 @@ import { bossPoint, BOSS_ATTACK, ANCHOR_SVG, BILL_SVG, GEAR_SVG, ROCK_SVG } from
 // que empapa a Axo (mareado y luego triste) mientras el jefe se ríe.
 const BOSS_LINES = {
   1: { taunt: "¡Nadie cruza MI lago!", win: "¡Vuelve cuando estés listo, renacuajo!", lose: "¡Mi casco! Im… imposible…" },
+  9: { taunt: "¡Te voy a congelar hasta los bigotes!", win: "¡Quédate quietecito… para siempre!", lose: "¡Mis hombreras! Qué… frío… hace…" },
   8: { taunt: "¡Estas ruinas serán tu tumba!", win: "¡Vuelve a la edad de piedra, renacuajo!", lose: "¡Mi casco! Esto… ya es… historia…" },
   7: { taunt: "¡Iniciando… modo… destrucción!", win: "¡Bip bup! Misión cumplida.", lose: "¡Mi chimenea! Se… me… acaba… la cuerda…" },
   6: { taunt: "¡Esta ciudad es MÍA, renacuajo!", win: "¡Los negocios son los negocios!", lose: "¡Mis lentes! Esto… me costará caro…" },
@@ -112,6 +113,22 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       at(4600, () => { const fire = BOSS_ATTACK[chapter] === "fire" || BOSS_ATTACK[chapter] === "ink";
         const thrown = BOSS_ATTACK[chapter] === "anchor";
         set({ say: null, bossFace: fire ? "laugh" : "angry", rigCls: fire ? "bs-glow bs-breath" : `bs-slam bs-glow${thrown ? " bs-staff-thrown" : ""}`, bossCls: "boss-step" }); shake(); sfx("throw");
+        if (BOSS_ATTACK[chapter] === "freeze") {
+          // Ventisca: copos de nieve girando del hacha hacia Axo.
+          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.45);
+          for (let i = 0; i < 14; i++) {
+            const fl = document.createElement("i");
+            fl.className = "absolute pointer-events-none";
+            const sz = 14 + (i % 4) * 5;
+            Object.assign(fl.style, { left: `${a.x - sz / 2}px`, top: `${a.y - sz / 2}px`, width: `${sz}px`, height: `${sz}px` });
+            fl.innerHTML = FLAKE_SVG.replace('width="22" height="22"', `width="${sz}" height="${sz}"`);
+            fx.current.appendChild(fl);
+            const dx = b.x - a.x + ((i * 37) % 50 - 25), dy = b.y - a.y + ((i * 53) % 60 - 30), w = ((i * 29) % 40) - 20;
+            fl.animate([{ transform: "translate(0,0) rotate(0)", opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + w}px) rotate(180deg)`, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) rotate(360deg)`, opacity: 1, offset: 0.9 }, { transform: `translate(${dx}px, ${dy}px) rotate(400deg)`, opacity: 0 }],
+              { duration: 650, delay: i * 30, easing: "ease-in", fill: "both" }).onfinish = () => fl.remove();
+          }
+          return;
+        }
         if (BOSS_ATTACK[chapter] === "rocks") {
           // Golpe de columna: el suelo truena y salen rocas volando hacia Axo.
           const a = rel(bossRef.current, ...bossPoint(chapter, "feet")), b = rel(axoRef.current, 0.5, 0.4);
@@ -215,6 +232,15 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         ], { duration: 600, easing: "cubic-bezier(.4,0,.7,1)", fill: "forwards" });
         an.onfinish = () => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = () => w.remove();
       });
+      if (BOSS_ATTACK[chapter] === "freeze") {
+        // Axo queda congelado en un bloque de hielo y luego se rompe.
+        at(5150, () => { set({ frozen: true, axoFace: "surprised" }); shake(); sfx("pop"); });
+        at(6300, () => { set({ frozen: false }); splash(fx.current, rel(axoRef.current, 0.5, 0.45), -1, { scale: 1.3, text: "¡CRACK!", drop: "bb-icebit" }); sfx("pop"); shake();
+          set({ axoFace: "dizzy", stars: true }); });
+        at(7200, () => { set({ axoFace: "sad", stars: false, drips: true, bossFace: "laugh", rigCls: "bs-laughing", bossCls: "", say: lines.win }); });
+        at(8600, () => set({ done: true }));
+        return () => timers.forEach(clearTimeout);
+      }
       at(5200, () => {
         splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: "¡ZAS!", fire: "¡FUAAA!", anchor: "¡CLONC!", ink: "¡SPLOTCH!", cash: "¡PLAF!", gears: "¡CLANG!", rocks: "¡CRASH!" }[BOSS_ATTACK[chapter]] || "¡SPLASH!", drop: { fire: "bb-ember", ink: "bb-inkdrop", cash: "bb-coin", gears: "bb-ember", rocks: "bb-dust" }[BOSS_ATTACK[chapter]] || "bb-drop" }); sfx("pop"); shake();
         set({ axoFace: "dizzy", stars: true });
@@ -246,12 +272,14 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         <div className="absolute left-1 bottom-4" style={{ width: 130, height: 140 }}>
           <div style={{ transform: "scaleX(-1)", width: 130, height: 140 }}>
             <div ref={axoRef} className="relative" style={{ width: 130, height: 140 }}>
-              <Axo morph={axo.morph} acc={axo.acc} expr={s.axoFace} size={130} full live />
+              <Axo morph={axo.morph} acc={axo.acc} expr={s.axoFace} size={130} full live={!s.frozen} />
+              {s.frozen && <span className="boss-iceblock" />}
               {s.drips && BOSS_ATTACK[chapter] === "ink" && <span className="boss-inked"><i /><i /><i /></span>}
               {s.drips && BOSS_ATTACK[chapter] === "cash" && <span className="bb-drips boss-cash"><i>💵</i><i>💸</i></span>}
               {s.drips && BOSS_ATTACK[chapter] === "gears" && <span className="bb-drips boss-cash"><i>🔩</i><i>⚙️</i></span>}
               {s.drips && BOSS_ATTACK[chapter] === "rocks" && <span className="bb-drips boss-cash"><i>🪨</i><i>💨</i></span>}
-              {s.drips && BOSS_ATTACK[chapter] !== "ink" && BOSS_ATTACK[chapter] !== "cash" && BOSS_ATTACK[chapter] !== "gears" && BOSS_ATTACK[chapter] !== "rocks" && (BOSS_ATTACK[chapter] === "fire"
+              {s.drips && BOSS_ATTACK[chapter] === "freeze" && <span className="bb-drips boss-cash"><i>❄️</i><i>🧊</i></span>}
+              {s.drips && BOSS_ATTACK[chapter] !== "ink" && BOSS_ATTACK[chapter] !== "cash" && BOSS_ATTACK[chapter] !== "gears" && BOSS_ATTACK[chapter] !== "rocks" && BOSS_ATTACK[chapter] !== "freeze" && (BOSS_ATTACK[chapter] === "fire"
                 ? <span className="bb-drips boss-soot"><i>💨</i><i>💨</i></span>
                 : <span className="bb-drips"><i>💧</i><i>💧</i></span>)}
               {!won && s.stars && <span className="bb-stars"><i>⭐</i><i>💫</i><i>⭐</i></span>}
