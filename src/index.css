@@ -548,3 +548,20 @@ html, body { background: #0D2131; }
 .boss-ko { animation: boss-ko .5s cubic-bezier(.2,1.4,.5,1) forwards; }
 @keyframes boss-say { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 .boss-say { animation: boss-say .25s cubic-bezier(.3,1.5,.6,1) both; }
+/* Capítulo 2 (Águila): sus propios puntos de giro, nube que flota y chispas */
+.boss-c2 .bs-tail { transform-origin: 124px 166px; }
+.boss-c2 .bs-arm-r { transform-box: view-box; transform-origin: 124px 104px; }
+.boss-c2 .bs-arm-l { transform-origin: 82px 102px; }
+.boss-c2 .bs-crown { transform-origin: 98px 20px; }
+.boss-c2 .bs-cloud { transform-box: view-box; transform-origin: 100px 180px; }
+@keyframes bs2-wing { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+@keyframes bs2-cloud { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+@keyframes bs2-spark { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.boss-live.boss-c2 .bs-arm-r { animation: bs2-wing 1.8s ease-in-out infinite; }
+.boss-live.boss-c2 .bs-cloud { animation: bs2-cloud 3s ease-in-out infinite; }
+.boss-live.boss-c2 .bs-spark { animation: bs2-spark 1.1s ease-in-out infinite; }
+.boss-live.boss-c2 .bs-spark:nth-of-type(2n) { animation-delay: -.5s; }
+.boss-bolt { position: absolute; pointer-events: none; overflow: visible; }
+@keyframes boss-flash { 0% { opacity: 0; } 20% { opacity: .85; } 100% { opacity: 0; } }
+.boss-flash { position: absolute; inset: -40px; background: radial-gradient(circle at 50% 55%, rgba(223,255,255,.75), rgba(127,251,255,.25) 45%, transparent 75%); pointer-events: none; animation: boss-flash .45s ease-out forwards; }
+.boss-c2.bs-cloud-gone .bs-cloud, .boss-fall .boss-c2 .bs-cloud, .boss-fall-done .boss-c2 .bs-cloud { opacity: 0; transition: opacity .4s; }

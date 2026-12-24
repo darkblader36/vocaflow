@@ -4,7 +4,7 @@ import Boss from "./Boss";
 import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
 import { sfx } from "../lib/sound";
 import { BOSS_SCORE, PASS_PCT } from "../data/regions";
-import { bossPoint } from "../lib/bosses";
+import { bossPoint, BOSS_ATTACK } from "../lib/bosses";
 
 // Escena final del examen de capítulo: tu porcentaje contra el del jefe (siempre 79%) y el vencedor ataca.
 // Ganas: el jefe se burla y alza el tridente, Axo carga una burbuja gigante y se la revienta en la cara,
@@ -13,6 +13,7 @@ import { bossPoint } from "../lib/bosses";
 // que empapa a Axo (mareado y luego triste) mientras el jefe se ríe.
 const BOSS_LINES = {
   1: { taunt: "¡Nadie cruza MI lago!", win: "¡Vuelve cuando estés listo, renacuajo!", lose: "¡Mi casco! Im… imposible…" },
+  2: { taunt: "¡Desde aquí arriba eres un renacuajo!", win: "¡La tormenta siempre gana!", lose: "¡Mi cresta! Me… me desplumaste…" },
 };
 
 export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, onDone }) {
@@ -102,6 +103,20 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       at(3000, () => { splash(fx.current, rel(bossRef.current, ...bossPoint(chapter, "weapon")), -1, { scale: 0.6, text: "¡plic!" }); sfx("pop"); set({ axoFace: "surprised" }); });
       at(3600, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: "¡Ja, ja, ja!" }); sfx("boing"); });
       at(4600, () => { set({ say: null, bossFace: "angry", rigCls: "bs-slam bs-glow", bossCls: "boss-step" }); shake(); sfx("throw");
+        if (BOSS_ATTACK[chapter] === "bolt") {
+          // Rayo en zigzag del arma del jefe a Axo, con destello de pantalla.
+          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.3);
+          const W = fx.current.clientWidth, H = fx.current.clientHeight;
+          const pts = Array.from({ length: 8 }, (_, i) => { const k = i / 7; return [a.x + (b.x - a.x) * k + (i % 2 ? 14 : -14) * (i && i < 7 ? 1 : 0), a.y + (b.y - a.y) * k]; });
+          const d = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
+          const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          sv.setAttribute("class", "boss-bolt"); sv.setAttribute("width", W); sv.setAttribute("height", H); sv.style.left = "0"; sv.style.top = "0";
+          sv.innerHTML = `<path d="${d}" stroke="#7FFBFF" stroke-width="14" fill="none" opacity=".35" stroke-linejoin="round"/><path d="${d}" stroke="#E8FFFF" stroke-width="5" fill="none" stroke-linejoin="round"/>`;
+          fx.current.appendChild(sv);
+          sv.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }, { opacity: 0.6 }, { opacity: 0 }], { duration: 650, fill: "forwards" }).onfinish = () => sv.remove();
+          const fl = document.createElement("i"); fl.className = "boss-flash"; stage.current.appendChild(fl); setTimeout(() => fl.remove(), 500);
+          return;
+        }
         // Ola verde que corre del tridente hacia Axo.
         const from = rel(bossRef.current, ...bossPoint(chapter, "feet")), to = rel(axoRef.current, 0.5, 0.7);
         const w = document.createElement("i");
@@ -116,7 +131,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         an.onfinish = () => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = () => w.remove();
       });
       at(5200, () => {
-        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: "¡SPLASH!" }); sfx("pop"); shake();
+        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: BOSS_ATTACK[chapter] === "bolt" ? "¡ZAS!" : "¡SPLASH!" }); sfx("pop"); shake();
         set({ axoFace: "dizzy", stars: true });
         axoRef.current?.animate([{ transform: "none" }, { transform: "translateX(22px) rotate(-12deg)" }, { transform: "translateX(14px) rotate(-6deg)" }], { duration: 500, easing: "ease-out", fill: "forwards" });
       });
