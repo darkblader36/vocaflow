@@ -219,6 +219,7 @@ function eagle(uid) {
       ${FACES.map((f) => `<g class="bs-face bs-face-${f}">${faces[f]}</g>`).join("")}
     </g>
   </g>
+  <g class="bs-ko-legs"><g class="bs-leg-r">${legs(112)}</g><g class="bs-leg-l">${legs(76)}</g></g>
   ${[[16, 20], [180, 40], [10, 140], [194, 150], [60, 6], [150, 10]].map(([a, b], i) => `<circle class="bs-spark" cx="${a}" cy="${b}" r="${1.6 + (i % 3)}" fill="${CY}" opacity=".85" ${glow}/>`).join("")}`;
 }
 

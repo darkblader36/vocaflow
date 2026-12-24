@@ -564,4 +564,32 @@ html, body { background: #0D2131; }
 .boss-bolt { position: absolute; pointer-events: none; overflow: visible; }
 @keyframes boss-flash { 0% { opacity: 0; } 20% { opacity: .85; } 100% { opacity: 0; } }
 .boss-flash { position: absolute; inset: -40px; background: radial-gradient(circle at 50% 55%, rgba(223,255,255,.75), rgba(127,251,255,.25) 45%, transparent 75%); pointer-events: none; animation: boss-flash .45s ease-out forwards; }
-.boss-c2.bs-cloud-gone .bs-cloud, .boss-fall .boss-c2 .bs-cloud, .boss-fall-done .boss-c2 .bs-cloud { opacity: 0; transition: opacity .4s; }
+/* Águila vencida: la nube se deshace, cae de espaldas con las patas al aire y patalea */
+@keyframes bs2-poof { 0% { opacity: 1; transform: none; filter: none; } 35% { opacity: .8; transform: scale(1.12, 1.05) translateY(3px); } 100% { opacity: 0; transform: scale(1.45, 1.2) translateY(14px); filter: blur(5px); } }
+.boss-c2.bs-cloud-gone .bs-cloud { animation: bs2-poof .7s ease-out forwards; }
+.boss-fall .boss-c2 .bs-cloud, .boss-fall-done .boss-c2 .bs-cloud { opacity: 0; }
+@keyframes bs2-fall { 0% { transform: none; } 28% { transform: translateY(-18px) rotate(-8deg); } 68% { transform: translate(-62px, -50px) rotate(98deg); } 84% { transform: translate(-66px, -64px) rotate(82deg); } 100% { transform: translate(-66px, -56px) rotate(88deg); } }
+.fall-c2.boss-fall { transform-origin: 50% 90%; animation: bs2-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c2.boss-fall-done { transform-origin: 50% 90%; transform: translate(-66px, -56px) rotate(88deg); animation: none; }
+.boss-c2 .bs-leg-l { transform-box: view-box; transform-origin: 84px 148px; }
+.boss-c2 .bs-leg-r { transform-box: view-box; transform-origin: 120px 148px; }
+@keyframes bs2-kick-l { 0% { transform: none; } 35% { transform: rotate(-30deg); } 70% { transform: rotate(100deg); } 100% { transform: rotate(78deg); } }
+@keyframes bs2-kick-r { 0% { transform: none; } 35% { transform: rotate(25deg); } 70% { transform: rotate(120deg); } 100% { transform: rotate(98deg); } }
+@keyframes bs2-twitch-l { 0%, 100% { transform: rotate(78deg); } 30% { transform: rotate(92deg); } 45% { transform: rotate(74deg); } }
+@keyframes bs2-twitch-r { 0%, 100% { transform: rotate(98deg); } 55% { transform: rotate(110deg); } 70% { transform: rotate(94deg); } }
+.fall-c2.boss-fall .boss-c2 .bs-leg-l { animation: bs2-kick-l 1s ease-out forwards; }
+.fall-c2.boss-fall .boss-c2 .bs-leg-r { animation: bs2-kick-r 1s ease-out forwards; }
+.fall-c2.boss-fall-done .boss-c2 .bs-leg-l { animation: bs2-twitch-l 1.3s ease-in-out infinite; }
+.fall-c2.boss-fall-done .boss-c2 .bs-leg-r { animation: bs2-twitch-r 1.3s ease-in-out .2s infinite; }
+@keyframes bs2-wing-flop { 0% { transform: none; } 100% { transform: rotate(14deg) translateY(4px); } }
+.fall-c2.boss-fall .boss-c2 .bs-arm-r, .fall-c2.boss-fall-done .boss-c2 .bs-arm-r { animation: bs2-wing-flop .8s ease-out forwards; }
+@keyframes bs2-arm-flop { 0% { transform: none; } 100% { transform: rotate(-38deg) translate(-4px, 6px); } }
+.fall-c2.boss-fall .boss-c2 .bs-arm-l, .fall-c2.boss-fall-done .boss-c2 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+/* En el K.O. las patas del águila se dibujan delante del cuerpo (copia) para que se vean al aire */
+.boss-c2 .bs-ko-legs { display: none; }
+@keyframes bs2-show { 0%, 45% { opacity: 0; } 55%, 100% { opacity: 1; } }
+@keyframes bs2-hide { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
+.boss-fall .boss-c2 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
+.boss-fall .boss-c2 svg > .bs-leg-l, .boss-fall .boss-c2 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
+.boss-fall-done .boss-c2 .bs-ko-legs { display: inline; }
+.boss-fall-done .boss-c2 svg > .bs-leg-l, .boss-fall-done .boss-c2 svg > .bs-leg-r { display: none; }
