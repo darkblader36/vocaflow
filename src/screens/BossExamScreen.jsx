@@ -7,7 +7,7 @@ import { playPositive, playNegative, speakWord, speakLater, stopSpeech, NEXT_AUD
 import { sfx } from "../lib/sound";
 import { checkAnswer } from "../lib/answers";
 import { XP_EXAM_PASS } from "../lib/game";
-import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, BOSS_SCORE, bossQuestions } from "../data/regions";
+import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, BOSS_SCORE, bossQuestions, bossAl, bossEl } from "../data/regions";
 import { itemById } from "../data/items";
 import { bubbleSvg } from "../components/BubbleBattle";
 import Boss from "../components/Boss";
@@ -66,7 +66,7 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
       </div>
       <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{passed ? "¡JEFE VENCIDO!" : "EL JEFE RESISTIÓ"}</p>
       <p className="text-[56px] font-black leading-none mt-1">{pct}%</p>
-      <p className="text-base font-extrabold mt-2">{passed ? `Venciste al ${boss.name}` : `${boss.emoji} ${boss.name}`}</p>
+      <p className="text-base font-extrabold mt-2">{passed ? `Venciste ${bossAl(boss.name)}` : `${boss.emoji} ${boss.name}`}</p>
       <p className="text-[13px] font-bold text-[#C9D6E0] mt-0.5">Tú {pct}% · {boss.name} {BOSS_SCORE}%</p>
       <p className="text-sm text-[#9FB3C2] mt-1">
         {passed ? `Dominas el capítulo ${chapter.id}: ${chapter.title}.` : `Necesitas ${PASS_PCT}% para abrir el capítulo ${chapter.id + 1}.`}

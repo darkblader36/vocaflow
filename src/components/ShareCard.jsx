@@ -1,3 +1,4 @@
+import { bossAl, bossEl } from "../data/regions";
 import React, { useEffect, useRef, useState } from "react";
 import { Share2, Download } from "lucide-react";
 import { axo } from "../lib/axo";
@@ -57,7 +58,7 @@ async function draw(canvas, d) {
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 92px ${FONT}`;
     ctx.fillText(d.chapterTitle, W / 2, 1120);
     ctx.fillStyle = "#FF8FAB"; ctx.font = `800 54px ${FONT}`;
-    ctx.fillText(`Vencí al ${d.bossName}`, W / 2, 1220);
+    ctx.fillText(`Vencí ${bossAl(d.bossName)}`, W / 2, 1220);
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 200px ${FONT}`;
     ctx.fillText(`${d.pct}%`, W / 2, 1450);
     ctx.fillStyle = "#C9D6E0"; ctx.font = `500 40px ${FONT}`;
