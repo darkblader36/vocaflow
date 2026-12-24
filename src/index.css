@@ -722,3 +722,7 @@ html, body { background: #0D2131; }
 .fall-c6.boss-fall .boss-c6 .bs-arm-l, .fall-c6.boss-fall-done .boss-c6 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
 .boss-cash i { filter: none; }
 .bb-coin { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6C8, #F5C842 55%, #A8701A); border: 1px solid #7A5010; }
+.boss-c6 .bs-arm-r { transform-box: view-box; transform-origin: 124px 106px; }
+@keyframes bs6-hand { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+.boss-live.boss-c6 .bs-arm-r { animation: bs6-hand 2.4s ease-in-out infinite; }
+.fall-c6.boss-fall .boss-c6 .bs-arm-r, .fall-c6.boss-fall-done .boss-c6 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
