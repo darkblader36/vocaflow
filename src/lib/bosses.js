@@ -570,6 +570,14 @@ function lionMagnate(uid) {
       <path d="M120 128 h12" stroke="#F2F4F6" stroke-width="3"/><circle cx="100" cy="156" r="2.4" fill="${gold}"/><circle cx="100" cy="168" r="2.4" fill="${gold}"/>
       <path d="M118 140 Q126 150 122 160" stroke="${gold}" stroke-width="1.6" fill="none"/>
     </g>
+    <g class="bs-arm-r">
+      <path d="M120 102 Q144 108 152 128 Q150 140 140 138 Q136 124 118 116Z" fill="#1E2230" stroke="${L}" stroke-width="2.4"/>
+      ${[132, 140].map((a) => `<path d="M${a} 112 L${a - 4} 132" stroke="#3A4258" stroke-width="1.2"/>`).join("")}
+      <path d="M140 134 Q142 128 150 128" stroke="#F2F4F6" stroke-width="3"/>
+      <circle cx="148" cy="140" r="11" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/>
+      <path d="M141 136 q7 -3 13 1 M141 142 q7 -2 13 1" stroke="#B88A48" stroke-width="1.4" fill="none"/>
+      <circle cx="154" cy="146" r="3.4" fill="${gold}" stroke="${L}" stroke-width="1.2"/><circle cx="154" cy="146" r="1.4" fill="#C21E2E"/>
+    </g>
     <g class="bs-arm-l">
       <g class="bs-staff">
         <path d="M44 40 L58 190" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round"/>
