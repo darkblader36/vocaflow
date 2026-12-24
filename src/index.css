@@ -667,3 +667,36 @@ html, body { background: #0D2131; }
 @keyframes bs4-arm-flop { 0% { transform: none; } 100% { transform: rotate(30deg); } }
 .fall-c4.boss-fall .boss-c4 .bs-arm-r, .fall-c4.boss-fall-done .boss-c4 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
 .bs-staff-thrown .bs-staff { opacity: 0; }
+/* Capítulo 5 (Pulpo del Tiempo): tentáculos que ondulan, capa, arena que cae, chorro de tinta y caída */
+.boss-c5 .bs-head { transform-origin: 100px 130px; }
+.boss-c5 .bs-arm-l { transform-origin: 60px 118px; }
+.boss-c5 .bs-arm-r { transform-box: view-box; transform-origin: 146px 114px; }
+.boss-c5 .bs-crown { transform-origin: 100px 44px; }
+.boss-c5 .bs-cape { transform-origin: 100px 74px; }
+.boss-c5 .bs-leg-l { transform-box: view-box; transform-origin: 76px 132px; }
+.boss-c5 .bs-leg-r { transform-box: view-box; transform-origin: 124px 130px; }
+.boss-c5 .bs-upper { transform-origin: 100px 140px; }
+@keyframes bs5-wiggle-l { 0%, 100% { transform: rotate(0) scaleY(1); } 50% { transform: rotate(4deg) scaleY(.97); } }
+@keyframes bs5-wiggle-r { 0%, 100% { transform: rotate(0) scaleY(1); } 50% { transform: rotate(-4deg) scaleY(.97); } }
+@keyframes bs5-watch { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+@keyframes bs5-sand { to { stroke-dashoffset: -8; } }
+.boss-live.boss-c5 .bs-leg-l { animation: bs5-wiggle-l 1.6s ease-in-out infinite; }
+.boss-live.boss-c5 .bs-leg-r { animation: bs5-wiggle-r 1.6s ease-in-out .3s infinite; }
+.boss-live.boss-c5 .bs-arm-r { animation: bs5-watch 2s ease-in-out infinite; }
+.boss-live.boss-c5 .bs-sand { animation: bs5-sand .6s linear infinite; }
+.boss-live.boss-c5 .bs-spark { animation: bs2-spark 1.3s ease-in-out infinite; }
+.boss-ink { background: linear-gradient(90deg, #8A7AC8 0%, #4A3A8A 30%, #241A4A 70%, rgba(36,26,74,0) 100%); filter: drop-shadow(0 0 10px rgba(160,130,255,.7)); }
+.bb-inkdrop { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5A5A7A, #14141E 60%); }
+.boss-inked { position: absolute; inset: 0; pointer-events: none; }
+.boss-inked i { position: absolute; border-radius: 50% 45% 55% 40%; background: #12121C; opacity: .85; }
+.boss-inked i:nth-child(1) { left: 28%; top: 22%; width: 26px; height: 20px; }
+.boss-inked i:nth-child(2) { left: 52%; top: 40%; width: 18px; height: 16px; }
+.boss-inked i:nth-child(3) { left: 36%; top: 58%; width: 22px; height: 14px; }
+@keyframes bs5-fall { 0% { transform: none; } 28% { transform: translateY(-14px) rotate(-8deg); } 68% { transform: translate(-54px, -26px) rotate(98deg); } 84% { transform: translate(-58px, -40px) rotate(82deg); } 100% { transform: translate(-58px, -32px) rotate(88deg); } }
+.fall-c5.boss-fall { transform-origin: 50% 90%; animation: bs5-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c5.boss-fall-done { transform-origin: 50% 90%; transform: translate(-58px, -32px) rotate(88deg); animation: none; }
+@keyframes bs5-flop-l { 0%, 100% { transform: rotate(-10deg); } 40% { transform: rotate(14deg); } }
+@keyframes bs5-flop-r { 0%, 100% { transform: rotate(10deg); } 55% { transform: rotate(-14deg); } }
+.fall-c5.boss-fall-done .boss-c5 .bs-leg-l { animation: bs5-flop-l 1.2s ease-in-out infinite; }
+.fall-c5.boss-fall-done .boss-c5 .bs-leg-r { animation: bs5-flop-r 1.2s ease-in-out .2s infinite; }
+.fall-c5.boss-fall .boss-c5 .bs-arm-r, .fall-c5.boss-fall-done .boss-c5 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }

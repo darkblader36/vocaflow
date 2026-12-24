@@ -13,6 +13,7 @@ import { bossPoint, BOSS_ATTACK, ANCHOR_SVG } from "../lib/bosses";
 // que empapa a Axo (mareado y luego triste) mientras el jefe se ríe.
 const BOSS_LINES = {
   1: { taunt: "¡Nadie cruza MI lago!", win: "¡Vuelve cuando estés listo, renacuajo!", lose: "¡Mi casco! Im… imposible…" },
+  5: { taunt: "¡Tu tiempo se acabó, renacuajo!", win: "¡El tiempo siempre gana!", lose: "¡Mi reloj! No… me queda… tiempo…" },
   4: { taunt: "¡Todos a bordo… del fondo del mar!", win: "¡Al agua, grumete!", lose: "¡Mi gorra! Abandonen… el barco…" },
   3: { taunt: "¡Mis linternas iluminarán tu derrota!", win: "¡Te dejé tostadito, renacuajo!", lose: "¡Mi diadema! Mis… linternas…" },
   2: { taunt: "¡Desde aquí arriba eres un renacuajo!", win: "¡La tormenta siempre gana!", lose: "¡Mi cresta! Me… me desplumaste…" },
@@ -105,7 +106,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       at(2700, () => set({ rigCls: "bs-raise bs-glow" }));
       at(3000, () => { splash(fx.current, rel(bossRef.current, ...bossPoint(chapter, "weapon")), -1, { scale: 0.6, text: "¡plic!" }); sfx("pop"); set({ axoFace: "surprised" }); });
       at(3600, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: "¡Ja, ja, ja!" }); sfx("boing"); });
-      at(4600, () => { const fire = BOSS_ATTACK[chapter] === "fire";
+      at(4600, () => { const fire = BOSS_ATTACK[chapter] === "fire" || BOSS_ATTACK[chapter] === "ink";
         const thrown = BOSS_ATTACK[chapter] === "anchor";
         set({ say: null, bossFace: fire ? "laugh" : "angry", rigCls: fire ? "bs-glow bs-breath" : `bs-slam bs-glow${thrown ? " bs-staff-thrown" : ""}`, bossCls: "boss-step" }); shake(); sfx("throw");
         if (BOSS_ATTACK[chapter] === "anchor") {
@@ -125,7 +126,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
           const a = rel(bossRef.current, ...bossPoint(chapter, "mouth")), b = rel(axoRef.current, 0.55, 0.45);
           const len = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
           const f = document.createElement("i");
-          f.className = "boss-fire";
+          f.className = BOSS_ATTACK[chapter] === "ink" ? "boss-fire boss-ink" : "boss-fire";
           Object.assign(f.style, { left: `${a.x}px`, top: `${a.y - 26}px`, width: `${len + 30}px`, transform: `rotate(${ang}rad)` });
           fx.current.appendChild(f);
           f.animate([{ clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 0 0 0)", opacity: 1, offset: 0.45 }, { clipPath: "inset(0 0 0 0)", opacity: 1, offset: 0.8 }, { clipPath: "inset(0 0 0 0)", opacity: 0 }],
@@ -160,7 +161,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         an.onfinish = () => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = () => w.remove();
       });
       at(5200, () => {
-        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: "¡ZAS!", fire: "¡FUAAA!", anchor: "¡CLONC!" }[BOSS_ATTACK[chapter]] || "¡SPLASH!", drop: BOSS_ATTACK[chapter] === "fire" ? "bb-ember" : "bb-drop" }); sfx("pop"); shake();
+        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: "¡ZAS!", fire: "¡FUAAA!", anchor: "¡CLONC!", ink: "¡SPLOTCH!" }[BOSS_ATTACK[chapter]] || "¡SPLASH!", drop: { fire: "bb-ember", ink: "bb-inkdrop" }[BOSS_ATTACK[chapter]] || "bb-drop" }); sfx("pop"); shake();
         set({ axoFace: "dizzy", stars: true });
         axoRef.current?.animate([{ transform: "none" }, { transform: "translateX(22px) rotate(-12deg)" }, { transform: "translateX(14px) rotate(-6deg)" }], { duration: 500, easing: "ease-out", fill: "forwards" });
       });
@@ -191,7 +192,8 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
           <div style={{ transform: "scaleX(-1)", width: 130, height: 140 }}>
             <div ref={axoRef} className="relative" style={{ width: 130, height: 140 }}>
               <Axo morph={axo.morph} acc={axo.acc} expr={s.axoFace} size={130} full live />
-              {s.drips && (BOSS_ATTACK[chapter] === "fire"
+              {s.drips && BOSS_ATTACK[chapter] === "ink" && <span className="boss-inked"><i /><i /><i /></span>}
+              {s.drips && BOSS_ATTACK[chapter] !== "ink" && (BOSS_ATTACK[chapter] === "fire"
                 ? <span className="bb-drips boss-soot"><i>💨</i><i>💨</i></span>
                 : <span className="bb-drips"><i>💧</i><i>💧</i></span>)}
               {!won && s.stars && <span className="bb-stars"><i>⭐</i><i>💫</i><i>⭐</i></span>}
