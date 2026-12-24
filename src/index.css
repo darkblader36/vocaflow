@@ -760,3 +760,36 @@ html, body { background: #0D2131; }
 .fall-c7.boss-fall .boss-c7 .bs-arm-l, .fall-c7.boss-fall-done .boss-c7 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
 .fall-c7.boss-fall .boss-c7 .bs-arm-r, .fall-c7.boss-fall-done .boss-c7 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
 .fall-c7.boss-fall-done .boss-c7 .bs-core { opacity: .3; }
+/* Capítulo 8 (Mamut Guerrero de Piedra): trompa y cola, runas que laten, golpe con grieta y caída */
+.boss-c8 .bs-head { transform-origin: 100px 104px; }
+.boss-c8 .bs-arm-l { transform-origin: 72px 112px; }
+.boss-c8 .bs-arm-r { transform-box: view-box; transform-origin: 132px 110px; }
+.boss-c8 .bs-tail { transform-origin: 146px 140px; }
+.boss-c8 .bs-crown { transform-origin: 100px 24px; }
+.boss-c8 .bs-leg-l { transform-box: view-box; transform-origin: 78px 146px; }
+.boss-c8 .bs-leg-r { transform-box: view-box; transform-origin: 130px 146px; }
+@keyframes bs8-sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-2.5deg); } }
+.boss-live.boss-c8 .bs-head { animation: bs8-sway 2.4s ease-in-out infinite; }
+.boss-live.boss-c8 .bs-tail { animation: bs6-tail 1.6s ease-in-out infinite; }
+.boss-live.boss-c8 .bs-arm-r { animation: bs6-hand 2.2s ease-in-out infinite; }
+.bb-dust { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E0D4C0, #9A8E7E 60%, #5A5044); }
+.boss-quake { position: absolute; height: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, #2A2218 0 10px, transparent 10px 16px); animation: boss-quake .9s ease-out forwards; transform-origin: right center; }
+@keyframes boss-quake { 0% { transform: scaleX(0); opacity: 1; } 40% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.fall-c8.boss-fall { transform-origin: 50% 90%; animation: bs3-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c8.boss-fall-done { transform-origin: 50% 90%; transform: translate(-62px, -48px) rotate(88deg); animation: none; }
+.fall-c8.boss-fall .boss-c8 .bs-leg-l { animation: bs3-kick-l 1s ease-out forwards; }
+.fall-c8.boss-fall .boss-c8 .bs-leg-r { animation: bs3-kick-r 1s ease-out forwards; }
+.fall-c8.boss-fall-done .boss-c8 .bs-leg-l { animation: bs3-twitch-l 1.3s ease-in-out infinite; }
+.fall-c8.boss-fall-done .boss-c8 .bs-leg-r { animation: bs3-twitch-r 1.3s ease-in-out .2s infinite; }
+.fall-c8.boss-fall .boss-c8 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
+.fall-c8.boss-fall .boss-c8 svg > .bs-leg-l, .fall-c8.boss-fall .boss-c8 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
+.fall-c8.boss-fall-done .boss-c8 .bs-ko-legs { display: inline; }
+.fall-c8.boss-fall-done .boss-c8 svg > .bs-leg-l, .fall-c8.boss-fall-done .boss-c8 svg > .bs-leg-r { display: none; }
+.fall-c8.boss-fall .boss-c8 .bs-arm-l, .fall-c8.boss-fall-done .boss-c8 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+.fall-c8.boss-fall .boss-c8 .bs-arm-r, .fall-c8.boss-fall-done .boss-c8 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+/* La mano izquierda del mamut va delante del colmillo y se mueve igual que el brazo con la columna */
+.boss-c8 .bs-hand-l { transform-box: view-box; transform-origin: 72px 112px; }
+.boss-live.boss-c8 .bs-hand-l { animation: bs-arm 2.6s ease-in-out infinite; }
+.boss-c8.bs-raise .bs-hand-l { animation: bs-raise .45s cubic-bezier(.3,1.4,.6,1) forwards; }
+.boss-c8.bs-slam .bs-hand-l { animation: bs-slam .35s cubic-bezier(.6,0,.9,.4) forwards; }
+.fall-c8.boss-fall .boss-c8 .bs-hand-l, .fall-c8.boss-fall-done .boss-c8 .bs-hand-l { animation: bs2-arm-flop .8s ease-out forwards; }
