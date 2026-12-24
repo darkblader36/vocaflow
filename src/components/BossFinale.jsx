@@ -22,7 +22,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
   const skip = reduced();
   const stage = useRef(null), fx = useRef(null), axoRef = useRef(null), bossRef = useRef(null);
   const [started, setStarted] = useState(skip);
-  const [s, setS] = useState(() => skip ? endState(won) : {
+  const [s, setS] = useState(() => skip ? endState(won, chapter) : {
     axoFace: "happy", bossFace: "angry", bossCls: "", rigCls: "", say: null, axoSay: null, stars: false, drips: false, ko: false, verdict: false, done: false,
   });
   const set = (p) => setS((o) => ({ ...o, ...p }));
@@ -93,8 +93,9 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         at(ms + 380, () => { splash(fx.current, rel(bossRef.current, 0.42, fy), 1, { scale: 0.7, text: i ? "¡PLIC!" : "¡PAF!" }); sfx("pop"); });
       });
       at(6900, () => { set({ bossFace: "dizzy", stars: true, rigCls: "bs-crown-gone bs-staff-drop", bossCls: "" }); sfx("boing"); });
-      at(8000, () => { set({ bossFace: "defeated", say: lines.lose, bossCls: "boss-fall" }); });
-      at(8900, () => { set({ say: null, stars: false, ko: true, bossCls: "boss-fall-done" }); sfx("complete"); shake(); });
+      at(7500, () => set({ rigCls: "bs-crown-gone bs-staff-drop bs-cloud-gone" }));
+      at(8000, () => { set({ bossFace: "defeated", say: lines.lose, bossCls: `boss-fall fall-c${chapter}` }); });
+      at(9000, () => { set({ say: null, stars: false, ko: true, bossCls: `boss-fall-done fall-c${chapter}` }); sfx("complete"); shake(); });
       at(9700, () => set({ done: true }));
     } else {
       at(1900, () => set({ axoFace: "squint", axoSay: "¡Toma esto!" }));
@@ -191,9 +192,9 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
   );
 }
 
-function endState(won) {
+function endState(won, chapter) {
   return won
-    ? { axoFace: "celebrate", bossFace: "defeated", bossCls: "boss-fall-done", rigCls: "bs-crown-gone bs-staff-drop", say: null, axoSay: null, stars: false, drips: false, ko: true, verdict: true, done: true }
+    ? { axoFace: "celebrate", bossFace: "defeated", bossCls: `boss-fall-done fall-c${chapter}`, rigCls: "bs-crown-gone bs-staff-drop bs-cloud-gone", say: null, axoSay: null, stars: false, drips: false, ko: true, verdict: true, done: true }
     : { axoFace: "sad", bossFace: "laugh", bossCls: "", rigCls: "", say: null, axoSay: null, stars: false, drips: true, ko: false, verdict: true, done: true };
 }
 
