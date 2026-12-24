@@ -793,3 +793,32 @@ html, body { background: #0D2131; }
 .boss-c8.bs-raise .bs-hand-l { animation: bs-raise .45s cubic-bezier(.3,1.4,.6,1) forwards; }
 .boss-c8.bs-slam .bs-hand-l { animation: bs-slam .35s cubic-bezier(.6,0,.9,.4) forwards; }
 .fall-c8.boss-fall .boss-c8 .bs-hand-l, .fall-c8.boss-fall-done .boss-c8 .bs-hand-l { animation: bs2-arm-flop .8s ease-out forwards; }
+/* Capítulo 9 (Lobo Guerrero del Hielo): cola, copos que brillan, ventisca, Axo congelado y caída */
+.boss-c9 .bs-head { transform-origin: 98px 100px; }
+.boss-c9 .bs-arm-l { transform-origin: 80px 102px; }
+.boss-c9 .bs-arm-r { transform-box: view-box; transform-origin: 126px 106px; }
+.boss-c9 .bs-tail { transform-origin: 134px 144px; }
+.boss-c9 .bs-crown { transform-origin: 98px 100px; }
+.boss-c9 .bs-leg-l { transform-box: view-box; transform-origin: 78px 150px; }
+.boss-c9 .bs-leg-r { transform-box: view-box; transform-origin: 126px 150px; }
+.boss-live.boss-c9 .bs-tail { animation: bs6-tail 1.2s ease-in-out infinite; }
+.boss-live.boss-c9 .bs-arm-r { animation: bs6-hand 2.2s ease-in-out infinite; }
+.boss-live.boss-c9 .bs-spark { animation: bs2-spark 1.4s ease-in-out infinite; }
+.boss-iceblock { position: absolute; inset: -8px -6px 6px -6px; border-radius: 14px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(224,248,255,.75), rgba(122,216,255,.45) 50%, rgba(42,143,176,.5));
+  border: 3px solid rgba(224,248,255,.9); box-shadow: 0 0 18px rgba(122,216,255,.8), inset 0 0 14px rgba(255,255,255,.7); animation: boss-ice-in .25s ease-out both; }
+.boss-iceblock::after { content: ""; position: absolute; left: 14%; top: 10%; width: 30%; height: 12%; border-radius: 6px; background: rgba(255,255,255,.7); transform: rotate(-20deg); }
+@keyframes boss-ice-in { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.bb-icebit { position: absolute; border-radius: 3px; background: linear-gradient(135deg, #FFFFFF, #9AD8F0); border: 1px solid #2A8FB0; transform: rotate(45deg); }
+.fall-c9.boss-fall { transform-origin: 50% 90%; animation: bs3-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c9.boss-fall-done { transform-origin: 50% 90%; transform: translate(-62px, -48px) rotate(88deg); animation: none; }
+.fall-c9.boss-fall .boss-c9 .bs-leg-l { animation: bs3-kick-l 1s ease-out forwards; }
+.fall-c9.boss-fall .boss-c9 .bs-leg-r { animation: bs3-kick-r 1s ease-out forwards; }
+.fall-c9.boss-fall-done .boss-c9 .bs-leg-l { animation: bs3-twitch-l 1.3s ease-in-out infinite; }
+.fall-c9.boss-fall-done .boss-c9 .bs-leg-r { animation: bs3-twitch-r 1.3s ease-in-out .2s infinite; }
+.fall-c9.boss-fall .boss-c9 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
+.fall-c9.boss-fall .boss-c9 svg > .bs-leg-l, .fall-c9.boss-fall .boss-c9 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
+.fall-c9.boss-fall-done .boss-c9 .bs-ko-legs { display: inline; }
+.fall-c9.boss-fall-done .boss-c9 svg > .bs-leg-l, .fall-c9.boss-fall-done .boss-c9 svg > .bs-leg-r { display: none; }
+.fall-c9.boss-fall .boss-c9 .bs-arm-l, .fall-c9.boss-fall-done .boss-c9 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+.fall-c9.boss-fall .boss-c9 .bs-arm-r, .fall-c9.boss-fall-done .boss-c9 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
