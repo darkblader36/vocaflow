@@ -923,6 +923,88 @@ function banditScorpion(uid) {
   </g>`;
 }
 
+// ——— Capítulo 11: Jaguar Esmeralda ———
+// Guardián de la Selva (propuesta A elegida por el dueño): jaguar dorado con rosetas negras, ojos
+// esmeralda que brillan, corona de hojas con esmeralda (sale volando con el golpe), collar de
+// esmeraldas, brazaletes de enredadera, lanza con punta de esmeralda y sus dos manos con garras.
+function jungleJaguar(uid) {
+  const g = (id) => `${uid}${id}`;
+  const L = "#100C08", spot = "#2A1A0E", eyeC = "#3AE88A";
+  const glow = `filter="url(#${g("glow")})"`;
+  const rosette = (x, y, r) => `<path d="M${x - r} ${y} a${r} ${r * .85} 0 1 1 ${r * 2} 0 a${r} ${r * .85} 0 1 1 ${-r * 2} 0" fill="none" stroke="${spot}" stroke-width="${r * .55}" stroke-dasharray="${r * 1.2} ${r * .5}"/><circle cx="${x}" cy="${y}" r="${r * .3}" fill="${spot}" opacity=".6"/>`;
+  const spots = (pts) => pts.map(([a, b, r]) => rosette(a, b, r)).join("");
+  const claws = (x0, y0, dir) => [-6, 0, 6].map((b) => `<path d="M${x0} ${y0 + b} l${dir * 7} 1 l${-dir * 6} -4Z" fill="#F2E6D0" stroke="${L}" stroke-width="1"/>`).join("");
+  const brows = (dy = 0) => `<path d="M54 ${52 + dy} L88 ${62 + dy} L86 ${68 + dy} L56 ${60 + dy}Z" fill="${L}"/><path d="M142 ${48 + dy} L108 ${60 + dy} L110 ${66 + dy} L140 ${56 + dy}Z" fill="${L}"/>`;
+  const eye = (x, y, flip) => `<g ${glow}><path d="M${x - 11} ${y + (flip ? -4 : 2)} Q${x} ${y - 9} ${x + 11} ${y + (flip ? 2 : -4)} Q${x + 2} ${y + 8} ${x - 11} ${y + (flip ? -4 : 2)}Z" fill="${eyeC}" stroke="${L}" stroke-width="2.4"/></g>
+    <path d="M${x - 6} ${y + 1} Q${x} ${y + 5} ${x + 6} ${y}" stroke="#E0FFE8" stroke-width="2" fill="none"/><ellipse cx="${x}" cy="${y}" rx="1.8" ry="5.8" fill="#020A04"/><circle cx="${x + (flip ? 3 : -3)}" cy="${y - 3}" r="1.7" fill="#FFF"/>`;
+  const muzzle = `<path d="M74 86 Q70 104 88 108 Q98 110 106 108 Q124 104 120 86 Q98 78 74 86Z" fill="#FAE8C0" stroke="#B88A48" stroke-width="1.4"/>
+    <path d="M90 82 Q98 78 106 82 Q104 90 98 92 Q92 90 90 82Z" fill="#2A1410" stroke="${L}" stroke-width="1.6"/>
+    <path d="M76 94 l-22 -4 M76 98 l-22 2 M120 92 l20 -4 M120 96 l20 2" stroke="#FFF" stroke-width="1.4"/><path d="M68 74 l-4 10 M124 70 l4 10" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const mouthClosed = `<path d="M98 92 V98 M98 98 Q90 104 84 100 M98 98 Q106 104 112 100" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M86 99 l2 7 l3 -6Z M108 99 l-2 7 l-3 -6Z" fill="#FFF" stroke="${L}" stroke-width="1.1"/>`;
+  const mouthOpen = (tongue = false) => `<path d="M98 92 V96" stroke="${L}" stroke-width="2.4"/><path d="M80 98 Q98 94 116 98 Q114 118 98 120 Q82 118 80 98Z" fill="#4A0A14" stroke="${L}" stroke-width="2.4"/>
+    ${tongue ? `<path d="M92 110 Q90 126 98 126 Q104 124 102 110Z" fill="#E86A86" stroke="${L}" stroke-width="1.4"/>` : `<path d="M86 112 Q98 106 110 112 Q100 118 90 116Z" fill="#D9506E"/>`}
+    <path d="M84 99 l2 7 l3 -6Z M110 99 l-2 7 l-3 -6Z M88 118 l2 -6 l3 5Z M106 118 l-2 -6 l-3 5Z" fill="#FFF" stroke="${L}" stroke-width="1.1"/>`;
+  const spiral = (x, y) => `<path d="M${x} ${y} m-7 0 a7 7 0 1 1 7 7 a4.6 4.6 0 1 1 -4.6 -4.6 a2.4 2.4 0 1 1 2.4 2.4" stroke="${eyeC}" stroke-width="2.8" fill="none"/>`;
+  const faces = {
+    angry: `${brows()}${eye(74, 70, false)}${eye(120, 66, true)}${muzzle}${mouthClosed}`,
+    laugh: `${brows(-5)}<path d="M64 70 Q74 62 84 69" stroke="${eyeC}" stroke-width="4.4" fill="none" stroke-linecap="round" ${glow}/><path d="M110 66 Q120 58 130 65" stroke="${eyeC}" stroke-width="4.4" fill="none" stroke-linecap="round" ${glow}/>${muzzle}${mouthOpen()}`,
+    hit: `<path d="M56 56 L88 62" stroke="${L}" stroke-width="7" stroke-linecap="round"/><path d="M140 52 L108 60" stroke="${L}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M66 64 L82 70 L66 76" stroke="${L}" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 60 L112 66 L128 72" stroke="${L}" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${muzzle}${mouthOpen()}`,
+    dizzy: `<path d="M56 52 Q72 46 88 58" stroke="${L}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M140 46 Q124 44 108 56" stroke="${L}" stroke-width="7" stroke-linecap="round" fill="none"/>${spiral(74, 70)}${spiral(120, 66)}${muzzle}${mouthOpen(true)}`,
+    defeated: `<path d="M60 66 L88 58" stroke="${L}" stroke-width="6" stroke-linecap="round"/><path d="M136 60 L108 54" stroke="${L}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M66 72 Q74 77 82 72" stroke="${L}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M112 68 Q120 73 128 68" stroke="${L}" stroke-width="3.4" fill="none" stroke-linecap="round"/>${muzzle}
+      <path d="M86 102 Q92 98 98 102 Q104 98 110 102" stroke="${L}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M140 40 q5 8 0 12 q-5 -4 0 -12Z" fill="#8FE0FF" stroke="#2C6E8F" stroke-width="1.2"/>`,
+  };
+  const leg = (x) => `<path d="M${x} 150 Q${x - 4} 174 ${x} 184 L${x + 34} 184 Q${x + 38} 164 ${x + 30} 150Z" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/>
+    <path d="M${x - 6} 180 Q${x - 6} 194 ${x + 12} 194 L${x + 36} 194 Q${x + 42} 182 ${x + 32} 178Z" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.2"/>${rosette(x + 16, 166, 4)}`;
+  return `
+  <defs>
+    <filter id="${g("glow")}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="${g("s")}" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#F5C460"/><stop offset="1" stop-color="#D89A2A"/></radialGradient>
+    <radialGradient id="${g("a")}"><stop offset="0" stop-color="${eyeC}" stop-opacity=".2"/><stop offset="1" stop-color="${eyeC}" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse class="bs-orb" cx="100" cy="100" rx="108" ry="100" fill="url(#${g("a")})"/>
+  <ellipse class="bs-shadow" cx="102" cy="194" rx="70" ry="7" fill="rgba(0,0,0,.4)"/>
+  <g class="bs-tail"><path d="M134 160 Q172 164 182 132 Q186 110 172 100" stroke="${L}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M134 160 Q172 164 182 132 Q186 110 172 100" stroke="#D89A2A" stroke-width="9" fill="none" stroke-linecap="round"/>
+    ${[[156, 160], [174, 146], [182, 126]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3" fill="${spot}"/>`).join("")}<circle cx="172" cy="100" r="5" fill="${spot}"/></g>
+  <g class="bs-leg-r">${leg(110)}</g>
+  <g class="bs-upper">
+    <g class="bs-body">
+      <path d="M62 98 Q46 144 70 174 Q100 188 132 174 Q152 144 136 96 Q100 82 62 98Z" fill="url(#${g("s")})" stroke="${L}" stroke-width="3"/>
+      <path d="M78 106 Q68 142 82 168 Q100 176 118 168 Q130 142 122 106 Q100 98 78 106Z" fill="#FAE8C0"/>
+      ${spots([[68, 130, 5], [130, 124, 5], [72, 156, 4], [128, 152, 4.5]])}
+      <path d="M136 104 Q150 146 130 172" stroke="#7AFFB0" stroke-width="3" fill="none" opacity=".8"/>
+      <path d="M66 100 Q100 116 134 100" stroke="#5A3A1E" stroke-width="3" fill="none"/>${[[76, 106], [88, 110], [100, 112], [112, 110], [124, 106]].map(([a, b], i) => `<path d="M${a} ${b - 4} l5 6 l-5 6 l-5 -6Z" fill="${i % 2 ? eyeC : "#1E9A5A"}" stroke="${L}" stroke-width="1.2" ${glow}/>`).join("")}
+    </g>
+    <g class="bs-arm-r"><path d="M128 104 Q150 108 156 128 Q152 140 142 138 Q138 122 122 116Z" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/>
+      <circle cx="150" cy="138" r="10" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/>${claws(158, 140, 1)}<path d="M144 132 q8 -4 14 2" stroke="#2E8A4A" stroke-width="3.4" fill="none"/></g>
+    <g class="bs-arm-l">
+      <g class="bs-staff">
+        <path d="M44 20 L58 190" stroke="#5A3A1E" stroke-width="7" stroke-linecap="round"/><path d="M44 20 L58 190" stroke="#8A5A2E" stroke-width="3.4" stroke-linecap="round"/>
+        <path class="bs-orb" d="M44 -6 L54 18 L44 30 L34 18Z" fill="${eyeC}" stroke="#1A6A3A" stroke-width="2" ${glow}/><path d="M40 32 q8 6 12 0" stroke="#2E8A4A" stroke-width="3" fill="none"/>
+        <path d="M38 36 q-6 10 -2 18 M50 36 q6 10 2 18" stroke="#2E8A4A" stroke-width="2" fill="none"/>
+      </g>
+      <path d="M80 98 Q58 104 50 118 Q52 128 60 126 Q66 116 86 110Z" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/>
+      <circle cx="50" cy="118" r="11" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/>${claws(42, 118, -1)}
+      <path d="M40 112 q10 -4 18 2 M42 124 q10 -2 16 4" stroke="#2E8A4A" stroke-width="3.4" fill="none"/>
+    </g>
+    <g class="bs-head">
+      <circle cx="62" cy="34" r="12" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.6"/><circle cx="62" cy="34" r="6" fill="#F0B8A0"/>
+      <circle cx="134" cy="30" r="12" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.6"/><circle cx="134" cy="30" r="6" fill="#F0B8A0"/>
+      <path d="M56 66 Q54 28 98 26 Q142 28 142 66 Q144 98 112 106 Q98 110 84 106 Q54 98 56 66Z" fill="url(#${g("s")})" stroke="${L}" stroke-width="3"/>
+      ${spots([[112, 40, 4.5], [86, 36, 4], [130, 52, 4], [64, 54, 3.6]])}
+      <path d="M142 62 Q146 96 112 104" stroke="#7AFFB0" stroke-width="3" fill="none" opacity=".75"/>
+      ${FACES.map((f) => `<g class="bs-face bs-face-${f}">${faces[f]}</g>`).join("")}
+      <g class="bs-crown">
+        ${[[66, 30, -30], [80, 22, -14], [96, 18, 0], [112, 20, 14], [128, 26, 30]].map(([a, b, r], i) => `<g transform="rotate(${r} ${a} ${b})"><path d="M${a} ${b + 8} Q${a - 8} ${b - 6} ${a} ${b - 18} Q${a + 8} ${b - 6} ${a} ${b + 8}Z" fill="${i % 2 ? "#3AAA5A" : "#2E8A4A"}" stroke="#123A1E" stroke-width="1.6"/><path d="M${a} ${b + 6} V${b - 14}" stroke="#123A1E" stroke-width="1"/></g>`).join("")}
+        <path d="M96 22 l5 6 l-5 6 l-5 -6Z" fill="${eyeC}" stroke="${L}" stroke-width="1.4" ${glow}/>
+      </g>
+    </g>
+  </g>
+  <g class="bs-leg-l">${leg(60)}</g>
+  <g class="bs-ko-legs"><g class="bs-leg-r">${leg(110)}</g><g class="bs-leg-l">${leg(60)}</g></g>`;
+}
+
 // Puntos de cada jefe para la escena final (fracción de su caja): cara y arma.
 export const BOSS_POINTS = {
   1: { head: [0.42, 0.32], weapon: [0.2, 0.17], feet: [0.3, 0.95] },
@@ -935,14 +1017,15 @@ export const BOSS_POINTS = {
   8: { head: [0.48, 0.34], weapon: [0.2, 0.3], feet: [0.4, 0.92], mouth: [0.5, 0.5] },
   9: { head: [0.46, 0.34], weapon: [0.18, 0.18], feet: [0.4, 0.92], mouth: [0.16, 0.45] },
   10: { head: [0.46, 0.36], weapon: [0.5, 0.06], feet: [0.4, 0.92], mouth: [0.46, 0.46] },
+  11: { head: [0.47, 0.36], weapon: [0.2, 0.1], feet: [0.4, 0.92], mouth: [0.47, 0.5] },
 };
 // Ataque del jefe cuando gana: ola (wave) o rayo (bolt).
-export const BOSS_ATTACK = { 1: "wave", 2: "bolt", 3: "fire", 4: "anchor", 5: "ink", 6: "cash", 7: "gears", 8: "rocks", 9: "freeze", 10: "venom" };
-const FULL_VB = { 2: "-10 -14 220 220", 3: "-16 -16 228 228", 4: "-8 -8 212 212", 5: "-8 -8 212 212", 6: "-8 -8 212 212", 7: "-8 -40 212 236", 8: "-10 -10 214 214", 9: "-10 -14 214 214", 10: "-20 -14 226 226" };
-const HEAD_VB = { 10: "40 10 116 116", 9: "14 -8 136 136", 8: "30 0 134 134", 7: "40 -4 120 120", 6: "38 4 120 120", 5: "34 0 136 136", 4: "24 4 150 150", 3: "-4 -14 150 150", 1: "40 0 104 104", 2: "14 -10 136 136" };
+export const BOSS_ATTACK = { 1: "wave", 2: "bolt", 3: "fire", 4: "anchor", 5: "ink", 6: "cash", 7: "gears", 8: "rocks", 9: "freeze", 10: "venom", 11: "vines" };
+const FULL_VB = { 2: "-10 -14 220 220", 3: "-16 -16 228 228", 4: "-8 -8 212 212", 5: "-8 -8 212 212", 6: "-8 -8 212 212", 7: "-8 -40 212 236", 8: "-10 -10 214 214", 9: "-10 -14 214 214", 10: "-20 -14 226 226", 11: "-8 -16 212 212" };
+const HEAD_VB = { 11: "38 0 120 120", 10: "40 10 116 116", 9: "14 -8 136 136", 8: "30 0 134 134", 7: "40 -4 120 120", 6: "38 4 120 120", 5: "34 0 136 136", 4: "24 4 150 150", 3: "-4 -14 150 150", 1: "40 0 104 104", 2: "14 -10 136 136" };
 export const bossPoint = (chapterId, name) => (BOSS_POINTS[chapterId] || BOSS_POINTS[1])[name];
 
-const BOSS_ART = { 1: guardian, 2: eagle, 3: lanternDragon, 4: orcaCaptain, 5: timeOctopus, 6: lionMagnate, 7: tinRobot, 8: stoneMammoth, 9: iceWolf, 10: banditScorpion };
+const BOSS_ART = { 1: guardian, 2: eagle, 3: lanternDragon, 4: orcaCaptain, 5: timeOctopus, 6: lionMagnate, 7: tinRobot, 8: stoneMammoth, 9: iceWolf, 10: banditScorpion, 11: jungleJaguar };
 export const hasBossArt = (chapterId) => !!BOSS_ART[chapterId];
 
 let seq = 0;
