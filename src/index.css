@@ -955,3 +955,32 @@ html, body { background: #0D2131; }
 .fall-c14.boss-fall .boss-c14 .bs-arm-l, .fall-c14.boss-fall-done .boss-c14 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
 .fall-c14.boss-fall .boss-c14 .bs-arm-r, .fall-c14.boss-fall-done .boss-c14 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
 .fall-c14.boss-fall .boss-c14 .bs-cape, .fall-c14.boss-fall-done .boss-c14 .bs-cape { opacity: .0; transition: opacity .4s; }
+/* Capítulo 15 (Oso Cósmico, jefe final): aureola que gira, galaxia que late, esfera, lluvia de estrellas y caída */
+.boss-c15 .bs-head { transform-origin: 98px 106px; }
+.boss-c15 .bs-arm-l { transform-origin: 66px 108px; }
+.boss-c15 .bs-arm-r { transform-box: view-box; transform-origin: 134px 108px; }
+.boss-c15 .bs-crown { transform-origin: 98px 8px; }
+.boss-c15 .bs-halo { transform-box: view-box; transform-origin: 98px 8px; }
+.boss-c15 .bs-galaxy { transform-box: view-box; transform-origin: 100px 130px; }
+.boss-c15 .bs-cape { transform-origin: 100px 100px; }
+.boss-c15 .bs-leg-l { transform-box: view-box; transform-origin: 74px 150px; }
+.boss-c15 .bs-leg-r { transform-box: view-box; transform-origin: 130px 150px; }
+@keyframes bs15-halo { 0%, 100% { transform: translateY(0) scaleX(1); } 50% { transform: translateY(-3px) scaleX(1.04); } }
+@keyframes bs15-galaxy { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.08); opacity: 1; } }
+.boss-live.boss-c15 .bs-halo { animation: bs15-halo 2.2s ease-in-out infinite; }
+.boss-live.boss-c15 .bs-galaxy { animation: bs15-galaxy 2.6s ease-in-out infinite; }
+.boss-live.boss-c15 .bs-arm-r { animation: bs6-hand 2.4s ease-in-out infinite; }
+.boss-live.boss-c15 .bs-spark { animation: bs2-spark 1.3s ease-in-out infinite; }
+.fall-c15.boss-fall { transform-origin: 50% 90%; animation: bs3-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c15.boss-fall-done { transform-origin: 50% 90%; transform: translate(-62px, -48px) rotate(88deg); animation: none; }
+.fall-c15.boss-fall .boss-c15 .bs-leg-l { animation: bs3-kick-l 1s ease-out forwards; }
+.fall-c15.boss-fall .boss-c15 .bs-leg-r { animation: bs3-kick-r 1s ease-out forwards; }
+.fall-c15.boss-fall-done .boss-c15 .bs-leg-l { animation: bs3-twitch-l 1.3s ease-in-out infinite; }
+.fall-c15.boss-fall-done .boss-c15 .bs-leg-r { animation: bs3-twitch-r 1.3s ease-in-out .2s infinite; }
+.fall-c15.boss-fall .boss-c15 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
+.fall-c15.boss-fall .boss-c15 svg > .bs-leg-l, .fall-c15.boss-fall .boss-c15 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
+.fall-c15.boss-fall-done .boss-c15 .bs-ko-legs { display: inline; }
+.fall-c15.boss-fall-done .boss-c15 svg > .bs-leg-l, .fall-c15.boss-fall-done .boss-c15 svg > .bs-leg-r { display: none; }
+.fall-c15.boss-fall .boss-c15 .bs-arm-l, .fall-c15.boss-fall-done .boss-c15 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+.fall-c15.boss-fall .boss-c15 .bs-arm-r, .fall-c15.boss-fall-done .boss-c15 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+.fall-c15.boss-fall .boss-c15 .bs-cape, .fall-c15.boss-fall-done .boss-c15 .bs-cape { opacity: 0; transition: opacity .4s; }
