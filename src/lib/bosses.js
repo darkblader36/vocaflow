@@ -610,6 +610,82 @@ function lionMagnate(uid) {
 // Billete para la lluvia de dinero de la escena final (capítulo 6).
 export const BILL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 22" width="40" height="22"><rect x="1" y="1" width="38" height="20" rx="3" fill="#5ABA6A" stroke="#1A4A22" stroke-width="2"/><circle cx="20" cy="11" r="6" fill="#8AD89A" stroke="#1A4A22" stroke-width="1.4"/><path d="M20 7 v8 M17.5 9 q2.5 -2 5 0 q0 2 -2.5 2 q-2.5 0 -2.5 2 q2.5 2 5 0" stroke="#1A4A22" stroke-width="1.2" fill="none"/></svg>`;
 
+// ——— Capítulo 7: Robot Guardián ———
+// Robot de Hojalata (propuesta C elegida por el dueño): lata oxidada con remaches, ojos amarillos en
+// una pantalla (las caras se dibujan ahí), chimenea con humo (sale volando con el golpe), llave de
+// cuerda en la espalda que gira, núcleo naranja y tenazas en la mano.
+function tinRobot(uid) {
+  const g = (id) => `${uid}${id}`;
+  const L = "#0A0C12", eyeC = "#FFD23A";
+  const glow = `filter="url(#${g("glow")})"`;
+  const rivet = (x, y, r = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#D8C0A0" stroke="${L}" stroke-width="1"/>`;
+  const rust = (pts) => pts.map(([a, b, r = 3.4]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#8A4A2A" opacity=".65"/>`).join("");
+  const scr = (inner) => `<g ${glow}>${inner}</g>`;
+  const mouthBar = (w = 32) => `<path d="M${100 - w / 2} 86 h${w}" stroke="${eyeC}" stroke-width="2.4" stroke-dasharray="4 2" ${glow}/>`;
+  const spiral = (x, y) => `<path d="M${x} ${y} m-7 0 a7 7 0 1 1 7 7 a4.6 4.6 0 1 1 -4.6 -4.6 a2.4 2.4 0 1 1 2.4 2.4" stroke="${eyeC}" stroke-width="2.8" fill="none"/>`;
+  const faces = {
+    angry: `${scr(`<path d="M62 70 L90 78 L88 88 L64 82Z" fill="${eyeC}"/><path d="M138 66 L110 76 L112 86 L138 78Z" fill="${eyeC}"/>`)}<path d="M66 74 L86 79" stroke="#FFF" stroke-width="1.6" opacity=".7"/>${mouthBar()}`,
+    laugh: `${scr(`<path d="M64 80 L76 70 L88 80" stroke="${eyeC}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 78 L122 68 L134 78" stroke="${eyeC}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)}
+      ${scr(`<rect x="86" y="82" width="28" height="8" rx="2" fill="none" stroke="${eyeC}" stroke-width="2"/><path d="M93 82 v8 M100 82 v8 M107 82 v8" stroke="${eyeC}" stroke-width="1.6"/>`)}`,
+    hit: `${scr(`<path d="M64 68 L84 76 L64 84" stroke="${eyeC}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 66 L114 74 L134 82" stroke="${eyeC}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)}
+      ${scr(`<path d="M86 88 l5 -4 l5 4 l5 -4 l5 4 l5 -4" stroke="${eyeC}" stroke-width="2.4" fill="none"/>`)}`,
+    dizzy: `${scr(`${spiral(76, 74)}${spiral(122, 72)}`)}${scr(`<path d="M86 87 q7 -6 14 0 q7 6 14 0" stroke="${eyeC}" stroke-width="2.4" fill="none"/>`)}`,
+    defeated: `${scr(`<path d="M66 70 l14 12 M80 70 l-14 12 M114 68 l14 12 M128 68 l-14 12" stroke="#FF8A3A" stroke-width="4" stroke-linecap="round"/>`)}
+      <rect x="88" y="82" width="22" height="9" rx="2" fill="none" stroke="#FF5A3A" stroke-width="1.6"/><rect x="110" y="84" width="2.6" height="5" fill="#FF5A3A"/><rect x="90" y="84" width="4" height="5" fill="#FF5A3A"/>
+      <path d="M142 40 q5 8 0 12 q-5 -4 0 -12Z" fill="#8FE0FF" stroke="#2C6E8F" stroke-width="1.2"/>`,
+  };
+  const leg = (x) => `<path d="M${x} 150 h28 v28 h-28Z" fill="url(#${g("d")})" stroke="${L}" stroke-width="2.4"/><path d="M${x - 6} 176 h40 l4 16 h-48Z" fill="#4A2A16" stroke="${L}" stroke-width="2.4"/>
+    <path d="M${x + 8} 156 h12 M${x + 8} 164 h12" stroke="#4A2A16" stroke-width="1.6"/>${rivet(x + 4, 184, 1.8)}${rivet(x + 30, 184, 1.8)}`;
+  return `
+  <defs>
+    <filter id="${g("glow")}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="${g("m")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E0A870"/><stop offset="1" stop-color="#B87A4A"/></linearGradient>
+    <linearGradient id="${g("d")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B87A4A"/><stop offset="1" stop-color="#6A3E22"/></linearGradient>
+    <radialGradient id="${g("a")}"><stop offset="0" stop-color="${eyeC}" stop-opacity=".2"/><stop offset="1" stop-color="${eyeC}" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse class="bs-orb" cx="100" cy="100" rx="108" ry="100" fill="url(#${g("a")})"/>
+  <ellipse class="bs-shadow" cx="102" cy="194" rx="70" ry="7" fill="rgba(0,0,0,.4)"/>
+  <g class="bs-key"><path d="M146 122 h24" stroke="#6A6A72" stroke-width="6" stroke-linecap="round"/>
+    <path d="M170 106 v32 M170 106 q16 -8 16 8 q0 14 -16 6 M170 138 q16 8 16 -8 q0 -14 -16 -6" stroke="#8A8A92" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M170 106 q16 -8 16 8 q0 14 -16 6" stroke="#C8C8D0" stroke-width="2" fill="none"/></g>
+  <g class="bs-leg-r">${leg(112)}</g>
+  <g class="bs-upper">
+    <g class="bs-body">
+      <path d="M66 100 h70 q8 0 8 8 v50 q0 10 -10 14 h-66 q-10 -4 -10 -14 v-50 q0 -8 8 -8Z" fill="url(#${g("m")})" stroke="${L}" stroke-width="3"/>
+      <path d="M142 108 v50 q0 8 -8 12" stroke="${eyeC}" stroke-width="2.6" fill="none" opacity=".6"/>
+      <rect x="80" y="112" width="42" height="34" rx="5" fill="#2A1A10" stroke="${L}" stroke-width="2"/>
+      <circle class="bs-core" cx="101" cy="129" r="9" fill="#FF8A2A" ${glow}/><circle cx="101" cy="129" r="4" fill="#FFF"/>
+      ${rivet(72, 108)}${rivet(130, 108)}${rivet(72, 164)}${rivet(130, 164)}${rust([[90, 104], [112, 106], [76, 140], [124, 148], [96, 160, 2.6]])}
+      <path d="M84 152 h34" stroke="#4A2A16" stroke-width="3"/>
+    </g>
+    <g class="bs-arm-r"><path d="M140 108 l18 8 l4 24 l-12 4 l-4 -18 l-10 -4Z" fill="url(#${g("d")})" stroke="${L}" stroke-width="2.2"/>
+      <circle cx="156" cy="146" r="9" fill="url(#${g("m")})" stroke="${L}" stroke-width="2.2"/>${rivet(150, 122, 1.8)}</g>
+    <g class="bs-arm-l">
+      <path d="M70 108 l-22 6 l-6 14 l10 6 l6 -10 l16 -4Z" fill="url(#${g("d")})" stroke="${L}" stroke-width="2.2"/>${rivet(60, 116, 1.8)}
+      <circle cx="44" cy="134" r="8" fill="url(#${g("m")})" stroke="${L}" stroke-width="2"/>
+      <g class="bs-staff"><path d="M40 138 Q22 136 18 150 Q26 148 34 150Z M42 142 Q34 160 44 168 Q46 158 50 150Z" fill="#8A8A92" stroke="${L}" stroke-width="2"/>
+        <circle class="bs-orb" cx="34" cy="150" r="1" fill="none"/></g>
+    </g>
+    <g class="bs-head">
+      <rect x="88" y="90" width="26" height="12" fill="#6A3E22" stroke="${L}" stroke-width="2"/>
+      <path d="M50 40 Q50 24 66 24 h68 q16 0 16 16 v44 q0 14 -14 14 h-72 q-14 0 -14 -14Z" fill="url(#${g("m")})" stroke="${L}" stroke-width="3"/>
+      <path d="M146 40 v44 q0 10 -10 12" stroke="${eyeC}" stroke-width="2.6" fill="none" opacity=".6"/>
+      <rect x="58" y="54" width="84" height="40" rx="8" fill="#06080E" stroke="${L}" stroke-width="2"/>
+      <path d="M62 58 h30" stroke="#FFF" stroke-width="1.4" opacity=".15"/>
+      ${FACES.map((f) => `<g class="bs-face bs-face-${f}">${faces[f]}</g>`).join("")}
+      ${rivet(56, 32)}${rivet(144, 32)}${rust([[62, 44, 3], [80, 40, 3], [100, 36, 2.6], [138, 46, 3]])}
+      <g class="bs-crown">
+        <rect x="114" y="4" width="14" height="22" fill="#6A3E22" stroke="${L}" stroke-width="2"/><rect x="110" y="2" width="22" height="6" fill="#4A2A16" stroke="${L}" stroke-width="1.6"/>
+        <g class="bs-smoke">${[[122, -8, 6], [130, -20, 8], [120, -32, 9]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#8A8A92" opacity=".6"/>`).join("")}</g>
+      </g>
+    </g>
+  </g>
+  <g class="bs-leg-l">${leg(68)}</g>
+  <g class="bs-ko-legs"><g class="bs-leg-r">${leg(112)}</g><g class="bs-leg-l">${leg(68)}</g></g>`;
+}
+// Engrane para el ataque del robot (capítulo 7).
+export const GEAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 28 28" width="30" height="30"><g fill="#9A9AA2" stroke="#2A2A30" stroke-width="1.4">${Array.from({ length: 8 }, (_, i) => `<rect x="-2.6" y="-13" width="5.2" height="7" rx="1" transform="rotate(${i * 45})"/>`).join("")}<circle r="8.5"/></g><circle r="3.2" fill="#2A2A30"/></svg>`;
+
 // Puntos de cada jefe para la escena final (fracción de su caja): cara y arma.
 export const BOSS_POINTS = {
   1: { head: [0.42, 0.32], weapon: [0.2, 0.17], feet: [0.3, 0.95] },
@@ -618,14 +694,15 @@ export const BOSS_POINTS = {
   4: { head: [0.42, 0.36], weapon: [0.18, 0.18], feet: [0.4, 0.92], mouth: [0.3, 0.5] },
   5: { head: [0.48, 0.38], weapon: [0.14, 0.27], feet: [0.4, 0.92], mouth: [0.47, 0.58] },
   6: { head: [0.47, 0.36], weapon: [0.2, 0.18], feet: [0.4, 0.92], mouth: [0.47, 0.5] },
+  7: { head: [0.48, 0.34], weapon: [0.18, 0.7], feet: [0.4, 0.92], mouth: [0.56, 0.12] },
 };
 // Ataque del jefe cuando gana: ola (wave) o rayo (bolt).
-export const BOSS_ATTACK = { 1: "wave", 2: "bolt", 3: "fire", 4: "anchor", 5: "ink", 6: "cash" };
-const FULL_VB = { 2: "-10 -14 220 220", 3: "-16 -16 228 228", 4: "-8 -8 212 212", 5: "-8 -8 212 212", 6: "-8 -8 212 212" };
-const HEAD_VB = { 6: "38 4 120 120", 5: "34 0 136 136", 4: "24 4 150 150", 3: "-4 -14 150 150", 1: "40 0 104 104", 2: "14 -10 136 136" };
+export const BOSS_ATTACK = { 1: "wave", 2: "bolt", 3: "fire", 4: "anchor", 5: "ink", 6: "cash", 7: "gears" };
+const FULL_VB = { 2: "-10 -14 220 220", 3: "-16 -16 228 228", 4: "-8 -8 212 212", 5: "-8 -8 212 212", 6: "-8 -8 212 212", 7: "-8 -40 212 236" };
+const HEAD_VB = { 7: "40 -4 120 120", 6: "38 4 120 120", 5: "34 0 136 136", 4: "24 4 150 150", 3: "-4 -14 150 150", 1: "40 0 104 104", 2: "14 -10 136 136" };
 export const bossPoint = (chapterId, name) => (BOSS_POINTS[chapterId] || BOSS_POINTS[1])[name];
 
-const BOSS_ART = { 1: guardian, 2: eagle, 3: lanternDragon, 4: orcaCaptain, 5: timeOctopus, 6: lionMagnate };
+const BOSS_ART = { 1: guardian, 2: eagle, 3: lanternDragon, 4: orcaCaptain, 5: timeOctopus, 6: lionMagnate, 7: tinRobot };
 export const hasBossArt = (chapterId) => !!BOSS_ART[chapterId];
 
 let seq = 0;

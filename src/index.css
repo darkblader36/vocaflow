@@ -726,3 +726,37 @@ html, body { background: #0D2131; }
 @keyframes bs6-hand { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
 .boss-live.boss-c6 .bs-arm-r { animation: bs6-hand 2.4s ease-in-out infinite; }
 .fall-c6.boss-fall .boss-c6 .bs-arm-r, .fall-c6.boss-fall-done .boss-c6 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+/* Capítulo 7 (Robot de Hojalata): llave de cuerda que gira, humo, núcleo que late, lanzamiento de engranes y caída */
+.boss-c7 .bs-head { transform-origin: 100px 98px; }
+.boss-c7 .bs-arm-l { transform-origin: 68px 110px; }
+.boss-c7 .bs-arm-r { transform-box: view-box; transform-origin: 140px 110px; }
+.boss-c7 .bs-crown { transform-origin: 121px 14px; }
+.boss-c7 .bs-staff { transform-origin: 40px 140px; }
+.boss-c7 .bs-key { transform-box: view-box; transform-origin: 170px 122px; }
+.boss-c7 .bs-smoke { transform-box: view-box; transform-origin: 122px 0px; }
+.boss-c7 .bs-core { transform-box: fill-box; transform-origin: center; }
+.boss-c7 .bs-leg-l { transform-box: view-box; transform-origin: 82px 150px; }
+.boss-c7 .bs-leg-r { transform-box: view-box; transform-origin: 126px 150px; }
+@keyframes bs7-key { 0% { transform: scaleY(1); } 25% { transform: scaleY(.2); } 50% { transform: scaleY(-1); } 75% { transform: scaleY(-.2); } 100% { transform: scaleY(1); } }
+@keyframes bs7-smoke { 0% { transform: translateY(6px) scale(.7); opacity: 0; } 30% { opacity: .9; } 100% { transform: translate(6px, -14px) scale(1.2); opacity: 0; } }
+@keyframes bs7-core { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+@keyframes bs7-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px) rotate(-1deg); } }
+.boss-live.boss-c7 .bs-key { animation: bs7-key 1.2s linear infinite; }
+.boss-live.boss-c7 .bs-smoke { animation: bs7-smoke 1.6s ease-out infinite; }
+.boss-live.boss-c7 .bs-core { animation: bs7-core .9s ease-in-out infinite; }
+.boss-live.boss-c7 .bs-head { animation: bs7-bob 1.2s steps(4) infinite; }
+.fall-c7.boss-fall { transform-origin: 50% 90%; animation: bs3-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c7.boss-fall-done { transform-origin: 50% 90%; transform: translate(-62px, -48px) rotate(88deg); animation: none; }
+.fall-c7.boss-fall .boss-c7 .bs-leg-l { animation: bs3-kick-l 1s ease-out forwards; }
+.fall-c7.boss-fall .boss-c7 .bs-leg-r { animation: bs3-kick-r 1s ease-out forwards; }
+.fall-c7.boss-fall-done .boss-c7 .bs-leg-l { animation: bs3-twitch-l 1.3s ease-in-out infinite; }
+.fall-c7.boss-fall-done .boss-c7 .bs-leg-r { animation: bs3-twitch-r 1.3s ease-in-out .2s infinite; }
+.fall-c7.boss-fall .boss-c7 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
+.fall-c7.boss-fall .boss-c7 svg > .bs-leg-l, .fall-c7.boss-fall .boss-c7 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
+.fall-c7.boss-fall-done .boss-c7 .bs-ko-legs { display: inline; }
+.fall-c7.boss-fall-done .boss-c7 svg > .bs-leg-l, .fall-c7.boss-fall-done .boss-c7 svg > .bs-leg-r { display: none; }
+@keyframes bs7-key-slow { 0% { transform: scaleY(1); } 50% { transform: scaleY(-1); } 100% { transform: scaleY(1); } }
+.fall-c7.boss-fall .boss-c7 .bs-key { animation: bs7-key-slow 1.4s ease-out 1 forwards; }
+.fall-c7.boss-fall .boss-c7 .bs-arm-l, .fall-c7.boss-fall-done .boss-c7 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+.fall-c7.boss-fall .boss-c7 .bs-arm-r, .fall-c7.boss-fall-done .boss-c7 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+.fall-c7.boss-fall-done .boss-c7 .bs-core { opacity: .3; }
