@@ -1005,6 +1005,82 @@ function jungleJaguar(uid) {
   <g class="bs-ko-legs"><g class="bs-leg-r">${leg(110)}</g><g class="bs-leg-l">${leg(60)}</g></g>`;
 }
 
+// ——— Capítulo 12: Castor Inventor ———
+// Inventor Loco (propuesta A elegida por el dueño): castor café con lentes de inventor amarillos y lupa
+// extra (salen volando con el golpe; conectan con el premio, los lentes de inventor), bata de laboratorio
+// con herramientas, llave inglesa gigante, chispas y sus dos manos.
+function madBeaver(uid) {
+  const g = (id) => `${uid}${id}`;
+  const L = "#140C08", eyeC = "#FF8A2A";
+  const glow = `filter="url(#${g("glow")})"`;
+  const hand = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="10" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/><path d="M${cx - 6} ${cy + 6} v4 M${cx} ${cy + 8} v4 M${cx + 6} ${cy + 6} v4" stroke="${L}" stroke-width="1.6"/>`;
+  const brows = (dy = 0) => `<path d="M52 ${56 + dy} L88 ${66 + dy} L86 ${72 + dy} L54 ${64 + dy}Z" fill="${L}"/><path d="M144 ${52 + dy} L108 ${64 + dy} L110 ${70 + dy} L142 ${60 + dy}Z" fill="${L}"/>`;
+  const eye = (x, y, flip) => `<g ${glow}><path d="M${x - 10} ${y + (flip ? -4 : 2)} Q${x} ${y - 8} ${x + 10} ${y + (flip ? 2 : -4)} Q${x + 2} ${y + 7} ${x - 10} ${y + (flip ? -4 : 2)}Z" fill="${eyeC}" stroke="${L}" stroke-width="2.4"/></g>
+    <path d="M${x - 5} ${y + 1} Q${x} ${y + 4} ${x + 5} ${y}" stroke="#FFE0B0" stroke-width="1.8" fill="none"/><ellipse cx="${x}" cy="${y}" rx="2" ry="5" fill="#0A0400"/><circle cx="${x + (flip ? 2.6 : -2.6)}" cy="${y - 2.6}" r="1.6" fill="#FFF"/>`;
+  const teeth = (open) => open
+    ? `<path d="M80 96 Q98 92 116 96 Q114 118 98 120 Q82 118 80 96Z" fill="#4A0A14" stroke="${L}" stroke-width="2.2"/><path d="M90 95 h16 v12 q-8 3 -16 0Z" fill="#FFF6D8" stroke="${L}" stroke-width="2"/><path d="M98 95 v13" stroke="${L}" stroke-width="1.6"/>`
+    : `<path d="M98 90 V96 M98 96 Q88 100 82 96 M98 96 Q108 100 114 96" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M90 96 h16 v14 q-8 3 -16 0Z" fill="#FFF6D8" stroke="${L}" stroke-width="2"/><path d="M98 96 v15" stroke="${L}" stroke-width="1.6"/>`;
+  const spiral = (x, y) => `<path d="M${x} ${y} m-7 0 a7 7 0 1 1 7 7 a4.6 4.6 0 1 1 -4.6 -4.6 a2.4 2.4 0 1 1 2.4 2.4" stroke="${eyeC}" stroke-width="2.8" fill="none"/>`;
+  const faces = {
+    angry: `${brows()}${eye(72, 72, false)}${eye(120, 68, true)}${teeth(false)}`,
+    laugh: `${brows(-5)}<path d="M62 72 Q72 64 82 71" stroke="${eyeC}" stroke-width="4.2" fill="none" stroke-linecap="round" ${glow}/><path d="M110 68 Q120 60 130 67" stroke="${eyeC}" stroke-width="4.2" fill="none" stroke-linecap="round" ${glow}/>${teeth(true)}`,
+    hit: `<path d="M54 60 L88 66" stroke="${L}" stroke-width="7" stroke-linecap="round"/><path d="M142 56 L108 64" stroke="${L}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M64 66 L80 72 L64 78" stroke="${L}" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 62 L112 68 L128 74" stroke="${L}" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${teeth(true)}`,
+    dizzy: `<path d="M54 56 Q70 50 88 62" stroke="${L}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M142 50 Q124 48 108 60" stroke="${L}" stroke-width="7" stroke-linecap="round" fill="none"/>${spiral(72, 72)}${spiral(120, 68)}${teeth(true)}`,
+    defeated: `<path d="M58 70 L88 62" stroke="${L}" stroke-width="6" stroke-linecap="round"/><path d="M138 64 L108 58" stroke="${L}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M64 78 Q72 83 80 78" stroke="${L}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M112 74 Q120 79 128 74" stroke="${L}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M90 98 h16 v10 q-8 3 -16 0Z" fill="#FFF6D8" stroke="${L}" stroke-width="2"/><path d="M146 46 q5 8 0 12 q-5 -4 0 -12Z" fill="#8FE0FF" stroke="#2C6E8F" stroke-width="1.2"/>`,
+  };
+  const leg = (x) => `<path d="M${x} 150 Q${x - 4} 174 ${x} 184 L${x + 34} 184 Q${x + 38} 164 ${x + 30} 150Z" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/>
+    <path d="M${x - 6} 180 Q${x - 6} 194 ${x + 12} 194 L${x + 36} 194 Q${x + 42} 182 ${x + 32} 178Z" fill="#4A2E18" stroke="${L}" stroke-width="2.2"/>`;
+  return `
+  <defs>
+    <filter id="${g("glow")}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="${g("s")}" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#B8824E"/><stop offset="1" stop-color="#8A5A32"/></radialGradient>
+    <radialGradient id="${g("a")}"><stop offset="0" stop-color="#FFB86A" stop-opacity=".2"/><stop offset="1" stop-color="#FFB86A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse class="bs-orb" cx="100" cy="100" rx="108" ry="100" fill="url(#${g("a")})"/>
+  <ellipse class="bs-shadow" cx="102" cy="194" rx="74" ry="7" fill="rgba(0,0,0,.4)"/>
+  <g class="bs-tail"><path d="M136 150 Q170 140 190 160 Q196 180 178 188 Q152 192 136 172Z" fill="#4A3A34" stroke="${L}" stroke-width="2.6"/>
+    <path d="M146 158 L180 182 M156 152 L188 172 M144 170 L172 188 M160 150 L148 172 M174 154 L156 184 M186 164 L168 188" stroke="#2A1E1A" stroke-width="1.6"/></g>
+  <g class="bs-leg-r">${leg(110)}</g>
+  <g class="bs-upper">
+    <g class="bs-body">
+      <path d="M58 100 Q42 148 68 176 Q100 190 134 176 Q156 148 140 98 Q100 84 58 100Z" fill="url(#${g("s")})" stroke="${L}" stroke-width="3"/>
+      <path d="M76 108 Q66 144 82 168 Q100 178 118 168 Q132 144 124 108 Q100 98 76 108Z" fill="#E8C8A0"/>
+      <path d="M138 106 Q152 148 132 174" stroke="#FFB86A" stroke-width="3" fill="none" opacity=".8"/>
+      <path d="M58 100 Q42 148 68 176 L80 174 Q66 140 80 104Z M140 98 Q156 148 132 176 L120 174 Q134 140 120 102Z" fill="#F2F4F6" stroke="${L}" stroke-width="2.2"/>
+      <rect x="116" y="130" width="14" height="16" rx="2" fill="#E0E4E8" stroke="${L}" stroke-width="1.4"/><path d="M120 130 v-8 M126 130 v-10" stroke="#8A8A92" stroke-width="2.4"/>
+    </g>
+    <g class="bs-arm-r"><path d="M130 106 Q152 112 156 132 Q150 142 142 140 Q138 124 124 118Z" fill="#F2F4F6" stroke="${L}" stroke-width="2.4"/>${hand(150, 140)}</g>
+    <g class="bs-arm-l">
+      <g class="bs-staff"><g transform="rotate(-24 42 100)"><rect x="36" y="40" width="12" height="120" rx="5" fill="#9AA2AE" stroke="${L}" stroke-width="2.2"/>
+        <path d="M24 14 Q42 -2 60 14 L54 26 L46 22 L46 40 L38 40 L38 22 L30 26Z" fill="#9AA2AE" stroke="${L}" stroke-width="2.2"/><path d="M40 60 v80" stroke="#C8D0DA" stroke-width="2"/></g></g>
+      <path d="M74 106 Q54 110 46 124 Q48 134 58 132 Q62 120 80 116Z" fill="#F2F4F6" stroke="${L}" stroke-width="2.4"/>${hand(46, 128)}
+    </g>
+    <g class="bs-head">
+      <circle cx="62" cy="36" r="10" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/><circle cx="62" cy="36" r="5" fill="#E0A890"/>
+      <circle cx="134" cy="32" r="10" fill="url(#${g("s")})" stroke="${L}" stroke-width="2.4"/><circle cx="134" cy="32" r="5" fill="#E0A890"/>
+      <path d="M54 68 Q50 28 98 26 Q144 28 144 68 Q146 100 112 108 Q98 112 84 108 Q52 100 54 68Z" fill="url(#${g("s")})" stroke="${L}" stroke-width="3"/>
+      <path d="M144 62 Q148 98 112 106" stroke="#FFB86A" stroke-width="3" fill="none" opacity=".75"/>
+      <path d="M72 84 Q68 104 90 110 Q100 112 110 110 Q130 104 124 84 Q100 76 72 84Z" fill="#E8C8A0" stroke="#A87A4E" stroke-width="1.4"/>
+      <ellipse cx="98" cy="84" rx="9" ry="6" fill="#2A1410" stroke="${L}" stroke-width="1.6"/>
+      <path d="M80 92 l-18 -2 M80 96 l-18 3 M116 92 l18 -2 M116 96 l18 3" stroke="#3A2A1E" stroke-width="1.3"/>
+      ${FACES.map((f) => `<g class="bs-face bs-face-${f}">${faces[f]}</g>`).join("")}
+      <g class="bs-crown">
+        <path d="M56 54 Q98 40 142 52" stroke="#3A2A1E" stroke-width="5" fill="none"/>
+        ${[[78, 50, 12], [118, 46, 12]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#F5C842" stroke="#3A2A1E" stroke-width="3.6"/><circle cx="${a}" cy="${b}" r="${r - 4}" fill="#8FE0FF" opacity=".85"/><path d="M${a - 4} ${b - 4} q3 -3 7 -1" stroke="#FFF" stroke-width="1.8" fill="none"/>`).join("")}
+        <circle cx="132" cy="38" r="6" fill="#8FE0FF" stroke="#3A2A1E" stroke-width="2"/><path d="M128 42 l-6 6" stroke="#3A2A1E" stroke-width="2"/>
+      </g>
+    </g>
+  </g>
+  <g class="bs-leg-l">${leg(60)}</g>
+  <g class="bs-ko-legs"><g class="bs-leg-r">${leg(110)}</g><g class="bs-leg-l">${leg(60)}</g></g>
+  ${[[26, 20], [40, 6], [16, 36]].map(([a, b]) => `<path class="bs-spark" d="M${a} ${b} l3 -6 l1 5 l5 -2 l-3 6" stroke="#FFD23A" stroke-width="2" fill="none" ${glow}/>`).join("")}`;
+}
+// Invento-bomba para el ataque del castor (capítulo 12).
+export const BOMB_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -14 40 42" width="40" height="42"><circle cx="16" cy="16" r="12" fill="#3A3A44" stroke="#14141A" stroke-width="2"/><rect x="12" y="1" width="8" height="5" fill="#8A8A92" stroke="#14141A" stroke-width="1.4"/><path d="M16 1 q4 -8 10 -6" stroke="#8A6A3A" stroke-width="2" fill="none"/><circle cx="27" cy="-6" r="3" fill="#FFD23A"/><path d="M10 12 q2 -4 6 -4" stroke="#8A8A92" stroke-width="2" fill="none"/><path d="M4 18 l-6 2 M28 18 l6 2" stroke="#C8C8D0" stroke-width="2"/></svg>`;
+
 // Puntos de cada jefe para la escena final (fracción de su caja): cara y arma.
 export const BOSS_POINTS = {
   1: { head: [0.42, 0.32], weapon: [0.2, 0.17], feet: [0.3, 0.95] },
@@ -1018,14 +1094,15 @@ export const BOSS_POINTS = {
   9: { head: [0.46, 0.34], weapon: [0.18, 0.18], feet: [0.4, 0.92], mouth: [0.16, 0.45] },
   10: { head: [0.46, 0.36], weapon: [0.5, 0.06], feet: [0.4, 0.92], mouth: [0.46, 0.46] },
   11: { head: [0.47, 0.36], weapon: [0.2, 0.1], feet: [0.4, 0.92], mouth: [0.47, 0.5] },
+  12: { head: [0.47, 0.38], weapon: [0.22, 0.62], feet: [0.4, 0.92], mouth: [0.47, 0.5] },
 };
 // Ataque del jefe cuando gana: ola (wave) o rayo (bolt).
-export const BOSS_ATTACK = { 1: "wave", 2: "bolt", 3: "fire", 4: "anchor", 5: "ink", 6: "cash", 7: "gears", 8: "rocks", 9: "freeze", 10: "venom", 11: "vines" };
-const FULL_VB = { 2: "-10 -14 220 220", 3: "-16 -16 228 228", 4: "-8 -8 212 212", 5: "-8 -8 212 212", 6: "-8 -8 212 212", 7: "-8 -40 212 236", 8: "-10 -10 214 214", 9: "-10 -14 214 214", 10: "-20 -14 226 226", 11: "-8 -16 212 212" };
-const HEAD_VB = { 11: "38 0 120 120", 10: "40 10 116 116", 9: "14 -8 136 136", 8: "30 0 134 134", 7: "40 -4 120 120", 6: "38 4 120 120", 5: "34 0 136 136", 4: "24 4 150 150", 3: "-4 -14 150 150", 1: "40 0 104 104", 2: "14 -10 136 136" };
+export const BOSS_ATTACK = { 1: "wave", 2: "bolt", 3: "fire", 4: "anchor", 5: "ink", 6: "cash", 7: "gears", 8: "rocks", 9: "freeze", 10: "venom", 11: "vines", 12: "bomb" };
+const FULL_VB = { 2: "-10 -14 220 220", 3: "-16 -16 228 228", 4: "-8 -8 212 212", 5: "-8 -8 212 212", 6: "-8 -8 212 212", 7: "-8 -40 212 236", 8: "-10 -10 214 214", 9: "-10 -14 214 214", 10: "-20 -14 226 226", 11: "-8 -16 212 212", 12: "-8 -14 214 214" };
+const HEAD_VB = { 12: "36 4 124 124", 11: "38 0 120 120", 10: "40 10 116 116", 9: "14 -8 136 136", 8: "30 0 134 134", 7: "40 -4 120 120", 6: "38 4 120 120", 5: "34 0 136 136", 4: "24 4 150 150", 3: "-4 -14 150 150", 1: "40 0 104 104", 2: "14 -10 136 136" };
 export const bossPoint = (chapterId, name) => (BOSS_POINTS[chapterId] || BOSS_POINTS[1])[name];
 
-const BOSS_ART = { 1: guardian, 2: eagle, 3: lanternDragon, 4: orcaCaptain, 5: timeOctopus, 6: lionMagnate, 7: tinRobot, 8: stoneMammoth, 9: iceWolf, 10: banditScorpion, 11: jungleJaguar };
+const BOSS_ART = { 1: guardian, 2: eagle, 3: lanternDragon, 4: orcaCaptain, 5: timeOctopus, 6: lionMagnate, 7: tinRobot, 8: stoneMammoth, 9: iceWolf, 10: banditScorpion, 11: jungleJaguar, 12: madBeaver };
 export const hasBossArt = (chapterId) => !!BOSS_ART[chapterId];
 
 let seq = 0;

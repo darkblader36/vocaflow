@@ -880,3 +880,28 @@ html, body { background: #0D2131; }
 .fall-c11.boss-fall-done .boss-c11 svg > .bs-leg-l, .fall-c11.boss-fall-done .boss-c11 svg > .bs-leg-r { display: none; }
 .fall-c11.boss-fall .boss-c11 .bs-arm-l, .fall-c11.boss-fall-done .boss-c11 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
 .fall-c11.boss-fall .boss-c11 .bs-arm-r, .fall-c11.boss-fall-done .boss-c11 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+/* Capítulo 12 (Castor Inventor Loco): chispas, cola, invento-bomba con humo y caída */
+.boss-c12 .bs-head { transform-origin: 98px 106px; }
+.boss-c12 .bs-arm-l { transform-origin: 76px 110px; }
+.boss-c12 .bs-arm-r { transform-box: view-box; transform-origin: 128px 110px; }
+.boss-c12 .bs-tail { transform-origin: 138px 162px; }
+.boss-c12 .bs-crown { transform-origin: 98px 50px; }
+.boss-c12 .bs-leg-l { transform-box: view-box; transform-origin: 78px 150px; }
+.boss-c12 .bs-leg-r { transform-box: view-box; transform-origin: 126px 150px; }
+@keyframes bs12-tail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-8deg); } }
+.boss-live.boss-c12 .bs-tail { animation: bs12-tail 1.2s ease-in-out infinite; }
+.boss-live.boss-c12 .bs-arm-r { animation: bs6-hand 2s ease-in-out infinite; }
+.boss-live.boss-c12 .bs-spark { animation: bs2-spark .9s ease-in-out infinite; }
+.boss-smoke { position: absolute; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #D8D8E0, #8A8A96 60%, #4A4A56); pointer-events: none; }
+.fall-c12.boss-fall { transform-origin: 50% 90%; animation: bs3-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c12.boss-fall-done { transform-origin: 50% 90%; transform: translate(-62px, -48px) rotate(88deg); animation: none; }
+.fall-c12.boss-fall .boss-c12 .bs-leg-l { animation: bs3-kick-l 1s ease-out forwards; }
+.fall-c12.boss-fall .boss-c12 .bs-leg-r { animation: bs3-kick-r 1s ease-out forwards; }
+.fall-c12.boss-fall-done .boss-c12 .bs-leg-l { animation: bs3-twitch-l 1.3s ease-in-out infinite; }
+.fall-c12.boss-fall-done .boss-c12 .bs-leg-r { animation: bs3-twitch-r 1.3s ease-in-out .2s infinite; }
+.fall-c12.boss-fall .boss-c12 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
+.fall-c12.boss-fall .boss-c12 svg > .bs-leg-l, .fall-c12.boss-fall .boss-c12 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
+.fall-c12.boss-fall-done .boss-c12 .bs-ko-legs { display: inline; }
+.fall-c12.boss-fall-done .boss-c12 svg > .bs-leg-l, .fall-c12.boss-fall-done .boss-c12 svg > .bs-leg-r { display: none; }
+.fall-c12.boss-fall .boss-c12 .bs-arm-l, .fall-c12.boss-fall-done .boss-c12 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+.fall-c12.boss-fall .boss-c12 .bs-arm-r, .fall-c12.boss-fall-done .boss-c12 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
