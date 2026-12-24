@@ -498,3 +498,53 @@ html, body { background: #0D2131; }
 @keyframes bb-place { 0% { transform: scale(0) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.25) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
 .bb-podium { animation: bb-podium .5s cubic-bezier(.3,1.3,.5,1) both; transform-origin: 50% 100%; }
 @keyframes bb-podium { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+/* Jefes de capítulo (lib/bosses.js, components/Boss.jsx): rig 2D como el de Axo */
+.boss-rig .bs-face { display: none; }
+[data-bface="angry"] .bs-face-angry, [data-bface="laugh"] .bs-face-laugh, [data-bface="hit"] .bs-face-hit,
+[data-bface="dizzy"] .bs-face-dizzy, [data-bface="defeated"] .bs-face-defeated { display: inline; }
+.boss-rig .bs-upper { transform-box: view-box; transform-origin: 104px 160px; }
+.boss-rig .bs-head { transform-box: view-box; transform-origin: 92px 80px; }
+.boss-rig .bs-arm-l { transform-box: view-box; transform-origin: 84px 90px; }
+.boss-rig .bs-arm-r { transform-box: view-box; transform-origin: 110px 94px; }
+.boss-rig .bs-cape { transform-box: view-box; transform-origin: 96px 70px; }
+.boss-rig .bs-tail { transform-box: view-box; transform-origin: 146px 170px; }
+.boss-rig .bs-crown { transform-box: view-box; transform-origin: 77px 30px; }
+.boss-rig .bs-orb { transform-box: fill-box; transform-origin: center; }
+@keyframes bs-breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(1.5px) scaleY(.985); } }
+@keyframes bs-head { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg) translateY(1px); } }
+@keyframes bs-cape { 0%, 100% { transform: skewX(0); } 50% { transform: skewX(-4deg); } }
+@keyframes bs-tail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+@keyframes bs-orb { 0%, 100% { opacity: .7; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes bs-arm { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(2deg); } }
+.boss-live .bs-upper { animation: bs-breathe 2.6s ease-in-out infinite; }
+.boss-live .bs-head { animation: bs-head 2.6s ease-in-out infinite; }
+.boss-live .bs-cape { animation: bs-cape 3.2s ease-in-out infinite; }
+.boss-live .bs-tail { animation: bs-tail 2.2s ease-in-out infinite; }
+.boss-live .bs-orb { animation: bs-orb 1.6s ease-in-out infinite; }
+.boss-live .bs-arm-l { animation: bs-arm 2.6s ease-in-out infinite; }
+/* Golpes y poses del jefe (la escena final del examen) */
+@keyframes bs-hit { 0% { transform: none; } 15% { transform: translateX(14px) rotate(6deg); filter: brightness(2.2); } 40% { transform: translateX(6px) rotate(-3deg); } 70% { transform: translateX(10px) rotate(2deg); } 100% { transform: translateX(8px); } }
+.boss-hit-anim { animation: bs-hit .6s ease-out forwards; }
+@keyframes bs-fall { 0% { transform: translateX(8px) rotate(0); } 30% { transform: translateX(14px) rotate(6deg); } 100% { transform: translate(44px, 0px) rotate(-80deg); } }
+.boss-fall { transform-origin: 38% 95%; animation: bs-fall .9s cubic-bezier(.5,0,.8,.6) forwards; }
+.boss-fall-done { transform-origin: 38% 95%; transform: translate(44px, 0px) rotate(-80deg); }
+@keyframes bs-crown-fly { 0% { transform: none; } 45% { transform: translate(30px,-70px) rotate(160deg); } 100% { transform: translate(60px,40px) rotate(330deg); opacity: .9; } }
+.bs-crown-fly .bs-crown { animation: bs-crown-fly 1s cubic-bezier(.3,.6,.6,1) forwards; }
+.bs-crown-gone .bs-crown { opacity: 0; }
+@keyframes bs-staff-drop { 0% { transform: none; opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(70px, -260px) rotate(420deg); opacity: 0; } }
+.bs-staff-drop .bs-staff { transform-box: view-box; transform-origin: 50px 110px; animation: bs-staff-drop .9s cubic-bezier(.2,.6,.5,1) forwards; }
+@keyframes bs-raise { 0% { transform: none; } 100% { transform: translate(-2px,-28px) rotate(-6deg); } }
+.bs-raise .bs-arm-l { animation: bs-raise .45s cubic-bezier(.3,1.4,.6,1) forwards; }
+@keyframes bs-slam { 0% { transform: translate(-2px,-28px) rotate(-6deg); } 60% { transform: translate(-4px,10px) rotate(-16deg); } 100% { transform: translate(-3px,6px) rotate(-12deg); } }
+.bs-slam .bs-arm-l { animation: bs-slam .35s cubic-bezier(.6,0,.9,.4) forwards; }
+.bs-glow .bs-orb { animation: bs-orb .25s ease-in-out infinite; }
+@keyframes bs-laugh { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(4deg); } }
+.bs-laughing .bs-head { animation: bs-laugh .3s ease-in-out infinite; }
+@keyframes bs-step { 0% { transform: none; } 50% { transform: translateX(-10px) translateY(-6px); } 100% { transform: translateX(-6px); } }
+.boss-step { animation: bs-step .5s ease-out forwards; }
+.boss-wave { width: 100px; height: 80px; border-radius: 60% 40% 10% 10% / 80% 70% 10% 10%;
+  background: radial-gradient(ellipse at 30% 30%, #E6FFF2 0%, #7CFFB2 35%, #1FA36A 75%, rgba(31,163,106,0) 100%); filter: drop-shadow(0 0 12px rgba(124,255,178,.7)); }
+@keyframes boss-ko { 0% { transform: scale(3) rotate(-12deg); opacity: 0; } 60% { transform: scale(.9) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(-4deg); opacity: 1; } }
+.boss-ko { animation: boss-ko .5s cubic-bezier(.2,1.4,.5,1) forwards; }
+@keyframes boss-say { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.boss-say { animation: boss-say .25s cubic-bezier(.3,1.5,.6,1) both; }

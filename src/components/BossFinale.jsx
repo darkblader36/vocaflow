@@ -1,0 +1,198 @@
+import React, { useEffect, useRef, useState } from "react";
+import Axo from "./Axo";
+import Boss from "./Boss";
+import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
+import { sfx } from "../lib/sound";
+import { BOSS_SCORE, PASS_PCT } from "../data/regions";
+
+// Escena final del examen de capítulo: tu porcentaje contra el del jefe (siempre 79%) y el vencedor ataca.
+// Ganas: el jefe se burla y alza el tridente, Axo carga una burbuja gigante y se la revienta en la cara,
+// dos burbujas más, al jefe se le cae la corona y el tridente, se marea y cae de espaldas: K.O.
+// Pierdes: tu burbuja se revienta contra el tridente, el jefe golpea el suelo y lanza una ola verde
+// que empapa a Axo (mareado y luego triste) mientras el jefe se ríe.
+const BOSS_LINES = {
+  1: { taunt: "¡Nadie cruza MI lago!", win: "¡Vuelve cuando estés listo, renacuajo!", lose: "Im… imposible…" },
+};
+
+export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, onDone }) {
+  const won = pct >= PASS_PCT;
+  const lines = BOSS_LINES[chapter] || { taunt: "¡No pasarás!", win: "¡Ja! Inténtalo otra vez.", lose: "No puede ser…" };
+  const skip = reduced();
+  const stage = useRef(null), fx = useRef(null), axoRef = useRef(null), bossRef = useRef(null);
+  const [started, setStarted] = useState(skip);
+  const [s, setS] = useState(() => skip ? endState(won) : {
+    axoFace: "happy", bossFace: "angry", bossCls: "", rigCls: "", say: null, axoSay: null, stars: false, drips: false, ko: false, verdict: false, done: false,
+  });
+  const set = (p) => setS((o) => ({ ...o, ...p }));
+  const mine = useCountUp(pct, started, 1100);
+  const theirs = useCountUp(BOSS_SCORE, started, 1100);
+
+  useEffect(() => { const t = setTimeout(() => setStarted(true), 300); return () => clearTimeout(t); }, []);
+
+  useEffect(() => {
+    if (skip || !started) return undefined;
+    const timers = [];
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const rel = (el, fx0 = 0.5, fy0 = 0.5) => {
+      const a = el.getBoundingClientRect(), b = fx.current.getBoundingClientRect();
+      return { x: a.left - b.left + a.width * fx0, y: a.top - b.top + a.height * fy0 };
+    };
+    const shake = () => { const e = stage.current; if (!e) return; e.classList.remove("bb-shake"); void e.offsetWidth; e.classList.add("bb-shake"); };
+    // Burbuja en arco de a → b. Devuelve la animación.
+    const lob = (from, to, size, ms, height = 120) => {
+      const el = document.createElement("i");
+      el.className = "absolute pointer-events-none";
+      Object.assign(el.style, { left: `${from.x - size / 2}px`, top: `${from.y - size / 2}px`, width: `${size}px`, height: `${size}px`, filter: `drop-shadow(0 0 10px ${bubbleGlow(skin)})` });
+      el.innerHTML = bubbleSvg(skin);
+      el.firstChild.setAttribute("width", size); el.firstChild.setAttribute("height", size);
+      fx.current.appendChild(el);
+      const frames = Array.from({ length: 11 }, (_, i) => {
+        const k = i / 10, dx = (to.x - from.x) * k, dy = (to.y - from.y) * k - Math.sin(Math.PI * k) * height;
+        return { transform: `translate(${dx}px, ${dy}px) rotate(${k * 300}deg) scale(${1 - k * 0.1})` };
+      });
+      const an = el.animate(frames, { duration: ms, easing: "cubic-bezier(.3,.1,.6,1)", fill: "forwards" });
+      an.onfinish = () => el.remove();
+      return el;
+    };
+
+    at(1300, () => { set({ verdict: true }); sfx(won ? "claim" : "wrong"); });
+
+    if (won) {
+      at(1900, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: lines.taunt }); sfx("boing"); });
+      at(3000, () => set({ say: null, axoFace: "squint", axoSay: "¡Ahora verás!" }));
+      at(3650, () => set({ axoSay: null }));
+      // Axo carga la burbuja gigante sobre su cabeza.
+      let charge;
+      at(3700, () => {
+        const p = rel(axoRef.current, 0.5, 0.05);
+        charge = document.createElement("i");
+        charge.className = "absolute pointer-events-none";
+        Object.assign(charge.style, { left: `${p.x - 40}px`, top: `${p.y - 70}px`, width: "80px", height: "80px", filter: `drop-shadow(0 0 14px ${bubbleGlow(skin)})` });
+        charge.innerHTML = bubbleSvg(skin); charge.firstChild.setAttribute("width", 80); charge.firstChild.setAttribute("height", 80);
+        fx.current.appendChild(charge);
+        charge.animate([{ transform: "scale(.1)" }, { transform: "scale(1.15)" }, { transform: "scale(.95)" }, { transform: "scale(1.05)" }], { duration: 900, easing: "ease-out", fill: "forwards" });
+        sfx("tap");
+      });
+      at(4600, () => {
+        charge?.remove();
+        set({ axoFace: "celebrate" });
+        sfx("throw");
+        const from = rel(axoRef.current, 0.5, -0.1), to = rel(bossRef.current, 0.34, 0.24);
+        lob(from, to, 80, 650, 140);
+      });
+      at(5250, () => {
+        const p = rel(bossRef.current, 0.34, 0.24);
+        splash(fx.current, p, 1, { scale: 1.5, text: "¡PLOP!" }); sfx("pop"); shake();
+        set({ bossFace: "hit", rigCls: "bs-crown-fly bs-staff-drop", bossCls: "boss-hit-anim" });
+      });
+      [5800, 6200].forEach((ms, i) => {
+        const fy = i ? 0.62 : 0.3;
+        at(ms, () => { sfx("throw"); lob(rel(axoRef.current, 0.6, 0.1), rel(bossRef.current, 0.42, fy), 40, 380, 60); });
+        at(ms + 380, () => { splash(fx.current, rel(bossRef.current, 0.42, fy), 1, { scale: 0.7, text: i ? "¡PLIC!" : "¡PAF!" }); sfx("pop"); });
+      });
+      at(6900, () => { set({ bossFace: "dizzy", stars: true, rigCls: "bs-crown-gone bs-staff-drop", bossCls: "" }); sfx("boing"); });
+      at(8000, () => { set({ bossFace: "defeated", say: lines.lose, bossCls: "boss-fall" }); });
+      at(8900, () => { set({ say: null, stars: false, ko: true, bossCls: "boss-fall-done" }); sfx("complete"); shake(); });
+      at(9700, () => set({ done: true }));
+    } else {
+      at(1900, () => set({ axoFace: "squint", axoSay: "¡Toma esto!" }));
+      at(2400, () => { set({ axoSay: null }); sfx("throw"); lob(rel(axoRef.current, 0.5, 0), rel(bossRef.current, 0.25, 0.2), 46, 600, 90); });
+      at(2700, () => set({ rigCls: "bs-raise bs-glow" }));
+      at(3000, () => { splash(fx.current, rel(bossRef.current, 0.22, 0.18), -1, { scale: 0.6, text: "¡plic!" }); sfx("pop"); set({ axoFace: "surprised" }); });
+      at(3600, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: "¡Ja, ja, ja!" }); sfx("boing"); });
+      at(4600, () => { set({ say: null, bossFace: "angry", rigCls: "bs-slam bs-glow", bossCls: "boss-step" }); shake(); sfx("throw");
+        // Ola verde que corre del tridente hacia Axo.
+        const from = rel(bossRef.current, 0.25, 0.92), to = rel(axoRef.current, 0.5, 0.7);
+        const w = document.createElement("i");
+        w.className = "absolute pointer-events-none boss-wave";
+        Object.assign(w.style, { left: `${from.x - 50}px`, top: `${from.y - 60}px` });
+        fx.current.appendChild(w);
+        const an = w.animate([
+          { transform: "translateX(0) scale(.4,.3)", opacity: 0.2 },
+          { transform: `translateX(${(to.x - from.x) * 0.5}px) scale(1,1)`, opacity: 1, offset: 0.4 },
+          { transform: `translateX(${to.x - from.x}px) scale(1.25,1.15)`, opacity: 1 },
+        ], { duration: 600, easing: "cubic-bezier(.4,0,.7,1)", fill: "forwards" });
+        an.onfinish = () => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = () => w.remove();
+      });
+      at(5200, () => {
+        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: "¡SPLASH!" }); sfx("pop"); shake();
+        set({ axoFace: "dizzy", stars: true });
+        axoRef.current?.animate([{ transform: "none" }, { transform: "translateX(22px) rotate(-12deg)" }, { transform: "translateX(14px) rotate(-6deg)" }], { duration: 500, easing: "ease-out", fill: "forwards" });
+      });
+      at(6600, () => { set({ axoFace: "sad", stars: false, drips: true, bossFace: "laugh", rigCls: "bs-laughing", bossCls: "", say: lines.win }); });
+      at(8000, () => set({ done: true }));
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [started]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const diff = pct - BOSS_SCORE;
+  return (
+    <div className="flex-1 flex flex-col items-center px-4 pt-6 pb-6 text-center overflow-hidden" data-testid="boss-finale">
+      <p className="text-[11px] font-extrabold tracking-[.18em] text-[#FF8FAB]">EXAMEN FINAL · CAPÍTULO {chapter}</p>
+      <div className="flex items-end justify-between w-full mt-3 px-2">
+        <Score label="TÚ" value={mine} win={s.verdict && won} />
+        <span className="text-[22px] font-black text-[#FF8FAB] mb-2">VS</span>
+        <Score label={boss.name.toUpperCase()} value={theirs} win={s.verdict && !won} />
+      </div>
+      <p className={`text-[15px] font-extrabold mt-2 h-6 transition-opacity duration-300 ${s.verdict ? "opacity-100" : "opacity-0"}`} style={{ color: won ? "#F5B83D" : "#FF8FAB" }}>
+        {won ? `¡Lo superaste por ${diff} ${diff === 1 ? "punto" : "puntos"}!` : `Te faltaron ${PASS_PCT - pct} ${PASS_PCT - pct === 1 ? "punto" : "puntos"} para vencerlo`}
+      </p>
+
+      <div className="flex-1 w-full flex items-center">
+      <div ref={stage} className="relative w-full" style={{ height: 320 }}>
+        <div className="absolute inset-x-0 bottom-6 h-10 rounded-[50%]" style={{ background: "radial-gradient(ellipse, rgba(63,208,168,.18), transparent 70%)" }} />
+        {/* Axo, a la izquierda mirando al jefe */}
+        <div className="absolute left-1 bottom-4" style={{ width: 130, height: 140 }}>
+          <div style={{ transform: "scaleX(-1)", width: 130, height: 140 }}>
+            <div ref={axoRef} className="relative" style={{ width: 130, height: 140 }}>
+              <Axo morph={axo.morph} acc={axo.acc} expr={s.axoFace} size={130} full live />
+              {s.drips && <span className="bb-drips"><i>💧</i><i>💧</i></span>}
+              {!won && s.stars && <span className="bb-stars"><i>⭐</i><i>💫</i><i>⭐</i></span>}
+            </div>
+          </div>
+          {s.axoSay && <Bubble side="left">{s.axoSay}</Bubble>}
+        </div>
+        {/* El jefe, a la derecha */}
+        <div className="absolute right-0 bottom-2" style={{ width: 190, height: 190 }}>
+          <div ref={bossRef} className={`relative ${s.bossCls}`} style={{ width: 190, height: 190 }}>
+            <Boss chapter={chapter} size={190} face={s.bossFace} live={!s.ko} className={s.rigCls} />
+            {won && s.stars && <span className="bb-stars" style={{ left: "36%", top: "6%" }}><i>⭐</i><i>💫</i><i>⭐</i></span>}
+          </div>
+          {s.say && <Bubble side="right">{s.say}</Bubble>}
+        </div>
+        <div ref={fx} className="absolute inset-0 pointer-events-none" />
+        {s.ko && <p className="absolute inset-x-0 top-0 text-[64px] font-black boss-ko" style={{ color: "#F5B83D", textShadow: "0 4px 0 #7A3A00, 0 0 24px rgba(245,184,61,.6)" }}>K.O.</p>}
+      </div>
+      </div>
+
+      <p className="text-[14px] text-[#C9D6E0] font-bold min-h-5">{s.done ? (won ? `¡Venciste al ${boss.name}!` : `El ${boss.name} resistió esta vez.`) : ""}</p>
+      <div className="w-full flex flex-col gap-2 pt-3">
+        <button onClick={onDone} className={`h-[54px] rounded-[18px] font-extrabold text-[17px] ${s.done ? "bg-[#3FD0A8] text-[#08322A]" : "bg-white/[.07] text-[#9FB3C2]"}`}>
+          {s.done ? (won ? "Ver mis premios" : "Ver resultado") : "Saltar"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function endState(won) {
+  return won
+    ? { axoFace: "celebrate", bossFace: "defeated", bossCls: "boss-fall-done", rigCls: "bs-crown-gone bs-staff-drop", say: null, axoSay: null, stars: false, drips: false, ko: true, verdict: true, done: true }
+    : { axoFace: "sad", bossFace: "laugh", bossCls: "", rigCls: "", say: null, axoSay: null, stars: false, drips: true, ko: false, verdict: true, done: true };
+}
+
+function Score({ label, value, win }) {
+  return (
+    <div className="flex flex-col items-center w-[40%]">
+      <p className="text-[11px] font-extrabold tracking-[.1em] text-[#9FB3C2] truncate max-w-full">{label}</p>
+      <p className="text-[40px] font-black leading-none tabular-nums mt-1 transition-colors" style={{ color: win ? "#F5B83D" : "#EAF2F7" }}>{value}%</p>
+    </div>
+  );
+}
+
+function Bubble({ side, children }) {
+  return (
+    <span className={`absolute -top-12 ${side === "left" ? "left-2" : "right-6"} max-w-[170px] text-[13px] font-extrabold text-[#1A1830] bg-white rounded-2xl px-3 py-1.5 boss-say`}
+      style={{ boxShadow: "0 4px 12px rgba(0,0,0,.3)" }}>{children}</span>
+  );
+}

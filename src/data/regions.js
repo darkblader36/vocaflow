@@ -166,6 +166,8 @@ export const REGIONS = [
 ].map((r) => ({ ...r, category: CATEGORIES.find((c) => c.key === r.cat) }));
 
 export const PASS_PCT = 80;
+// El jefe siempre saca 79% en su examen: con 80% o más lo vences.
+export const BOSS_SCORE = 79;
 
 // Lo que incluye Premium (se calcula solo al agregar capítulos).
 const premiumChapters = CHAPTERS.filter((c) => c.premium);
