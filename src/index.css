@@ -700,3 +700,25 @@ html, body { background: #0D2131; }
 .fall-c5.boss-fall-done .boss-c5 .bs-leg-l { animation: bs5-flop-l 1.2s ease-in-out infinite; }
 .fall-c5.boss-fall-done .boss-c5 .bs-leg-r { animation: bs5-flop-r 1.2s ease-in-out .2s infinite; }
 .fall-c5.boss-fall .boss-c5 .bs-arm-r, .fall-c5.boss-fall-done .boss-c5 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
+/* Capítulo 6 (León Magnate): cola que se mueve, lentes que salen volando, lluvia de billetes y caída de espaldas */
+.boss-c6 .bs-head { transform-origin: 98px 104px; }
+.boss-c6 .bs-arm-l { transform-origin: 80px 102px; }
+.boss-c6 .bs-tail { transform-origin: 134px 160px; }
+.boss-c6 .bs-crown { transform-origin: 98px 68px; }
+.boss-c6 .bs-leg-l { transform-box: view-box; transform-origin: 78px 150px; }
+.boss-c6 .bs-leg-r { transform-box: view-box; transform-origin: 126px 150px; }
+@keyframes bs6-tail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+.boss-live.boss-c6 .bs-tail { animation: bs6-tail 1.4s ease-in-out infinite; }
+.fall-c6.boss-fall { transform-origin: 50% 90%; animation: bs3-fall 1s cubic-bezier(.45,0,.6,1) forwards; }
+.fall-c6.boss-fall-done { transform-origin: 50% 90%; transform: translate(-62px, -48px) rotate(88deg); animation: none; }
+.fall-c6.boss-fall .boss-c6 .bs-leg-l { animation: bs3-kick-l 1s ease-out forwards; }
+.fall-c6.boss-fall .boss-c6 .bs-leg-r { animation: bs3-kick-r 1s ease-out forwards; }
+.fall-c6.boss-fall-done .boss-c6 .bs-leg-l { animation: bs3-twitch-l 1.3s ease-in-out infinite; }
+.fall-c6.boss-fall-done .boss-c6 .bs-leg-r { animation: bs3-twitch-r 1.3s ease-in-out .2s infinite; }
+.fall-c6.boss-fall .boss-c6 .bs-ko-legs { display: inline; animation: bs2-show 1s linear forwards; }
+.fall-c6.boss-fall .boss-c6 svg > .bs-leg-l, .fall-c6.boss-fall .boss-c6 svg > .bs-leg-r { animation: bs2-hide 1s linear forwards !important; }
+.fall-c6.boss-fall-done .boss-c6 .bs-ko-legs { display: inline; }
+.fall-c6.boss-fall-done .boss-c6 svg > .bs-leg-l, .fall-c6.boss-fall-done .boss-c6 svg > .bs-leg-r { display: none; }
+.fall-c6.boss-fall .boss-c6 .bs-arm-l, .fall-c6.boss-fall-done .boss-c6 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
+.boss-cash i { filter: none; }
+.bb-coin { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6C8, #F5C842 55%, #A8701A); border: 1px solid #7A5010; }
