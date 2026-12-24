@@ -67,11 +67,11 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
 
     if (won) {
       at(1900, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: lines.taunt }); sfx("boing"); });
-      at(3000, () => set({ say: null, axoFace: "squint", axoSay: "¡Ahora verás!" }));
-      at(3650, () => set({ axoSay: null }));
+      at(3900, () => set({ say: null, axoFace: "squint", axoSay: "¡Ahora verás!" }));
+      at(4550, () => set({ axoSay: null }));
       // Axo carga la burbuja gigante sobre su cabeza.
       let charge;
-      at(3700, () => {
+      at(4600, () => {
         const p = rel(axoRef.current, 0.5, 0.05);
         charge = document.createElement("i");
         charge.className = "absolute pointer-events-none";
@@ -81,28 +81,28 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         charge.animate([{ transform: "scale(.1)" }, { transform: "scale(1.15)" }, { transform: "scale(.95)" }, { transform: "scale(1.05)" }], { duration: 900, easing: "ease-out", fill: "forwards" });
         sfx("tap");
       });
-      at(4600, () => {
+      at(5500, () => {
         charge?.remove();
         set({ axoFace: "celebrate" });
         sfx("throw");
         const from = rel(axoRef.current, 0.5, -0.1), to = rel(bossRef.current, ...bossPoint(chapter, "head"));
         lob(from, to, 80, 650, 140);
       });
-      at(5250, () => {
+      at(6150, () => {
         const p = rel(bossRef.current, ...bossPoint(chapter, "head"));
         splash(fx.current, p, 1, { scale: 1.5, text: "¡PLOP!" }); sfx("pop"); shake();
         set({ bossFace: "hit", rigCls: "bs-crown-fly bs-staff-drop", bossCls: "boss-hit-anim" });
       });
-      [5800, 6200].forEach((ms, i) => {
+      [6700, 7100].forEach((ms, i) => {
         const fy = i ? 0.62 : 0.3;
         at(ms, () => { sfx("throw"); lob(rel(axoRef.current, 0.6, 0.1), rel(bossRef.current, 0.42, fy), 40, 380, 60); });
         at(ms + 380, () => { splash(fx.current, rel(bossRef.current, 0.42, fy), 1, { scale: 0.7, text: i ? "¡PLIC!" : "¡PAF!" }); sfx("pop"); });
       });
-      at(6900, () => { set({ bossFace: "dizzy", stars: true, rigCls: "bs-crown-gone bs-staff-drop", bossCls: "" }); sfx("boing"); });
-      at(7500, () => set({ rigCls: "bs-crown-gone bs-staff-drop bs-cloud-gone" }));
-      at(8000, () => { set({ bossFace: "defeated", say: lines.lose, bossCls: `boss-fall fall-c${chapter}` }); });
-      at(9000, () => { set({ say: null, stars: false, ko: true, bossCls: `boss-fall-done fall-c${chapter}` }); sfx("complete"); shake(); });
-      at(9700, () => set({ done: true }));
+      at(7800, () => { set({ bossFace: "dizzy", stars: true, rigCls: "bs-crown-gone bs-staff-drop", bossCls: "" }); sfx("boing"); });
+      at(8400, () => set({ rigCls: "bs-crown-gone bs-staff-drop bs-cloud-gone" }));
+      at(8900, () => { set({ bossFace: "defeated", say: lines.lose, bossCls: `boss-fall fall-c${chapter}` }); });
+      at(9900, () => { set({ say: null, stars: false, ko: true, bossCls: `boss-fall-done fall-c${chapter}` }); sfx("complete"); shake(); });
+      at(10600, () => set({ done: true }));
     } else {
       at(1900, () => set({ axoFace: "squint", axoSay: "¡Toma esto!" }));
       at(2400, () => { set({ axoSay: null }); sfx("throw"); lob(rel(axoRef.current, 0.5, 0), rel(bossRef.current, ...bossPoint(chapter, "weapon")), 46, 600, 90); });
