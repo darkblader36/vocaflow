@@ -1,4 +1,4 @@
-import { $t, tricksPack } from "./i18n";
+import { $t, lang, tricksPack } from "./i18n";
 // Trucos de Axo: animaciones que se desbloquean al subir de nivel.
 // Cada truco es un verbo en inglés: Axo lo dice en voz alta y se ve su traducción.
 // faces: [ms, cara] en orden (caras en lib/axo.js). fx: partículas { e: emoji, x, y: % del escenario, d: retraso ms, n: cuántas }.
@@ -44,5 +44,5 @@ const LIST = [
     faces: [[0, "yawn"], [700, "sleep"]], fx: [{ e: "💤", x: 72, y: 16, d: 800, n: 3 }] },
 ];
 const TP = tricksPack();
-export const TRICKS = TP ? LIST.map((t) => ({ ...t, en: TP[t.id][0], say: TP[t.id][1], es: t.en })) : LIST;
+export const TRICKS = TP ? LIST.map((t) => ({ ...t, en: TP[t.id][0], say: TP[t.id][1], es: lang.startsWith("en") ? t.en : t.es })) : LIST;
 export const unlockedTricks = (level) => TRICKS.filter((t) => level >= t.level);

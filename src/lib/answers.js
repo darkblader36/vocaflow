@@ -1,5 +1,5 @@
 import { teaches } from "./i18n";
-import { hangulKey, romanKey } from "./hangul";
+import { hangulKey, isKana, koKanaKey, romanKey, romanize } from "./hangul";
 import { kanaKey, romajiKey, toHiragana } from "./kana";
 // Revisión de respuestas escritas en el examen.
 // "ok": exacta · "almost": un solo error de letra (cuenta como correcta) · "wrong".
@@ -39,7 +39,7 @@ function checkJapanese(typed, word) {
   }
   const t = romajiKey(typed), full = romajiKey(word.roma);
   if (t && (t === full || t === kanaKey(word.kana) || (bare && t === romajiKey(word.roma.slice(0, -3))))) return { result: "ok" };
-  return full.length >= 4 && levenshtein(t, full) === 1 ? almost : { result: "wrong" };
+  return levenshtein(t, full) <= (full.length >= 7 ? 2 : full.length >= 4 ? 1 : 0) ? almost : { result: "wrong" };
 }
 
 // Coreano: vale en hangul (con o sin espacios) o en letras normales, aunque no se escriba igual que la oficial ("kimchi", "annyong").
@@ -52,7 +52,13 @@ function checkKorean(typed, word) {
     const [a, b] = [t.normalize("NFD"), right.normalize("NFD")];
     return right.length >= 2 && b.length >= 5 && levenshtein(a, b) === 1 ? almost : { result: "wrong" };
   }
-  const t = romanKey(typed), full = romanKey(word.roma);
+  const reading = isKana(word.roma); // curso para japoneses: también vale la lectura en kana (かたかな / カタカナ)
+  if (reading && isKana(typed)) {
+    const [t, full] = [koKanaKey(typed), koKanaKey(word.roma)];
+    if (t && t === full) return { result: "ok" };
+    return levenshtein(t, full) <= (full.length >= 7 ? 2 : full.length >= 4 ? 1 : 0) ? almost : { result: "wrong" };
+  }
+  const t = romanKey(typed), full = romanKey(reading ? romanize(word.en) : word.roma);
   if (raw(typed) === raw(word.en) || (t && (t === full || t === hangulKey(word.en)))) return { result: "ok" };
   return full.length >= 5 && levenshtein(t, full) === 1 ? almost : { result: "wrong" };
 }

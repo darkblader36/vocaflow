@@ -5,7 +5,8 @@ import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE, SHOW_SL
 import { sfx } from "../lib/sound";
 import { retryOf, unitsOf, MAX_RETRIES } from "../lib/practice";
 import { moraSound } from "../lib/kana";
-import { $t } from "../lib/i18n";
+import { isKana, kana as koreanKana } from "../lib/hangul";
+import { $t, target } from "../lib/i18n";
 import { withArt } from "../data/words";
 
 const PROMPT = {
@@ -79,7 +80,7 @@ function ChoiceExercise({ ex, status, picked, setPicked }) {
                 <span className="text-[15px] font-bold">{o.es}</span>
               </>
             ) : (
-              <><span {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span><Roma word={o} /></>
+              <><span {...target()} {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span><Roma word={o} /></>
             )}
           </Option>
         ))}
@@ -102,7 +103,7 @@ function SentenceExercise({ ex, status, picked, setPicked }) {
   return (
     <>
       <div className="rounded-[20px] bg-white/[.05] border border-white/10 px-4 py-5 mt-2 mb-5">
-        <p className="text-[22px] font-extrabold leading-snug text-center">
+        <p {...target()} className="text-[22px] font-extrabold leading-snug text-center">
           {before}
           <span className="inline-block min-w-[86px] mx-0.5 px-1.5 border-b-[3px] text-center" style={{ borderColor: color, color }}>
             {fill || "\u00A0"}
@@ -116,7 +117,7 @@ function SentenceExercise({ ex, status, picked, setPicked }) {
       <div className="grid grid-cols-2 gap-2.5">
         {ex.options.map((o) => (
           <Option key={o.id} state={stateOf(o)} onClick={() => { if (!status) setPicked(o.id); }}>
-            <span {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span><Roma word={o} />
+            <span {...target()} {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span><Roma word={o} />
           </Option>
         ))}
       </div>
@@ -157,7 +158,7 @@ function BuildExercise({ ex, status, picked, setPicked }) {
             onClick={() => setPicked([...picked, i])}
             className={`${kana ? "w-[54px] h-[58px] text-[21px] leading-none flex flex-col items-center justify-center gap-1" : "w-[46px] h-[50px] text-[24px]"} rounded-[14px] font-extrabold border-2 transition-opacity`}
             style={{ background: "rgba(255,255,255,.08)", borderColor: "rgba(255,255,255,.16)", opacity: used.has(i) ? 0.15 : 1 }}>
-            {l}{kana && <span className="text-[12px] font-bold text-[#9FB3C2]">{moraSound(l)}</span>}
+            {l}{kana && <span className="text-[12px] font-bold text-[#9FB3C2]">{isKana(ex.word.roma) ? koreanKana(l) : moraSound(l)}</span>}
           </button>
         ))}
       </div>
