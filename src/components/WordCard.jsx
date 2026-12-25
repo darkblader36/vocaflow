@@ -3,6 +3,7 @@ import { Volume2, Snail } from "lucide-react";
 import { speakWord, speakLater, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
 import { regionForCat, cardNumber } from "../data/regions";
 import { $t } from "../lib/i18n";
+import { withArt } from "../data/words";
 
 // Colores del marco de la carta según el color de la categoría.
 const FRAME = {
@@ -17,8 +18,8 @@ export default function WordCard({ word, revealed }) {
   const region = regionForCat(word.cat);
   const frame = FRAME[region?.category.color] || "#FF9548";
   const [speaking, setSpeaking] = useState(null);
-  // En el curso de español la carta enseña la palabra con su artículo ("la casa").
-  const spoken = word.art ? `${word.art} ${word.en}` : word.en;
+  // En los cursos con artículo la carta enseña la palabra con él ("la casa").
+  const spoken = withArt(word);
 
   useEffect(() => { speakLater(spoken, 300); }, [word.id]); // pausa corta: no se encima con la carta anterior
 
@@ -41,7 +42,7 @@ export default function WordCard({ word, revealed }) {
         <span className="relative text-[66px] leading-none">{word.emoji}</span>
       </div>
       <div className="px-4 pt-3.5 pb-4 flex flex-col items-center">
-        <p className="text-[42px] font-black leading-none tracking-tight text-center">{word.art && <span className="text-[26px] font-extrabold text-[#8A6D3B]">{word.art} </span>}{word.en}</p>
+        <p className="text-[42px] font-black leading-none tracking-tight text-center">{word.art && <span className="text-[26px] font-extrabold text-[#8A6D3B]">{word.art}{word.art.endsWith("’") ? "" : " "}</span>}{word.en}{word.gender && <span className="text-[17px] font-bold text-[#8A6D3B]"> ({word.gender}.)</span>}</p>
         <p className="text-sm text-[#6B6F86] mt-2">
           {$t("se pronuncia")} <b className="text-[17px] text-[#1E2140] bg-[#FFE7B0] px-2 py-0.5 rounded-lg ml-1">{word.phon}</b>
         </p>

@@ -3,7 +3,7 @@
 // Brasil R$ 19,90/mes (parecido a los $59 MXN de Latinoamérica).
 // Japón ¥750/mes (parecido a los US$4.99; confirmado por el dueño).
 // Corea ₩6,900/mes (parecido a los US$4.99; confirmado por el dueño).
-// India ₹299/mes (parecido a los $59 MXN, aun después del 18 % de GST; propuesta, falta confirmarla con el dueño).
+// India ₹299/mes (parecido a los $59 MXN, aun después del 18 % de GST; confirmado por el dueño).
 // $59 MXN deja ≥ $35 MXN netos por usuario/mes incluso si la tienda cobra 30 % (59 / 1.16 IVA × 0.70 ≈ $35.6).
 export const TRIAL_DAYS = 7;
 

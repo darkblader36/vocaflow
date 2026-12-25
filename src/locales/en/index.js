@@ -3,16 +3,6 @@ import ui from "./ui.js";
 import words from "./words.js";
 import tips from "./tips.js";
 import tricks from "./tricks.js";
+import grammar from "./grammar.js";
 
-const the = (name) => `the ${name}`;
-export default {
-  ui,
-  words,
-  tips,
-  tricks,
-  grammar: {
-    bossAl: the, // "You beat the Lake Guardian…"
-    bossEl: (name) => `The ${name}`,
-    bossDe: the,
-  },
-};
+export default { ui, words, tips, tricks, grammar };

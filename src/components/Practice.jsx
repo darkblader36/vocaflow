@@ -4,6 +4,7 @@ import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE, SHOW_SL
 import { sfx } from "../lib/sound";
 import { retryOf, MAX_RETRIES } from "../lib/practice";
 import { $t } from "../lib/i18n";
+import { withArt } from "../data/words";
 
 const PROMPT = {
   listen: $t("Escucha y elige qué significa"),
@@ -268,7 +269,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
                 {status === "ok" ? (ex.type === "pairs" ? $t("¡Todas las parejas!") : $t("¡Muy bien!")) : $t("Casi. Te la vuelvo a preguntar")}
               </p>
               {ex.word && (
-                <p className="text-sm text-[#C9D6E0]"><b className="text-white">{ex.word.art ? `${ex.word.art} ` : ""}{ex.word.en}</b> · {ex.word.phon} · {ex.word.es}</p>
+                <p className="text-sm text-[#C9D6E0]"><b className="text-white">{withArt(ex.word)}</b> · {ex.word.phon} · {ex.word.es}</p>
               )}
             </div>
           </div>

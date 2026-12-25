@@ -48,7 +48,7 @@ function scrambled(en) {
 // Si en la frase va conjugada o en plural ("blue eyes"), esa palabra no usa este ejercicio.
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function splitSentence(word) {
-  const m = (teaches() === "es"
+  const m = (teaches() !== "en"
     ? new RegExp(`(^|[^\\p{L}])(${escapeRe(word.en)})(?!\\p{L})`, "iu")
     : new RegExp(`(^|[^A-Za-z'])(${escapeRe(word.en)})(?![A-Za-z])`, "i")).exec(word.exEn || "");
   if (!m) return null;
@@ -83,7 +83,7 @@ export function buildPractice(words) {
   const listen = w.slice(0, 3);
   const choose = uniq([...w.slice(3, 5), ...w]).slice(0, 2);
   // Para armar se prefieren palabras de hasta 9 letras (caben en una fila); nunca las de dos palabras ("next to").
-  const buildable = (x) => /^[a-záéíóúüñ]+$/i.test(x.en);
+  const buildable = (x) => /^\p{L}+$/u.test(x.en);
   const fits = (x) => buildable(x) && x.en.length <= 9;
   const build = uniq([...w.slice(5, 8).filter(fits), ...shuffle(w).filter(fits), ...w.filter(buildable)]).slice(0, n >= 7 ? 3 : 2);
   // Completa la frase: reemplaza el segundo "elige" y el tercer "escucha" cuando su palabra tiene frase.
