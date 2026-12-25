@@ -1,4 +1,5 @@
 import { TIPS } from "../data/tips";
+import { fit } from "../lib/fit";
 import React from "react";
 import { ChevronLeft, Check, Lock, Play, Swords, RotateCcw } from "lucide-react";
 import { regionStates, PASS_PCT, cardNumber } from "../data/regions";
@@ -125,7 +126,7 @@ export default function RegionScreen({ cat, store, onStudyChunk, onExam, onOpenT
               <div key={w.id} className="rounded-2xl aspect-[3/4] flex flex-col items-center justify-center gap-1 border"
                 style={{ background: have ? "#FFF6EA" : "rgba(255,255,255,.04)", borderColor: have ? "transparent" : "rgba(255,255,255,.08)" }}>
                 <span className="text-[26px] leading-none" style={{ filter: have ? "none" : "grayscale(1) opacity(.25)" }}>{have ? w.emoji : "❔"}</span>
-                <span className="text-[11px] font-bold" style={{ color: have ? "#1E2140" : "#5F7486" }}>{have ? w.en : cardNumber(w)}</span>
+                <span className="text-[11px] font-bold text-center w-full px-0.5" style={{ color: have ? "#1E2140" : "#5F7486" }}>{have ? <span {...fit(w.en, 11, 74, 0.8)}>{w.en}</span> : cardNumber(w)}</span>
               </div>
             );
           })}

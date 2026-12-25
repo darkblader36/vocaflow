@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { fit } from "../lib/fit";
 import { X, Zap, Volume2, Shell, MapPin, Crown, RotateCcw, Swords } from "lucide-react";
 import Axo from "../components/Axo";
 import ShareCard from "../components/ShareCard";
@@ -237,7 +238,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
           <div className="mt-3 rounded-[18px] px-3.5 py-3 animate-[fadeIn_0.2s_ease]" style={{ background: fb.bg, border: `1px solid ${fb.border}` }}>
             <p className="text-sm font-bold" style={{ color: fb.color }}>{fb.title}</p>
             {check.result !== "ok" && (
-              <p className="text-[26px] font-extrabold tracking-wide mt-1">
+              <p {...fit(word.en, 26, 270, 0.5)} className="text-[26px] font-extrabold tracking-wide mt-1">
                 {check.result === "almost" && check.range[1] > check.range[0] ? (
                   <>
                     {word.en.slice(0, check.range[0])}
