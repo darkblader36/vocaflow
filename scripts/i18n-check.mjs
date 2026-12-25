@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LOCALES = ["pt", "en", "en-fr", "en-de", "en-ja", "en-it", "en-ko", "ja", "ja-ko", "ko", "de", "fr", "it", "hi"];
+const LOCALES = ["pt", "en", "en-fr", "en-de", "en-ja", "en-it", "en-ko", "ja", "ja-ko", "ko", "de", "fr", "fr-es", "it", "hi"];
 const NO_SPACES = ["ja", "ja-ko"]; // idiomas que no separan con espacios
 // Cursos que no enseñan inglés: words.js trae [palabra que se aprende, pronunciación, artículo, significado, frase, frase en inglés].
-const ARTICLES = { en: /^(|el|la|los|las)$/, "en-fr": /^(|le|la|les|l’[mf])$/, "en-de": /^(|der|die|das)$/, "en-ja": /^$/, "en-ko": /^$/, "ja-ko": /^$/, "en-it": /^(|il|lo|la|i|gli|le|l’[mf])$/ };
+const ARTICLES = { en: /^(|el|la|los|las)$/, "fr-es": /^(|el|la|los|las)$/, "en-fr": /^(|le|la|les|l’[mf])$/, "en-de": /^(|der|die|das)$/, "en-ja": /^$/, "en-ko": /^$/, "ja-ko": /^$/, "en-it": /^(|il|lo|la|i|gli|le|l’[mf])$/ };
 const files = execSync("git ls-files -co --exclude-standard src").toString().trim().split("\n").filter((f) => /\.jsx?$/.test(f) && !f.includes("locales/") && !f.endsWith("lib/i18n.js"));
 const keys = new Set();
 for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/\$t\(("(?:[^"\\]|\\.)*")/g)) keys.add(JSON.parse(m[1]));
