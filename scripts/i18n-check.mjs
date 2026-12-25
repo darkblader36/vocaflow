@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LOCALES = ["pt", "pt-es", "en", "en-fr", "en-de", "en-ja", "en-it", "en-ko", "ja", "ja-ko", "ko", "de", "fr", "fr-es", "it", "hi"];
+const LOCALES = ["es-fr", "pt", "pt-es", "en", "en-fr", "en-de", "en-ja", "en-it", "en-ko", "ja", "ja-ko", "ko", "de", "fr", "fr-es", "it", "hi"];
 const NO_SPACES = ["ja", "ja-ko"]; // idiomas que no separan con espacios
 // Cursos que no enseñan inglés: words.js trae [palabra que se aprende, pronunciación, artículo, significado, frase, frase en inglés].
-const ARTICLES = { en: /^(|el|la|los|las)$/, "pt-es": /^(|el|la|los|las)$/, "fr-es": /^(|el|la|los|las)$/, "en-fr": /^(|le|la|les|l’[mf])$/, "en-de": /^(|der|die|das)$/, "en-ja": /^$/, "en-ko": /^$/, "ja-ko": /^$/, "en-it": /^(|il|lo|la|i|gli|le|l’[mf])$/ };
+const ARTICLES = { en: /^(|el|la|los|las)$/, "pt-es": /^(|el|la|los|las)$/, "fr-es": /^(|el|la|los|las)$/, "es-fr": /^(|le|la|les|l’[mf])$/, "en-fr": /^(|le|la|les|l’[mf])$/, "en-de": /^(|der|die|das)$/, "en-ja": /^$/, "en-ko": /^$/, "ja-ko": /^$/, "en-it": /^(|il|lo|la|i|gli|le|l’[mf])$/ };
 const files = execSync("git ls-files -co --exclude-standard src").toString().trim().split("\n").filter((f) => /\.jsx?$/.test(f) && !f.includes("locales/") && !f.endsWith("lib/i18n.js"));
 const keys = new Set();
 for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/\$t\(("(?:[^"\\]|\\.)*")/g)) keys.add(JSON.parse(m[1]));
@@ -31,7 +31,7 @@ for (const l of LOCALES) {
   const pack = (await load(`src/locales/${l}/index.js`, l)).default;
   const all = process.argv.includes("--missing") ? 1e9 : 15;
   console.log(`${l}: ${Object.keys(pack.ui).length} textos, ${Object.keys(pack.words).length} palabras, ${Object.keys(pack.tips).length} tips`);
-  report("textos sin traducir", [...keys].filter((k) => !(k in pack.ui)), all);
+  report("textos sin traducir", [...keys].filter((k) => !(k in pack.ui) && (!l.startsWith("es-") || /inglés/i.test(k))), all); // es-*: la app ya está en español
   report("textos que ya no se usan", Object.keys(pack.ui).filter((k) => !keys.has(k)), all);
   report("datos {0} distintos", Object.entries(pack.ui).filter(([k, v]) => holes(k) !== holes(v)).map(([k, v]) => `${k} → ${v}`), all);
   if (!NO_SPACES.includes(l)) report("espacios distintos en los bordes", Object.entries(pack.ui).filter(([k, v]) => /^ /.test(k) !== /^ /.test(v)).map(([k]) => k), all);

@@ -65,8 +65,8 @@ const H_ASPIRE = /^(h(?!abi|abill|eure|eureu|iver|omme|ôtel|ôpit|uile|umeur|yg
 // Se escriben igual que otra palabra pero suenan distinto: est (este/es), plus (el signo +).
 const BY_KEY = { east: "est", plus: "plewss" };
 
-export function phon(text, en) {
-  if (BY_KEY[en]) return BY_KEY[en];
+// Palabras → sílabas en el alfabeto de Lexique ([["m@", "Ze"], …]), o "?…" con las que faltan. También lo usa phon-es-fr.mjs.
+export function sounds(text) {
   const ws = text.replace(/\([^)]*\)/g, " ").replace(/[!?…,.«»:]/g, " ").replace(/ /g, " ").trim().split(/\s+/);
   const missing = ws.filter((w) => !word(w));
   if (missing.length) return `?${missing.join(" ")}`;
@@ -76,7 +76,12 @@ export function phon(text, en) {
     if (z && /^[aeiouyâàéèêëîïôöûüh]/.test(key(ws[i + 1])) && !H_ASPIRE.test(ws[i + 1].toLowerCase())) sy[i + 1] = z + sy[i + 1];
   }
   // em-ploi, para-pluie: la consonante va con la l o la r que sigue.
-  const out = sy.map((s) => s.replace(/([pbtdkgfv])-(?=[lR])/g, "-$1").split("-").filter((x) => x));
+  return sy.map((s) => s.replace(/([pbtdkgfv])-(?=[lR])/g, "-$1").split("-").filter((x) => x));
+}
+export function phon(text, en) {
+  if (BY_KEY[en]) return BY_KEY[en];
+  const out = sounds(text);
+  if (typeof out === "string") return out;
   const total = out.flat().length;
   return out.map((syl, wi) => syl.map((s, i) => {
     const lastSyl = i === syl.length - 1;
