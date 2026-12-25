@@ -610,7 +610,6 @@ export default {
   "hace {0} min": "{0}分前",
   "hace {0} h": "{0}時間前",
   "hace {0} días": "{0}日前",
-  "PRONTO": "近日公開",
   "Guarda tu progreso": "進み具合を保存",
   "Entra a tu cuenta": "アカウントにログイン",
   "Así no lo pierdes si cambias de celular, y puedes seguir donde te quedaste en cualquier lugar.": "スマホを替えても消えず、どこでも続きから学べます。",
@@ -1061,7 +1060,6 @@ export default {
   "Vuelve a entrar a tu cuenta": "アカウントにもう一度ログイン",
   "Guardar mi progreso": "進み具合を保存",
   "Tu cuenta": "あなたのアカウント",
-  "Con Apple, Google o tu correo. Para no perderlo nunca.": "Apple、Google、またはメールで。大切な記録をなくさないために。",
   "Certificados": "認定証",
   "Venciste {0} · {1}% · Toca para compartirlo": "{0}を倒した・{1}%・タップしてシェア",
   "Vence su examen final con 80%{0}": "最終試験で80%以上を取ろう{0}",
@@ -1267,4 +1265,7 @@ export default {
   ", {0}": "（{0}）",
   "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0}さんは{1}、あなたは{2}でプレイします。単語は同じで、それぞれ学んでいる言語で挑戦します。",
   "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "今日はもう別のコースでプレイしました。ランキングには最初の結果が使われます。このコースでは{0}点でした。",
+  "Juegas como invitado. Guárdalo en una cuenta para no perderlo.": "ゲストでプレイ中です。アカウントに保存すれば、なくなりません。",
+  "Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.": "名前はいつでも変えられます。番号{0}はあなただけのもので、変わりません。だから友だちとの対戦記録もそのまま残ります。",
+  "Antes: {0}": "前の名前：{0}",
 };

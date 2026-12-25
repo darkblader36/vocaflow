@@ -8,6 +8,7 @@ import { PASS_PCT, CHAPTERS, BOSS_XP, BOSS_SHELLS } from "../data/regions";
 import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
 import { itemById, isOwned, chestReward, MORPH_UNLOCKS, equip } from "../data/items";
 import { useToday } from "./useToday";
+import { playerId, putRival, findRival, cleanAxoName } from "../lib/player";
 import { DAILY_XP, BOT_NAME } from "../lib/challenge";
 
 // Retos enviados: { at, words, x, h, rival } (antes era `true`). Los que nadie contestó se dejan de mostrar a los 5 días,
@@ -65,7 +66,7 @@ function emptyState() {
     dailyStreak: { count: 0, lastDay: null }, // días seguidos jugando el reto del día
     dailyDuel: { day: null, me: null, sent: false }, // reto del día: el de hoy (resultado y si ya llegó al servidor)
     groups: {}, // retos de grupo (clave = id del servidor): { kind, seed, words, team, at, creator, from, players, seen }
-    rivals: {}, // historial de retos por amigo (clave = nombre en minúsculas): { name, w, l, t, at }
+    rivals: {}, // historial de retos por amigo (clave = "#código" del amigo; ver lib/player.js): { name, u, was, w, l, t, at }
     challenges: { played: {}, sent: {}, reward: { day: null, count: 0 } }, // retos por enlace (clave = semilla)
     claimed: {}, // recompensas reclamadas: "d:<día>:<misión>", "w:<semana>:<misión>", "chest:<semana>"
   };
@@ -272,7 +273,7 @@ export function useProgress() {
   )), []);
 
   const setAxoName = useCallback((name) => {
-    const clean = name.trim().slice(0, 14);
+    const clean = cleanAxoName(name);
     if (clean) setState((prev) => ({ ...prev, axo: { ...prev.axo, name: clean } }));
   }, []);
 
@@ -284,20 +285,16 @@ export function useProgress() {
       onboarded: true,
       goal: goal ?? prev.goal,
       dailyGoal: dailyGoal ?? prev.dailyGoal,
-      axo: name?.trim() ? { ...prev.axo, name: name.trim().slice(0, 14) } : prev.axo,
+      axo: cleanAxoName(name) ? { ...prev.axo, name: cleanAxoName(name) } : prev.axo,
     }));
   }, []);
 
   // ----- Retos por enlace -----
   // Historial contra un amigo (victorias, derrotas, empates de este jugador).
-  // extra: { m, a } (Axo del amigo, para dibujarlo en "Mis retos") y seed (última partida, para ver su batalla).
-  const setRivalRecord = useCallback((name, rec, extra = {}) => {
-    const key = String(name || "").trim().toLowerCase();
-    if (!key) return;
-    setState((prev) => {
-      const old = prev.rivals?.[key] || {};
-      return { ...prev, rivals: { ...(prev.rivals || {}), [key]: { ...old, ...extra, name, w: rec.w, l: rec.l, t: rec.t, at: Date.now() } } };
-    });
+  // rival = jugador { n, u, m, a }; seed = última partida (para ver su batalla).
+  const setRivalRecord = useCallback((rival, rec, seed) => {
+    if (!rival?.n) return;
+    setState((prev) => ({ ...prev, rivals: putRival(prev.rivals || {}, rival, { w: rec.w, l: rec.l, t: rec.t, seed }) }));
   }, []);
   // Guarda un reto terminado. sent = lo creó este jugador (para reconocer la respuesta del amigo).
   const recordChallenge = useCallback(({ seed, me, them, sent, rec, words }) => {
@@ -424,10 +421,9 @@ export function useProgress() {
       if (!played?.fresh) return prev;
       const next = { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, fresh: false, pendingRec: null } } } };
       if (played.pendingRec && played.them) { // ahora sí: suma al historial con ese amigo
-        const rk = played.them.n.trim().toLowerCase();
-        const old = prev.rivals?.[rk] || {};
         // Se suma al historial de este momento (pueden llegar varios resultados del mismo amigo juntos).
-        next.rivals = { ...(prev.rivals || {}), [rk]: { ...old, ...addDuel(old, played.me.p - played.them.p), name: played.them.n, m: played.them.m, a: played.them.a, seed: Number(key), at: Date.now() } };
+        const rivals = prev.rivals || {};
+        next.rivals = putRival(rivals, played.them, { ...addDuel(findRival(rivals, played.them), played.me.p - played.them.p), seed: Number(key) });
       }
       return next;
     });
@@ -449,12 +445,12 @@ export function useProgress() {
   const exportSnapshot = useCallback(() => {
     const cards = {};
     Object.entries(state.cards).forEach(([id, c]) => { if (c.stage && c.stage !== "new") cards[id] = c; });
-    return { v: 1, savedAt: Date.now(), ...state, cards };
+    return { v: 1, savedAt: Date.now(), ...state, cards, playerId: playerId() };
   }, [state]);
   // Reemplazar el progreso de este celular por el de la cuenta.
   const importSnapshot = useCallback((data) => {
     if (!data || typeof data !== "object" || !data.cards) return false;
-    const { v, savedAt, ...rest } = data; // eslint-disable-line no-unused-vars
+    const { v, savedAt, playerId: _, ...rest } = data; // eslint-disable-line no-unused-vars
     setState(hydrate({ ...rest, onboarded: true }));
     return true;
   }, []);

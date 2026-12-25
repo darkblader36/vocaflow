@@ -610,7 +610,6 @@ export default {
   "hace {0} min": "{0} min fa",
   "hace {0} h": "{0} h fa",
   "hace {0} días": "{0} giorni fa",
-  "PRONTO": "PRESTO",
   "Guarda tu progreso": "Salva i tuoi progressi",
   "Entra a tu cuenta": "Accedi al tuo account",
   "Así no lo pierdes si cambias de celular, y puedes seguir donde te quedaste en cualquier lugar.": "Così non li perdi se cambi telefono, e puoi riprendere da dove eri rimasto, ovunque.",
@@ -1061,7 +1060,6 @@ export default {
   "Vuelve a entrar a tu cuenta": "Accedi di nuovo al tuo account",
   "Guardar mi progreso": "Salva i miei progressi",
   "Tu cuenta": "Il tuo account",
-  "Con Apple, Google o tu correo. Para no perderlo nunca.": "Con Apple, Google o la tua e-mail. Per non perderli mai.",
   "Certificados": "Certificati",
   "Venciste {0} · {1}% · Toca para compartirlo": "Hai sconfitto {0} · {1}% · Tocca per condividerlo",
   "Vence su examen final con 80%{0}": "Supera il suo esame finale con l’80%{0}",
@@ -1267,4 +1265,7 @@ export default {
   ", {0}": ", {0}",
   "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} gioca in {1} e tu in {2}: sono le stesse parole, ognuno nella lingua che impara.",
   "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "Oggi hai già giocato in un altro corso: in classifica vale il tuo primo risultato. Qui hai fatto {0} punti.",
+  "Juegas como invitado. Guárdalo en una cuenta para no perderlo.": "Giochi come ospite. Salva in un account per non perdere nulla.",
+  "Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.": "Puoi cambiare nome quando vuoi. Il tuo numero {0} è solo tuo e non cambia: così i tuoi amici conservano lo storico con te.",
+  "Antes: {0}": "Prima: {0}",
 };

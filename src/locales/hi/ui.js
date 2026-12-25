@@ -610,7 +610,6 @@ export default {
   "hace {0} min": "{0} मिनट पहले",
   "hace {0} h": "{0} घंटे पहले",
   "hace {0} días": "{0} दिन पहले",
-  "PRONTO": "जल्द आ रहा है",
   "Guarda tu progreso": "अपनी प्रगति सेव करें",
   "Entra a tu cuenta": "अपने खाते में जाएँ",
   "Así no lo pierdes si cambias de celular, y puedes seguir donde te quedaste en cualquier lugar.": "फ़ोन बदलने पर भी यह नहीं खोएगी, और आप कहीं भी वहीं से आगे बढ़ सकते हैं।",
@@ -1061,7 +1060,6 @@ export default {
   "Vuelve a entrar a tu cuenta": "अपने खाते में फिर लॉग इन करें",
   "Guardar mi progreso": "मेरी प्रगति सेव करें",
   "Tu cuenta": "आपका खाता",
-  "Con Apple, Google o tu correo. Para no perderlo nunca.": "Apple, Google या ईमेल से। ताकि यह कभी न खोए।",
   "Certificados": "प्रमाण पत्र",
   "Venciste {0} · {1}% · Toca para compartirlo": "आपने {0} हरा दिया · {1}% · शेयर करने के लिए छुएँ",
   "Vence su examen final con 80%{0}": "इसकी फ़ाइनल परीक्षा 80% से जीतें{0}",
@@ -1267,4 +1265,7 @@ export default {
   "Cambiar": "बदलें",
   "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} {1} में खेल रहे हैं और आप {2} में: शब्द वही हैं, हर कोई अपनी सीखी जा रही भाषा में।",
   "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "आज आप दूसरे कोर्स में खेल चुके हैं: तालिका में आपका पहला नतीजा गिना जाता है। यहाँ आपने {0} अंक बनाए।",
+  "Juegas como invitado. Guárdalo en una cuenta para no perderlo.": "आप मेहमान के रूप में खेल रहे हैं। इसे खाते में सहेजें ताकि यह न खोए।",
+  "Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.": "आप अपना नाम कभी भी बदल सकते हैं। आपका नंबर {0} सिर्फ़ आपका है और कभी नहीं बदलता: इससे दोस्तों के पास आपके साथ का रिकॉर्ड बना रहता है।",
+  "Antes: {0}": "पहले: {0}",
 };

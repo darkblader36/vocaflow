@@ -41,11 +41,11 @@ const when = (ms) => {
 export default function AccountScreen({ store, mode, onClose }) {
   const [info, setInfo] = useState(accountInfo);
   const [step, setStep] = useState(mode === "afterOAuth" ? "merge" : info.saved && !info.expired ? "saved" : "home");
-  const [flow, setFlow] = useState(info.expired ? "login" : "save"); // "save" (guardar este progreso) | "login" (entrar)
+  const [flow, setFlow] = useState(info.expired || mode === "login" ? "login" : "save"); // "save" (guardar este progreso) | "login" (entrar)
   const [email, setEmail] = useState(info.email || "");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(mode === "oauthError" ? $t("Algo salió mal. Intenta otra vez.") : "");
   const [remote, setRemote] = useState(null); // copia guardada en la cuenta
   const [lastSync, setLastSync] = useState(() => Number(localStorage.getItem(LAST_SYNC_KEY)) || 0);
 
@@ -91,10 +91,11 @@ export default function AccountScreen({ store, mode, onClose }) {
   const errorBox = error && <p className="mt-3 text-[13.5px] font-bold rounded-2xl px-3 py-2.5 bg-[#FF8FAB]/12 border border-[#FF8FAB]/40 text-[#FFD0DC]">{error}</p>;
   const ProviderBtn = ({ id, label, icon, style }) => {
     const on = AUTH_METHODS[id];
+    if (!on) return null; // solo se muestran las formas activadas
     return (
-      <button onClick={() => on && run(() => startOAuth(id, flow === "save"))} disabled={!on || busy}
+      <button onClick={() => run(() => startOAuth(id, flow === "save"))} disabled={busy}
         className="w-full h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2.5 disabled:opacity-45" style={style}>
-        <span className="text-xl leading-none">{icon}</span> {label}{!on && <span className="text-[11px] font-black ml-1 px-1.5 py-0.5 rounded-full bg-black/20">{$t("PRONTO")}</span>}
+        <span className="text-xl leading-none">{icon}</span> {label}
       </button>
     );
   };
@@ -116,10 +117,10 @@ export default function AccountScreen({ store, mode, onClose }) {
           <ProviderBtn id="apple" label={saving ? $t("Guardar con Apple") : $t("Entrar con Apple")} style={{ background: "#fff", color: "#000" }}
             icon={<svg width="18" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="#000" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9 1.6 0 2 .9 3.4.8 1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.3zM11.5 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg>} />
           <ProviderBtn id="google" label={saving ? $t("Guardar con Google") : $t("Entrar con Google")} icon="G" style={{ background: "#fff", color: "#1F1F1F" }} />
-          <button onClick={() => AUTH_METHODS.email && setStep("email")} disabled={!AUTH_METHODS.email}
+          {AUTH_METHODS.email && <button onClick={() => setStep("email")}
             className="w-full h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2.5 disabled:opacity-45" style={GOLD}>
             <Mail size={19} /> {saving ? $t("Guardar con mi correo") : $t("Entrar con mi correo")}
-          </button>
+          </button>}
         </div>
         {errorBox}
         <div className="flex-1" />

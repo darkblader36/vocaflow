@@ -610,7 +610,6 @@ export default {
   "hace {0} min": "{0}분 전",
   "hace {0} h": "{0}시간 전",
   "hace {0} días": "{0}일 전",
-  "PRONTO": "곧 출시",
   "Guarda tu progreso": "진행 상황 저장",
   "Entra a tu cuenta": "계정에 로그인",
   "Así no lo pierdes si cambias de celular, y puedes seguir donde te quedaste en cualquier lugar.": "휴대폰을 바꿔도 기록이 사라지지 않고, 어디서나 이어서 할 수 있어요.",
@@ -1061,7 +1060,6 @@ export default {
   "Vuelve a entrar a tu cuenta": "계정에 다시 로그인하세요",
   "Guardar mi progreso": "진행 상황 저장하기",
   "Tu cuenta": "내 계정",
-  "Con Apple, Google o tu correo. Para no perderlo nunca.": "Apple, Google 또는 이메일로. 기록을 절대 잃어버리지 않게.",
   "Certificados": "인증서",
   "Venciste {0} · {1}% · Toca para compartirlo": "{0} 이겼어요 · {1}% · 눌러서 공유하세요",
   "Vence su examen final con 80%{0}": "최종 시험에서 80% 이상 받으세요{0}",
@@ -1267,4 +1265,7 @@ export default {
   ", {0}": "({0})",
   "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0}님은 {1}, 나는 {2}로 플레이해요. 단어는 같고, 각자 배우는 언어로 풀어요.",
   "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "오늘은 이미 다른 코스에서 플레이했어요. 순위표에는 첫 결과가 반영돼요. 여기서는 {0}점을 얻었어요.",
+  "Juegas como invitado. Guárdalo en una cuenta para no perderlo.": "게스트로 플레이 중이에요. 계정에 저장하면 잃어버리지 않아요.",
+  "Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.": "이름은 언제든지 바꿀 수 있어요. 내 번호 {0}는 나만의 번호이고 바뀌지 않아서, 친구들과의 대결 기록이 그대로 남아요.",
+  "Antes: {0}": "이전 이름: {0}",
 };

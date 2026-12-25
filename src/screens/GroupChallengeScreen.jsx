@@ -11,6 +11,8 @@ import {
 } from "../lib/challenge";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult, cloudGroupSlots } from "../lib/cloud";
 import { CHALLENGE_XP } from "../hooks/useProgress";
+import { playerId } from "../lib/player";
+import Tag from "../components/Tag";
 import { $t } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
@@ -161,7 +163,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   const finish = (scores) => {
     if (!store.onboarded && name.trim()) store.setAxoName(name);
     const finalName = (!store.onboarded && name.trim()) ? name.trim().slice(0, 14) : (store.axo.name || "Axo");
-    const me = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin };
+    const me = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin, u: playerId() };
     setMine(me);
     setReward(store.challengeRewardsLeft > 0);
     store.recordChallenge({ seed, me, them: null, sent: null, words });
@@ -240,7 +242,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
             </>
           ) : (
             <>
-              <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{data.from.n}</span> {$t("te invitó")}</p>
+              <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{data.from.n}<Tag u={data.from.u} /></span> {$t("te invitó")}</p>
               <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">
                 {kind === "team" ? <>{$t("Reto")} <b className="text-white">{$t("2 vs 2")}</b> {$t("· juegas en el")} <b className="text-white">{teamName(myTeam)}</b>{$t(".")}</> : <>{$t("Batalla de hasta")} <b className="text-white">{$t("{0} jugadores", info.size)}</b>{$t(".")}</>}
                 {$t("Los puntos se ven al final, cuando jueguen todos.")}

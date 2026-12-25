@@ -6,6 +6,8 @@ import { MORPHS } from "../lib/axo";
 import { ITEMS, SLOTS, MORPH_UNLOCKS, isOwned, itemById, equip } from "../data/items";
 import { sfx } from "../lib/sound";
 import { $t } from "../lib/i18n";
+import { playerId, myTag } from "../lib/player";
+import Tag from "../components/Tag";
 
 const TABS = [["tricks", $t("Trucos")], ["style", $t("Estilo")]];
 const FILTERS = [["all", $t("Todo")], ...Object.entries(SLOTS)];
@@ -77,9 +79,10 @@ export default function AxoScreen({ store }) {
                 </div>
               ) : (
                 <button onClick={() => { setName(axo.name); setEditing(true); }} className="relative flex items-center gap-1.5 text-2xl font-extrabold mt-1">
-                  {axo.name} <Pencil size={15} color="#9FB3C2" strokeWidth={2.4} />
+                  <span>{axo.name}<Tag u={playerId()} /></span> <Pencil size={15} color="#9FB3C2" strokeWidth={2.4} />
                 </button>
               )}
+              {editing && <p className="relative text-[12.5px] text-[#C9D6E0] text-center mt-2 px-2">{$t("Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.", myTag())}</p>}
               <p className="relative text-[13px] text-[#9FB3C2] font-semibold">{$t("Nivel {0}", level.level)}</p>
               <div className="flex w-full mt-3 p-1 rounded-2xl bg-white/[.06] border border-white/10">
                 {TABS.map(([k, l]) => (

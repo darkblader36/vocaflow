@@ -4,6 +4,7 @@
 // Si algo falla (sin internet, servidor dormido), la app sigue funcionando solo con enlaces.
 
 import { packSnapshot, unpackSnapshot } from "./storage";
+import { adoptPlayerId } from "./player";
 
 export const CLOUD_URL = "https://itwqkerlkqetjrkxyycj.supabase.co";
 // Clave pública ("publishable"/anon) del proyecto: es segura en la app porque las tablas están cerradas
@@ -48,7 +49,7 @@ function fromAuth(d, prev) {
   return {
     access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000,
     user_id: u.id || prev?.user_id, is_anonymous: u.is_anonymous ?? prev?.is_anonymous ?? true,
-    email: u.email || prev?.email || null, provider: u.app_metadata?.provider || prev?.provider || null,
+    email: u.email || prev?.email || null, provider: (u.app_metadata?.providers || []).find((p) => p === "google" || p === "apple") || u.app_metadata?.provider || prev?.provider || null,
   };
 }
 
@@ -126,7 +127,22 @@ export async function cloudGroupSlots(id) {
 
 // ----- Cuenta: guardar mi progreso -----
 // Qué formas de entrar están activadas en el servidor (se encienden cuando el dueño las configura en Supabase).
+// Google y Apple se encienden solos: la app pregunta al servidor cuáles activó el dueño. El correo se enciende aquí
+// a mano (Supabase lo trae activado de fábrica, pero le falta el SMTP propio).
 export const AUTH_METHODS = { email: false, google: false, apple: false };
+const METHODS_KEY = "vocaflow.authmethods.v1";
+try { const m = JSON.parse(localStorage.getItem(METHODS_KEY) || "{}"); AUTH_METHODS.google = !!m.google; AUTH_METHODS.apple = !!m.apple; } catch (e) { /* nada */ }
+export async function loadAuthMethods() { // true si algo cambió
+  if (!cloudEnabled()) return false;
+  try {
+    const { external: x } = await call("/auth/v1/settings", { method: "GET" });
+    const next = { google: !!x.google, apple: !!x.apple };
+    const changed = next.google !== AUTH_METHODS.google || next.apple !== AUTH_METHODS.apple;
+    Object.assign(AUTH_METHODS, next);
+    localStorage.setItem(METHODS_KEY, JSON.stringify(next));
+    return changed;
+  } catch (e) { return false; }
+}
 export const SITE_URL = "https://darkblader36.github.io/vocaflow/";
 
 export function accountInfo() {
@@ -167,28 +183,41 @@ export async function verifyEmailLogin(email, token) {
 
 // Google / Apple: se abre su pantalla y regresan a la app con la sesión en la dirección (#access_token=...).
 // Con la cuenta automática se "vincula" (mismo usuario, no se pierde nada); sin sesión, se entra.
+const LINKING_KEY = "vocaflow.linking.v1";
 export async function startOAuth(provider, link = true) {
   const redirect = encodeURIComponent(SITE_URL);
   const s = link ? await session() : null;
   if (s && s.is_anonymous !== false) {
     const d = await call(`/auth/v1/user/identities/authorize?provider=${provider}&redirect_to=${redirect}&skip_http_redirect=true`, { method: "GET", token: s.access_token });
-    if (d?.url) window.location.href = d.url;
+    if (!d?.url) throw new Error("oauth sin url");
+    try { sessionStorage.setItem(LINKING_KEY, provider); } catch (e) { /* nada */ }
+    window.location.href = d.url;
     return;
   }
   window.location.href = `${CLOUD_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${redirect}`;
 }
-// Al volver de Google/Apple: guarda la sesión que viene en la dirección y la limpia. Devuelve true si había.
+// Al volver de Google/Apple: guarda la sesión que viene en la dirección y la limpia. Devuelve "ok", "error" o null (no venía de ahí).
 export async function finishOAuthFromUrl() {
   const h = window.location.hash || "";
-  if (!h.includes("access_token=")) return false;
   const q = new URLSearchParams(h.slice(1));
+  const failed = [q, new URLSearchParams(window.location.search)].find((x) => x.get("error") || x.get("error_code"));
+  let linking = null;
+  try { linking = sessionStorage.getItem(LINKING_KEY); sessionStorage.removeItem(LINKING_KEY); } catch (e) { /* nada */ }
+  if (failed) {
+    window.history.replaceState(null, "", window.location.pathname);
+    // Esa cuenta de Google/Apple ya guardó progreso (en otro celular): en vez de vincular, se entra a ella.
+    const why = `${failed.get("error_code")} ${failed.get("error_description")}`;
+    if (linking && /identity_already_exists|already linked/i.test(why)) { await startOAuth(linking, false); return null; }
+    return failed.get("error") === "access_denied" ? null : "error";
+  }
+  if (!h.includes("access_token=")) return null;
   window.history.replaceState(null, "", window.location.pathname + window.location.search);
   const access = q.get("access_token");
   try {
     const u = await call("/auth/v1/user", { method: "GET", token: access });
     saveSession(fromAuth({ access_token: access, refresh_token: q.get("refresh_token"), expires_in: Number(q.get("expires_in")) || 3600, user: u }));
-    return true;
-  } catch (e) { console.warn("cloud: oauth", e.message); return false; }
+    return "ok";
+  } catch (e) { console.warn("cloud: oauth", e.message); return "error"; }
 }
 
 // Cerrar sesión en este celular: vuelve a una cuenta automática nueva (el progreso guardado queda en la cuenta).
@@ -206,6 +235,7 @@ export async function cloudLoadProgress() {
   const s = await session();
   if (!s || s.is_anonymous !== false) return null;
   const r = await rpc("load_progress");
+  adoptPlayerId(r?.data?.playerId); // una cuenta = un número de jugador, en todos sus celulares
   return r?.data ? { ...r, data: unpackSnapshot(r.data) } : r;
 }
 

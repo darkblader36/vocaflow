@@ -9,6 +9,8 @@ import {
 import { bubbleSvg } from "../components/BubbleBattle";
 import { $t } from "../lib/i18n";
 import { addDuel } from "../hooks/useProgress";
+import { findRival } from "../lib/player";
+import Tag from "../components/Tag";
 
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
 const FRESH_CARD = { background: "linear-gradient(160deg, rgba(245,184,61,.16), rgba(255,143,171,.06))" };
@@ -219,7 +221,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
 
   const fresh = Object.entries(played).filter(([, p]) => p.fresh && p.them).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
   const waiting = Object.entries(sent).filter(([k, s]) => !played[k]?.them && !isExpired(s.at)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
-  const rivals = Object.values(store.rivals).filter((r) => r.name !== BOT_NAME).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const rivals = Object.values(store.rivals).filter((r) => r.u || r.name !== BOT_NAME).sort((a, b) => (b.at || 0) - (a.at || 0));
   const groups = Object.entries(store.groups).map(([id, g]) => ({ id, g, status: groupStatus(g) })).sort((a, b) => (b.g.at || 0) - (a.g.at || 0));
   const groupsNew = groups.filter((x) => x.status === "ready" && !x.g.seen);
   const groupsOpen = groups.filter((x) => x.status === "open");
@@ -235,7 +237,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
   const openBattle = (key) => {
     const p = played[key];
     if (!p?.them) return;
-    const now = store.rivals[p.them.n.trim().toLowerCase()];
+    const now = findRival(store.rivals, p.them);
     const rec = p.pendingRec ? addDuel(now, p.me.p - p.them.p) : now;
     if (sent[key]) onOpen({ mode: "reply", seed: Number(key), words: p.words || sent[key].words || [], rival: p.them, me: p.me, rec });
     else onOpen({ mode: "incoming", seed: Number(key), words: p.words || [], rival: p.them });
@@ -243,7 +245,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
   const rematch = (r) => {
     const last = r.seed != null ? played[String(r.seed)] : null;
     const words = last?.words || sent[String(r.seed)]?.words;
-    onOpen({ mode: "create", rematch: true, words: words ? rematchWords(words) : null, rival: { n: r.name, m: r.m || "leucistico", a: r.a || [] }, rec: { w: r.w, l: r.l, t: r.t } });
+    onOpen({ mode: "create", rematch: true, words: words ? rematchWords(words) : null, rival: { n: r.name, u: r.u, m: r.m || "leucistico", a: r.a || [] }, rec: { w: r.w, l: r.l, t: r.t } });
   };
   const pick = (kind) => { setSheet(false); if (kind === "duel") onNewDuel(); else onNewGroup(kind); };
 
@@ -367,10 +369,11 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
             const lastKey = r.seed != null ? String(r.seed) : null;
             const canView = lastKey && played[lastKey]?.them && !played[lastKey]?.fresh;
             return (
-              <div key={r.name} className="rounded-[18px] bg-white/[.05] border border-white/10 px-3 py-2.5 flex items-center gap-3">
+              <div key={r.u || r.name} className="rounded-[18px] bg-white/[.05] border border-white/10 px-3 py-2.5 flex items-center gap-3">
                 <Axo morph={r.m || "leucistico"} acc={r.a || []} size={46} />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[14.5px] font-extrabold truncate">{r.name}</span>
+                  <span className="block text-[14.5px] font-extrabold truncate">{r.name}<Tag u={r.u} /></span>
+                  {r.was && <span className="block text-[11.5px] text-[#9FB3C2] truncate">{$t("Antes: {0}", r.was)}</span>}
                   <span className="flex items-center gap-1.5 text-[12.5px] font-bold">
                     <Trophy size={12} color="#F5B83D" />
                     <span className="whitespace-nowrap" style={{ color: lead }}>{$t("Tú {0} – {1}", r.w, r.l)}</span>

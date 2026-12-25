@@ -610,7 +610,6 @@ export default {
   "hace {0} min": "{0}分钟前",
   "hace {0} h": "{0}小时前",
   "hace {0} días": "{0}天前",
-  "PRONTO": "即将推出",
   "Guarda tu progreso": "保存你的进度",
   "Entra a tu cuenta": "登录你的账号",
   "Así no lo pierdes si cambias de celular, y puedes seguir donde te quedaste en cualquier lugar.": "这样换手机也不会丢失，在哪里都能接着学。",
@@ -1061,7 +1060,6 @@ export default {
   "Vuelve a entrar a tu cuenta": "重新登录你的账号",
   "Guardar mi progreso": "保存我的进度",
   "Tu cuenta": "你的账号",
-  "Con Apple, Google o tu correo. Para no perderlo nunca.": "用Apple、Google或邮箱。再也不怕丢失。",
   "Certificados": "证书",
   "Venciste {0} · {1}% · Toca para compartirlo": "打败了{0}·{1}%·点击分享",
   "Vence su examen final con 80%{0}": "终极考试拿到80%打败{0}",
@@ -1267,4 +1265,7 @@ export default {
   "Cambiar": "切换",
   "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0}用{1}玩，你用{2}玩：单词相同，各自用正在学的语言。",
   "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "你今天已经在另一门课程里玩过了：排行榜只算第一次的成绩。这次你得了{0}分。",
+  "Juegas como invitado. Guárdalo en una cuenta para no perderlo.": "你正在以游客身份玩。保存到账号，进度就不会丢。",
+  "Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.": "名字随时可以改。你的编号{0}只属于你，永远不变，所以朋友和你的对战记录会一直保留。",
+  "Antes: {0}": "曾用名：{0}",
 };
