@@ -40,6 +40,31 @@ function detect() {
     const saved = localStorage.getItem(KEY);
     if (LANGS[saved]) { pickedLang = true; return saved; }
   } catch (e) { /* sin almacenamiento */ }
+  const base = detectPhone();
+  const fromLink = linkCourse(base);
+  if (!fromLink) return base;
+  try { localStorage.setItem(KEY, fromLink); } catch (e) { /* sin almacenamiento */ }
+  pickedLang = true;
+  return fromLink;
+}
+
+// Alguien nuevo que abre el reto de un amigo empieza en el curso que enseña el mismo idioma (si existe para el suyo):
+// quien aprende francés reta en francés. Quien ya usa la app se queda en su curso.
+function linkCourse(base) {
+  try {
+    const code = new URLSearchParams(window.location.search).get("reto");
+    if (!code) return null;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith("vocaflow.progress") && JSON.parse(localStorage.getItem(k) || "null")?.onboarded) return null;
+    }
+    const { l } = JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g, "+").replace(/_/g, "/")))));
+    if (typeof l !== "string" || !Object.hasOwn(LANGS, l) || LANGS[l].teaches === LANGS[base].teaches) return null;
+    return Object.keys(LANGS).find((k) => LANGS[k].name === LANGS[base].name && LANGS[k].teaches === LANGS[l].teaches) || null;
+  } catch (e) { return null; }
+}
+
+function detectPhone() {
   const prefs = typeof navigator === "undefined" ? [] : navigator.languages || [navigator.language || ""];
   for (const p of prefs) {
     const l = p.toLowerCase().split("-")[0].replace(/^in$/, "id"); // "in" = código antiguo del indonesio

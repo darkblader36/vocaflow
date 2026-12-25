@@ -3,11 +3,12 @@ import { Swords, Share2, Trash2, Trophy, Clock, Lock, X } from "lucide-react";
 import Axo from "../components/Axo";
 import {
   topicOf, challengeUrl, shareLink, rematchWords, CHALLENGE_TTL_MS, CHALLENGE_SIZE, PHRASES,
-  GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText,
+  GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText, isExpired,
   BUBBLE_SKINS, skinUnlocked, skinDef, CHAPTER_SKIN_IDS, titleFor, BOT_LEVELS, BOT_NAME, BADGES,
 } from "../lib/challenge";
 import { bubbleSvg } from "../components/BubbleBattle";
 import { $t } from "../lib/i18n";
+import { addDuel } from "../hooks/useProgress";
 
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
 const FRESH_CARD = { background: "linear-gradient(160deg, rgba(245,184,61,.16), rgba(255,143,171,.06))" };
@@ -217,7 +218,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
   };
 
   const fresh = Object.entries(played).filter(([, p]) => p.fresh && p.them).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
-  const waiting = Object.entries(sent).filter(([k]) => !played[k]?.them).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+  const waiting = Object.entries(sent).filter(([k, s]) => !played[k]?.them && !isExpired(s.at)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
   const rivals = Object.values(store.rivals).filter((r) => r.name !== BOT_NAME).sort((a, b) => (b.at || 0) - (a.at || 0));
   const groups = Object.entries(store.groups).map(([id, g]) => ({ id, g, status: groupStatus(g) })).sort((a, b) => (b.g.at || 0) - (a.g.at || 0));
   const groupsNew = groups.filter((x) => x.status === "ready" && !x.g.seen);
@@ -234,7 +235,8 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
   const openBattle = (key) => {
     const p = played[key];
     if (!p?.them) return;
-    const rec = p.pendingRec || store.rivals[p.them.n.trim().toLowerCase()];
+    const now = store.rivals[p.them.n.trim().toLowerCase()];
+    const rec = p.pendingRec ? addDuel(now, p.me.p - p.them.p) : now;
     if (sent[key]) onOpen({ mode: "reply", seed: Number(key), words: p.words || sent[key].words || [], rival: p.them, me: p.me, rec });
     else onOpen({ mode: "incoming", seed: Number(key), words: p.words || [], rival: p.them });
   };

@@ -293,6 +293,9 @@ export const withRoma = (w) => (w.roma ? `${w.en} ${w.roma}` : w.en);
 
 export const FREE_WORDS = WORDS.filter((w) => w.free);
 
+// Cómo suena una palabra (sin guiones, acentos de fuerza ni espacios): para no poner dos opciones que suenen igual.
+export const soundOf = (w) => String(w.phon || w.en).toLowerCase().replace(/[ˈˌ\s\-·.']/g, "");
+
 export const wordsInCategory = (key) => WORDS.filter((w) => w.cat === key);
 
 export const CHUNK_SIZE = 8; // máximo de palabras por lección

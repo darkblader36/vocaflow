@@ -1265,4 +1265,6 @@ export default {
   ".": ".",
   ", {0}": ", {0}",
   "Cambiar": "Ganti",
+  "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} bermain dalam {1} dan kamu dalam {2}: katanya sama, masing-masing dalam bahasa yang dipelajari.",
+  "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "Hari ini kamu sudah bermain di kursus lain: di papan peringkat yang dihitung hasil pertamamu. Di sini kamu dapat {0} poin.",
 };

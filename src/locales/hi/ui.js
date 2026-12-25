@@ -1265,4 +1265,6 @@ export default {
   ".": "।",
   ", {0}": ", {0}",
   "Cambiar": "बदलें",
+  "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} {1} में खेल रहे हैं और आप {2} में: शब्द वही हैं, हर कोई अपनी सीखी जा रही भाषा में।",
+  "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "आज आप दूसरे कोर्स में खेल चुके हैं: तालिका में आपका पहला नतीजा गिना जाता है। यहाँ आपने {0} अंक बनाए।",
 };

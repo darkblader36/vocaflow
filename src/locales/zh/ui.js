@@ -1265,4 +1265,6 @@ export default {
   ".": "。",
   ", {0}": "，{0}",
   "Cambiar": "切换",
+  "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0}用{1}玩，你用{2}玩：单词相同，各自用正在学的语言。",
+  "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "你今天已经在另一门课程里玩过了：排行榜只算第一次的成绩。这次你得了{0}分。",
 };

@@ -2,12 +2,12 @@
 // Quien reta juega 10 preguntas rápidas y manda un enlace. El reto viaja DENTRO del enlace
 // (palabras, semilla, puntos y su Axo), así que el amigo recibe exactamente las mismas preguntas,
 // en el mismo orden y con las mismas opciones. Al terminar puede responder con otro enlace.
-import { WORDS, wordsInCategory, FREE_WORDS } from "../data/words";
+import { WORDS, wordsInCategory, FREE_WORDS, soundOf } from "../data/words";
 import { regionForCat, CHAPTERS } from "../data/regions";
 import { MORPHS } from "./axo";
 import { itemById } from "../data/items";
 import { isCloudId } from "./cloud";
-import { $t } from "./i18n";
+import { $t, lang, LANGS } from "./i18n";
 
 export const CHALLENGE_SIZE = 10;
 // Un reto sin contestar vence a los 5 días (se borra de "Mis retos" y el enlace ya no se puede jugar).
@@ -45,7 +45,7 @@ export function buildQuestions(wordIds, seed) {
     const word = byId.get(id);
     const pool = wordsInCategory(word.cat).filter((w) => w.id !== id);
     // En español hay palabras iguales con otro significado (mañana): nunca dos en la misma pregunta.
-    const others = shuffled(pool, rand).filter((w, i, a) => w.en !== word.en && !(w.roma && (w.roma === word.roma || a.findIndex((x) => x.roma === w.roma) !== i)) && a.findIndex((x) => x.en === w.en) === i).slice(0, 3);
+    const others = shuffled(pool, rand).filter((w, i, a) => w.en !== word.en && soundOf(w) !== soundOf(word) && !(w.roma && (w.roma === word.roma || a.findIndex((x) => x.roma === w.roma) !== i)) && a.findIndex((x) => x.en === w.en) === i).slice(0, 3);
     const options = shuffled([word, ...others], rand);
     return { word, kind: kinds[Math.floor(rand() * kinds.length)], options };
   });
@@ -79,10 +79,11 @@ function pickFresh(list, n) {
 }
 
 // Palabras para un reto nuevo: las de una prueba, o al azar entre las que ya aprendió.
-// Si aún sabe pocas, se usan las primeras palabras gratis.
+// Siempre son 10: si aún sabe menos, se completan con las primeras palabras gratis (o del mismo tema).
 export function pickWords(store, from) {
   const known = (from || WORDS).filter((w) => store.cards[w.id] && store.cards[w.id].stage !== "new");
-  const base = known.length >= 5 ? known : FREE_WORDS.slice(0, 30);
+  const extra = shuffled((from || FREE_WORDS.slice(0, 30)).filter((w) => !known.includes(w)), Math.random);
+  const base = known.length >= CHALLENGE_SIZE ? known : [...known, ...extra.slice(0, CHALLENGE_SIZE - known.length)];
   const ids = pickFresh(base, CHALLENGE_SIZE).map((w) => w.id);
   rememberWords(ids);
   return ids;
@@ -187,6 +188,31 @@ export function topicOf(wordIds) {
   if (cats.size !== 1) return $t("palabras variadas");
   const r = regionForCat([...cats][0]);
   return r ? `${r.category.icon} ${r.category.label}` : $t("palabras variadas");
+}
+
+// Bandera del idioma que se aprende en un curso.
+export const FLAG = { en: "🇺🇸", es: "🇲🇽", fr: "🇫🇷", de: "🇩🇪", ja: "🇯🇵", it: "🇮🇹", ko: "🇰🇷" };
+// Aviso cuando el amigo aprende otro idioma: las mismas palabras, cada quien en el suyo (null si es el mismo).
+export const otherCourseNote = (l, name) => (LANGS[l] && LANGS[l].teaches !== LANGS[lang].teaches
+  ? $t("{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.", name, FLAG[LANGS[l].teaches], FLAG[LANGS[lang].teaches]) : null);
+
+// ----- Partida a medias -----
+// Las respuestas ya dadas se guardan: salir con la ✕ (o recargar) y volver a entrar sigue donde iba,
+// así nadie repite preguntas que ya vio para sacar más puntos.
+const RUNS_KEY = "vocaflow.runs.v1";
+const readRuns = () => { try { return JSON.parse(localStorage.getItem(RUNS_KEY) || "{}") || {}; } catch (e) { return {}; } };
+export function loadRun(key) {
+  const s = key && readRuns()[`${lang}:${key}`]?.s;
+  return Array.isArray(s) ? s.map(Number) : [];
+}
+export function saveRun(key, scores) { // scores = null: terminó
+  if (!key) return;
+  try {
+    const all = readRuns(), k = `${lang}:${key}`;
+    delete all[k];
+    if (scores) all[k] = { s: scores, at: Date.now() };
+    localStorage.setItem(RUNS_KEY, JSON.stringify(Object.fromEntries(Object.entries(all).slice(-12))));
+  } catch (e) { /* sin almacenamiento */ }
 }
 
 // ----- Enlace -----
@@ -315,11 +341,12 @@ const cleanTally = (h) => (Array.isArray(h) && h.length === 3 ? h.map((x) => Mat
 // h = historial desde el punto de vista de "from"; x = clave de frase (PHRASES).
 // d = minuto en que se creó el reto (para que venza a los 5 días).
 // i = id del reto en el servidor (si se pudo crear), para que el resultado del amigo llegue solo.
+// l = curso de quien creó el reto (para que un amigo nuevo abra la app en el mismo idioma que se aprende).
 // k = tipo de reto de grupo ("team" | "trio" | "group"); tm = equipo al que invita el enlace ("A" | "B").
-export function encodeChallenge({ seed, words, from, vs, h, x, at, i, k, tm }) {
+export function encodeChallenge({ seed, words, from, vs, h, x, at, i, k, tm, l = lang }) {
   const d = at ? Math.floor(at / 60000) : undefined;
   return toB64(JSON.stringify({ v: 1, s: seed, w: words, f: from, ...(vs ? { vs } : {}), ...(h ? { h } : {}), ...(x ? { x } : {}), ...(d ? { d } : {}),
-    ...(isCloudId(i) ? { i } : {}), ...(GROUP_KINDS[k] ? { k } : {}), ...(tm === "A" || tm === "B" ? { tm } : {}) }));
+    ...(isCloudId(i) ? { i } : {}), ...(GROUP_KINDS[k] ? { k } : {}), ...(tm === "A" || tm === "B" ? { tm } : {}), ...(LANGS[l] ? { l } : {}) }));
 }
 // Para datos que llegan del servidor (mismas reglas que un enlace).
 export const cleanPlayerData = (p) => cleanPlayer(p);
@@ -334,7 +361,7 @@ export function decodeChallenge(code) {
     if (words.length < 3 || !from) return null;
     const at = Number.isInteger(d.d) && d.d > 0 ? d.d * 60000 : null;
     return { seed: d.s >>> 0, words, from, vs: cleanPlayer(d.vs), h: cleanTally(d.h), x: PHRASES[d.x] ? d.x : null, at, i: isCloudId(d.i) ? d.i : null,
-      k: GROUP_KINDS[d.k] ? d.k : null, tm: d.tm === "B" ? "B" : d.tm === "A" ? "A" : null };
+      k: GROUP_KINDS[d.k] ? d.k : null, tm: d.tm === "B" ? "B" : d.tm === "A" ? "A" : null, l: typeof d.l === "string" && Object.hasOwn(LANGS, d.l) ? d.l : null };
   } catch (e) { return null; }
 }
 

@@ -76,7 +76,7 @@ export default function App() {
     if (!c) return;
     const key = String(c.seed);
     if (c.k && c.i) { // invitación a un reto de grupo
-      setGroup({ mode: "gjoin", id: c.i, kind: c.k, seed: c.seed, words: c.words, from: c.from, tm: c.tm, at: c.at });
+      setGroup({ mode: "gjoin", id: c.i, kind: c.k, seed: c.seed, words: c.words, from: c.from, tm: c.tm, at: c.at, l: c.l });
       return;
     }
     if (c.vs) {
@@ -86,15 +86,20 @@ export default function App() {
       const rivalKey = c.vs.n.trim().toLowerCase();
       const known = store.rivals[rivalKey] || { w: 0, l: 0, t: 0 };
       const diff = c.from.p - c.vs.p;
-      const rec = c.h ? { w: c.h[0], l: c.h[1], t: c.h[2] }
+      // Ya vista antes (se volvió a abrir el enlace): el historial de hoy no se cambia por el de aquel día.
+      const seen = !!store.duelStats.seen[`d:${key}`] && !!store.rivals[rivalKey];
+      const rec = seen ? known : c.h ? { w: c.h[0], l: c.h[1], t: c.h[2] }
         : played?.them ? known // ya la había visto: no se cuenta dos veces
         : { w: known.w + (diff > 0 ? 1 : 0), l: known.l + (diff < 0 ? 1 : 0), t: known.t + (diff === 0 ? 1 : 0) };
-      store.setRivalRecord(c.vs.n, rec, { m: c.vs.m, a: c.vs.a, seed: c.seed });
+      if (!seen) store.setRivalRecord(c.vs.n, rec, { m: c.vs.m, a: c.vs.a, seed: c.seed });
       store.saveChallengeReply(c.seed, c.vs);
       setChallenge({ mode: "reply", seed: c.seed, words: c.words, rival: c.vs, me: played?.me || c.from, rec, x: c.x });
-    } else if (store.challenges.sent[key]) setChallenge({ mode: "create", seed: c.seed, words: c.words }); // abrió su propio enlace
+    } else if (store.challenges.sent[key]) { // abrió su propio enlace
+      const s = store.challenges.sent[key];
+      setChallenge({ mode: "create", seed: c.seed, words: c.words, x: s.x || null, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined });
+    }
     else if (!store.challenges.played[key] && isExpired(c.at)) setChallenge({ mode: "expired", seed: c.seed, words: c.words, rival: c.from, h: c.h });
-    else setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from, h: c.h, x: c.x, i: c.i });
+    else setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from, h: c.h, x: c.x, i: c.i, l: c.l });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Resultados de retos que llegaron solos por el servidor (al abrir la app y al abrir "Mis retos").
   const syncCloud = () => {
@@ -109,7 +114,7 @@ export default function App() {
             kind, seed: row.seed, words: row.words, at: Date.parse(row.created_at) || Date.now(), creator: !!row.mine,
             team: kind === "team" ? (mineR?.result?.t === "B" ? "B" : "A") : null,
             from: cleanPlayerData(row.results[0].result), players: groupPlayers(kind, row.results),
-          });
+          }, true);
           return;
         }
         if (!row.mine) return;
@@ -119,7 +124,14 @@ export default function App() {
       });
     });
   };
-  useEffect(() => { syncCloud(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // También al volver a la app (en iPhone se queda abierta de fondo por días).
+  useEffect(() => {
+    syncCloud();
+    let last = Date.now();
+    const onShow = () => { if (document.visibilityState === "visible" && Date.now() - last > 30000) { last = Date.now(); syncCloud(); } };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const startChallenge = (words, fromList = false) => setChallenge({ mode: "create", seed: newSeed(), words: pickWords(store, words), fromList });
   const freshResults = Object.values(store.challenges.played).filter((p) => p.fresh && p.them).length
     + Object.values(store.groups).filter((g) => !g.seen && groupStatus(g) === "ready").length;

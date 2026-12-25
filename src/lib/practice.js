@@ -1,7 +1,7 @@
 // Ejercicios de práctica al final de una lección (no cambian el SRS: solo refuerzan).
 // Tipos: listen (escucha y elige el significado), choose (elige la palabra en inglés),
 // build (arma la palabra con letras), pairs (une inglés con español) y sentence (completa la frase de ejemplo).
-import { WORDS } from "../data/words";
+import { WORDS, soundOf } from "../data/words";
 import { teaches } from "./i18n";
 import { morae } from "./kana";
 
@@ -23,14 +23,14 @@ const emojiKey = (w) => `emoji:${w.emoji.replace(/\uFE0F/g, "")}`;
 // Opciones incorrectas: primero de la misma lección, luego de la misma categoría, luego cualquiera gratis.
 // Nunca dos opciones con el mismo texto en inglés o en español, ni con el mismo emoji.
 export function distractors(word, pool, n = 3) {
-  const used = new Set([word.en, word.es, emojiKey(word), `roma:${word.roma}`]); // en japonés, tampoco dos que suenen igual
+  const used = new Set([word.en, word.es, emojiKey(word), `roma:${word.roma}`, `suena:${soundOf(word)}`]); // tampoco dos que suenen igual
   const out = [];
   const sources = [shuffle(pool), shuffle(WORDS.filter((w) => w.cat === word.cat)), shuffle(WORDS.filter((w) => w.free))];
   for (const src of sources) {
     for (const w of src) {
       if (out.length >= n) return out;
-      if (used.has(w.en) || used.has(w.es) || used.has(emojiKey(w)) || (w.roma && used.has(`roma:${w.roma}`))) continue;
-      used.add(w.en); used.add(w.es); used.add(emojiKey(w)); used.add(`roma:${w.roma}`);
+      if (used.has(w.en) || used.has(w.es) || used.has(emojiKey(w)) || (w.roma && used.has(`roma:${w.roma}`)) || used.has(`suena:${soundOf(w)}`)) continue;
+      used.add(w.en); used.add(w.es); used.add(emojiKey(w)); used.add(`roma:${w.roma}`); used.add(`suena:${soundOf(w)}`);
       out.push(w);
     }
   }

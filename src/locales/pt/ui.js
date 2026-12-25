@@ -1265,4 +1265,6 @@ export default {
   "{0}°": "{0}º",
   ".": ".",
   ", {0}": ", {0}",
+  "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} joga em {1} e você em {2}: são as mesmas palavras, cada um no idioma que está aprendendo.",
+  "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "Hoje você já jogou em outro curso: na tabela vale o seu primeiro resultado. Aqui você fez {0} pontos.",
 };

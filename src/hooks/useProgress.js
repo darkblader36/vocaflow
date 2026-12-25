@@ -8,9 +8,13 @@ import { PASS_PCT, CHAPTERS, BOSS_XP, BOSS_SHELLS } from "../data/regions";
 import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
 import { itemById, isOwned, chestReward, MORPH_UNLOCKS, equip } from "../data/items";
 import { useToday } from "./useToday";
-import { CHALLENGE_TTL_MS, DAILY_XP } from "../lib/challenge";
+import { DAILY_XP, BOT_NAME } from "../lib/challenge";
 
-// Retos enviados: { at, words, x, h, rival } (antes era `true`). Los que nadie contestó en 5 días se borran.
+// Retos enviados: { at, words, x, h, rival } (antes era `true`). Los que nadie contestó se dejan de mostrar a los 5 días,
+// pero se guardan 30: el amigo pudo contestar a tiempo y su resultado llega hasta que se abre la app.
+// Las partidas contra Burbu no se vuelven a abrir: se borran a los 2 días.
+const KEEP_SENT_MS = 30 * 24 * 60 * 60 * 1000;
+const KEEP_BOT_MS = 2 * 24 * 60 * 60 * 1000;
 function cleanChallenges(ch) {
   if (!ch) return ch;
   const now = Date.now();
@@ -18,11 +22,17 @@ function cleanChallenges(ch) {
   Object.entries(ch.sent || {}).forEach(([key, v]) => {
     const entry = v && typeof v === "object" ? v : { at: now };
     const answered = !!played[key]?.them;
-    if (!answered && now - (entry.at || now) > CHALLENGE_TTL_MS) { delete played[key]; return; }
+    if (!answered && now - (entry.at || now) > KEEP_SENT_MS) { delete played[key]; return; }
     sent[key] = entry;
+  });
+  Object.entries(played).forEach(([key, p]) => {
+    if (!sent[key] && p?.them?.n === BOT_NAME && now - (p.at || 0) > KEEP_BOT_MS) delete played[key];
   });
   return { ...ch, sent, played };
 }
+
+// Historial contra un amigo después de otra batalla (diff = mis puntos menos los suyos).
+export const addDuel = (rec, diff) => ({ w: (rec?.w || 0) + (diff > 0 ? 1 : 0), l: (rec?.l || 0) + (diff < 0 ? 1 : 0), t: (rec?.t || 0) + (diff === 0 ? 1 : 0) });
 
 const DEFAULT_DAILY_GOAL = 10;
 // Retos por enlace: premio pequeño por terminar uno (máx. 3 al día, para que estudiar siempre rinda más).
@@ -53,7 +63,7 @@ function emptyState() {
     badges: {}, // logros de retos: { id: día en que se ganó }
     badgeToast: [], // logros recién ganados (para el aviso)
     dailyStreak: { count: 0, lastDay: null }, // días seguidos jugando el reto del día
-    daily: { day: null, me: null, sent: false }, // reto del día: el de hoy (resultado y si ya llegó al servidor)
+    dailyDuel: { day: null, me: null, sent: false }, // reto del día: el de hoy (resultado y si ya llegó al servidor)
     groups: {}, // retos de grupo (clave = id del servidor): { kind, seed, words, team, at, creator, from, players, seen }
     rivals: {}, // historial de retos por amigo (clave = nombre en minúsculas): { name, w, l, t, at }
     challenges: { played: {}, sent: {}, reward: { day: null, count: 0 } }, // retos por enlace (clave = semilla)
@@ -80,6 +90,11 @@ function hydrate(saved) {
   if (saved && saved.onboarded === undefined) {
     state.onboarded = (saved.xp || 0) > 0 || Object.values(saved.cards || {}).some((c) => c.stage && c.stage !== "new");
   }
+  // Antes el reto del día se guardaba en "daily", junto con las palabras del día, y uno borraba al otro.
+  if (state.daily?.me) {
+    if (!saved.dailyDuel) state.dailyDuel = { day: state.daily.day, me: state.daily.me, sent: !!state.daily.sent };
+    state.daily = { day: state.daily.day, count: 0 };
+  }
   return { ...state, cards: withAllCards(state.cards), challenges: cleanChallenges(state.challenges) };
 }
 
@@ -89,7 +104,7 @@ function registerStudy(state, today) {
   let count = 1;
   if (streak.lastDay === today) count = streak.count;
   else if (streak.lastDay && daysBetween(streak.lastDay, today) === 1) count = streak.count + 1;
-  const dailyCount = daily.day === today ? daily.count + 1 : 1;
+  const dailyCount = daily.day === today ? (daily.count || 0) + 1 : 1;
   return { ...state, streak: { count, lastDay: today }, daily: { day: today, count: dailyCount } };
 }
 
@@ -311,7 +326,8 @@ export function useProgress() {
       const key = String(seed);
       const played = prev.challenges?.played?.[key];
       if (!played) return prev;
-      if (played.them) return prev;
+      // Si ya había llegado por el servidor, el historial del enlace ya lo cuenta: no se suma otra vez al ver la batalla.
+      if (played.them) return played.pendingRec ? { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, pendingRec: null } } } } : prev;
       return { ...prev, challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them, fresh: true } } } };
     });
   }, []);
@@ -330,14 +346,10 @@ export function useProgress() {
       const key = String(seed);
       const played = prev.challenges?.played?.[key];
       if (!played?.me || played.them || !them) return prev;
-      const rk = them.n.trim().toLowerCase();
-      const old = prev.rivals?.[rk] || { w: 0, l: 0, t: 0 };
-      const diff = played.me.p - them.p;
-      const rec = { w: old.w + (diff > 0 ? 1 : 0), l: old.l + (diff < 0 ? 1 : 0), t: old.t + (diff === 0 ? 1 : 0) };
       // El historial NO se actualiza todavía: así "Mis retos" no revela quién ganó hasta ver la batalla.
       return {
         ...prev,
-        challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them, fresh: true, pendingRec: rec } } },
+        challenges: { ...prev.challenges, played: { ...prev.challenges.played, [key]: { ...played, them, fresh: true, pendingRec: true } } },
       };
     });
   }, []);
@@ -355,16 +367,17 @@ export function useProgress() {
     });
   }, [today]);
   // Reto del día: se juega una vez al día; da XP una vez y cuenta para la misión "Juega 1 reto".
-  const recordDaily = useCallback((me) => {
+  // day = el día en que empezó a jugar (aunque termine pasada la medianoche).
+  const recordDaily = useCallback((me, day = today) => {
     setState((prev) => {
-      if (prev.daily?.day === today && prev.daily?.me) return prev;
+      if (prev.dailyDuel?.day === day && prev.dailyDuel?.me) return prev;
       const ds = prev.dailyStreak || { count: 0, lastDay: null };
-      const count = ds.lastDay && daysBetween(ds.lastDay, today) === 1 ? ds.count + 1 : ds.lastDay === today ? ds.count : 1;
-      const next = bump({ ...prev, xp: prev.xp + DAILY_XP, daily: { day: today, me, sent: false }, dailyStreak: { count, lastDay: today } }, today, { challenges: 1 });
+      const count = ds.lastDay && daysBetween(ds.lastDay, day) === 1 ? ds.count + 1 : ds.lastDay === day ? ds.count : 1;
+      const next = bump({ ...prev, xp: prev.xp + DAILY_XP, dailyDuel: { day, me, sent: false }, dailyStreak: { count, lastDay: day } }, today, { challenges: 1 });
       return next;
     });
   }, [today]);
-  const markDailySent = useCallback(() => setState((prev) => (prev.daily?.day === today ? { ...prev, daily: { ...prev.daily, sent: true } } : prev)), [today]);
+  const markDailySent = useCallback((day) => setState((prev) => (prev.dailyDuel?.day === day ? { ...prev, dailyDuel: { ...prev.dailyDuel, sent: true } } : prev)), []);
   // Logros: guarda los nuevos y los deja listos para el aviso.
   const unlockBadges = useCallback((ids) => {
     setState((prev) => {
@@ -388,8 +401,10 @@ export function useProgress() {
   }, []);
 
   // ----- Retos de grupo -----
-  const saveGroup = useCallback((id, info) => {
+  // known: solo actualiza los que este curso ya tiene (el servidor manda los de todos los cursos de la cuenta).
+  const saveGroup = useCallback((id, info, known = false) => {
     setState((prev) => {
+      if (known && !prev.groups?.[id]) return prev;
       const old = prev.groups?.[id] || {};
       return { ...prev, groups: { ...(prev.groups || {}), [id]: { seen: false, players: [], ...old, ...info } } };
     });
@@ -411,7 +426,8 @@ export function useProgress() {
       if (played.pendingRec && played.them) { // ahora sí: suma al historial con ese amigo
         const rk = played.them.n.trim().toLowerCase();
         const old = prev.rivals?.[rk] || {};
-        next.rivals = { ...(prev.rivals || {}), [rk]: { ...old, ...played.pendingRec, name: played.them.n, m: played.them.m, a: played.them.a, seed: Number(key), at: Date.now() } };
+        // Se suma al historial de este momento (pueden llegar varios resultados del mismo amigo juntos).
+        next.rivals = { ...(prev.rivals || {}), [rk]: { ...old, ...addDuel(old, played.me.p - played.them.p), name: played.them.n, m: played.them.m, a: played.them.a, seed: Number(key), at: Date.now() } };
       }
       return next;
     });
@@ -503,7 +519,7 @@ export function useProgress() {
     recordOutcome,
     bubbleSkin: state.bubbleSkin || "classic",
     setBubbleSkin,
-    daily: state.daily?.day === today ? state.daily : { day: today, me: null, sent: false },
+    daily: state.dailyDuel?.day === today ? state.dailyDuel : { day: today, me: null, sent: false },
     dailyStreak: (() => { const d = state.dailyStreak || { count: 0, lastDay: null }; return d.lastDay && daysBetween(d.lastDay, today) <= 1 ? d.count : 0; })(),
     badges: state.badges || {},
     badgeToast: state.badgeToast || [],

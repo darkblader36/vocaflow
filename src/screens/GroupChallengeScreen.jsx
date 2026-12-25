@@ -7,7 +7,7 @@ import BattleShareCard from "../components/BattleShareCard";
 import { sfx } from "../lib/sound";
 import {
   buildQuestions, shareLink, GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText,
-  rankPlayers, teamScores, badgesFor,
+  rankPlayers, teamScores, badgesFor, otherCourseNote,
 } from "../lib/challenge";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult, cloudGroupSlots } from "../lib/cloud";
 import { CHALLENGE_XP } from "../hooks/useProgress";
@@ -79,7 +79,10 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   useEffect(() => {
     if (!checking) return undefined;
     const stop = setTimeout(() => setChecking(false), 3500); // si tarda, se deja jugar
-    cloudGroupSlots(data.id).then((r) => setSlots(r)).finally(() => { clearTimeout(stop); setChecking(false); });
+    cloudGroupSlots(data.id).then((r) => {
+      setSlots(r);
+      if (r?.mine) { store.saveGroup(data.id, { kind, seed, words, team: kind === "team" ? team : null, at: data.at || Date.now(), creator: false, from: data.from, players: [] }); setPhase("waiting"); onSync?.(); } // ya lo jugó con esta cuenta (p. ej. en otro curso)
+    }).finally(() => { clearTimeout(stop); setChecking(false); });
     return () => clearTimeout(stop);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const count = (t) => (t === "A" ? slots?.a : slots?.b) ?? 0;
@@ -101,6 +104,9 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
     // Los logros se avisan cuando termina la animación (para no adelantar el resultado).
     if (meP) setTimeout(() => store.unlockBadges(badgesFor({ me: meP, won: o === "win", kind: g.kind, place: rankPlayers(g.players).indexOf(meP), total: g.players.length })), 7000);
   }, [phase, g?.players?.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fue el último en jugar: ya están todos, así que ve la batalla de una vez.
+  useEffect(() => { if (phase === "waiting" && g && groupStatus(g) === "ready") setPhase("result"); }, [phase, g]);
 
   const flash = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };
   const share = async (text, url) => {
@@ -126,6 +132,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         // ¿Se llenó mientras jugaba? (o solo falló el internet)
         const now = await cloudGroupSlots(data.id);
         setBusy(false);
+        if (now?.expired) { setFullAfter({ other: false }); setError($t("Este reto ya terminó")); return; }
         if (now && kind === "team" && ((myTeam === "A" ? now.a : now.b) >= 2)) {
           const other = (myTeam === "A" ? now.b : now.a) < 2;
           setFullAfter({ other });
@@ -238,6 +245,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
                 {kind === "team" ? <>{$t("Reto")} <b className="text-white">{$t("2 vs 2")}</b> {$t("· juegas en el")} <b className="text-white">{teamName(myTeam)}</b>{$t(".")}</> : <>{$t("Batalla de hasta")} <b className="text-white">{$t("{0} jugadores", info.size)}</b>{$t(".")}</>}
                 {$t("Los puntos se ven al final, cuando jueguen todos.")}
               </p>
+              {otherCourseNote(data.l, data.from.n) && <p className="text-[13px] text-[#FFC37A] font-bold mt-1.5">{otherCourseNote(data.l, data.from.n)}</p>}
               {slots && !linkTeamFull && (
                 <p className="mt-2 text-[12.5px] font-bold text-[#9FB3C2]">
                   {kind === "team" ? $t("Equipo de {0}: {1}/2 · Rivales: {2}/2", data.from.n, count("A"), count("B")) : $t("Van {0} de {1} jugadores", slots.total, info.size)}
@@ -276,7 +284,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
     );
   }
 
-  if (phase === "play") return shell(<QuestionRound questions={questions} onClose={onClose} onFinish={finish} />);
+  if (phase === "play") return shell(<QuestionRound questions={questions} runKey={mode === "gjoin" ? `g:${data.id}` : null} onClose={onClose} onFinish={finish} />);
 
   // ----- Subiendo resultado (con reintento) -----
   if (phase === "upload") {
@@ -377,7 +385,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         const place = me ? ranked.indexOf(me) : -1;
         const sc = kind === "team" ? teamScores(players) : null;
         const detail = kind === "team" ? $t("Mi equipo {0} – {1} rivales", sc[me?.t || "A"], sc[me?.t === "B" ? "A" : "B"]) : me ? $t("Quedé en {0}.º lugar de {1} · {2} puntos", place + 1, players.length, me.p) : "";
-        const text = kind === "team" ? $t("🤝 {0} en un 2 vs 2 de VocaFlow. ¿Te animas a la revancha?", title.replace(/¡|!/g, ""))
+        const text = kind === "team" ? $t("🤝 {0} en un 2 vs 2 de VocaFlow. ¿Te animas a la revancha?", title.replace(/[¡!！]/g, "").trim())
           : $t("{0} Quedé en {1}.º lugar en una {2} de VocaFlow. ¿Te unes a la próxima?", info.icon, place + 1, info.label);
         return <BattleShareCard className="mt-3" data={{ kind: kind === "team" ? "team" : "battle", label: info.label, players, title, titleColor: color, detail }} text={text} />;
       })()}

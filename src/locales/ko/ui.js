@@ -1265,4 +1265,6 @@ export default {
   "{0}°": "{0}위",
   ".": "입니다.",
   ", {0}": "({0})",
+  "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0}님은 {1}, 나는 {2}로 플레이해요. 단어는 같고, 각자 배우는 언어로 풀어요.",
+  "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "오늘은 이미 다른 코스에서 플레이했어요. 순위표에는 첫 결과가 반영돼요. 여기서는 {0}점을 얻었어요.",
 };
