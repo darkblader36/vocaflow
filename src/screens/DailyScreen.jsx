@@ -92,7 +92,7 @@ export default function DailyScreen({ store, onClose }) {
           <div className="flex flex-col items-center text-center mt-2">
             <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={120} full live />
             <p className="text-[26px] font-black mt-1">{$t("Reto del día")}</p>
-            <p className="text-[14px] text-[#C9D6E0] capitalize">{niceDate(day)}</p>
+            <p className="text-[14px] text-[#C9D6E0] first-letter:uppercase">{niceDate(day)}</p>
             <p className="text-[14.5px] text-[#C9D6E0] mt-2">{$t("Hoy")} <b className="text-white">{$t("todos")}</b> {$t("juegan las mismas 10 palabras. Tienes")} <b className="text-white">{$t("un solo intento")}</b>{$t(": ¿en qué lugar quedarás?")}</p>
           </div>
           <div className="mt-4 rounded-[18px] bg-white/[.06] border border-white/10 px-4 py-3">
