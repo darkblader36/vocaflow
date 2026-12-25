@@ -202,7 +202,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
       </div>
 
       <button
-        onClick={() => { if (window.confirm($t("¿Borrar todo tu progreso? Esta acción no se puede deshacer."))) onResetProgress(); }}
+        onClick={() => { if (window.confirm($t("¿Borrar tu progreso en este idioma? Tu nombre, tu Axo, tus conchas y tus amigos se conservan. Esta acción no se puede deshacer."))) onResetProgress(); }}
         className="w-full mt-6 py-3 rounded-2xl text-sm font-bold text-[#FF8FAB] border border-[#FF8FAB]/40"
       >
         {$t("Borrar progreso")}

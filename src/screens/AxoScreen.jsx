@@ -14,7 +14,7 @@ const FILTERS = [["all", $t("Todo")], ...Object.entries(SLOTS)];
 
 // Pestaña Axo: juega con Axo (trucos = verbos en inglés), nombre, color y accesorios. Tocar un accesorio lo prueba en Axo antes de decidir.
 export default function AxoScreen({ store }) {
-  const { axo, level, shells, owned } = store;
+  const { axo, level, axoLevel, shells, owned } = store; // axoLevel: el más alto de sus cursos (abre colores, accesorios y trucos)
   const [filter, setFilter] = useState("all");
   const [tab, setTab] = useState("tricks");
   const [selected, setSelected] = useState(null); // accesorio que se está probando
@@ -22,7 +22,7 @@ export default function AxoScreen({ store }) {
   const [name, setName] = useState(axo.name);
 
   const sel = selected && itemById(selected);
-  const selOwned = sel && isOwned(sel, { owned, level: level.level });
+  const selOwned = sel && isOwned(sel, { owned, level: axoLevel });
   // Vista previa: lo que lleva puesto + el accesorio seleccionado (reemplaza el de su misma zona).
   const preview = sel && !axo.acc.includes(sel.id)
     ? equip(axo.acc, sel.id)
@@ -67,7 +67,7 @@ export default function AxoScreen({ store }) {
       {/* Escenario: tocar a Axo hace un truco */}
       <div className="relative">
         <div className="absolute left-1/2 -translate-x-1/2 top-6 w-[280px] h-[230px] rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgba(245,184,61,.28), transparent 65%)" }} />
-        <AxoPlayground axo={{ ...axo, acc: preview }} level={level.level} size={180} showList={tab === "tricks"}
+        <AxoPlayground axo={{ ...axo, acc: preview }} level={axoLevel} size={180} showList={tab === "tricks"}
           header={
             <div className="flex flex-col items-center w-full">
               {editing ? (
@@ -115,7 +115,7 @@ export default function AxoScreen({ store }) {
       <div className="flex justify-between">
         {MORPH_UNLOCKS.map(({ id, level: need }) => {
           const m = MORPHS[id];
-          const locked = level.level < need;
+          const locked = axoLevel < need;
           const on = axo.morph === id;
           return (
             <button key={id} data-nosfx onClick={() => { if (!locked) { store.setMorph(id); sfx("reveal"); } else sfx("wrong"); }} className="flex flex-col items-center gap-1 w-14">
@@ -138,7 +138,7 @@ export default function AxoScreen({ store }) {
       </div>
       <div className="grid grid-cols-3 gap-2">
         {ITEMS.filter((i) => filter === "all" || i.slot === filter).map((item) => {
-          const have = isOwned(item, { owned, level: level.level });
+          const have = isOwned(item, { owned, level: axoLevel });
           const on = axo.acc.includes(item.id);
           const isSel = selected === item.id;
           let tag;

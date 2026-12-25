@@ -1,3 +1,4 @@
+import ConfirmExit from "../components/ConfirmExit";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { fit } from "../lib/fit";
 import { X, Zap, Volume2, Shell, Crown, RotateCcw, Gift } from "lucide-react";
@@ -153,6 +154,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
   const questions = useMemo(() => bossQuestions(chapterId, store.cards), [chapterId, round]); // eslint-disable-line react-hooks/exhaustive-deps
   const total = questions.length;
   const [idx, setIdx] = useState(0);
+  const [leaving, setLeaving] = useState(false); // aviso antes de salir a medias
   const [answer, setAnswer] = useState("");
   const [check, setCheck] = useState(null); // { result, range, picked }
   const [stats, setStats] = useState({ ok: 0, almost: 0, wrong: 0, total });
@@ -218,9 +220,10 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
+      {leaving && <ConfirmExit axo={store.axo} title={$t("¿Salir de la prueba?")} text={$t("Si sales ahora, esta prueba no cuenta y tendrás que empezarla de nuevo.")} onStay={() => setLeaving(false)} onLeave={onClose} />}
       {intro && <StageIntro kind="boss" title={$t("Capítulo {0} · {1}", chapter.id, boss.name)} boss={boss} count={total} axo={store.axo} onDone={() => setIntro(false)} />}
       <div className="flex items-center gap-3 px-4 pt-4">
-        <button onClick={onClose} aria-label={$t("Salir")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
+        <button onClick={() => setLeaving(true)} aria-label={$t("Salir")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
         <div className="flex-1 text-center">
           <p className="text-[10.5px] font-extrabold tracking-[.14em] text-[#FF8FAB]">{$t("EXAMEN FINAL · CAPÍTULO {0}", chapter.id)}</p>
           <p className="text-[13px] font-bold text-[#C9D6E0]">{$t("Pregunta {0} de {1}", idx + 1, total)}</p>
