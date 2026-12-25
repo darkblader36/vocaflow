@@ -53,7 +53,7 @@ export default function OnboardingScreen({ store, onStart, onExplore }) {
     $t("¿Para qué quieres aprender inglés?"),
     $t("¿Cuántas palabras quieres estudiar cada día?"),
     $t("¿Cómo me quieres llamar?"),
-    $t("¡Listo! Aprenderemos {0} palabras al día{1}. Empecemos por el Muelle de los Saludos.", dailyGoal, goal ? `, ${goalLabel}` : ""),
+    $t("¡Listo! Aprenderemos {0} palabras al día{1}. Empecemos por el Muelle de los Saludos.", dailyGoal, goal ? $t(", {0}", goalLabel) : ""),
   ][step];
 
   return (

@@ -192,7 +192,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
             <>
               <div className="mt-3"><Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={124} full live /></div>
               <p className="text-2xl font-black mt-1">{rival ? $t("Revancha contra {0}", rival.n) : $t("Pon tu récord")}</p>
-              <p className="text-[15px] text-[#C9D6E0] mt-1.5">{$t("Juega primero y luego manda el reto. A tu amigo le tocarán")} <b className="text-white">{$t("las mismas preguntas")}</b>.</p>
+              <p className="text-[15px] text-[#C9D6E0] mt-1.5">{$t("Juega primero y luego manda el reto. A tu amigo le tocarán")} <b className="text-white">{$t("las mismas preguntas")}</b>{$t(".")}</p>
               {rival && <div className="mt-3"><Tally rec={data.rec} rival={rival.n} /></div>}
             </>
           )}

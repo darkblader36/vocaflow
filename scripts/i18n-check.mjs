@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LOCALES = ["pt", "en"];
+const LOCALES = ["pt", "en", "ja"];
+const NO_SPACES = ["ja"]; // idiomas que no separan con espacios
 const TEACHES_ES = ["en"]; // cursos que enseñan español: words.js trae [español, pronunciación, artículo, significado, frase, frase en inglés]
 const files = execSync("git ls-files -co --exclude-standard src").toString().trim().split("\n").filter((f) => /\.jsx?$/.test(f) && !f.includes("locales/") && !f.endsWith("lib/i18n.js"));
 const keys = new Set();
@@ -32,7 +33,7 @@ for (const l of LOCALES) {
   report("textos sin traducir", [...keys].filter((k) => !(k in pack.ui)), all);
   report("textos que ya no se usan", Object.keys(pack.ui).filter((k) => !keys.has(k)), all);
   report("datos {0} distintos", Object.entries(pack.ui).filter(([k, v]) => holes(k) !== holes(v)).map(([k, v]) => `${k} → ${v}`), all);
-  report("espacios distintos en los bordes", Object.entries(pack.ui).filter(([k, v]) => /^ /.test(k) !== /^ /.test(v)).map(([k]) => k), all);
+  if (!NO_SPACES.includes(l)) report("espacios distintos en los bordes", Object.entries(pack.ui).filter(([k, v]) => /^ /.test(k) !== /^ /.test(v)).map(([k]) => k), all);
   report("palabras sin traducir", WORDS.filter((w) => !pack.words[w.en]).map((w) => w.en), all);
   const en = new Set(WORDS.map((w) => w.en));
   report("palabras que no existen", Object.keys(pack.words).filter((w) => !en.has(w)), all);

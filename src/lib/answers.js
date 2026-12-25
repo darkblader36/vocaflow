@@ -2,8 +2,9 @@ import { teaches } from "./i18n";
 // Revisión de respuestas escritas en el examen.
 // "ok": exacta · "almost": un solo error de letra (cuenta como correcta) · "wrong".
 
+// NFKC: el teclado japonés puede escribir letras de ancho completo (ｈｅｌｌｏ); ’ → ' por la puntuación inteligente de iPhone.
 export const normalize = (s) =>
-  s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").replace(/[.!?¡¿]/g, "");
+  s.normalize("NFKC").replace(/[‘’]/g, "'").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").replace(/[.!?¡¿]/g, "");
 
 function levenshtein(a, b) {
   const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);

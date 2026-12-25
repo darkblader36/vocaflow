@@ -1262,4 +1262,6 @@ export default {
   "Más música": "More music",
   "Arquitectura": "Architecture",
   "{0}°": "#{0}",
+  ".": ".",
+  ", {0}": ", {0}",
 };
