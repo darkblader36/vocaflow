@@ -6,6 +6,8 @@
 html, body { background: #0D2131; }
 /* Japonés: corta las líneas entre frases, no a mitad de palabra (donde el navegador lo permite). */
 :lang(ja) { line-break: strict; word-break: auto-phrase; }
+/* Coreano: corta las líneas entre palabras. */
+:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
 
 /* Animaciones de pantallas de carga */
 @keyframes vf-drift { 0% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-26px) rotate(calc(var(--r, 0deg) * -1)); } 100% { transform: translateY(0) rotate(var(--r, 0deg)); } }
