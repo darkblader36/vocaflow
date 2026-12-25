@@ -3,6 +3,7 @@
 // build (arma la palabra con letras), pairs (une inglés con español) y sentence (completa la frase de ejemplo).
 import { WORDS } from "../data/words";
 import { teaches } from "./i18n";
+import { morae } from "./kana";
 
 export const PRACTICE_BONUS_XP = 10; // práctica perfecta (solo si la lección sumó XP)
 export const MAX_RETRIES = 2; // veces que un ejercicio fallado vuelve al final
@@ -22,22 +23,25 @@ const emojiKey = (w) => `emoji:${w.emoji.replace(/\uFE0F/g, "")}`;
 // Opciones incorrectas: primero de la misma lección, luego de la misma categoría, luego cualquiera gratis.
 // Nunca dos opciones con el mismo texto en inglés o en español, ni con el mismo emoji.
 export function distractors(word, pool, n = 3) {
-  const used = new Set([word.en, word.es, emojiKey(word)]);
+  const used = new Set([word.en, word.es, emojiKey(word), `roma:${word.roma}`]); // en japonés, tampoco dos que suenen igual
   const out = [];
   const sources = [shuffle(pool), shuffle(WORDS.filter((w) => w.cat === word.cat)), shuffle(WORDS.filter((w) => w.free))];
   for (const src of sources) {
     for (const w of src) {
       if (out.length >= n) return out;
-      if (used.has(w.en) || used.has(w.es) || used.has(emojiKey(w))) continue;
-      used.add(w.en); used.add(w.es); used.add(emojiKey(w));
+      if (used.has(w.en) || used.has(w.es) || used.has(emojiKey(w)) || (w.roma && used.has(`roma:${w.roma}`))) continue;
+      used.add(w.en); used.add(w.es); used.add(emojiKey(w)); used.add(`roma:${w.roma}`);
       out.push(w);
     }
   }
   return out;
 }
 
-function scrambled(en) {
-  const letters = en.split("");
+// Fichas para armar la palabra: sus letras o, en japonés, los sonidos de su lectura (みず → み, ず).
+export const unitsOf = (word) => (word.kana ? morae(word.kana) : word.en.split(""));
+
+function scrambled(letters) {
+  const en = letters.join("");
   if (new Set(letters).size < 2) return letters;
   let s;
   do { s = shuffle(letters); } while (s.join("") === en);
@@ -48,6 +52,10 @@ function scrambled(en) {
 // Si en la frase va conjugada o en plural ("blue eyes"), esa palabra no usa este ejercicio.
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function splitSentence(word) {
+  if (teaches() === "ja") { // sin espacios entre palabras: vale si aparece una sola vez y no es una partícula suelta
+    const p = word.exEn.split(word.en);
+    return p.length === 2 && (word.en.length > 1 || /[一-龯]/.test(word.en)) ? { before: p[0], match: word.en, after: p[1] } : null;
+  }
   const m = (teaches() !== "en"
     ? new RegExp(`(^|[^\\p{L}])(${escapeRe(word.en)})(?!\\p{L})`, "iu")
     : new RegExp(`(^|[^A-Za-z'])(${escapeRe(word.en)})(?![A-Za-z])`, "i")).exec(word.exEn || "");
@@ -62,11 +70,11 @@ export function makeExercise(type, word, pool) {
   const key = `${type}-${word ? word.id : "pairs"}-${seq++}`;
   if (type === "listen" || type === "choose") return { type, key, word, options: shuffle([word, ...distractors(word, pool)]) };
   if (type === "sentence") return { type, key, word, parts: splitSentence(word), options: shuffle([word, ...distractors(word, pool)]) };
-  if (type === "build") return { type, key, word, letters: scrambled(word.en) };
+  if (type === "build") return { type, key, word, letters: scrambled(unitsOf(word)) };
   return null;
 }
 export function makePairs(words) {
-  const left = shuffle(words).filter((w, i, a) => a.findIndex((x) => emojiKey(x) === emojiKey(w) || x.en === w.en) === i).slice(0, 5);
+  const left = shuffle(words).filter((w, i, a) => a.findIndex((x) => emojiKey(x) === emojiKey(w) || x.en === w.en || (w.roma && x.roma === w.roma)) === i).slice(0, 5);
   return { type: "pairs", key: `pairs-${seq++}`, left, right: shuffle(left) };
 }
 // Rehace un ejercicio fallado con otro orden de opciones/letras.
@@ -83,8 +91,8 @@ export function buildPractice(words) {
   const listen = w.slice(0, 3);
   const choose = uniq([...w.slice(3, 5), ...w]).slice(0, 2);
   // Para armar se prefieren palabras de hasta 9 letras (caben en una fila); nunca las de dos palabras ("next to").
-  const buildable = (x) => /^\p{L}+$/u.test(x.en);
-  const fits = (x) => buildable(x) && x.en.length <= 9;
+  const buildable = (x) => (x.kana ? /^[ぁ-んァ-ヶー]+$/.test(x.kana) && unitsOf(x).length > 1 : /^\p{L}+$/u.test(x.en));
+  const fits = (x) => buildable(x) && unitsOf(x).length <= (x.kana ? 6 : 9);
   const build = uniq([...w.slice(5, 8).filter(fits), ...shuffle(w).filter(fits), ...w.filter(buildable)]).slice(0, n >= 7 ? 3 : 2);
   // Completa la frase: reemplaza el segundo "elige" y el tercer "escucha" cuando su palabra tiene frase.
   const asSentence = (type, x) => makeExercise(x && hasSentence(x) ? "sentence" : type, x, words);

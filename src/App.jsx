@@ -28,7 +28,7 @@ import BadgeToast from "./components/BadgeToast";
 import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
-import { $t } from "./lib/i18n";
+import { $t, teaches } from "./lib/i18n";
 
 const TABS = [
   { key: "lake", icon: Compass, label: $t("Lago") },
@@ -208,7 +208,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen pb-24" style={{ fontFamily: "'Inter', system-ui, sans-serif", background: DARK_BG }}>
+    <div className="min-h-screen pb-24" style={{ fontFamily: `${teaches() === "ja" ? "'VF JP', " : ""}'Inter', system-ui, sans-serif`, background: DARK_BG }}>
       <style>{`@keyframes fadeIn { from { opacity:0; transform:translateY(-4px);} to { opacity:1; transform:translateY(0);} }`}</style>
 
       <div className="max-w-sm mx-auto">

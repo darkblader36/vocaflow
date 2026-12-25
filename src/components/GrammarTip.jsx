@@ -32,7 +32,8 @@ export default function GrammarTip({ tip, onDone, onClose, doneLabel = $t("¡Ent
               <span className="w-9 h-9 rounded-full flex items-center justify-center flex-none bg-[#A88BFF]/20"><Volume2 size={17} color="#C9B8FF" strokeWidth={2.4} /></span>
               <span className="min-w-0">
                 <span className="block text-[16px] font-extrabold">{en}</span>
-                <span className="block text-[13px] text-[#9FB3C2]">{es}</span>
+                {/* En japonés viene antes la lectura: "Kyō… — Today…" */}
+                {es.split(" — ").map((line, i, all) => <span key={i} className={`block text-[13px] ${all.length > 1 && !i ? "text-[#C9B8FF] font-semibold" : "text-[#9FB3C2]"}`}>{line}</span>)}
               </span>
             </button>
           ))}

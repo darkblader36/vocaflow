@@ -3,7 +3,8 @@ import { fit } from "../lib/fit";
 import { X, Volume2, Snail, Check, RotateCcw } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
 import { sfx } from "../lib/sound";
-import { retryOf, MAX_RETRIES } from "../lib/practice";
+import { retryOf, unitsOf, MAX_RETRIES } from "../lib/practice";
+import { moraSound } from "../lib/kana";
 import { $t } from "../lib/i18n";
 import { withArt } from "../data/words";
 
@@ -30,6 +31,9 @@ function SpeakButtons({ word, big = false }) {
     </div>
   );
 }
+
+// Lectura en letras normales bajo una palabra japonesa.
+export const Roma = ({ word, size = 12 }) => (word.roma ? <span className="font-semibold text-[#9FB3C2] leading-tight" style={{ fontSize: size }}>{word.roma}</span> : null);
 
 function Option({ children, state, onClick }) {
   const styles = {
@@ -75,7 +79,7 @@ function ChoiceExercise({ ex, status, picked, setPicked }) {
                 <span className="text-[15px] font-bold">{o.es}</span>
               </>
             ) : (
-              <span {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span>
+              <><span {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span><Roma word={o} /></>
             )}
           </Option>
         ))}
@@ -105,13 +109,14 @@ function SentenceExercise({ ex, status, picked, setPicked }) {
           </span>
           {after}
         </p>
+        {status && ex.word.exRoma && <p className="text-[14px] text-[#DCE6EE] text-center mt-2">{ex.word.exRoma}</p>}
         <p className="text-[14px] text-[#9FB3C2] text-center mt-3">{ex.word.exEs}</p>
         {status && <div className="mt-3"><SpeakButtons word={{ en: ex.word.exEn }} /></div>}
       </div>
       <div className="grid grid-cols-2 gap-2.5">
         {ex.options.map((o) => (
           <Option key={o.id} state={stateOf(o)} onClick={() => { if (!status) setPicked(o.id); }}>
-            <span {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span>
+            <span {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span><Roma word={o} />
           </Option>
         ))}
       </div>
@@ -121,7 +126,8 @@ function SentenceExercise({ ex, status, picked, setPicked }) {
 
 // Arma la palabra tocando letras.
 function BuildExercise({ ex, status, picked, setPicked }) {
-  const target = ex.word.en;
+  const target = unitsOf(ex.word);
+  const kana = !!ex.word.kana;
   const used = new Set(picked);
   return (
     <>
@@ -131,27 +137,27 @@ function BuildExercise({ ex, status, picked, setPicked }) {
         <div className="mt-3"><SpeakButtons word={ex.word} /></div>
       </div>
       <div className="flex justify-center flex-wrap gap-1.5 mt-5">
-        {target.split("").map((_, i) => {
+        {target.map((_, i) => {
           const tile = picked[i];
           const letter = tile !== undefined ? ex.letters[tile] : "";
           const color = status === "ok" ? "#3FD0A8" : status === "wrong" ? "#FF8FAB" : letter ? "#FFFFFF" : "rgba(255,255,255,.25)";
           return (
             <button key={i} disabled={!!status || tile === undefined} onClick={() => setPicked(picked.filter((_, j) => j !== i))}
-              className="w-[34px] h-[44px] rounded-xl border-b-[3px] flex items-center justify-center text-[24px] font-extrabold"
+              className={`${kana ? "w-[46px] text-[20px]" : "w-[34px] text-[24px]"} h-[44px] rounded-xl border-b-[3px] flex items-center justify-center font-extrabold`}
               style={{ borderColor: color, color, background: letter ? "rgba(255,255,255,.07)" : "transparent" }}>
               {letter}
             </button>
           );
         })}
       </div>
-      {status === "wrong" && <p className="text-center text-sm font-bold text-[#3FD0A8] mt-2">{target}</p>}
+      {status === "wrong" && <p className="text-center text-sm font-bold text-[#3FD0A8] mt-2">{ex.word.kana ? `${ex.word.kana} · ${ex.word.roma}` : ex.word.en}</p>}
       <div className="flex justify-center flex-wrap gap-2 mt-6">
         {ex.letters.map((l, i) => (
           <button key={i} disabled={!!status || used.has(i) || picked.length >= target.length}
             onClick={() => setPicked([...picked, i])}
-            className="w-[46px] h-[50px] rounded-[14px] text-[24px] font-extrabold border-2 transition-opacity"
+            className={`${kana ? "w-[54px] h-[58px] text-[21px] leading-none flex flex-col items-center justify-center gap-1" : "w-[46px] h-[50px] text-[24px]"} rounded-[14px] font-extrabold border-2 transition-opacity`}
             style={{ background: "rgba(255,255,255,.08)", borderColor: "rgba(255,255,255,.16)", opacity: used.has(i) ? 0.15 : 1 }}>
-            {l}
+            {l}{kana && <span className="text-[12px] font-bold text-[#9FB3C2]">{moraSound(l)}</span>}
           </button>
         ))}
       </div>
@@ -195,7 +201,7 @@ function PairsExercise({ ex, status, onSolved }) {
   return (
     <div className="grid grid-cols-2 gap-2.5 mt-2">
       <div className="flex flex-col gap-2.5">
-        {ex.left.map((w) => cell(w.id, "l", <span {...fit(w.en, 18, 142)} className="text-[18px] font-extrabold">{w.en}</span>))}
+        {ex.left.map((w) => cell(w.id, "l", <><span {...fit(w.en, 18, 142)} className="text-[18px] font-extrabold">{w.en}</span><Roma word={w} /></>))}
       </div>
       <div className="flex flex-col gap-2.5">
         {ex.right.map((w) => cell(w.id, "r", <span className="text-[15px] font-bold flex items-center gap-1.5"><span className="text-[20px]">{w.emoji}</span>{w.es}</span>))}
@@ -220,7 +226,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
     if (!ok && (ex.retries || 0) < MAX_RETRIES) setQueue((q) => [...q, retryOf(ex, words)]);
   };
   const check = () => {
-    const ok = ex.type === "build" ? picked.map((i) => ex.letters[i]).join("") === ex.word.en : picked === ex.word.id;
+    const ok = ex.type === "build" ? picked.map((i) => ex.letters[i]).join("") === unitsOf(ex.word).join("") : picked === ex.word.id;
     sfx(ok ? "correct" : "wrong");
     result(ok);
     checkedAt.current = Date.now();
@@ -237,7 +243,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
   };
 
   if (!ex) return null;
-  const ready = ex.type === "build" ? picked?.length === ex.word.en.length : picked !== null;
+  const ready = ex.type === "build" ? picked?.length === unitsOf(ex.word).length : picked !== null;
   const done = pos + (status ? 1 : 0);
 
   return (

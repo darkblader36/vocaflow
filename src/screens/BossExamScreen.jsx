@@ -12,9 +12,10 @@ import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, BOSS_SCORE, bossQuestions, bo
 import { itemById } from "../data/items";
 import { bubbleSvg } from "../components/BubbleBattle";
 import Boss from "../components/Boss";
+import { Roma } from "../components/Practice";
 import BossFinale from "../components/BossFinale";
 import { hasBossArt } from "../lib/bosses";
-import { WORDS } from "../data/words";
+import { WORDS, withRoma } from "../data/words";
 import { $t } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #3A2347 0%, #1A1830 55%, #0A1A27 100%)";
@@ -117,7 +118,7 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
           <p className="text-[13px] font-bold text-white">{passed ? $t("Para repasar") : $t("Para volver a retarlo")}</p>
           {!passed && <p className="text-[12.5px] text-[#9FB3C2] mt-0.5">{$t("Repasa estas palabras en Repaso y el jefe te dejará intentarlo otra vez (o vuelve mañana).")}</p>}
           <p className="text-[13px] leading-7 mt-1">
-            {failed.map((w) => <span key={w.id} className="inline-block mr-1.5 px-2 rounded-full bg-[#FF8FAB]/15 text-[#FF8FAB] font-bold leading-6">{w.en}</span>)}
+            {failed.map((w) => <span key={w.id} className="inline-block mr-1.5 px-2 rounded-full bg-[#FF8FAB]/15 text-[#FF8FAB] font-bold leading-6">{withRoma(w)}</span>)}
           </p>
         </div>
       )}
@@ -205,7 +206,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
     }
     if (q.kind !== "choose") speakLater(q.word.en, 350);
   };
-  const submit = () => { if (answer.trim()) grade(checkAnswer(answer, q.word.en)); };
+  const submit = () => { if (answer.trim()) grade(checkAnswer(answer, q.word.en, q.word)); };
   const choose = (opt) => { if (!check) grade({ result: opt.id === q.word.id ? "ok" : "wrong" }, opt.id); };
   const next = () => {
     stopSpeech();
@@ -255,6 +256,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
               <Volume2 size={22} color="#3FD0A8" strokeWidth={2.4} />
             </button>
           )}
+          {q.kind === "choose" && <Roma word={q.word} size={17} />}
         </div>
 
         {q.kind === "choose" ? (
@@ -287,7 +289,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
         )}
         {fb && q.kind === "choose" && (
           <p className="mt-3 text-center text-sm font-bold" style={{ color: fb.color }}>
-            {check.result === "ok" ? $t("¡Golpe certero!") : `${q.word.en} = ${q.word.es}`}
+            {check.result === "ok" ? $t("¡Golpe certero!") : `${withRoma(q.word)} = ${q.word.es}`}
           </p>
         )}
       </div>

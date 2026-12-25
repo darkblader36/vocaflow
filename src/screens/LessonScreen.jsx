@@ -9,7 +9,7 @@ import Practice from "../components/Practice";
 import { buildPractice, PRACTICE_BONUS_XP } from "../lib/practice";
 import { countsAsReview } from "../lib/srs";
 import { XP_PER_WORD } from "../lib/game";
-import { WORDS } from "../data/words";
+import { WORDS, withRoma } from "../data/words";
 import { $t } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
@@ -65,7 +65,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
             <div className="flex flex-wrap justify-center gap-1.5 mt-3 max-w-[300px]">
               {words.filter((w) => newIds.includes(w.id)).map((w) => (
                 <span key={w.id} className="flex items-center gap-1 text-[13px] font-bold bg-white/[.08] border border-white/10 rounded-xl px-2 py-1">
-                  {w.emoji} {w.en}
+                  {w.emoji} {withRoma(w)}
                 </span>
               ))}
             </div>
