@@ -52,6 +52,12 @@ export function checkAnswer(typed, correct, word) {
     t = plain(t); c = plain(c);
     if (t !== c && !ART.test(c)) t = t.replace(ART, "");
   }
+  if (teaches() === "it") {
+    // Se acepta con artículo y sin él ("l'acqua", "un'amica"), sin acentos y espacio por guion.
+    const ART = /^(?:(?:il|lo|la|i|gli|le|un|uno|una) |(?:l|un)' ?)/;
+    t = t.replace(/-/g, " "); c = c.replace(/-/g, " ");
+    if (t !== c && !ART.test(c)) t = t.replace(ART, "");
+  }
   if (teaches() === "de") {
     // Se acepta con artículo y sin él, "ae/oe/ue" o "a/o/u" por "ä/ö/ü", "ss" por "ß", espacio por guion y sin "sich".
     const raw = (s) => s.normalize("NFKC").replace(/[‘’]/g, "'").trim().toLowerCase().replace(/ß/g, "ss").replace(/-/g, " ").replace(/\s+/g, " ").replace(/[.!?,…]/g, "").trim();
