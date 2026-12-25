@@ -235,7 +235,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
             <>
               <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{data.from.n}</span> {$t("te invitó")}</p>
               <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">
-                {kind === "team" ? <>{$t("Reto")} <b className="text-white">{$t("2 vs 2")}</b> {$t("· juegas en el")} <b className="text-white">{teamName(myTeam)}</b>.</> : <>{$t("Batalla de hasta")} <b className="text-white">{$t("{0} jugadores", info.size)}</b>.</>}
+                {kind === "team" ? <>{$t("Reto")} <b className="text-white">{$t("2 vs 2")}</b> {$t("· juegas en el")} <b className="text-white">{teamName(myTeam)}</b>{$t(".")}</> : <>{$t("Batalla de hasta")} <b className="text-white">{$t("{0} jugadores", info.size)}</b>{$t(".")}</>}
                 {$t("Los puntos se ven al final, cuando jueguen todos.")}
               </p>
               {slots && !linkTeamFull && (
@@ -333,7 +333,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         {header}
         <Axo morph={store.axo.morph} acc={store.axo.acc} expr="think" size={118} full live />
         <p className="text-2xl font-black mt-2">{$t("¡Listo! Ya jugaste")}</p>
-        <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">{$t("Verás quién ganó (y quién se mojó 🫧) cuando jueguen todos, o al terminar las 24 horas. Te avisaremos en")} <b className="text-white">{$t("Retos")}</b>.</p>
+        <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">{$t("Verás quién ganó (y quién se mojó 🫧) cuando jueguen todos, o al terminar las 24 horas. Te avisaremos en")} <b className="text-white">{$t("Retos")}</b>{$t(".")}</p>
         {mine && <p className="text-sm text-[#9FB3C2] mt-2">{$t("Hiciste {0} puntos · {1}/10 correctas", mine.p, mine.c)}</p>}
         {rewardLine}
         <p className="flex items-center gap-1 text-[12.5px] text-[#9FB3C2] mt-3"><Clock size={12} /> {$t("{0}/{1} jugaron", players.length, info.size)}</p>

@@ -11,6 +11,7 @@ export const LANGS = {
   es: { name: "Español", flag: "🇲🇽", locale: "es-MX", teaches: "en", course: "aprende inglés", load: null },
   pt: { name: "Português", flag: "🇧🇷", locale: "pt-BR", teaches: "en", course: "aprenda inglês", load: () => import("../locales/pt/index.js") },
   en: { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "es", course: "learn Spanish", load: () => import("../locales/en/index.js") },
+  ja: { name: "日本語", flag: "🇯🇵", locale: "ja-JP", teaches: "en", course: "英語を学ぶ", load: () => import("../locales/ja/index.js") },
 };
 
 function detect() {
