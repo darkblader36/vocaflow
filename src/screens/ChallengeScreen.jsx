@@ -13,6 +13,8 @@ import {
 import { CHALLENGE_XP } from "../hooks/useProgress";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult } from "../lib/cloud";
 import { $t } from "../lib/i18n";
+import { playerId, findRival } from "../lib/player";
+import Tag from "../components/Tag";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
@@ -92,9 +94,8 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
 
   const myName = store.axo.name || "Axo";
   const me = mode === "reply" ? data.me : stored?.me || { n: myName, m: store.axo.morph, a: store.axo.acc, p: 0, c: 0, q: [], b: store.bubbleSkin };
-  const rivalKey = rival?.n?.trim().toLowerCase();
   // Historial antes de esta partida, desde mi punto de vista.
-  const baseRec = data.h ? { w: data.h[1], l: data.h[0], t: data.h[2] } : (rivalKey && store.rivals[rivalKey]) || ZERO;
+  const baseRec = data.h ? { w: data.h[1], l: data.h[0], t: data.h[2] } : (rival && findRival(store.rivals, rival)) || ZERO;
 
   const start = () => {
     if (!store.onboarded && name.trim()) store.setAxoName(name);
@@ -105,11 +106,11 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
   const finish = (next) => {
     {
       const finalName = (!store.onboarded && name.trim()) ? name.trim().slice(0, 14) : myName;
-      const mine = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: next.reduce((a, b) => a + b, 0), c: next.filter((x) => x > 0).length, q: next, b: store.bubbleSkin };
+      const mine = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: next.reduce((a, b) => a + b, 0), c: next.filter((x) => x > 0).length, q: next, b: store.bubbleSkin, u: playerId() };
       let rec = null;
       if (mode === "incoming") {
         rec = addResult(baseRec, mine.p - rival.p);
-        store.setRivalRecord(rival.n, rec, { m: rival.m, a: rival.a, seed });
+        store.setRivalRecord(rival, rec, seed);
       }
       setReward(store.challengeRewardsLeft > 0);
       const sentInfo = mode === "create" ? { words, x: data.x || null, rival: data.rival?.n || null, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : null } : null;
@@ -184,7 +185,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
                 </div>
               )}
               <div className="mt-2"><Axo morph={rival.m} acc={rival.a} expr="wink" size={124} full live /></div>
-              <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{rival.n}</span> {data.bot ? $t("quiere entrenar contigo") : $t("te reta")}</p>
+              <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{rival.n}<Tag u={rival.u} /></span> {data.bot ? $t("quiere entrenar contigo") : $t("te reta")}</p>
               <p className="text-[15px] text-[#C9D6E0] mt-1.5">{$t("Hizo")} <b className="text-white">{$t("{0} puntos", rival.p)}</b> {$t("({0}/{1}) con {2}. ¿Le ganas?", rival.c, CHALLENGE_SIZE, topic)}</p>
               {otherCourseNote(data.l, rival.n) && <p className="text-[13px] text-[#FFC37A] font-bold mt-1.5">{otherCourseNote(data.l, rival.n)}</p>}
               <div className="mt-3"><Tally rec={baseRec} rival={rival.n} /></div>

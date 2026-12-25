@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import Axo from "./Axo";
+import Tag from "./Tag";
 import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
 import { rankPlayers, teamScores } from "../lib/challenge";
 import { sfx } from "../lib/sound";
@@ -97,7 +98,7 @@ function Seat({ seat, W, st, innerRef, revealed, started, kind, mvp }) {
           {mvp && st.crown && <span className="bb-place text-[10px] font-black leading-none rounded-full px-1.5 py-0.5" style={{ background: PLACE_STYLE[0].bg, color: PLACE_STYLE[0].fg }}>MVP</span>}
         </div>
       )}
-      <p className="text-[12px] font-extrabold mt-1 truncate max-w-full leading-tight">{seat.p.me ? $t("Tú") : seat.p.n}</p>
+      <p className="text-[12px] font-extrabold mt-1 truncate max-w-full leading-tight">{seat.p.me ? $t("Tú") : seat.p.n}{seat.twin && <Tag u={seat.p.u} />}</p>
       <p className="text-[15px] font-black tabular-nums leading-tight" style={{ color: revealed ? "#EAF2F7" : "transparent" }}>{revealed ? shown : 0}</p>
     </div>
   );
@@ -339,7 +340,7 @@ function Arena({ kind, players, banner, onReplay }) {
     <div className="w-full">
       <div ref={stage} className={`relative w-full ${shake ? "bb-shake" : ""}`} style={{ height }}>
         {lay.seats.map((s) => (
-          <Seat key={s.key} seat={s} W={W} kind={kind} st={st[s.key] || {}} revealed={revealed.includes(s.key)} started={started}
+          <Seat key={s.key} seat={{ ...s, twin: players.filter((p) => p.n === s.p.n).length > 1 }} W={W} kind={kind} st={st[s.key] || {}} revealed={revealed.includes(s.key)} started={started}
             mvp={s.key === mvpKey} innerRef={(el) => { seatRefs.current[s.key] = el; }} />
         ))}
         {kind === "team" && <div className="absolute left-1/2 -translate-x-1/2 text-sm font-black text-[#9FB3C2]" style={{ bottom: 38 + maxSize * 0.45 }}>VS</div>}

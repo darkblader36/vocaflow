@@ -610,7 +610,6 @@ export default {
   "hace {0} min": "{0} menit lalu",
   "hace {0} h": "{0} jam lalu",
   "hace {0} días": "{0} hari lalu",
-  "PRONTO": "SEGERA",
   "Guarda tu progreso": "Simpan progresmu",
   "Entra a tu cuenta": "Masuk ke akunmu",
   "Así no lo pierdes si cambias de celular, y puedes seguir donde te quedaste en cualquier lugar.": "Jadi progresmu tidak hilang kalau ganti HP, dan kamu bisa lanjut dari mana saja.",
@@ -1061,7 +1060,6 @@ export default {
   "Vuelve a entrar a tu cuenta": "Masuk lagi ke akunmu",
   "Guardar mi progreso": "Simpan progresku",
   "Tu cuenta": "Akunmu",
-  "Con Apple, Google o tu correo. Para no perderlo nunca.": "Dengan Apple, Google, atau emailmu. Supaya tidak pernah hilang.",
   "Certificados": "Sertifikat",
   "Venciste {0} · {1}% · Toca para compartirlo": "Kamu mengalahkan {0} · {1}% · Sentuh untuk membagikan",
   "Vence su examen final con 80%{0}": "Lulus ujian akhirnya dengan 80%{0}",
@@ -1267,4 +1265,7 @@ export default {
   "Cambiar": "Ganti",
   "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} bermain dalam {1} dan kamu dalam {2}: katanya sama, masing-masing dalam bahasa yang dipelajari.",
   "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "Hari ini kamu sudah bermain di kursus lain: di papan peringkat yang dihitung hasil pertamamu. Di sini kamu dapat {0} poin.",
+  "Juegas como invitado. Guárdalo en una cuenta para no perderlo.": "Kamu bermain sebagai tamu. Simpan ke akun supaya tidak hilang.",
+  "Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.": "Kamu bisa ganti nama kapan saja. Nomormu {0} hanya milikmu dan tidak berubah, jadi teman-temanmu tetap menyimpan riwayat denganmu.",
+  "Antes: {0}": "Dulu: {0}",
 };

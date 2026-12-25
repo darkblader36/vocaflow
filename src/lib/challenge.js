@@ -7,6 +7,7 @@ import { regionForCat, CHAPTERS } from "../data/regions";
 import { MORPHS } from "./axo";
 import { itemById } from "../data/items";
 import { isCloudId } from "./cloud";
+import { cleanId } from "./player";
 import { $t, lang, LANGS } from "./i18n";
 
 export const CHALLENGE_SIZE = 10;
@@ -219,7 +220,7 @@ export function saveRun(key, scores) { // scores = null: terminó
 const toB64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fromB64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
 
-const cleanName = (n) => String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || $t("Tu amigo");
+const cleanName = (n) => String(n || "").replace(/[\u0000-\u001f<>#]/g, "").trim().slice(0, 16) || $t("Tu amigo");
 const cleanPlayer = (p) => p && typeof p === "object" ? {
   n: cleanName(p.n),
   m: MORPHS[p.m] ? p.m : "leucistico",
@@ -228,6 +229,7 @@ const cleanPlayer = (p) => p && typeof p === "object" ? {
   c: Math.max(0, Math.min(CHALLENGE_SIZE, Math.round(Number(p.c) || 0))),
   q: Array.isArray(p.q) ? p.q.slice(0, CHALLENGE_SIZE).map((x) => Math.max(0, Math.min(150, Math.round(Number(x) || 0)))) : [],
   b: skinDef(p.b, true) ? p.b : "classic",
+  ...(cleanId(p.u) ? { u: p.u } : {}), // código del jugador (lib/player.js)
 } : null;
 
 // ----- Burbujas especiales (se desbloquean ganando retos contra amigos; los rivales ven la tuya) -----

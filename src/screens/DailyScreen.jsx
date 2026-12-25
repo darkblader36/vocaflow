@@ -6,6 +6,8 @@ import BattleShareCard from "../components/BattleShareCard";
 import { sfx } from "../lib/sound";
 import { buildQuestions, dailyWords, dailySeed, cleanPlayerData, DAILY_XP, badgesFor } from "../lib/challenge";
 import { cloudEnabled, cloudDailySubmit, cloudDailyBoard } from "../lib/cloud";
+import { playerId } from "../lib/player";
+import Tag from "../components/Tag";
 import { $t, locale, lang } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #4A2E56 0%, #1E1A3A 55%, #0A1A27 100%)";
@@ -67,7 +69,7 @@ export default function DailyScreen({ store, onClose }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = async (scores) => {
-    const me = { n: store.axo.name || "Axo", m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin };
+    const me = { n: store.axo.name || "Axo", m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin, u: playerId().slice(0, 4) }; // la tabla la ven todos: solo los 4 dígitos
     store.recordDaily(me, day);
     setMine(me);
     setFirst(firstOfDay(day, me));
@@ -117,7 +119,7 @@ export default function DailyScreen({ store, onClose }) {
                 {top.slice(0, 3).map((p, i) => (
                   <div key={i} className="flex items-center gap-2 mt-1.5 text-[14px]">
                     <span className="w-6 text-center">{MEDAL[i]}</span><Axo morph={p.m} acc={p.a} size={28} />
-                    <span className="flex-1 font-bold truncate">{p.n}</span><span className="font-black tabular-nums">{p.p}</span>
+                    <span className="flex-1 font-bold truncate">{p.n}<Tag u={p.u} /></span><span className="font-black tabular-nums">{p.p}</span>
                   </div>
                 ))}
               </>
@@ -169,7 +171,7 @@ export default function DailyScreen({ store, onClose }) {
               <div key={i} className={`flex items-center gap-2 py-1.5 px-1.5 rounded-xl text-[14px] ${p.me ? "bg-[#3FD0A8]/15" : ""}`}>
                 <span className="w-7 text-center font-black text-[#9FB3C2]">{i < 3 ? MEDAL[i] : i + 1}</span>
                 <Axo morph={p.m} acc={p.a} size={30} />
-                <span className={`flex-1 font-bold truncate ${p.me ? "text-[#3FD0A8]" : ""}`}>{p.me ? $t("{0} (tú)", p.n) : p.n}</span>
+                <span className={`flex-1 font-bold truncate ${p.me ? "text-[#3FD0A8]" : ""}`}>{p.me ? $t("{0} (tú)", p.n) : p.n}<Tag u={p.u} /></span>
                 <span className="font-black tabular-nums">{p.p}</span>
               </div>
             ))}

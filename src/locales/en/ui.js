@@ -610,7 +610,6 @@ export default {
   "hace {0} min": "{0} min ago",
   "hace {0} h": "{0} h ago",
   "hace {0} días": "{0} days ago",
-  "PRONTO": "SOON",
   "Guarda tu progreso": "Save your progress",
   "Entra a tu cuenta": "Sign in to your account",
   "Así no lo pierdes si cambias de celular, y puedes seguir donde te quedaste en cualquier lugar.": "So you don't lose it if you change phones, and you can pick up where you left off anywhere.",
@@ -1061,7 +1060,6 @@ export default {
   "Vuelve a entrar a tu cuenta": "Sign back in to your account",
   "Guardar mi progreso": "Save my progress",
   "Tu cuenta": "Your account",
-  "Con Apple, Google o tu correo. Para no perderlo nunca.": "With Apple, Google or your email. So you never lose it.",
   "Certificados": "Certificates",
   "Venciste {0} · {1}% · Toca para compartirlo": "You beat {0} · {1}% · Tap to share it",
   "Vence su examen final con 80%{0}": "Pass its final exam with 80%{0}",
@@ -1267,4 +1265,7 @@ export default {
   ", {0}": ", {0}",
   "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} plays in {1} and you play in {2}: same words, each in the language you're learning.",
   "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "You already played today in another course: the board counts your first result. Here you scored {0} points.",
+  "Juegas como invitado. Guárdalo en una cuenta para no perderlo.": "You're playing as a guest. Save it to an account so you don't lose it.",
+  "Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.": "You can change your name anytime. Your number {0} is yours alone and never changes, so your friends keep their history with you.",
+  "Antes: {0}": "Formerly: {0}",
 };

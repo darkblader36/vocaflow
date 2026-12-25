@@ -19,7 +19,7 @@ import Splash from "./components/Splash";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import { readChallengeFromUrl, newSeed, pickWords, isExpired } from "./lib/challenge";
 import ChallengesScreen from "./screens/ChallengesScreen";
-import { cloudEnabled, cloudMyChallenges, AUTH_METHODS, accountInfo, finishOAuthFromUrl, cloudSaveProgress } from "./lib/cloud";
+import { cloudEnabled, cloudMyChallenges, AUTH_METHODS, loadAuthMethods, accountInfo, finishOAuthFromUrl, cloudSaveProgress } from "./lib/cloud";
 import AccountScreen, { LAST_SYNC_KEY } from "./screens/AccountScreen";
 import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS, buildQuestions, makeBot } from "./lib/challenge";
 import GroupChallengeScreen from "./screens/GroupChallengeScreen";
@@ -29,6 +29,7 @@ import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
 import { $t, teaches } from "./lib/i18n";
+import { findRival } from "./lib/player";
 
 const TABS = [
   { key: "lake", icon: Compass, label: $t("Lago") },
@@ -50,9 +51,11 @@ export default function App() {
   const [group, setGroup] = useState(null); // reto de grupo abierto (crear, unirse o ver)
   const [dailyOpen, setDailyOpen] = useState(false); // reto del día
   const [account, setAccount] = useState(null); // pantalla "Guardar mi progreso": null | "normal" | "afterOAuth"
+  const [, setMethods] = useState(0); // se vuelve a dibujar cuando el servidor dice qué formas de entrar están activadas
+  useEffect(() => { loadAuthMethods().then((changed) => changed && setMethods((n) => n + 1)); }, []);
   const accountsOn = cloudEnabled() && Object.values(AUTH_METHODS).some(Boolean);
   // Al volver de Google/Apple: guardar la sesión y preguntar qué progreso usar.
-  useEffect(() => { finishOAuthFromUrl().then((ok) => ok && setAccount("afterOAuth")); }, []);
+  useEffect(() => { finishOAuthFromUrl().then((r) => { if (r === "ok") setAccount("afterOAuth"); else if (r === "error") setAccount("oauthError"); }); }, []);
   // Copia automática del progreso en la cuenta (unos segundos después de cada cambio y al salir de la app).
   const snapshotRef = useRef(null);
   snapshotRef.current = store.exportSnapshot;
@@ -83,15 +86,15 @@ export default function App() {
       // Respuesta de un amigo a mi reto. Se muestra aunque este navegador no tenga guardado el reto
       // (p. ej. en iPhone el enlace abre Safari y la app de la pantalla de inicio guarda aparte).
       const played = store.challenges.played[key];
-      const rivalKey = c.vs.n.trim().toLowerCase();
-      const known = store.rivals[rivalKey] || { w: 0, l: 0, t: 0 };
+      const mine = findRival(store.rivals, c.vs);
+      const known = mine || { w: 0, l: 0, t: 0 };
       const diff = c.from.p - c.vs.p;
       // Ya vista antes (se volvió a abrir el enlace): el historial de hoy no se cambia por el de aquel día.
-      const seen = !!store.duelStats.seen[`d:${key}`] && !!store.rivals[rivalKey];
+      const seen = !!store.duelStats.seen[`d:${key}`] && !!mine;
       const rec = seen ? known : c.h ? { w: c.h[0], l: c.h[1], t: c.h[2] }
         : played?.them ? known // ya la había visto: no se cuenta dos veces
         : { w: known.w + (diff > 0 ? 1 : 0), l: known.l + (diff < 0 ? 1 : 0), t: known.t + (diff === 0 ? 1 : 0) };
-      if (!seen) store.setRivalRecord(c.vs.n, rec, { m: c.vs.m, a: c.vs.a, seed: c.seed });
+      if (!seen) store.setRivalRecord(c.vs, rec, c.seed);
       store.saveChallengeReply(c.seed, c.vs);
       setChallenge({ mode: "reply", seed: c.seed, words: c.words, rival: c.vs, me: played?.me || c.from, rec, x: c.x });
     } else if (store.challenges.sent[key]) { // abrió su propio enlace
@@ -280,7 +283,7 @@ export default function App() {
         <BossExamScreen chapterId={overlay.chapterId} store={store} onClose={closeOverlay} onDone={finishToMap} onGoReview={goReview} />
       )}
       {!store.onboarded && (
-        <OnboardingScreen store={store} onStart={() => play(regionStates(store)[0])} onExplore={goLake} />
+        <OnboardingScreen store={store} onStart={() => play(regionStates(store)[0])} onExplore={goLake} onLogin={accountsOn ? () => setAccount("login") : undefined} />
       )}
       {group && (
         <GroupChallengeScreen key={`${group.mode}:${group.id || group.seed}`} data={group} store={store}

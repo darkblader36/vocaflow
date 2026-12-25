@@ -3,6 +3,8 @@ import { ChevronLeft } from "lucide-react";
 import Axo from "../components/Axo";
 import { sfx } from "../lib/sound";
 import LangPicker from "../components/LangPicker";
+import { playerId, cleanAxoName } from "../lib/player";
+import Tag from "../components/Tag";
 import { $t } from "../lib/i18n";
 
 // Bienvenida para usuarios nuevos: objetivo, meta diaria y nombre de Axo.
@@ -33,7 +35,7 @@ function Option({ active, onClick, children }) {
   );
 }
 
-export default function OnboardingScreen({ store, onStart, onExplore }) {
+export default function OnboardingScreen({ store, onStart, onExplore, onLogin }) {
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState(null);
   const [dailyGoal, setDailyGoal] = useState(10);
@@ -121,9 +123,12 @@ export default function OnboardingScreen({ store, onStart, onExplore }) {
           )}
 
           {step === 3 && (
+            <>
             <input value={name} onChange={(e) => setName(e.target.value.slice(0, 14))} maxLength={14} autoComplete="off"
               className="w-full rounded-2xl bg-white/[.06] border border-white/15 px-4 py-4 text-center text-2xl font-bold text-white outline-none focus:border-[#3FD0A8]"
               placeholder="Axo" aria-label={$t("Nombre de tu ajolote")} />
+            <p className="text-center text-[17px] font-extrabold mt-3">{cleanAxoName(name) || "Axo"}<Tag u={playerId()} /></p>
+            </>
           )}
 
           {step === 4 && (
@@ -138,10 +143,13 @@ export default function OnboardingScreen({ store, onStart, onExplore }) {
 
         <div className="pt-5 space-y-2.5">
           {step < 4 ? (
+            <>
             <button onClick={next} disabled={step === 1 && !goal}
               className="w-full rounded-2xl py-4 font-bold text-[16px] text-[#0B1C29] bg-[#3FD0A8] disabled:opacity-40">
               {step === 0 ? $t("Empezar") : $t("Continuar")}
             </button>
+            {step === 0 && onLogin && <button onClick={onLogin} className="w-full py-2 text-[14px] font-bold text-[#6CC4FF]">{$t("¿Ya guardaste en otro celular? Entra aquí")}</button>}
+            </>
           ) : (
             <>
               <button onClick={() => finish(true)} data-nosfx className="w-full rounded-2xl py-4 font-bold text-[16px] text-[#0B1C29] bg-[#3FD0A8]">

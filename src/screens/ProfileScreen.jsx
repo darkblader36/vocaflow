@@ -10,6 +10,8 @@ import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
 import { accountInfo } from "../lib/cloud";
 import LangPicker from "../components/LangPicker";
 import { $t } from "../lib/i18n";
+import { playerId } from "../lib/player";
+import Tag from "../components/Tag";
 
 function Toggle({ on, onChange, label, icon: Icon }) {
   return (
@@ -56,7 +58,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
           <Axo morph={axo.morph} acc={axo.acc} size={80} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xl font-extrabold truncate">{axo.name}</p>
+          <p className="text-xl font-extrabold truncate">{axo.name}<Tag u={playerId()} /></p>
           <p className="text-[13px] font-semibold text-[#9FB3C2]">{$t("Nivel {0} · {1}", level.level, isPremium ? $t("Premium") : $t("Plan gratis"))}</p>
           <div className="h-2 rounded-full bg-white/10 mt-2 overflow-hidden">
             <div className="h-full rounded-full" style={{ width: `${(level.into / level.need) * 100}%`, background: "linear-gradient(90deg,#3FD0A8,#6CC4FF)" }} />
@@ -85,7 +87,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
             <span className="text-2xl">{on ? "☁️" : "💾"}</span>
             <span className="flex-1 min-w-0">
               <span className="block text-[15px] font-extrabold">{on ? $t("Progreso guardado") : acc.expired ? $t("Vuelve a entrar a tu cuenta") : $t("Guardar mi progreso")}</span>
-              <span className="block text-[12.5px] text-[#C9D6E0] truncate">{on ? (acc.email || $t("Tu cuenta")) : $t("Con Apple, Google o tu correo. Para no perderlo nunca.")}</span>
+              <span className="block text-[12.5px] text-[#C9D6E0]">{on ? (acc.email || $t("Tu cuenta")) : $t("Juegas como invitado. Guárdalo en una cuenta para no perderlo.")}</span>
             </span>
             <span className="text-[#9FB3C2] text-lg">›</span>
           </button>

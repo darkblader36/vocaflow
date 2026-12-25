@@ -610,7 +610,6 @@ export default {
   "hace {0} min": "vor {0} Min.",
   "hace {0} h": "vor {0} Std.",
   "hace {0} días": "vor {0} Tagen",
-  "PRONTO": "BALD",
   "Guarda tu progreso": "Speichere deinen Fortschritt",
   "Entra a tu cuenta": "Melde dich an",
   "Así no lo pierdes si cambias de celular, y puedes seguir donde te quedaste en cualquier lugar.": "So verlierst du ihn nicht, wenn du das Handy wechselst, und kannst überall weitermachen.",
@@ -1061,7 +1060,6 @@ export default {
   "Vuelve a entrar a tu cuenta": "Melde dich wieder an",
   "Guardar mi progreso": "Meinen Fortschritt speichern",
   "Tu cuenta": "Dein Konto",
-  "Con Apple, Google o tu correo. Para no perderlo nunca.": "Mit Apple, Google oder E-Mail. Damit du ihn nie verlierst.",
   "Certificados": "Zertifikate",
   "Venciste {0} · {1}% · Toca para compartirlo": "Du hast {0} besiegt · {1} % · Tippe zum Teilen",
   "Vence su examen final con 80%{0}": "Besteh die Abschlussprüfung mit 80 %{0}",
@@ -1267,4 +1265,7 @@ export default {
   ", {0}": ", {0}",
   "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} spielt auf {1} und du auf {2}: Es sind dieselben Wörter, jeder in der Sprache, die er lernt.",
   "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "Du hast heute schon in einem anderen Kurs gespielt: In der Tabelle zählt dein erstes Ergebnis. Hier hast du {0} Punkte geholt.",
+  "Juegas como invitado. Guárdalo en una cuenta para no perderlo.": "Du spielst als Gast. Speichere in einem Konto, damit nichts verloren geht.",
+  "Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.": "Du kannst deinen Namen jederzeit ändern. Deine Nummer {0} gehört nur dir und bleibt gleich: So behalten deine Freunde ihre Bilanz gegen dich.",
+  "Antes: {0}": "Früher: {0}",
 };

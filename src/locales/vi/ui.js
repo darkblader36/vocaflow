@@ -610,7 +610,6 @@ export default {
   "hace {0} min": "{0} phút trước",
   "hace {0} h": "{0} giờ trước",
   "hace {0} días": "{0} ngày trước",
-  "PRONTO": "SẮP CÓ",
   "Guarda tu progreso": "Lưu tiến độ",
   "Entra a tu cuenta": "Vào tài khoản của bạn",
   "Así no lo pierdes si cambias de celular, y puedes seguir donde te quedaste en cualquier lugar.": "Nhờ vậy bạn không mất tiến độ khi đổi điện thoại, và có thể học tiếp ở bất cứ đâu.",
@@ -1061,7 +1060,6 @@ export default {
   "Vuelve a entrar a tu cuenta": "Đăng nhập lại vào tài khoản",
   "Guardar mi progreso": "Lưu tiến độ của mình",
   "Tu cuenta": "Tài khoản của bạn",
-  "Con Apple, Google o tu correo. Para no perderlo nunca.": "Bằng Apple, Google hoặc email. Để không bao giờ mất tiến độ.",
   "Certificados": "Chứng nhận",
   "Venciste {0} · {1}% · Toca para compartirlo": "Bạn đã hạ {0} · {1}% · Chạm để chia sẻ",
   "Vence su examen final con 80%{0}": "Đạt 80% bài thi cuối{0}",
@@ -1267,4 +1265,7 @@ export default {
   "Cambiar": "Đổi",
   "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} chơi bằng {1} còn bạn chơi bằng {2}: cùng những từ đó, mỗi người bằng ngôn ngữ mình đang học.",
   "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "Hôm nay bạn đã chơi ở khóa học khác: bảng xếp hạng tính kết quả đầu tiên của bạn. Ở đây bạn được {0} điểm.",
+  "Juegas como invitado. Guárdalo en una cuenta para no perderlo.": "Bạn đang chơi với tư cách khách. Hãy lưu vào tài khoản để không bị mất.",
+  "Puedes cambiar tu nombre cuando quieras. Tu número {0} es solo tuyo y no cambia: así tus amigos conservan su historial contigo.": "Bạn có thể đổi tên bất cứ lúc nào. Số {0} là của riêng bạn và không đổi, nên bạn bè vẫn giữ lịch sử đấu với bạn.",
+  "Antes: {0}": "Trước đây: {0}",
 };
