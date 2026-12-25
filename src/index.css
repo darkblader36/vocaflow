@@ -12,6 +12,7 @@ html, body { background: #0D2131; }
 html[data-teaches="ja"] { font-family: "VF JP", ui-sans-serif, system-ui, sans-serif; }
 /* Coreano: corta las líneas entre palabras. */
 :lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
+html[data-teaches="ko"] { word-break: keep-all; overflow-wrap: break-word; }
 /* Devanagari: el espacio entre letras rompe la línea superior y los signos de vocal necesitan más alto. */
 :lang(hi) * { letter-spacing: 0 !important; }
 :lang(hi) :is(.leading-none, .leading-tight) { line-height: 1.35; }

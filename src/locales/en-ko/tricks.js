@@ -1,0 +1,22 @@
+// Trucos de Axo en coreano: [verbo · romanización, lo que dice].
+export default {
+  wave: ["손을 흔들다 · soneul heundeulda","안녕!"],
+  jump: ["점프하다 · jeompeuhada","점프!"],
+  spin: ["돌다 · dolda","빙글빙글!"],
+  clap: ["손뼉을 치다 · sonppyeogeul chida","잘했어!"],
+  dance: ["춤추다 · chumchuda","춤추자!"],
+  eat: ["먹다 · meokda","맛있어!"],
+  swim: ["수영하다 · suyeonghada","나 수영할 수 있어!"],
+  read: ["읽다 · ikda","책이 정말 좋아!"],
+  wink: ["윙크하다 · wingkeuhada","저기!"],
+  sing: ["노래하다 · noraehada","랄랄라!"],
+  laugh: ["웃다 · utda","하하하!"],
+  think: ["생각하다 · saenggakada","좋은 생각이 있어!"],
+  hug: ["껴안다 · kkyeoanda","꼭 안아 줄게!"],
+  surprise: ["놀라다 · nollada","우와!"],
+  bow: ["인사하다 · insahada","고마워요!"],
+  sneeze: ["재채기하다 · jaechaegihada","에취!"],
+  run: ["달리다 · dallida","가자!"],
+  yawn: ["하품하다 · hapumhada","피곤해!"],
+  sleep: ["자다 · jada","잘 자!"],
+};
