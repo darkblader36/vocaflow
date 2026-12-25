@@ -267,7 +267,7 @@ export default {
       { text: "Bonne nouvelle : 70, 80 et 90 sont simples (seventy, eighty, ninety). Mais attention : billion veut dire « milliard » !",
         examples: [["ninety-five","quatre-vingt-quinze"],["a billion people","un milliard de personnes"]] },
       { text: "Le point et la virgule sont inversés : 1,000 veut dire mille et 3.5 veut dire 3,5. On dit point.",
-        examples: [["3.5 = three point five=3,5","trois virgule cinq"],["1,000 = one thousand=1 000","mille"]] },
+        examples: [["3.5 = three point five","3,5 = trois virgule cinq"],["1,000 = one thousand","1 000 = mille"]] },
     ],
   },
   Quimica: {
