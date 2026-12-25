@@ -10,6 +10,7 @@ import { buildPractice, PRACTICE_BONUS_XP } from "../lib/practice";
 import { countsAsReview } from "../lib/srs";
 import { XP_PER_WORD } from "../lib/game";
 import { WORDS } from "../data/words";
+import { $t } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 
@@ -58,7 +59,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
       ) : phase === "done" ? (
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-2 overflow-y-auto">
           <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={150} />
-          <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">LECCIÓN COMPLETADA</p>
+          <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{$t("LECCIÓN COMPLETADA")}</p>
           <p className="text-2xl font-extrabold">{title}</p>
           {newIds.length > 0 && (
             <div className="flex flex-wrap justify-center gap-1.5 mt-3 max-w-[300px]">
@@ -75,28 +76,28 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
             </span>
             {newIds.length > 0 && (
               <span className="flex items-center gap-1 text-sm font-extrabold text-[#F5B83D] bg-[#F5B83D]/10 px-3 py-1.5 rounded-full">
-                <Sparkles size={14} strokeWidth={2.4} /> +{newIds.length} cartas
+                <Sparkles size={14} strokeWidth={2.4} /> {$t("+{0} cartas", newIds.length)}
               </span>
             )}
           </div>
           {practice && (
             <p className="text-sm font-bold mt-3" style={{ color: perfect ? "#F5B83D" : "#C9D6E0" }}>
-              {perfect ? `🎯 ¡Práctica perfecta!${bonus ? ` +${bonus} XP extra` : ""}` : `Práctica: ${practice.firstTry} de ${practice.total} a la primera`}
+              {perfect ? $t("🎯 ¡Práctica perfecta!{0}", bonus ? $t(" +{0} XP extra", bonus) : "") : $t("Práctica: {0} de {1} a la primera", practice.firstTry, practice.total)}
             </p>
           )}
           {counting.length === 0 && (
-            <p className="text-xs text-[#9FB3C2] mt-2 max-w-[260px]">Estas palabras aún no te toca repasarlas, así que esta vez no suma XP.</p>
+            <p className="text-xs text-[#9FB3C2] mt-2 max-w-[260px]">{$t("Estas palabras aún no te toca repasarlas, así que esta vez no suma XP.")}</p>
           )}
-          <p className="text-xs text-[#9FB3C2] font-semibold mt-3">Colección: {collected} / {available.length} cartas</p>
+          <p className="text-xs text-[#9FB3C2] font-semibold mt-3">{$t("Colección: {0} / {1} cartas", collected, available.length)}</p>
           <button onClick={onDone} className="mt-6 w-full max-w-[320px] h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] text-[17px] font-extrabold"
             style={{ boxShadow: "0 0 28px rgba(63,208,168,.3)" }}>
-            Continuar
+            {$t("Continuar")}
           </button>
         </div>
       ) : (
         <>
           <div className="flex items-center gap-3 px-4 pt-4">
-            <button onClick={onClose} aria-label="Cerrar"><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
+            <button onClick={onClose} aria-label={$t("Cerrar")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
             <div className="flex-1 flex gap-1">
               {words.map((w, i) => (
                 <i key={w.id} className="flex-1 h-2 rounded-full" style={{ background: i < idx ? "#3FD0A8" : i === idx ? "linear-gradient(90deg,#3FD0A8 50%,rgba(255,255,255,.12) 50%)" : "rgba(255,255,255,.12)" }} />
@@ -106,7 +107,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
           </div>
           <p className="text-center text-xs font-bold text-[#9FB3C2] mt-3">{title}</p>
           <p className="flex items-center justify-center gap-1.5 text-[13px] font-bold text-[#F5B83D] mt-1 mb-3 h-5">
-            {newIds.includes(word.id) && <><Sparkles size={14} strokeWidth={2.4} /> ¡Nueva carta para tu colección!</>}
+            {newIds.includes(word.id) && <><Sparkles size={14} strokeWidth={2.4} /> {$t("¡Nueva carta para tu colección!")}</>}
           </p>
           <div className="flex-1 overflow-y-auto px-6 pb-4">
             <WordCard word={word} revealed={revealed} />
@@ -114,12 +115,12 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
           <div className="px-5 pb-8 pt-2">
             {!revealed ? (
               <button data-nosfx onClick={() => { setRevealed(true); sfx("reveal"); }} className="w-full h-14 rounded-[18px] border-[1.5px] border-white/30 text-white text-[17px] font-extrabold">
-                Mostrar significado
+                {$t("Mostrar significado")}
               </button>
             ) : (
               <button data-nosfx onClick={save} className="w-full h-14 rounded-[18px] text-[#3A2600] text-[17px] font-extrabold"
                 style={{ background: "linear-gradient(180deg,#FFCB5C,#F5B83D)", boxShadow: "0 0 28px rgba(245,184,61,.35)" }}>
-                {newIds.includes(word.id) ? "Guardar en mi colección" : "Siguiente"}
+                {newIds.includes(word.id) ? $t("Guardar en mi colección") : $t("Siguiente")}
               </button>
             )}
           </div>

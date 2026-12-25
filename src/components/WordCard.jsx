@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Volume2, Snail } from "lucide-react";
 import { speakWord, speakLater, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
 import { regionForCat, cardNumber } from "../data/regions";
+import { $t } from "../lib/i18n";
 
 // Colores del marco de la carta según el color de la categoría.
 const FRAME = {
@@ -40,22 +41,22 @@ export default function WordCard({ word, revealed }) {
       <div className="px-4 pt-3.5 pb-4 flex flex-col items-center">
         <p className="text-[42px] font-black leading-none tracking-tight">{word.en}</p>
         <p className="text-sm text-[#6B6F86] mt-2">
-          se pronuncia <b className="text-[17px] text-[#1E2140] bg-[#FFE7B0] px-2 py-0.5 rounded-lg ml-1">{word.phon}</b>
+          {$t("se pronuncia")} <b className="text-[17px] text-[#1E2140] bg-[#FFE7B0] px-2 py-0.5 rounded-lg ml-1">{word.phon}</b>
         </p>
         <div className="flex gap-2.5 mt-3 items-center">
-          <button onClick={() => say(0.85, "n")} aria-label="Escuchar"
+          <button onClick={() => say(0.85, "n")} aria-label={$t("Escuchar")}
             className={`w-[54px] h-[54px] rounded-[18px] flex items-center justify-center transition-transform active:scale-95 ${speaking === "n" ? "bg-[#22A886]" : "bg-[#3FD0A8]"}`}>
             <Volume2 size={26} color="#08322A" strokeWidth={2.4} />
           </button>
-          {SHOW_SLOW_AUDIO && <button onClick={() => say(SLOW_RATE, "s")} aria-label="Escuchar lento"
+          {SHOW_SLOW_AUDIO && <button onClick={() => say(SLOW_RATE, "s")} aria-label={$t("Escuchar lento")}
             className={`flex items-center gap-1.5 text-[13px] font-bold text-[#22A886] px-3 py-2.5 rounded-[14px] ${speaking === "s" ? "bg-[#BDEEDF]" : "bg-[#DDF6EF]"}`}>
-            <Snail size={18} strokeWidth={2.3} /> Lento
+            <Snail size={18} strokeWidth={2.3} /> {$t("Lento")}
           </button>}
         </div>
         {revealed && (
           <div className="w-full flex flex-col items-center animate-[fadeIn_0.25s_ease]">
             <p className="flex items-baseline gap-2 mt-3">
-              <span className="text-[13px] text-[#6B6F86]">significa</span>
+              <span className="text-[13px] text-[#6B6F86]">{$t("significa")}</span>
               <b className="text-[26px] font-extrabold">{word.es}</b>
             </p>
             <div className="mt-2 w-full bg-[#F3EADF] rounded-[14px] px-3 py-2.5 text-sm">

@@ -4,6 +4,7 @@ import Axo from "./Axo";
 import { sfx } from "../lib/sound";
 import { BUBBLE_SKINS, skinDef } from "../lib/challenge";
 import { bossBadgeSvg } from "../lib/bosses";
+import { $t } from "../lib/i18n";
 
 // Final de un reto 1 vs 1: el Axo ganador carga una burbuja, se la lanza al perdedor en arco,
 // revienta en su cara ("¡PLOP!"), el perdedor sale golpeado, se marea y queda triste y mojado,
@@ -78,7 +79,7 @@ function Side({ p, side, face, cls, crown, foam, dizzy, wet, innerRef, label, wi
       <p className="text-[15px] font-extrabold mt-1.5 truncate max-w-full">{p.n}</p>
       <p className="text-[11px] font-bold tracking-[.12em] text-[#9FB3C2]">{label}</p>
       <p className="text-[30px] font-black leading-none mt-1 tabular-nums" style={{ color: win ? "#F5B83D" : "#EAF2F7" }}>{started ? shown : 0}</p>
-      <p className="text-[12px] font-semibold text-[#9FB3C2]">{p.c}/10 correctas</p>
+      <p className="text-[12px] font-semibold text-[#9FB3C2]">{$t("{0}/10 correctas", p.c)}</p>
     </div>
   );
 }
@@ -245,10 +246,10 @@ function Battle({ left, right, outcome, banner, says, onReplay }) {
     <div className="w-full">
       <div ref={stage} className={`relative w-full ${st.shake ? "bb-shake" : ""}`}>
         <div className={`flex items-start justify-between ${says ? "pt-14" : "pt-10"}`}>
-          <Side p={left} side="left" innerRef={refs.left} face={st.left.face} cls={st.left.cls} label="TÚ" win={winner === "left"} started={started}
+          <Side p={left} side="left" innerRef={refs.left} face={st.left.face} cls={st.left.cls} label={$t("TÚ")} win={winner === "left"} started={started}
             crown={st.crown && winner === "left"} foam={st.foam === "left"} dizzy={st.dizzy === "left"} wet={st.wet === "left"} />
           <div className="self-center text-lg font-black text-[#9FB3C2] mt-[-40px]">VS</div>
-          <Side p={right} side="right" innerRef={refs.right} face={st.right.face} cls={st.right.cls} label="RIVAL" win={winner === "right"} started={started}
+          <Side p={right} side="right" innerRef={refs.right} face={st.right.face} cls={st.right.cls} label={$t("RIVAL")} win={winner === "right"} started={started}
             crown={st.crown && winner === "right"} foam={st.foam === "right"} dizzy={st.dizzy === "right"} wet={st.wet === "right"} />
         </div>
         <div ref={fx} className="absolute inset-0 pointer-events-none overflow-visible" />
@@ -267,7 +268,7 @@ function Battle({ left, right, outcome, banner, says, onReplay }) {
       </div>
       {!skip && (
         <button data-nosfx onClick={onReplay} className="mx-auto flex items-center gap-1.5 text-[12.5px] font-bold text-[#9FB3C2] px-3 py-1.5 rounded-full bg-white/[.06]">
-          <RotateCcw size={13} /> Ver otra vez
+          <RotateCcw size={13} /> {$t("Ver otra vez")}
         </button>
       )}
     </div>
@@ -284,7 +285,7 @@ function endState(winner, loser) {
 
 // Salpicadura: gotitas que salen disparadas (más hacia atrás del golpe), anillos y "¡PLOP!".
 // opts: scale (tamaño de la salpicadura), text ("¡PLOP!", "¡SPLASH!", "¡plic!" o null).
-export function splash(layer, p, dir, { scale = 1, text = "¡PLOP!", drop = "bb-drop" } = {}) {
+export function splash(layer, p, dir, { scale = 1, text = $t("¡PLOP!"), drop = "bb-drop" } = {}) {
   if (!layer) return;
   try { navigator.vibrate?.(scale >= 1 ? [40, 30, 60] : 25); } catch (e) { /* sin vibración (p. ej. iPhone) */ }
   const add = (cls, css) => { const e = document.createElement("i"); e.className = cls; Object.assign(e.style, css); layer.appendChild(e); return e; };

@@ -3,20 +3,22 @@ import Axo from "./Axo";
 import Boss from "./Boss";
 import { hasBossArt } from "../lib/bosses";
 import { BOSS_SCORE } from "../data/regions";
+import { SHOW_SLOW_AUDIO } from "../lib/audio";
 import { sfx } from "../lib/sound";
+import { $t } from "../lib/i18n";
 
 // Pantalla de carga al entrar a una lección, repaso o prueba (4 s; tocar la salta después de 1 s).
 export const INTRO_MS = 4000;
 
 const TIPS = [
-  "Escucha cada palabra y repítela en voz alta.",
-  "Toca 🐌 para oír la palabra más despacio.",
-  "Repasar un poco cada día vale más que mucho un solo día.",
-  "Si fallas una palabra, volverá pronto para que la practiques.",
-  "Las palabras dominadas se siguen repasando para no olvidarlas.",
-  "Intenta usar la palabra nueva en una frase propia.",
-  "Mira la pronunciación escrita: te ayuda a decirla bien.",
-];
+  $t("Escucha cada palabra y repítela en voz alta."),
+  SHOW_SLOW_AUDIO && $t("Toca 🐌 para oír la palabra más despacio."),
+  $t("Repasar un poco cada día vale más que mucho un solo día."),
+  $t("Si fallas una palabra, volverá pronto para que la practiques."),
+  $t("Las palabras dominadas se siguen repasando para no olvidarlas."),
+  $t("Intenta usar la palabra nueva en una frase propia."),
+  $t("Mira la pronunciación escrita: te ayuda a decirla bien."),
+].filter(Boolean);
 
 export default function StageIntro({ kind = "lesson", title, count, axo, boss, onDone }) {
   const start = useRef(Date.now());
@@ -51,7 +53,7 @@ export default function StageIntro({ kind = "lesson", title, count, axo, boss, o
       </div>
 
       <p className="text-[12px] font-extrabold tracking-[.22em] mt-4 vf-rise" style={{ color: accent, animationDelay: ".1s" }}>
-        {isBoss ? `EXAMEN FINAL · ${(head || "").toUpperCase()}` : exam ? "PRUEBA DE REGIÓN" : (head || "LECCIÓN").toUpperCase()}
+        {isBoss ? $t("EXAMEN FINAL · {0}", (head || "").toUpperCase()) : exam ? $t("PRUEBA DE REGIÓN") : (head || $t("LECCIÓN")).toUpperCase()}
       </p>
       <p className="text-[26px] font-extrabold text-white leading-tight mt-1 vf-rise" style={{ animationDelay: ".2s" }}>{place || head}</p>
 
@@ -63,17 +65,17 @@ export default function StageIntro({ kind = "lesson", title, count, axo, boss, o
                 style={{ borderColor: "#F5B83D", background: "linear-gradient(160deg,#1F5670,#123247)", animationDelay: `${0.35 + i * 0.12}s`, "--r": `${(i - 1) * 9}deg` }} />
             ))}
           </div>
-          <span className="text-[15px] font-bold text-[#C9D6E0]">{count} {count === 1 ? "carta" : "cartas"}</span>
+          <span className="text-[15px] font-bold text-[#C9D6E0]">{count} {count === 1 ? $t("carta") : $t("cartas")}</span>
         </div>
       )}
       {exam && !isBoss && (
         <p className="text-[15px] font-semibold text-[#C9D6E0] mt-4 vf-rise" style={{ animationDelay: ".3s" }}>
-          Escucha y escribe cada palabra en inglés
+          {$t("Escucha y escribe cada palabra en inglés")}
         </p>
       )}
       {isBoss && (
         <p className="text-[15px] font-semibold text-[#C9D6E0] mt-4 vf-rise" style={{ animationDelay: ".3s" }}>
-          {count} preguntas de todo el capítulo · el jefe sacó {BOSS_SCORE}%: necesitas 80% para vencerlo
+          {$t("{0} preguntas de todo el capítulo · el jefe sacó {1}%: necesitas 80% para vencerlo", count, BOSS_SCORE)}
         </p>
       )}
 

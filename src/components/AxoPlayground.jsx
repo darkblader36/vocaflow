@@ -4,6 +4,7 @@ import Axo from "./Axo";
 import { TRICKS, unlockedTricks } from "../lib/tricks";
 import { speakWord } from "../lib/audio";
 import { sfx } from "../lib/sound";
+import { $t } from "../lib/i18n";
 
 // Axo de cuerpo completo que hace trucos: al tocarlo hace uno al azar; abajo se elige cuál.
 // Cada truco es un verbo en inglés (Axo lo dice y se ve su traducción).
@@ -50,7 +51,7 @@ export default function AxoPlayground({ axo, level, size = 190, showList = true,
           <span key={`${current.n}-${p.key}`} className="absolute z-10 text-[26px] axo-fx pointer-events-none"
             style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${p.d}ms`, marginLeft: -13 }}>{p.e}</span>
         ))}
-        <button data-nosfx onClick={random} aria-label="Tocar a Axo" className="relative">
+        <button data-nosfx onClick={random} aria-label={$t("Tocar a Axo")} className="relative">
           <Axo key={current ? `t${current.n}` : "idle"} morph={axo.morph} acc={axo.acc} full live={!t} trick={t?.id}
             expr={t ? face : "happy"} size={size} />
         </button>
@@ -58,7 +59,7 @@ export default function AxoPlayground({ axo, level, size = 190, showList = true,
       {t ? (
         <p className="mt-1 text-[15px] text-[#C9D6E0] h-5"><b className="text-white">{t.en}</b> = {t.es}</p>
       ) : (
-        <p className="mt-1 text-sm text-[#9FB3C2] h-5">Toca a {axo.name}{showList ? " o elige un truco" : ""}</p>
+        <p className="mt-1 text-sm text-[#9FB3C2] h-5">{$t("Toca a {0}{1}", axo.name, showList ? $t(" o elige un truco") : "")}</p>
       )}
       {header}
       {showList && (
@@ -68,7 +69,7 @@ export default function AxoPlayground({ axo, level, size = 190, showList = true,
             return (
               <button key={tr.id} data-nosfx disabled={!open} onClick={() => play(tr)}
                 className={`rounded-xl px-2 py-2 border text-left ${t?.id === tr.id ? "border-[#3FD0A8] bg-[#3FD0A8]/15" : "border-white/10 bg-white/[.05]"} ${open ? "" : "opacity-45"}`}>
-                <span className="block text-[13px] font-bold text-white">{open ? tr.en : <span className="inline-flex items-center gap-1"><Lock size={11} /> Nv {tr.level}</span>}</span>
+                <span className="block text-[13px] font-bold text-white">{open ? tr.en : <span className="inline-flex items-center gap-1"><Lock size={11} /> {$t("Nv {0}", tr.level)}</span>}</span>
                 <span className="block text-[11px] text-[#9FB3C2] leading-tight">{tr.es}</span>
               </button>
             );

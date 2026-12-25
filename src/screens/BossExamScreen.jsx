@@ -7,21 +7,22 @@ import { playPositive, playNegative, speakWord, speakLater, stopSpeech, NEXT_AUD
 import { sfx } from "../lib/sound";
 import { checkAnswer } from "../lib/answers";
 import { XP_EXAM_PASS } from "../lib/game";
-import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, BOSS_SCORE, bossQuestions, bossAl, bossEl } from "../data/regions";
+import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, BOSS_SCORE, bossQuestions, bossAl, bossDe } from "../data/regions";
 import { itemById } from "../data/items";
 import { bubbleSvg } from "../components/BubbleBattle";
 import Boss from "../components/Boss";
 import BossFinale from "../components/BossFinale";
 import { hasBossArt } from "../lib/bosses";
 import { WORDS } from "../data/words";
+import { $t } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #3A2347 0%, #1A1830 55%, #0A1A27 100%)";
 const FEEDBACK = {
-  ok: { bg: "rgba(63,208,168,.12)", border: "rgba(63,208,168,.45)", color: "#3FD0A8", title: "¡Golpe certero!" },
-  almost: { bg: "rgba(245,184,61,.12)", border: "rgba(245,184,61,.45)", color: "#F5B83D", title: "Casi · cuenta como correcta" },
-  wrong: { bg: "rgba(255,143,171,.12)", border: "rgba(255,143,171,.45)", color: "#FF8FAB", title: "La respuesta era" },
+  ok: { bg: "rgba(63,208,168,.12)", border: "rgba(63,208,168,.45)", color: "#3FD0A8", title: $t("¡Golpe certero!") },
+  almost: { bg: "rgba(245,184,61,.12)", border: "rgba(245,184,61,.45)", color: "#F5B83D", title: $t("Casi · cuenta como correcta") },
+  wrong: { bg: "rgba(255,143,171,.12)", border: "rgba(255,143,171,.45)", color: "#FF8FAB", title: $t("La respuesta era") },
 };
-const KIND_LABEL = { write: "Escribe en inglés", listen: "Escucha y escribe en inglés", choose: "¿Qué significa?" };
+const KIND_LABEL = { write: $t("Escribe en inglés"), listen: $t("Escucha y escribe en inglés"), choose: $t("¿Qué significa?") };
 
 // Barra de vida del jefe: cada acierto le quita un golpe. Con 80% de aciertos queda vencido.
 function BossBar({ boss, hits, total, shake }) {
@@ -36,7 +37,7 @@ function BossBar({ boss, hits, total, shake }) {
         <div className="flex-1">
           <div className="flex justify-between text-[11px] font-bold">
             <span className="text-[#FFC2D2]">{boss.name}</span>
-            <span className="text-[#C9D6E0]">{left > 0 ? `Faltan ${left} aciertos` : "¡Vencido!"}</span>
+            <span className="text-[#C9D6E0]">{left > 0 ? $t("Faltan {0} aciertos", left) : $t("¡Vencido!")}</span>
           </div>
           <div className="h-3 rounded-full bg-white/10 mt-1 overflow-hidden">
             <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(left / need) * 100}%`, background: "linear-gradient(90deg,#FF5C86,#FF8FAB)" }} />
@@ -64,16 +65,16 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
         {passed && <div className="absolute inset-0 -m-8 rounded-full lake-glow" style={{ background: "radial-gradient(circle, rgba(245,184,61,.45), transparent 65%)" }} />}
         <Axo morph={store.axo.morph} acc={acc} expr={passed ? "celebrate" : "happy"} size={150} full live />
       </div>
-      <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{passed ? "¡JEFE VENCIDO!" : "EL JEFE RESISTIÓ"}</p>
+      <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{passed ? $t("¡JEFE VENCIDO!") : $t("EL JEFE RESISTIÓ")}</p>
       <p className="text-[56px] font-black leading-none mt-1">{pct}%</p>
-      <p className="text-base font-extrabold mt-2">{passed ? `Venciste ${bossAl(boss.name)}` : `${boss.emoji} ${boss.name}`}</p>
-      <p className="text-[13px] font-bold text-[#C9D6E0] mt-0.5">Tú {pct}% · {boss.name} {BOSS_SCORE}%</p>
+      <p className="text-base font-extrabold mt-2">{passed ? $t("Venciste {0}", bossAl(boss.name)) : `${boss.emoji} ${boss.name}`}</p>
+      <p className="text-[13px] font-bold text-[#C9D6E0] mt-0.5">{$t("Tú {0}% · {1} {2}%", pct, boss.name, BOSS_SCORE)}</p>
       <p className="text-sm text-[#9FB3C2] mt-1">
-        {passed ? `Dominas el capítulo ${chapter.id}: ${chapter.title}.` : `Necesitas ${PASS_PCT}% para abrir el capítulo ${chapter.id + 1}.`}
+        {passed ? $t("Dominas el capítulo {0}: {1}.", chapter.id, chapter.title) : $t("Necesitas {0}% para abrir el capítulo {1}.", PASS_PCT, chapter.id + 1)}
       </p>
 
       <div className="flex gap-2 mt-4 w-full">
-        {[["correctas", stats.ok, "#3FD0A8"], ["casi", stats.almost, "#F5B83D"], ["falladas", stats.wrong, "#FF8FAB"]].map(([l, n, c]) => (
+        {[[$t("correctas"), stats.ok, "#3FD0A8"], [$t("casi"), stats.almost, "#F5B83D"], [$t("falladas"), stats.wrong, "#FF8FAB"]].map(([l, n, c]) => (
           <div key={l} className="flex-1 rounded-2xl bg-white/[.06] border border-white/10 py-2">
             <p className="text-xl font-extrabold" style={{ color: c }}>{n}</p>
             <p className="text-[11px] font-semibold text-[#9FB3C2]">{l}</p>
@@ -84,27 +85,27 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
       {passed && (
         <div className="w-full flex flex-col gap-2 mt-3 text-left">
           {leveledUp && (
-            <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-[#F5B83D]/15 border border-[#F5B83D]/40 text-white font-bold">⬆️ ¡Subiste al nivel {store.level.level}!</div>
+            <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-[#F5B83D]/15 border border-[#F5B83D]/40 text-white font-bold">{$t("⬆️ ¡Subiste al nivel {0}!", store.level.level)}</div>
           )}
           <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-white/[.06] text-[#C9D6E0]">
             <Zap size={16} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{XP_EXAM_PASS + (firstPass ? BOSS_XP : 0)}</b> XP
-            {firstPass && <><span className="mx-1 opacity-40">·</span><Shell size={16} color="#F5B83D" strokeWidth={2.2} /> <b className="text-white">+{BOSS_SHELLS}</b> conchas</>}
+            {firstPass && <><span className="mx-1 opacity-40">·</span><Shell size={16} color="#F5B83D" strokeWidth={2.2} /> <b className="text-white">+{BOSS_SHELLS}</b> {$t("conchas")}</>}
           </div>
           {firstPass && item && (
             <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-[#FF8FAB]/12 border border-[#FF8FAB]/40 text-[#FFE1E8]">
-              <Gift size={16} color="#FF8FAB" strokeWidth={2.4} /> Accesorio exclusivo: <b className="text-white">{item.name}</b>
+              <Gift size={16} color="#FF8FAB" strokeWidth={2.4} /> {$t("Accesorio exclusivo:")} <b className="text-white">{item.name}</b>
             </div>
           )}
           {firstPass && (
             <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2 bg-[#6CC4FF]/12 border border-[#6CC4FF]/40 text-[#DDF1FF]">
               <span className="w-8 h-8 flex-none" dangerouslySetInnerHTML={{ __html: bubbleSvg(`c:${chapter.id}`) }} />
-              <span className="flex-1">Burbuja nueva para tus retos: <b className="text-white">la del {chapter.boss.name}</b></span>
-              <button onClick={() => store.setBubbleSkin(`c:${chapter.id}`)} className="text-[12px] font-extrabold rounded-full px-2.5 py-1 bg-white/15">{store.bubbleSkin === `c:${chapter.id}` ? "✓ Puesta" : "Usar"}</button>
+              <span className="flex-1">{$t("Burbuja nueva para tus retos:")} <b className="text-white">{$t("la {0}", bossDe(chapter.boss.name))}</b></span>
+              <button onClick={() => store.setBubbleSkin(`c:${chapter.id}`)} className="text-[12px] font-extrabold rounded-full px-2.5 py-1 bg-white/15">{store.bubbleSkin === `c:${chapter.id}` ? $t("✓ Puesta") : $t("Usar")}</button>
             </div>
           )}
           {next && (
             <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-white/[.06] text-[#C9D6E0]">
-              {nextLocked ? <Crown size={16} color="#F5B83D" /> : "🗺️"} Capítulo {next.id}: <b className="text-white">{next.title}</b>{nextLocked ? " (Premium)" : " desbloqueado"}
+              {nextLocked ? <Crown size={16} color="#F5B83D" /> : "🗺️"} {$t("Capítulo {0}:", next.id)} <b className="text-white">{next.title}</b>{nextLocked ? $t(" (Premium)") : $t(" desbloqueado")}
             </div>
           )}
         </div>
@@ -112,8 +113,8 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
 
       {failed.length > 0 && (
         <div className="w-full mt-3 text-left rounded-2xl px-3 py-2.5 bg-white/[.05] border border-white/10">
-          <p className="text-[13px] font-bold text-white">{passed ? "Para repasar" : "Para volver a retarlo"}</p>
-          {!passed && <p className="text-[12.5px] text-[#9FB3C2] mt-0.5">Repasa estas palabras en Repaso y el jefe te dejará intentarlo otra vez (o vuelve mañana).</p>}
+          <p className="text-[13px] font-bold text-white">{passed ? $t("Para repasar") : $t("Para volver a retarlo")}</p>
+          {!passed && <p className="text-[12.5px] text-[#9FB3C2] mt-0.5">{$t("Repasa estas palabras en Repaso y el jefe te dejará intentarlo otra vez (o vuelve mañana).")}</p>}
           <p className="text-[13px] leading-7 mt-1">
             {failed.map((w) => <span key={w.id} className="inline-block mr-1.5 px-2 rounded-full bg-[#FF8FAB]/15 text-[#FF8FAB] font-bold leading-6">{w.en}</span>)}
           </p>
@@ -129,13 +130,13 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
       <div className="w-full flex gap-2 mt-3">
         {!passed && failed.length > 0 && (
           <button onClick={onReview} className="flex-1 h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] font-extrabold flex items-center justify-center gap-2">
-            <RotateCcw size={18} strokeWidth={2.5} /> Ir a Repaso
+            <RotateCcw size={18} strokeWidth={2.5} /> {$t("Ir a Repaso")}
           </button>
         )}
         {!passed && failed.length === 0 && (
-          <button onClick={onRetry} className="flex-1 h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] font-extrabold">Reintentar</button>
+          <button onClick={onRetry} className="flex-1 h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] font-extrabold">{$t("Reintentar")}</button>
         )}
-        <button onClick={onDone} className="flex-1 h-14 rounded-[18px] border-[1.5px] border-white/30 text-white font-extrabold">Volver al lago</button>
+        <button onClick={onDone} className="flex-1 h-14 rounded-[18px] border-[1.5px] border-white/30 text-white font-extrabold">{$t("Volver al lago")}</button>
       </div>
     </div>
   );
@@ -215,12 +216,12 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
-      {intro && <StageIntro kind="boss" title={`Capítulo ${chapter.id} · ${boss.name}`} boss={boss} count={total} axo={store.axo} onDone={() => setIntro(false)} />}
+      {intro && <StageIntro kind="boss" title={$t("Capítulo {0} · {1}", chapter.id, boss.name)} boss={boss} count={total} axo={store.axo} onDone={() => setIntro(false)} />}
       <div className="flex items-center gap-3 px-4 pt-4">
-        <button onClick={onClose} aria-label="Salir"><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
+        <button onClick={onClose} aria-label={$t("Salir")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
         <div className="flex-1 text-center">
-          <p className="text-[10.5px] font-extrabold tracking-[.14em] text-[#FF8FAB]">EXAMEN FINAL · CAPÍTULO {chapter.id}</p>
-          <p className="text-[13px] font-bold text-[#C9D6E0]">Pregunta {idx + 1} de {total}</p>
+          <p className="text-[10.5px] font-extrabold tracking-[.14em] text-[#FF8FAB]">{$t("EXAMEN FINAL · CAPÍTULO {0}", chapter.id)}</p>
+          <p className="text-[13px] font-bold text-[#C9D6E0]">{$t("Pregunta {0} de {1}", idx + 1, total)}</p>
         </div>
         <span className={`flex items-center gap-0.5 text-[13px] font-black px-2.5 py-1 rounded-full ${combo >= 2 ? "bg-[#F5B83D] text-[#1E1400]" : "opacity-0"}`}>
           <Zap size={13} fill="#1E1400" strokeWidth={2} /> x{combo}
@@ -239,11 +240,11 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
           )}
           {q.kind === "listen" && (
             <div className="flex items-center gap-3 mt-3">
-              <button data-nosfx onClick={() => speakWord(q.word.en)} aria-label="Escuchar"
+              <button data-nosfx onClick={() => speakWord(q.word.en)} aria-label={$t("Escuchar")}
                 className="w-[76px] h-[76px] rounded-full bg-[#3FD0A8] flex items-center justify-center" style={{ boxShadow: "0 0 28px rgba(63,208,168,.4)" }}>
                 <Volume2 size={34} color="#08322A" strokeWidth={2.4} />
               </button>
-              {SHOW_SLOW_AUDIO && <button data-nosfx onClick={() => speakWord(q.word.en, SLOW_RATE)} aria-label="Escuchar despacio"
+              {SHOW_SLOW_AUDIO && <button data-nosfx onClick={() => speakWord(q.word.en, SLOW_RATE)} aria-label={$t("Escuchar despacio")}
                 className="w-12 h-12 rounded-full bg-white/10 border border-white/15 text-[22px]">🐌</button>}
             </div>
           )}
@@ -270,7 +271,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
           <input ref={inputRef} value={answer} onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") (check ? next() : submit()); }}
             readOnly={!!check} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="done"
-            placeholder="Escribe aquí…"
+            placeholder={$t("Escribe aquí…")}
             className="mt-4 w-full h-[60px] rounded-[18px] bg-black/25 text-center text-2xl font-bold tracking-wide text-white placeholder:text-white/30 outline-none"
             style={{ border: `2px solid ${fb ? fb.color : "#FF8FAB"}` }} />
         )}
@@ -279,13 +280,13 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
           <div className="mt-3 rounded-[18px] px-3.5 py-3 animate-[fadeIn_0.2s_ease]" style={{ background: fb.bg, border: `1px solid ${fb.border}` }}>
             <p className="text-sm font-bold" style={{ color: fb.color }}>{fb.title}</p>
             {check.result !== "ok" && <p className="text-[26px] font-extrabold tracking-wide mt-1">{q.word.en}</p>}
-            <p className="text-[13px] text-[#C9D6E0] mt-0.5">{q.word.emoji} {q.word.es} · se pronuncia <b className="text-white">{q.word.phon}</b></p>
-            {check.result === "wrong" && <p className="text-xs text-[#9FB3C2] mt-1">Volverá a tu Repaso para que la practiques.</p>}
+            <p className="text-[13px] text-[#C9D6E0] mt-0.5">{$t("{0} {1} · se pronuncia", q.word.emoji, q.word.es)} <b className="text-white">{q.word.phon}</b></p>
+            {check.result === "wrong" && <p className="text-xs text-[#9FB3C2] mt-1">{$t("Volverá a tu Repaso para que la practiques.")}</p>}
           </div>
         )}
         {fb && q.kind === "choose" && (
           <p className="mt-3 text-center text-sm font-bold" style={{ color: fb.color }}>
-            {check.result === "ok" ? "¡Golpe certero!" : `${q.word.en} = ${q.word.es}`}
+            {check.result === "ok" ? $t("¡Golpe certero!") : `${q.word.en} = ${q.word.es}`}
           </p>
         )}
       </div>
@@ -295,7 +296,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
           <button data-nosfx={check ? undefined : ""} onClick={check ? next : submit} disabled={!check && !answer.trim()}
             className="w-full h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] text-[17px] font-extrabold disabled:opacity-40"
             style={{ boxShadow: "0 0 28px rgba(63,208,168,.3)" }}>
-            {check ? (idx + 1 < total ? "Siguiente" : "Ver resultado") : "Comprobar"}
+            {check ? (idx + 1 < total ? $t("Siguiente") : $t("Ver resultado")) : $t("Comprobar")}
           </button>
         )}
       </div>

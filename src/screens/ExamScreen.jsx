@@ -9,12 +9,13 @@ import { checkAnswer } from "../lib/answers";
 import { starsFor, XP_EXAM_PASS, SHELLS_FIRST_PASS } from "../lib/game";
 import { REGIONS, CHAPTERS, PASS_PCT, regionForCat } from "../data/regions";
 import { WORDS } from "../data/words";
+import { $t } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 const FEEDBACK = {
-  ok: { bg: "rgba(63,208,168,.12)", border: "rgba(63,208,168,.45)", color: "#3FD0A8", title: "¡Correcto!" },
-  almost: { bg: "rgba(245,184,61,.12)", border: "rgba(245,184,61,.45)", color: "#F5B83D", title: "Casi · cuenta como correcta" },
-  wrong: { bg: "rgba(255,143,171,.12)", border: "rgba(255,143,171,.45)", color: "#FF8FAB", title: "La respuesta era" },
+  ok: { bg: "rgba(63,208,168,.12)", border: "rgba(63,208,168,.45)", color: "#3FD0A8", title: $t("¡Correcto!") },
+  almost: { bg: "rgba(245,184,61,.12)", border: "rgba(245,184,61,.45)", color: "#F5B83D", title: $t("Casi · cuenta como correcta") },
+  wrong: { bg: "rgba(255,143,171,.12)", border: "rgba(255,143,171,.45)", color: "#FF8FAB", title: $t("La respuesta era") },
 };
 
 function Stars({ n, size = 26 }) {
@@ -40,14 +41,14 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
   return (
     <div className="flex-1 overflow-y-auto px-5 pt-6 pb-8 flex flex-col items-center text-center">
       <Axo morph={store.axo.morph} acc={store.axo.acc} expr={passed ? "celebrate" : "happy"} size={130} />
-      <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{passed ? "PRUEBA SUPERADA" : "¡CASI LO LOGRAS!"}</p>
+      <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{passed ? $t("PRUEBA SUPERADA") : $t("¡CASI LO LOGRAS!")}</p>
       <p className="text-[56px] font-black leading-none mt-1">{pct}%</p>
       <div className="mt-2"><Stars n={stars} /></div>
       <p className="text-base font-extrabold mt-2">{region?.name || title}</p>
-      {!passed && <p className="text-sm text-[#9FB3C2] mt-1">Necesitas {PASS_PCT}% para abrir la siguiente región. ¡Inténtalo otra vez!</p>}
+      {!passed && <p className="text-sm text-[#9FB3C2] mt-1">{$t("Necesitas {0}% para abrir la siguiente región. ¡Inténtalo otra vez!", PASS_PCT)}</p>}
 
       <div className="flex gap-2 mt-4 w-full">
-        {[["correctas", stats.ok, "#3FD0A8"], ["casi", stats.almost, "#F5B83D"], ["falladas", stats.wrong, "#FF8FAB"]].map(([l, n, c]) => (
+        {[[$t("correctas"), stats.ok, "#3FD0A8"], [$t("casi"), stats.almost, "#F5B83D"], [$t("falladas"), stats.wrong, "#FF8FAB"]].map(([l, n, c]) => (
           <div key={l} className="flex-1 rounded-2xl bg-white/[.06] border border-white/10 py-2">
             <p className="text-xl font-extrabold" style={{ color: c }}>{n}</p>
             <p className="text-[11px] font-semibold text-[#9FB3C2]">{l}</p>
@@ -59,20 +60,20 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
         <div className="w-full flex flex-col gap-2 mt-3 text-left">
           {leveledUp && (
             <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-[#F5B83D]/15 border border-[#F5B83D]/40 text-white font-bold">
-              ⬆️ ¡Subiste al nivel {store.level.level}!
+              {$t("⬆️ ¡Subiste al nivel {0}!", store.level.level)}
             </div>
           )}
           {passed && (
             <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-white/[.06] text-[#C9D6E0]">
               <Zap size={16} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{XP_EXAM_PASS}</b> XP
-              {firstPass && <><span className="mx-1 opacity-40">·</span><Shell size={16} color="#F5B83D" strokeWidth={2.2} /> <b className="text-white">+{SHELLS_FIRST_PASS}</b> conchas</>}
+              {firstPass && <><span className="mx-1 opacity-40">·</span><Shell size={16} color="#F5B83D" strokeWidth={2.2} /> <b className="text-white">+{SHELLS_FIRST_PASS}</b> {$t("conchas")}</>}
             </div>
           )}
           {next && (
             <div className="flex items-center gap-2 text-sm rounded-2xl px-3 py-2.5 bg-white/[.06] text-[#C9D6E0]">
-              {bossNext ? <>⚔️ ¡Examen final desbloqueado! <b className="text-white">{CHAPTERS.find((c) => c.id === region.chapter)?.boss.name}</b></> : <>
+              {bossNext ? <>{$t("⚔️ ¡Examen final desbloqueado!")} <b className="text-white">{CHAPTERS.find((c) => c.id === region.chapter)?.boss.name}</b></> : <>
               {nextLocked ? <Crown size={16} color="#F5B83D" /> : <MapPin size={16} color="#3FD0A8" />}
-              Nueva región: <b className="text-white">{next.name}</b>{nextLocked ? " (Premium)" : ""}</>}
+              {$t("Nueva región:")} <b className="text-white">{next.name}</b>{nextLocked ? $t(" (Premium)") : ""}</>}
             </div>
           )}
         </div>
@@ -80,7 +81,7 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
 
       {failed.length > 0 && (
         <p className="text-[13px] text-[#C9D6E0] mt-3 leading-7">
-          A tu Repaso: {failed.map((w) => <span key={w.id} className="inline-block ml-1.5 px-2 rounded-full bg-[#FF8FAB]/15 text-[#FF8FAB] font-bold leading-6">{w.en}</span>)}
+          {$t("A tu Repaso:")} {failed.map((w) => <span key={w.id} className="inline-block ml-1.5 px-2 rounded-full bg-[#FF8FAB]/15 text-[#FF8FAB] font-bold leading-6">{w.en}</span>)}
         </p>
       )}
 
@@ -91,17 +92,17 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
       {onChallenge && (
         <button onClick={onChallenge} className="w-full mt-2 h-14 rounded-[18px] font-extrabold flex items-center justify-center gap-2"
           style={{ background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" }}>
-          <Swords size={19} /> Retar a un amigo
+          <Swords size={19} /> {$t("Retar a un amigo")}
         </button>
       )}
       <div className="w-full flex gap-2 mt-2">
         {!passed && (
           <button onClick={onRetry} className="flex-1 h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] font-extrabold flex items-center justify-center gap-2">
-            <RotateCcw size={18} strokeWidth={2.5} /> Reintentar
+            <RotateCcw size={18} strokeWidth={2.5} /> {$t("Reintentar")}
           </button>
         )}
         <button onClick={onDone} className="flex-1 h-14 rounded-[18px] border-[1.5px] border-white/30 text-white font-extrabold">
-          Volver al lago
+          {$t("Volver al lago")}
         </button>
       </div>
     </div>
@@ -147,8 +148,8 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
       <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
         <div className="flex-1 flex flex-col items-center justify-center gap-4 p-6 text-center">
           <Axo morph={store.axo.morph} acc={store.axo.acc} size={120} />
-          <p className="text-[#C9D6E0]">Primero completa una lección de esta región.</p>
-          <button onClick={onClose} className="px-6 h-12 rounded-2xl bg-[#3FD0A8] text-[#08322A] font-extrabold">Volver</button>
+          <p className="text-[#C9D6E0]">{$t("Primero completa una lección de esta región.")}</p>
+          <button onClick={onClose} className="px-6 h-12 rounded-2xl bg-[#3FD0A8] text-[#08322A] font-extrabold">{$t("Volver")}</button>
         </div>
       </div>
     );
@@ -202,9 +203,9 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
       {intro && <StageIntro kind="exam" title={region?.name || title} axo={store.axo} onDone={() => setIntro(false)} />}
       <div className="flex items-center gap-3 px-4 pt-4">
-        <button onClick={onClose} aria-label="Salir"><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
+        <button onClick={onClose} aria-label={$t("Salir")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
         <div className="flex-1 text-center">
-          <p className="text-[10.5px] font-extrabold tracking-[.14em] text-[#F5B83D]">PRUEBA DE REGIÓN</p>
+          <p className="text-[10.5px] font-extrabold tracking-[.14em] text-[#F5B83D]">{$t("PRUEBA DE REGIÓN")}</p>
           <p className="text-[17px] font-bold">{region?.name || title}</p>
         </div>
         <span className={`flex items-center gap-0.5 text-[13px] font-black px-2.5 py-1 rounded-full ${combo >= 2 ? "bg-[#F5B83D] text-[#1E1400]" : "opacity-0"}`}>
@@ -217,7 +218,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
 
       <div className="flex-1 overflow-y-auto px-6 pt-5">
         <div className="rounded-3xl px-4 py-5 bg-white/[.06] border border-white/10 flex flex-col items-center">
-          <p className="text-xs font-bold text-[#9FB3C2]">Escribe en inglés · {idx + 1} de {questions.length}</p>
+          <p className="text-xs font-bold text-[#9FB3C2]">{$t("Escribe en inglés · {0} de {1}", idx + 1, questions.length)}</p>
           <p className="text-[48px] leading-none mt-3">{word.emoji}</p>
           <p className="text-[34px] font-black mt-2 text-center leading-tight">{word.es}</p>
         </div>
@@ -228,7 +229,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
           onKeyDown={(e) => { if (e.key === "Enter") (check ? next() : submit()); }}
           readOnly={!!check}
           autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} enterKeyHint="done"
-          placeholder="Escribe aquí…"
+          placeholder={$t("Escribe aquí…")}
           className="mt-4 w-full h-[60px] rounded-[18px] bg-black/25 text-center text-2xl font-bold tracking-wide text-white placeholder:text-white/30 outline-none"
           style={{ border: `2px solid ${fb ? fb.color : "#F5B83D"}` }}
         />
@@ -247,9 +248,9 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
               </p>
             )}
             <button onClick={() => speakWord(word.en)} className="flex items-center gap-1.5 text-[13px] text-[#C9D6E0] mt-1">
-              <Volume2 size={15} color={fb.color} strokeWidth={2.4} /> se pronuncia <b className="text-white">{word.phon}</b>
+              <Volume2 size={15} color={fb.color} strokeWidth={2.4} /> {$t("se pronuncia")} <b className="text-white">{word.phon}</b>
             </button>
-            {check.result === "wrong" && <p className="text-xs text-[#9FB3C2] mt-1">Volverá a tu Repaso para que la practiques.</p>}
+            {check.result === "wrong" && <p className="text-xs text-[#9FB3C2] mt-1">{$t("Volverá a tu Repaso para que la practiques.")}</p>}
           </div>
         )}
       </div>
@@ -258,7 +259,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
         <button data-nosfx={check ? undefined : ""} onClick={check ? next : submit} disabled={!check && !answer.trim()}
           className="w-full h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] text-[17px] font-extrabold disabled:opacity-40"
           style={{ boxShadow: "0 0 28px rgba(63,208,168,.3)" }}>
-          {check ? (idx + 1 < questions.length ? "Siguiente" : "Ver resultado") : "Comprobar"}
+          {check ? (idx + 1 < questions.length ? $t("Siguiente") : $t("Ver resultado")) : $t("Comprobar")}
         </button>
       </div>
     </div>

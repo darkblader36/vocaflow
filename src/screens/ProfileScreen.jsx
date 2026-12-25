@@ -8,6 +8,8 @@ import { starsFor } from "../lib/game";
 import { CHAPTERS, PREMIUM_SUMMARY, bossAl, bossEl } from "../data/regions";
 import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
 import { accountInfo } from "../lib/cloud";
+import LangPicker from "../components/LangPicker";
+import { $t } from "../lib/i18n";
 
 function Toggle({ on, onChange, label, icon: Icon }) {
   return (
@@ -45,7 +47,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
 
   return (
     <div className="text-[#EAF2F7] px-4 pt-4 pb-28">
-      <p className="text-[30px] font-extrabold">Perfil</p>
+      <p className="text-[30px] font-extrabold">{$t("Perfil")}</p>
 
       {/* Cabecera */}
       <div className="mt-3 rounded-[22px] border border-white/10 p-4 flex items-center gap-4"
@@ -55,22 +57,22 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xl font-extrabold truncate">{axo.name}</p>
-          <p className="text-[13px] font-semibold text-[#9FB3C2]">Nivel {level.level} · {isPremium ? "Premium" : "Plan gratis"}</p>
+          <p className="text-[13px] font-semibold text-[#9FB3C2]">{$t("Nivel {0} · {1}", level.level, isPremium ? $t("Premium") : $t("Plan gratis"))}</p>
           <div className="h-2 rounded-full bg-white/10 mt-2 overflow-hidden">
             <div className="h-full rounded-full" style={{ width: `${(level.into / level.need) * 100}%`, background: "linear-gradient(90deg,#3FD0A8,#6CC4FF)" }} />
           </div>
-          <p className="text-[11.5px] font-semibold text-[#9FB3C2] mt-1">{level.into} / {level.need} XP para el nivel {level.level + 1}</p>
+          <p className="text-[11.5px] font-semibold text-[#9FB3C2] mt-1">{$t("{0} / {1} XP para el nivel {2}", level.into, level.need, level.level + 1)}</p>
         </div>
       </div>
 
       {/* Estadísticas */}
       <div className="grid grid-cols-3 gap-2 mt-3">
-        <Stat icon={Flame} color="#FF9F5A" value={store.streak} label={store.streak === 1 ? "día de racha" : "días de racha"} />
-        <Stat icon={Zap} color="#6CC4FF" value={store.xp} label="XP total" />
-        <Stat icon={Shell} color="#F5B83D" value={store.shells} label="conchas" />
-        <Stat icon={Layers} color="#3FD0A8" value={`${collected}/${available.length}`} label="cartas" />
-        <Stat icon={Crown} color="#F5B83D" value={mastered} label="dominadas" />
-        <Stat icon={Star} color="#F5B83D" value={stars} label="estrellas" />
+        <Stat icon={Flame} color="#FF9F5A" value={store.streak} label={store.streak === 1 ? $t("día de racha") : $t("días de racha")} />
+        <Stat icon={Zap} color="#6CC4FF" value={store.xp} label={$t("XP total")} />
+        <Stat icon={Shell} color="#F5B83D" value={store.shells} label={$t("conchas")} />
+        <Stat icon={Layers} color="#3FD0A8" value={`${collected}/${available.length}`} label={$t("cartas")} />
+        <Stat icon={Crown} color="#F5B83D" value={mastered} label={$t("dominadas")} />
+        <Stat icon={Star} color="#F5B83D" value={stars} label={$t("estrellas")} />
       </div>
 
       {/* Guardar mi progreso (cuenta) */}
@@ -82,8 +84,8 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
             style={on ? { background: "rgba(63,208,168,.08)", borderColor: "rgba(63,208,168,.35)" } : { background: "linear-gradient(160deg, rgba(108,196,255,.16), rgba(63,208,168,.06))", borderColor: "rgba(108,196,255,.45)" }}>
             <span className="text-2xl">{on ? "☁️" : "💾"}</span>
             <span className="flex-1 min-w-0">
-              <span className="block text-[15px] font-extrabold">{on ? "Progreso guardado" : acc.expired ? "Vuelve a entrar a tu cuenta" : "Guardar mi progreso"}</span>
-              <span className="block text-[12.5px] text-[#C9D6E0] truncate">{on ? (acc.email || "Tu cuenta") : "Con Apple, Google o tu correo. Para no perderlo nunca."}</span>
+              <span className="block text-[15px] font-extrabold">{on ? $t("Progreso guardado") : acc.expired ? $t("Vuelve a entrar a tu cuenta") : $t("Guardar mi progreso")}</span>
+              <span className="block text-[12.5px] text-[#C9D6E0] truncate">{on ? (acc.email || $t("Tu cuenta")) : $t("Con Apple, Google o tu correo. Para no perderlo nunca.")}</span>
             </span>
             <span className="text-[#9FB3C2] text-lg">›</span>
           </button>
@@ -91,7 +93,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
       })()}
 
       {/* Certificados */}
-      <p className="text-lg font-extrabold mt-6 mb-2">Certificados</p>
+      <p className="text-lg font-extrabold mt-6 mb-2">{$t("Certificados")}</p>
       {/* Capítulos completados (examen final vencido) */}
       <div className="flex flex-col gap-2 mb-2">
         {CHAPTERS.map((ch) => {
@@ -107,9 +109,9 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
                   {unlocked ? ch.boss.emoji : <Lock size={17} color="#7F95A6" strokeWidth={2.4} />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-bold truncate">Capítulo {ch.id} · {ch.title}</p>
+                  <p className="text-[15px] font-bold truncate">{$t("Capítulo {0} · {1}", ch.id, ch.title)}</p>
                   <p className={`text-xs font-semibold ${unlocked ? "text-[#FF8FAB]" : "text-[#9FB3C2]"}`}>
-                    {unlocked ? `Venciste ${bossAl(ch.boss.name)} · ${rec.best}% · Toca para compartirlo` : `Vence su examen final con 80%${ch.premium && !isPremium ? " (Premium)" : ""}`}
+                    {unlocked ? $t("Venciste {0} · {1}% · Toca para compartirlo", bossAl(ch.boss.name), rec.best) : $t("Vence su examen final con 80%{0}", ch.premium && !isPremium ? $t(" (Premium)") : "")}
                   </p>
                 </div>
                 {unlocked && <ChevronDown size={18} color="#FF8FAB" className={`transition-transform ${open ? "rotate-180" : ""}`} />}
@@ -136,9 +138,9 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
                   {unlocked ? <Trophy size={20} color="#F5B83D" strokeWidth={2.4} /> : <Lock size={17} color="#7F95A6" strokeWidth={2.4} />}
                 </div>
                 <div className="flex-1">
-                  <p className="text-[15px] font-bold">{n} palabras dominadas</p>
+                  <p className="text-[15px] font-bold">{$t("{0} palabras dominadas", n)}</p>
                   {unlocked ? (
-                    <p className="text-xs font-semibold text-[#F5B83D]">¡Conseguido! Toca para compartirlo</p>
+                    <p className="text-xs font-semibold text-[#F5B83D]">{$t("¡Conseguido! Toca para compartirlo")}</p>
                   ) : (
                     <>
                       <div className="h-[6px] rounded-full bg-white/10 mt-1.5 overflow-hidden">
@@ -159,7 +161,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
           );
         })}
       </div>
-      <p className="text-xs text-[#9FB3C2] mt-2">Una palabra queda dominada cuando la aciertas en 4 repasos seguidos, repartidos en unas 2 semanas.</p>
+      <p className="text-xs text-[#9FB3C2] mt-2">{$t("Una palabra queda dominada cuando la aciertas en 4 repasos seguidos, repartidos en unas 2 semanas.")}</p>
 
       {/* Premium */}
       {!isPremium && (
@@ -167,19 +169,19 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
           style={{ background: "linear-gradient(135deg,#FFCB5C,#F5B83D)", boxShadow: "0 0 28px rgba(245,184,61,.25)" }}>
           <Crown size={26} color="#3A2600" strokeWidth={2.4} />
           <div className="flex-1 text-[#3A2600]">
-            <p className="font-extrabold">Pasar a Premium</p>
-            <p className="text-xs font-semibold opacity-80">Capítulos {PREMIUM_SUMMARY.firstChapter} a {PREMIUM_SUMMARY.lastChapter}: {PREMIUM_SUMMARY.words} palabras más</p>
+            <p className="font-extrabold">{$t("Pasar a Premium")}</p>
+            <p className="text-xs font-semibold opacity-80">{$t("Capítulos {0} a {1}: {2} palabras más", PREMIUM_SUMMARY.firstChapter, PREMIUM_SUMMARY.lastChapter, PREMIUM_SUMMARY.words)}</p>
           </div>
         </button>
       )}
 
       {/* Ajustes */}
-      <p className="text-lg font-extrabold mt-6 mb-2">Ajustes</p>
+      <p className="text-lg font-extrabold mt-6 mb-2">{$t("Ajustes")}</p>
       <div className="rounded-[20px] bg-white/[.05] border border-white/10 divide-y divide-white/10">
-        <Toggle icon={Music} label="Música" on={settings.music} onChange={(v) => setSetting("music", v)} />
-        <Toggle icon={Volume2} label="Efectos de sonido" on={settings.sfx} onChange={(v) => { setSetting("sfx", v); if (v) sfx("tap"); }} />
+        <Toggle icon={Music} label={$t("Música")} on={settings.music} onChange={(v) => setSetting("music", v)} />
+        <Toggle icon={Volume2} label={$t("Efectos de sonido")} on={settings.sfx} onChange={(v) => { setSetting("sfx", v); if (v) sfx("tap"); }} />
         <div className="px-4 py-3.5">
-          <p className="text-[15px] font-semibold">🎯 Meta diaria</p>
+          <p className="text-[15px] font-semibold">{$t("🎯 Meta diaria")}</p>
           <div className="mt-2.5 grid grid-cols-4 gap-2">
             {DAILY_GOALS.map((d) => (
               <button key={d.n} onClick={() => store.setDailyGoal(d.n)} aria-pressed={store.dailyGoal === d.n}
@@ -188,17 +190,22 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
               </button>
             ))}
           </div>
-          <p className="text-[12px] text-[#9FB3C2] mt-2">Palabras por día (aprendidas o repasadas).</p>
+          <p className="text-[12px] text-[#9FB3C2] mt-2">{$t("Palabras por día (aprendidas o repasadas).")}</p>
+        </div>
+        <div className="px-4 py-3.5">
+          <p className="text-[15px] font-semibold">{$t("🌐 Mi idioma")}</p>
+          <LangPicker className="mt-2.5" />
+          <p className="text-[12px] text-[#9FB3C2] mt-2">{$t("Cambia los textos y las traducciones. Tu progreso no se pierde.")}</p>
         </div>
       </div>
 
       <button
-        onClick={() => { if (window.confirm("¿Borrar todo tu progreso? Esta acción no se puede deshacer.")) onResetProgress(); }}
+        onClick={() => { if (window.confirm($t("¿Borrar todo tu progreso? Esta acción no se puede deshacer."))) onResetProgress(); }}
         className="w-full mt-6 py-3 rounded-2xl text-sm font-bold text-[#FF8FAB] border border-[#FF8FAB]/40"
       >
-        Borrar progreso
+        {$t("Borrar progreso")}
       </button>
-      <p className="text-center text-[11px] text-[#7F95A6] mt-4">Música y efectos de sonido originales de VocaFlow</p>
+      <p className="text-center text-[11px] text-[#7F95A6] mt-4">{$t("Música y efectos de sonido originales de VocaFlow")}</p>
     </div>
   );
 }

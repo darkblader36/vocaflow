@@ -3,24 +3,25 @@ import { X, Volume2, Snail, Check, RotateCcw } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { retryOf, MAX_RETRIES } from "../lib/practice";
+import { $t } from "../lib/i18n";
 
 const PROMPT = {
-  listen: "Escucha y elige qué significa",
-  choose: "Elige la palabra en inglés",
-  build: "Arma la palabra en inglés",
-  pairs: "Une cada palabra con su significado",
-  sentence: "Completa la frase",
+  listen: $t("Escucha y elige qué significa"),
+  choose: $t("Elige la palabra en inglés"),
+  build: $t("Arma la palabra en inglés"),
+  pairs: $t("Une cada palabra con su significado"),
+  sentence: $t("Completa la frase"),
 };
 
 function SpeakButtons({ word, big = false }) {
   return (
     <div className="flex items-center justify-center gap-3">
-      <button data-nosfx onClick={() => speakWord(word.en)} aria-label="Escuchar"
+      <button data-nosfx onClick={() => speakWord(word.en)} aria-label={$t("Escuchar")}
         className={`${big ? "w-24 h-24" : "w-12 h-12"} rounded-full flex items-center justify-center`}
         style={{ background: "linear-gradient(160deg,#3FD0A8,#2BA886)", boxShadow: "0 0 30px rgba(63,208,168,.35)" }}>
         <Volume2 size={big ? 42 : 22} color="#08322A" strokeWidth={2.4} />
       </button>
-      {SHOW_SLOW_AUDIO && <button data-nosfx onClick={() => speakWord(word.en, SLOW_RATE)} aria-label="Escuchar lento"
+      {SHOW_SLOW_AUDIO && <button data-nosfx onClick={() => speakWord(word.en, SLOW_RATE)} aria-label={$t("Escuchar lento")}
         className={`${big ? "w-14 h-14" : "w-10 h-10"} rounded-full border-[1.5px] border-white/25 flex items-center justify-center`}>
         <Snail size={big ? 24 : 18} color="#C9D6E0" strokeWidth={2.2} />
       </button>}
@@ -240,13 +241,13 @@ export default function Practice({ plan, words, onExit, onFinish }) {
   return (
     <>
       <div className="flex items-center gap-3 px-4 pt-4">
-        <button onClick={onExit} aria-label="Cerrar"><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
+        <button onClick={onExit} aria-label={$t("Cerrar")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
         <div className="flex-1 h-3 rounded-full bg-white/10 overflow-hidden">
           <div className="h-full rounded-full transition-all duration-300" style={{ width: `${(done / queue.length) * 100}%`, background: "linear-gradient(90deg,#FF8FAB,#F5B83D)" }} />
         </div>
         <span className="text-xs font-bold text-[#9FB3C2]">{Math.min(pos + 1, queue.length)}/{queue.length}</span>
       </div>
-      <p className="text-center text-[11px] font-extrabold tracking-[.16em] text-[#FF8FAB] mt-3">PRÁCTICA{ex.retries ? " · OTRA VEZ" : ""}</p>
+      <p className="text-center text-[11px] font-extrabold tracking-[.16em] text-[#FF8FAB] mt-3">{$t("PRÁCTICA{0}", ex.retries ? $t(" · OTRA VEZ") : "")}</p>
       <p className="text-center text-[19px] font-extrabold mt-0.5 px-6">{PROMPT[ex.type]}</p>
 
       <div key={ex.key} className="flex-1 overflow-y-auto px-5 pt-3 pb-4 vf-rise">
@@ -264,7 +265,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
             </div>
             <div>
               <p className="font-extrabold text-[17px]" style={{ color: status === "ok" ? "#3FD0A8" : "#FF8FAB" }}>
-                {status === "ok" ? (ex.type === "pairs" ? "¡Todas las parejas!" : "¡Muy bien!") : "Casi. Te la vuelvo a preguntar"}
+                {status === "ok" ? (ex.type === "pairs" ? $t("¡Todas las parejas!") : $t("¡Muy bien!")) : $t("Casi. Te la vuelvo a preguntar")}
               </p>
               {ex.word && (
                 <p className="text-sm text-[#C9D6E0]"><b className="text-white">{ex.word.en}</b> · {ex.word.phon} · {ex.word.es}</p>
@@ -275,7 +276,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
             style={status === "ok"
               ? { background: "#3FD0A8", color: "#08322A", boxShadow: "0 0 28px rgba(63,208,168,.3)" }
               : { background: "#FF8FAB", color: "#3A0A18" }}>
-            Continuar
+            {$t("Continuar")}
           </button>
         </div>
       ) : (
@@ -284,7 +285,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
             <button data-nosfx onClick={check} disabled={!ready}
               className="w-full h-14 rounded-[18px] bg-[#3FD0A8] text-[#08322A] text-[17px] font-extrabold disabled:opacity-35"
               style={{ boxShadow: ready ? "0 0 28px rgba(63,208,168,.3)" : "none" }}>
-              Comprobar
+              {$t("Comprobar")}
             </button>
           )}
         </div>

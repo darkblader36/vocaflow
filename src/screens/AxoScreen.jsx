@@ -5,9 +5,10 @@ import AxoPlayground from "../components/AxoPlayground";
 import { MORPHS } from "../lib/axo";
 import { ITEMS, SLOTS, MORPH_UNLOCKS, isOwned, itemById, equip } from "../data/items";
 import { sfx } from "../lib/sound";
+import { $t } from "../lib/i18n";
 
-const TABS = [["tricks", "Trucos"], ["style", "Estilo"]];
-const FILTERS = [["all", "Todo"], ...Object.entries(SLOTS)];
+const TABS = [["tricks", $t("Trucos")], ["style", $t("Estilo")]];
+const FILTERS = [["all", $t("Todo")], ...Object.entries(SLOTS)];
 
 // Pestaña Axo: juega con Axo (trucos = verbos en inglés), nombre, color y accesorios. Tocar un accesorio lo prueba en Axo antes de decidir.
 export default function AxoScreen({ store }) {
@@ -31,18 +32,18 @@ export default function AxoScreen({ store }) {
   if (sel) {
     if (selOwned) {
       const on = axo.acc.includes(sel.id);
-      action = { label: on ? "Quitárselo" : "Ponérselo", style: on ? "line" : "jade", onClick: () => { store.toggleItem(sel.id); sfx(on ? "tap" : "collect"); setSelected(null); } };
+      action = { label: on ? $t("Quitárselo") : $t("Ponérselo"), style: on ? "line" : "jade", onClick: () => { store.toggleItem(sel.id); sfx(on ? "tap" : "collect"); setSelected(null); } };
     } else if (sel.unlock.type === "shop") {
       const can = shells >= sel.unlock.price;
       action = can
-        ? { label: <>Comprar por <Shell size={16} strokeWidth={2.6} className="inline -mt-0.5" /> {sel.unlock.price}</>, style: "gold", onClick: () => { store.buyItem(sel.id); store.toggleItem(sel.id); sfx("claim"); setSelected(null); } }
-        : { label: `Te faltan ${sel.unlock.price - shells} conchas`, style: "off" };
+        ? { label: <>{$t("Comprar por")} <Shell size={16} strokeWidth={2.6} className="inline -mt-0.5" /> {sel.unlock.price}</>, style: "gold", onClick: () => { store.buyItem(sel.id); store.toggleItem(sel.id); sfx("claim"); setSelected(null); } }
+        : { label: $t("Te faltan {0} conchas", sel.unlock.price - shells), style: "off" };
     } else if (sel.unlock.type === "level") {
-      action = { label: `Se desbloquea en el nivel ${sel.unlock.level}`, style: "off" };
+      action = { label: $t("Se desbloquea en el nivel {0}", sel.unlock.level), style: "off" };
     } else if (sel.unlock.type === "boss") {
-      action = { label: `Se gana al vencer el examen final del capítulo ${sel.unlock.chapter}`, style: "off" };
+      action = { label: $t("Se gana al vencer el examen final del capítulo {0}", sel.unlock.chapter), style: "off" };
     } else {
-      action = { label: "Se gana en el cofre semanal de Misiones", style: "off" };
+      action = { label: $t("Se gana en el cofre semanal de Misiones"), style: "off" };
     }
   }
   const btnStyle = {
@@ -55,7 +56,7 @@ export default function AxoScreen({ store }) {
   return (
     <div className="text-[#EAF2F7] px-4 pt-4 pb-28">
       <div className="flex justify-between items-center">
-        <p className="text-[30px] font-extrabold">Tu Axo</p>
+        <p className="text-[30px] font-extrabold">{$t("Tu Axo")}</p>
         <div className="flex items-center gap-1.5 bg-white/[.07] border border-white/10 px-2.5 py-1.5 rounded-xl text-sm font-bold">
           <Shell size={16} color="#F5B83D" strokeWidth={2.2} />{shells}
         </div>
@@ -79,14 +80,14 @@ export default function AxoScreen({ store }) {
                   {axo.name} <Pencil size={15} color="#9FB3C2" strokeWidth={2.4} />
                 </button>
               )}
-              <p className="relative text-[13px] text-[#9FB3C2] font-semibold">Nivel {level.level}</p>
+              <p className="relative text-[13px] text-[#9FB3C2] font-semibold">{$t("Nivel {0}", level.level)}</p>
               <div className="flex w-full mt-3 p-1 rounded-2xl bg-white/[.06] border border-white/10">
                 {TABS.map(([k, l]) => (
                   <button key={k} onClick={() => setTab(k)}
                     className={`flex-1 h-9 rounded-xl text-sm font-extrabold ${tab === k ? "bg-[#EAF2F7] text-[#0D2131]" : "text-[#9FB3C2]"}`}>{l}</button>
                 ))}
               </div>
-              {tab === "tricks" && <p className="mt-3 text-[12.5px] text-[#9FB3C2] text-center">Cada truco es un verbo en inglés. Al subir de nivel aprende trucos nuevos.</p>}
+              {tab === "tricks" && <p className="mt-3 text-[12.5px] text-[#9FB3C2] text-center">{$t("Cada truco es un verbo en inglés. Al subir de nivel aprende trucos nuevos.")}</p>}
             </div>
           } />
       </div>
@@ -96,7 +97,7 @@ export default function AxoScreen({ store }) {
         <div className="mt-3 rounded-2xl p-3 bg-white/[.06] border border-white/10">
           <p className="text-center text-sm font-bold mb-2">{sel.name} <span className="text-[#9FB3C2] font-semibold">· {SLOTS[sel.slot]}</span></p>
           <div className="flex gap-2">
-            <button onClick={() => setSelected(null)} className="h-12 px-4 rounded-2xl border-[1.5px] border-white/20 text-[#C9D6E0] font-bold">Cancelar</button>
+            <button onClick={() => setSelected(null)} className="h-12 px-4 rounded-2xl border-[1.5px] border-white/20 text-[#C9D6E0] font-bold">{$t("Cancelar")}</button>
             <button data-nosfx onClick={action.onClick} disabled={!action.onClick}
               className={`flex-1 h-12 rounded-2xl font-extrabold ${btnStyle[action.style]}`}>{action.label}</button>
           </div>
@@ -105,8 +106,8 @@ export default function AxoScreen({ store }) {
 
       {/* Colores */}
       <div className="flex justify-between items-baseline mt-5 mb-2">
-        <p className="text-[17px] font-bold">Color</p>
-        <span className="text-xs text-[#9FB3C2] font-semibold">Colores reales de ajolotes</span>
+        <p className="text-[17px] font-bold">{$t("Color")}</p>
+        <span className="text-xs text-[#9FB3C2] font-semibold">{$t("Colores reales de ajolotes")}</span>
       </div>
       <div className="flex justify-between">
         {MORPH_UNLOCKS.map(({ id, level: need }) => {
@@ -119,7 +120,7 @@ export default function AxoScreen({ store }) {
                 style={{ background: m.body, boxShadow: `inset 0 -6px 0 ${m.gill}`, opacity: locked ? 0.35 : 1, outline: on ? "2.5px solid #F5B83D" : "none", outlineOffset: 2 }}>
                 {locked && <Lock size={14} color="#fff" strokeWidth={2.6} className="absolute inset-0 m-auto" />}
               </span>
-              <span className="text-[10.5px] font-semibold" style={{ color: on ? "#fff" : "#9FB3C2" }}>{locked ? `Nv ${need}` : m.name}</span>
+              <span className="text-[10.5px] font-semibold" style={{ color: on ? "#fff" : "#9FB3C2" }}>{locked ? $t("Nv {0}", need) : m.name}</span>
             </button>
           );
         })}
@@ -138,12 +139,12 @@ export default function AxoScreen({ store }) {
           const on = axo.acc.includes(item.id);
           const isSel = selected === item.id;
           let tag;
-          if (on) tag = <span className="bg-[#3FD0A8] text-[#08322A]"><Check size={11} strokeWidth={3.5} className="inline -mt-0.5" /> Puesto</span>;
-          else if (have) tag = <span className="bg-white/10 text-[#EAF2F7]">Tuyo</span>;
+          if (on) tag = <span className="bg-[#3FD0A8] text-[#08322A]"><Check size={11} strokeWidth={3.5} className="inline -mt-0.5" /> {$t("Puesto")}</span>;
+          else if (have) tag = <span className="bg-white/10 text-[#EAF2F7]">{$t("Tuyo")}</span>;
           else if (item.unlock.type === "shop") tag = <span className="bg-[#F5B83D] text-[#5A3E00]"><Shell size={11} strokeWidth={2.6} className="inline -mt-0.5" /> {item.unlock.price}</span>;
-          else if (item.unlock.type === "level") tag = <span className="bg-white/[.08] text-[#C9D6E0]"><Lock size={10} strokeWidth={2.6} className="inline -mt-0.5" /> Nv {item.unlock.level}</span>;
-          else if (item.unlock.type === "boss") tag = <span className="bg-[#A88BFF]/20 text-[#CDBBFF]">⚔️ Cap. {item.unlock.chapter}</span>;
-          else tag = <span className="bg-[#FF8FAB]/15 text-[#FF8FAB]"><Gift size={11} strokeWidth={2.6} className="inline -mt-0.5" /> Cofre</span>;
+          else if (item.unlock.type === "level") tag = <span className="bg-white/[.08] text-[#C9D6E0]"><Lock size={10} strokeWidth={2.6} className="inline -mt-0.5" /> {$t("Nv {0}", item.unlock.level)}</span>;
+          else if (item.unlock.type === "boss") tag = <span className="bg-[#A88BFF]/20 text-[#CDBBFF]">{$t("⚔️ Cap. {0}", item.unlock.chapter)}</span>;
+          else tag = <span className="bg-[#FF8FAB]/15 text-[#FF8FAB]"><Gift size={11} strokeWidth={2.6} className="inline -mt-0.5" /> {$t("Cofre")}</span>;
           return (
             <button key={item.id} onClick={() => setSelected(isSel ? null : item.id)}
               className="rounded-[18px] pt-2 pb-2.5 px-1.5 flex flex-col items-center border-[1.5px]"

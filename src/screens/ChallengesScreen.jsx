@@ -7,16 +7,17 @@ import {
   BUBBLE_SKINS, skinUnlocked, skinDef, CHAPTER_SKIN_IDS, titleFor, BOT_LEVELS, BOT_NAME, BADGES,
 } from "../lib/challenge";
 import { bubbleSvg } from "../components/BubbleBattle";
+import { $t } from "../lib/i18n";
 
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
 const FRESH_CARD = { background: "linear-gradient(160deg, rgba(245,184,61,.16), rgba(255,143,171,.06))" };
 
 // Tiempo que le queda a un reto ("vence en 3 días", "termina en 5 h").
-function timeLeft(at, ttl = CHALLENGE_TTL_MS, verb = "vence") {
+function timeLeft(at, ttl = CHALLENGE_TTL_MS, verb = $t("vence")) {
   const ms = at + ttl - Date.now();
-  if (ms >= 86400000) return `${verb} en ${Math.ceil(ms / 86400000)} días`;
-  if (ms >= 3600000) return `${verb} en ${Math.floor(ms / 3600000)} h`;
-  return `${verb} en ${Math.max(1, Math.floor(ms / 60000))} min`;
+  if (ms >= 86400000) return $t("{0} en {1} días", verb, Math.ceil(ms / 86400000));
+  if (ms >= 3600000) return $t("{0} en {1} h", verb, Math.floor(ms / 3600000));
+  return $t("{0} en {1} min", verb, Math.max(1, Math.floor(ms / 60000)));
 }
 
 function Section({ title, children }) {
@@ -31,18 +32,18 @@ function Section({ title, children }) {
 // Elegir tipo de reto: 1 vs 1 (todos) o de grupo (solo Premium crea; los invitados pueden ser gratis).
 function NewChallengeSheet({ premium, onPick, onPremium, onClose }) {
   const opts = [
-    { kind: "duel", icon: "⚔️", title: "1 vs 1", text: "Reta a un amigo con tus palabras." },
-    { kind: "team", icon: "🤝", title: "2 vs 2", text: "Tu equipo contra otro. El que pierda se lleva una burbuja gigante.", premium: true },
-    { kind: "trio", icon: "🎯", title: "Batalla de 3", text: "Tú y dos amigos, cada quien por su cuenta. El último recibe la burbuja.", premium: true },
-    { kind: "group", icon: "🏆", title: "Batalla de 5", text: "Hasta 5 amigos. Podio para los mejores y burbuja para el último.", premium: true },
+    { kind: "duel", icon: "⚔️", title: "1 vs 1", text: $t("Reta a un amigo con tus palabras.") },
+    { kind: "team", icon: "🤝", title: "2 vs 2", text: $t("Tu equipo contra otro. El que pierda se lleva una burbuja gigante."), premium: true },
+    { kind: "trio", icon: "🎯", title: $t("Batalla de 3"), text: $t("Tú y dos amigos, cada quien por su cuenta. El último recibe la burbuja."), premium: true },
+    { kind: "group", icon: "🏆", title: $t("Batalla de 5"), text: $t("Hasta 5 amigos. Podio para los mejores y burbuja para el último."), premium: true },
   ];
   return (
     <div className="fixed inset-0 z-[44] flex items-end justify-center bg-black/55" onClick={onClose}>
       <div className="w-full max-w-sm rounded-t-[26px] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] text-[#EAF2F7]"
         style={{ background: "linear-gradient(180deg,#22284A,#141A33)" }} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center">
-          <p className="flex-1 text-lg font-extrabold">Nuevo reto</p>
-          <button onClick={onClose} aria-label="Cerrar" className="w-9 h-9 flex items-center justify-center"><X size={22} color="#9FB3C2" /></button>
+          <p className="flex-1 text-lg font-extrabold">{$t("Nuevo reto")}</p>
+          <button onClick={onClose} aria-label={$t("Cerrar")} className="w-9 h-9 flex items-center justify-center"><X size={22} color="#9FB3C2" /></button>
         </div>
         <div className="flex flex-col gap-2 mt-2">
           {opts.map((o) => {
@@ -54,7 +55,7 @@ function NewChallengeSheet({ premium, onPick, onPremium, onClose }) {
                 <span className="text-3xl">{o.icon}</span>
                 <span className="flex-1 min-w-0">
                   <span className="flex items-center gap-1.5 text-[15.5px] font-extrabold">{o.title}
-                    {o.premium && <span className="text-[10px] font-black tracking-[.08em] px-1.5 py-0.5 rounded-full bg-[#F5B83D] text-[#3A2400]">PREMIUM</span>}
+                    {o.premium && <span className="text-[10px] font-black tracking-[.08em] px-1.5 py-0.5 rounded-full bg-[#F5B83D] text-[#3A2400]">{$t("PREMIUM")}</span>}
                   </span>
                   <span className="block text-[12.5px] text-[#C9D6E0] leading-snug">{o.text}</span>
                 </span>
@@ -63,7 +64,7 @@ function NewChallengeSheet({ premium, onPick, onPremium, onClose }) {
             );
           })}
         </div>
-        <p className="text-[12px] text-[#9FB3C2] mt-3 leading-snug">En los retos de grupo, quien crea el reto necesita Premium; sus amigos pueden unirse gratis.</p>
+        <p className="text-[12px] text-[#9FB3C2] mt-3 leading-snug">{$t("En los retos de grupo, quien crea el reto necesita Premium; sus amigos pueden unirse gratis.")}</p>
       </div>
     </div>
   );
@@ -91,18 +92,18 @@ function BubblePicker({ store }) {
   const pick = (id) => store.setBubbleSkin(id);
   return (
     <>
-      <p className="text-[11px] font-extrabold tracking-[.1em] text-[#F5B83D] mt-2 mb-1">DE VICTORIAS</p>
+      <p className="text-[11px] font-extrabold tracking-[.1em] text-[#F5B83D] mt-2 mb-1">{$t("DE VICTORIAS")}</p>
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
         {Object.entries(BUBBLE_SKINS).map(([id, k]) => (
-          <SkinChip key={id} id={id} name={k.name} open={skinUnlocked(id, ctx)} on={store.bubbleSkin === id} hint={`🔒 ${k.wins} victorias`} onPick={pick} />
+          <SkinChip key={id} id={id} name={k.name} open={skinUnlocked(id, ctx)} on={store.bubbleSkin === id} hint={$t("🔒 {0} victorias", k.wins)} onPick={pick} />
         ))}
       </div>
-      <p className="text-[11px] font-extrabold tracking-[.1em] text-[#F5B83D] mt-2 mb-1">DE CAPÍTULOS · {chapterOpen.length}/{CHAPTER_SKIN_IDS.length}</p>
+      <p className="text-[11px] font-extrabold tracking-[.1em] text-[#F5B83D] mt-2 mb-1">{$t("DE CAPÍTULOS · {0}/{1}", chapterOpen.length, CHAPTER_SKIN_IDS.length)}</p>
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-        {chapterOpen.map((id) => <SkinChip key={id} id={id} name={`Cap. ${skinDef(id).chapter}`} open on={store.bubbleSkin === id} onPick={pick} />)}
-        {nextLocked.map((id) => <SkinChip key={id} id={id} open={false} hint={`🔒 Cap. ${skinDef(id).chapter}`} onPick={pick} />)}
+        {chapterOpen.map((id) => <SkinChip key={id} id={id} name={$t("Cap. {0}", skinDef(id).chapter)} open on={store.bubbleSkin === id} onPick={pick} />)}
+        {nextLocked.map((id) => <SkinChip key={id} id={id} open={false} hint={$t("🔒 Cap. {0}", skinDef(id).chapter)} onPick={pick} />)}
       </div>
-      <p className="text-[11px] text-[#9FB3C2] mt-0.5">Vence el examen final de cada capítulo para ganar su burbuja (con el emoji de su jefe).</p>
+      <p className="text-[11px] text-[#9FB3C2] mt-0.5">{$t("Vence el examen final de cada capítulo para ganar su burbuja (con la carita de su jefe).")}</p>
     </>
   );
 }
@@ -119,21 +120,21 @@ function DuelerCard({ store }) {
           <Axo morph={store.axo.morph} acc={store.axo.acc} size={60} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-extrabold tracking-[.14em] text-[#F5B83D]">TU TÍTULO</p>
+          <p className="text-[11px] font-extrabold tracking-[.14em] text-[#F5B83D]">{$t("TU TÍTULO")}</p>
           <p className="text-[17px] font-black leading-tight">{title}</p>
           <div className="h-1.5 rounded-full bg-white/10 mt-1.5 overflow-hidden"><div className="h-full rounded-full bg-[#F5B83D]" style={{ width: `${pct}%` }} /></div>
-          <p className="text-[11.5px] text-[#9FB3C2] mt-1">{next ? `${next.n - st.wins} victorias más para "${next.name}"` : "¡El título más alto!"}</p>
+          <p className="text-[11.5px] text-[#9FB3C2] mt-1">{next ? $t("{0} victorias más para \"{1}\"", next.n - st.wins, next.name) : $t("¡El título más alto!")}</p>
         </div>
       </div>
       <div className="grid grid-cols-4 gap-1.5 mt-3 text-center">
-        {[["🏆", st.wins, "ganados"], ["🫧", st.losses, "perdidos"], ["🔥", st.streak, "racha"], ["⭐", st.best, "mejor racha"]].map(([e, v, l]) => (
+        {[["🏆", st.wins, $t("ganados")], ["🫧", st.losses, $t("perdidos")], ["🔥", st.streak, $t("racha")], ["⭐", st.best, $t("mejor racha")]].map(([e, v, l]) => (
           <div key={l} className="rounded-xl bg-white/[.06] py-1.5">
             <p className="text-[15px] font-black">{e} {v}</p>
             <p className="text-[10.5px] text-[#9FB3C2] font-semibold">{l}</p>
           </div>
         ))}
       </div>
-      <p className="text-[12px] font-bold text-[#9FB3C2] mt-3">Tu burbuja (tus rivales la ven cuando se la lanzas)</p>
+      <p className="text-[12px] font-bold text-[#9FB3C2] mt-3">{$t("Tu burbuja (tus rivales la ven cuando se la lanzas)")}</p>
       <BubblePicker store={store} />
     </div>
   );
@@ -147,8 +148,8 @@ function BotCard({ store, onPlayBot }) {
       <div className="flex items-center gap-3">
         <Axo morph="lavanda" acc={["visor"]} size={50} />
         <div className="flex-1 min-w-0">
-          <p className="text-[15px] font-extrabold">Entrena con Burbu 🤖</p>
-          <p className="text-[12.5px] text-[#C9D6E0] leading-snug">Un ajolote robot para practicar. Da XP{r ? ` · Tú ${r.w} – ${r.l}` : ""}.</p>
+          <p className="text-[15px] font-extrabold">{$t("Entrena con Burbu 🤖")}</p>
+          <p className="text-[12.5px] text-[#C9D6E0] leading-snug">{$t("Un ajolote robot para practicar. Da XP{0}.", r ? $t(" · Tú {0} – {1}", r.w, r.l) : "")}</p>
         </div>
       </div>
       <div className="grid grid-cols-3 gap-2 mt-2.5">
@@ -167,7 +168,7 @@ function BadgesSection({ store }) {
   const count = BADGES.filter((b) => got[b.id]).length;
   const sel = BADGES.find((b) => b.id === open);
   return (
-    <Section title={`LOGROS · ${count}/${BADGES.length}`}>
+    <Section title={$t("LOGROS · {0}/{1}", count, BADGES.length)}>
       <div className="grid grid-cols-5 gap-2">
         {BADGES.map((b) => (
           <button key={b.id} onClick={() => setOpen(open === b.id ? null : b.id)} aria-label={b.name}
@@ -180,7 +181,7 @@ function BadgesSection({ store }) {
       </div>
       {sel && (
         <p className="text-[13px] rounded-2xl px-3 py-2 bg-white/[.06] text-[#C9D6E0]">
-          <b className="text-white">{sel.emoji} {sel.name}</b> · {sel.text} {got[sel.id] ? "✅ ¡Lo tienes!" : ""}
+          <b className="text-white">{sel.emoji} {sel.name}</b> · {sel.text} {got[sel.id] ? $t("✅ ¡Lo tienes!") : ""}
         </p>
       )}
     </Section>
@@ -195,11 +196,11 @@ function DailyCard({ store, onOpenDaily }) {
       style={me ? { background: "rgba(255,255,255,.05)", borderColor: "rgba(255,255,255,.12)" } : { background: "linear-gradient(160deg, rgba(255,143,171,.22), rgba(245,184,61,.16))", borderColor: "rgba(255,170,120,.55)" }}>
       <span className="text-[34px] leading-none">🌅</span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[15.5px] font-extrabold">Reto del día</span>
-        <span className="block text-[12.5px] text-[#E9DCEB] leading-snug">{me ? `Hiciste ${me.p} puntos hoy. Mira en qué lugar vas.` : "Las mismas 10 palabras para todos. Un intento. ¿Qué lugar sacas?"}</span>
-        {store.dailyStreak > 0 && <span className="block text-[12px] font-bold text-[#FFC37A] mt-0.5">🔥 {store.dailyStreak} {store.dailyStreak === 1 ? "día" : "días seguidos"}{me ? "" : " · ¡no la rompas!"}</span>}
+        <span className="block text-[15.5px] font-extrabold">{$t("Reto del día")}</span>
+        <span className="block text-[12.5px] text-[#E9DCEB] leading-snug">{me ? $t("Hiciste {0} puntos hoy. Mira en qué lugar vas.", me.p) : $t("Las mismas 10 palabras para todos. Un intento. ¿Qué lugar sacas?")}</span>
+        {store.dailyStreak > 0 && <span className="block text-[12px] font-bold text-[#FFC37A] mt-0.5">🔥 {store.dailyStreak} {store.dailyStreak === 1 ? $t("día") : $t("días seguidos")}{me ? "" : $t(" · ¡no la rompas!")}</span>}
       </span>
-      <span className="text-[12px] font-extrabold rounded-full px-3 py-1.5" style={me ? { background: "rgba(255,255,255,.1)", color: "#fff" } : GOLD}>{me ? "Ver tabla" : "¡A jugar!"}</span>
+      <span className="text-[12px] font-extrabold rounded-full px-3 py-1.5" style={me ? { background: "rgba(255,255,255,.1)", color: "#fff" } : GOLD}>{me ? $t("Ver tabla") : $t("¡A jugar!")}</span>
     </button>
   );
 }
@@ -211,8 +212,8 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
   const flash = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };
   const share = async (text, url) => {
     const r = await shareLink(text, url);
-    if (r === "copied") flash("¡Enlace copiado! Pégalo en WhatsApp");
-    else if (r === "fail") flash("No se pudo compartir el enlace");
+    if (r === "copied") flash($t("¡Enlace copiado! Pégalo en WhatsApp"));
+    else if (r === "fail") flash($t("No se pudo compartir el enlace"));
   };
 
   const fresh = Object.entries(played).filter(([, p]) => p.fresh && p.them).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
@@ -225,9 +226,9 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
 
   const resend = (key, entry) => {
     const me = played[key]?.me;
-    if (!me || !entry.words) return flash("Este reto es de una versión anterior; manda uno nuevo");
+    if (!me || !entry.words) return flash($t("Este reto es de una versión anterior; manda uno nuevo"));
     const x = entry.x;
-    const text = `${x ? `${PHRASES[x]} ` : ""}⚔️ Te reto en VocaFlow: hice ${me.p} puntos (${me.c}/${CHALLENGE_SIZE}) con ${topicOf(entry.words)}. ¿Me ganas?`;
+    const text = $t("{0}⚔️ Te reto en VocaFlow: hice {1} puntos ({2}/{3}) con {4}. ¿Me ganas?", x ? `${PHRASES[x]} ` : "", me.p, me.c, CHALLENGE_SIZE, topicOf(entry.words));
     share(text, challengeUrl({ seed: Number(key), words: entry.words, from: me, h: entry.h || undefined, x: x || undefined, at: entry.at, i: entry.cloud || undefined }));
   };
   const openBattle = (key) => {
@@ -248,28 +249,28 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
 
   return (
     <div className="text-[#EAF2F7] px-4 pt-4 pb-28">
-      <p className="text-[30px] font-extrabold">Retos</p>
-      <p className="text-[13.5px] text-[#9FB3C2] -mt-0.5">Juega contra tus amigos. Quien pierde se lleva la burbuja 🫧</p>
+      <p className="text-[30px] font-extrabold">{$t("Retos")}</p>
+      <p className="text-[13.5px] text-[#9FB3C2] -mt-0.5">{$t("Juega contra tus amigos. Quien pierde se lleva la burbuja 🫧")}</p>
       {(fresh.length > 0 || groupsNew.length > 0) && (
-        <Section title="RESULTADOS NUEVOS">
+        <Section title={$t("RESULTADOS NUEVOS")}>
           {groupsNew.map(({ id, g }) => (
             <button key={id} onClick={() => onOpenGroup(id)} className="flex items-center gap-3 rounded-[18px] px-3 py-2.5 text-left border border-[#F5B83D]/50" style={FRESH_CARD}>
               <span className="text-3xl w-[46px] text-center">{GROUP_KINDS[g.kind].icon}</span>
               <span className="flex-1 min-w-0">
-                <span className="block text-[14.5px] font-extrabold truncate">{GROUP_KINDS[g.kind].label} terminó</span>
-                <span className="block text-[12.5px] text-[#C9D6E0]">{g.kind === "team" ? "¿Qué equipo se mojó?" : "¿Quién quedó en último lugar?"} Toca para ver 🫧</span>
+                <span className="block text-[14.5px] font-extrabold truncate">{$t("{0} terminó", GROUP_KINDS[g.kind].label)}</span>
+                <span className="block text-[12.5px] text-[#C9D6E0]">{$t("{0} Toca para ver 🫧", g.kind === "team" ? $t("¿Qué equipo se mojó?") : $t("¿Quién quedó en último lugar?"))}</span>
               </span>
-              <span className="text-[12px] font-extrabold rounded-full px-2.5 py-1.5" style={GOLD}>🫧 Ver</span>
+              <span className="text-[12px] font-extrabold rounded-full px-2.5 py-1.5" style={GOLD}>{$t("🫧 Ver")}</span>
             </button>
           ))}
           {fresh.map(([key, p]) => (
             <button key={key} onClick={() => openBattle(key)} className="flex items-center gap-3 rounded-[18px] px-3 py-2.5 text-left border border-[#F5B83D]/50" style={FRESH_CARD}>
               <Axo morph={p.them.m} acc={p.them.a} size={46} />
               <span className="flex-1 min-w-0">
-                <span className="block text-[14.5px] font-extrabold truncate">{p.them.n} respondió tu reto</span>
-                <span className="block text-[12.5px] text-[#C9D6E0]">¿Quién ganó? Toca para ver la batalla 🫧</span>
+                <span className="block text-[14.5px] font-extrabold truncate">{$t("{0} respondió tu reto", p.them.n)}</span>
+                <span className="block text-[12.5px] text-[#C9D6E0]">{$t("¿Quién ganó? Toca para ver la batalla 🫧")}</span>
               </span>
-              <span className="text-[12px] font-extrabold rounded-full px-2.5 py-1.5" style={GOLD}>🫧 Ver</span>
+              <span className="text-[12px] font-extrabold rounded-full px-2.5 py-1.5" style={GOLD}>{$t("🫧 Ver")}</span>
             </button>
           ))}
         </Section>
@@ -277,16 +278,16 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
       <DailyCard store={store} onOpenDaily={onOpenDaily} />
       <DuelerCard store={store} />
       <button onClick={() => setSheet(true)} className="w-full mt-3 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
-        <Swords size={19} /> Retar a mis amigos
+        <Swords size={19} /> {$t("Retar a mis amigos")}
       </button>
       <BotCard store={store} onPlayBot={onPlayBot} />
 
       {empty && (
-        <p className="text-[13.5px] text-[#9FB3C2] text-center mt-5 px-4">Cuando retes a tus amigos, aquí verás los resultados y quién va ganando.</p>
+        <p className="text-[13.5px] text-[#9FB3C2] text-center mt-5 px-4">{$t("Cuando retes a tus amigos, aquí verás los resultados y quién va ganando.")}</p>
       )}
 
       {groupsOpen.length > 0 && (
-        <Section title="RETOS DE GRUPO EN CURSO">
+        <Section title={$t("RETOS DE GRUPO EN CURSO")}>
           {groupsOpen.map(({ id, g }) => {
             const size = GROUP_KINDS[g.kind].size;
             const players = g.players || [];
@@ -297,8 +298,8 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
               <div key={id} className="rounded-[18px] bg-white/[.05] border border-white/10 px-3.5 py-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xl">{GROUP_KINDS[g.kind].icon}</span>
-                  <span className="flex-1 text-[14.5px] font-extrabold">{GROUP_KINDS[g.kind].label}{g.kind === "team" ? ` · Equipo ${myTeam}` : ""}</span>
-                  <span className="flex items-center gap-1 text-[12px] text-[#9FB3C2] whitespace-nowrap"><Clock size={12} /> {timeLeft(g.at || Date.now(), GROUP_DEADLINE_MS, "termina")}</span>
+                  <span className="flex-1 text-[14.5px] font-extrabold">{GROUP_KINDS[g.kind].label}{g.kind === "team" ? $t(" · Equipo {0}", myTeam) : ""}</span>
+                  <span className="flex items-center gap-1 text-[12px] text-[#9FB3C2] whitespace-nowrap"><Clock size={12} /> {timeLeft(g.at || Date.now(), GROUP_DEADLINE_MS, $t("termina"))}</span>
                 </div>
                 <div className="flex items-end gap-1.5 mt-2">
                   {Array.from({ length: size }).map((_, i) => {
@@ -306,20 +307,20 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
                     return (
                       <div key={i} className="flex-1 flex flex-col items-center min-w-0">
                         {p ? <Axo morph={p.m} acc={p.a} size={38} /> : <span className="w-[38px] h-[36px] rounded-full border-2 border-dashed border-white/20 flex items-center justify-center text-white/30 text-lg">?</span>}
-                        <span className="text-[10.5px] font-bold text-[#C9D6E0] truncate max-w-full mt-0.5">{p ? (p.me ? "Tú" : p.n) : "…"}{p && g.kind === "team" ? ` (${p.t})` : ""}</span>
+                        <span className="text-[10.5px] font-bold text-[#C9D6E0] truncate max-w-full mt-0.5">{p ? (p.me ? $t("Tú") : p.n) : "…"}{p && g.kind === "team" ? ` (${p.t})` : ""}</span>
                       </div>
                     );
                   })}
                 </div>
-                <p className="text-[12px] text-[#9FB3C2] mt-1.5">{players.length}/{size} jugaron · los puntos se ven al final{iPlayed ? "" : " · ¡te falta jugar!"}</p>
+                <p className="text-[12px] text-[#9FB3C2] mt-1.5">{$t("{0}/{1} jugaron · los puntos se ven al final{2}", players.length, size, iPlayed ? "" : $t(" · ¡te falta jugar!"))}</p>
                 <div className="flex gap-2 mt-2">
                   {g.kind === "team" ? (
                     <>
-                      <button onClick={() => share(groupInviteText(g, myTeam, myTeam), groupInviteUrl(id, g, myTeam))} className="flex-1 h-9 rounded-full bg-[#3FD0A8] text-[#08322A] text-[12.5px] font-extrabold flex items-center justify-center gap-1"><Share2 size={13} /> A mi equipo</button>
-                      <button onClick={() => share(groupInviteText(g, otherTeam, myTeam), groupInviteUrl(id, g, otherTeam))} className="flex-1 h-9 rounded-full text-[12.5px] font-extrabold flex items-center justify-center gap-1" style={GOLD}><Share2 size={13} /> A rivales</button>
+                      <button onClick={() => share(groupInviteText(g, myTeam, myTeam), groupInviteUrl(id, g, myTeam))} className="flex-1 h-9 rounded-full bg-[#3FD0A8] text-[#08322A] text-[12.5px] font-extrabold flex items-center justify-center gap-1"><Share2 size={13} /> {$t("A mi equipo")}</button>
+                      <button onClick={() => share(groupInviteText(g, otherTeam, myTeam), groupInviteUrl(id, g, otherTeam))} className="flex-1 h-9 rounded-full text-[12.5px] font-extrabold flex items-center justify-center gap-1" style={GOLD}><Share2 size={13} /> {$t("A rivales")}</button>
                     </>
                   ) : (
-                    <button onClick={() => share(groupInviteText(g), groupInviteUrl(id, g))} className="flex-1 h-9 rounded-full bg-[#3FD0A8] text-[#08322A] text-[12.5px] font-extrabold flex items-center justify-center gap-1"><Share2 size={13} /> Invitar jugadores</button>
+                    <button onClick={() => share(groupInviteText(g), groupInviteUrl(id, g))} className="flex-1 h-9 rounded-full bg-[#3FD0A8] text-[#08322A] text-[12.5px] font-extrabold flex items-center justify-center gap-1"><Share2 size={13} /> {$t("Invitar jugadores")}</button>
                   )}
                 </div>
               </div>
@@ -329,36 +330,36 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
       )}
 
       {waiting.length > 0 && (
-        <Section title="ESPERANDO RESPUESTA">
+        <Section title={$t("ESPERANDO RESPUESTA")}>
           {waiting.map(([key, entry]) => {
             const me = played[key]?.me;
             return (
               <div key={key} className="rounded-[18px] bg-white/[.05] border border-white/10 px-3.5 py-3">
                 <div className="flex items-start gap-2">
                   <span className="flex-1 min-w-0 text-[14px] font-bold leading-snug">
-                    {entry.rival ? `Para ${entry.rival}` : "Reto abierto"} · {entry.words ? topicOf(entry.words) : "palabras variadas"}
+                    {entry.rival ? $t("Para {0}", entry.rival) : $t("Reto abierto")} · {entry.words ? topicOf(entry.words) : $t("palabras variadas")}
                   </span>
-                  <button onClick={() => store.deleteChallenge(key)} aria-label="Borrar reto" className="w-8 h-8 -mt-1 -mr-1 rounded-full bg-white/[.07] flex-none flex items-center justify-center">
+                  <button onClick={() => store.deleteChallenge(key)} aria-label={$t("Borrar reto")} className="w-8 h-8 -mt-1 -mr-1 rounded-full bg-white/[.07] flex-none flex items-center justify-center">
                     <Trash2 size={14} color="#9FB3C2" />
                   </button>
                 </div>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="flex-1 flex items-center gap-1 text-[12.5px] text-[#9FB3C2] whitespace-nowrap">
-                    {me && <>Tu récord: <b className="text-white">{me.p}</b><span className="opacity-40 mx-1">·</span></>}<Clock size={12} /> {timeLeft(entry.at || Date.now())}
+                    {me && <>{$t("Tu récord:")} <b className="text-white">{me.p}</b><span className="opacity-40 mx-1">·</span></>}<Clock size={12} /> {timeLeft(entry.at || Date.now())}
                   </span>
                   <button onClick={() => resend(key, entry)} className="h-9 px-3.5 rounded-full bg-[#3FD0A8] text-[#08322A] text-[12.5px] font-extrabold flex items-center gap-1.5">
-                    <Share2 size={14} /> Reenviar
+                    <Share2 size={14} /> {$t("Reenviar")}
                   </button>
                 </div>
               </div>
             );
           })}
-          <p className="text-[12px] text-[#9FB3C2] leading-snug">Cuando tu amigo juegue, su resultado te llegará aquí solo. Si nadie contesta en 5 días, el reto se borra.</p>
+          <p className="text-[12px] text-[#9FB3C2] leading-snug">{$t("Cuando tu amigo juegue, su resultado te llegará aquí solo. Si nadie contesta en 5 días, el reto se borra.")}</p>
         </Section>
       )}
 
       {rivals.length > 0 && (
-        <Section title="TUS RIVALES">
+        <Section title={$t("TUS RIVALES")}>
           {rivals.map((r) => {
             const lead = r.w > r.l ? "#3FD0A8" : r.w < r.l ? "#FF8FAB" : "#C9D6E0";
             const lastKey = r.seed != null ? String(r.seed) : null;
@@ -370,13 +371,13 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
                   <span className="block text-[14.5px] font-extrabold truncate">{r.name}</span>
                   <span className="flex items-center gap-1.5 text-[12.5px] font-bold">
                     <Trophy size={12} color="#F5B83D" />
-                    <span style={{ color: lead }}>Tú {r.w} – {r.l}</span>
-                    {r.t > 0 && <span className="text-[#9FB3C2] font-semibold">· {r.t} {r.t === 1 ? "empate" : "empates"}</span>}
+                    <span style={{ color: lead }}>{$t("Tú {0} – {1}", r.w, r.l)}</span>
+                    {r.t > 0 && <span className="text-[#9FB3C2] font-semibold">· {r.t} {r.t === 1 ? $t("empate") : $t("empates")}</span>}
                   </span>
-                  {canView && <button onClick={() => openBattle(lastKey)} className="text-[12px] text-[#6CC4FF] font-semibold mt-0.5">Ver última batalla</button>}
+                  {canView && <button onClick={() => openBattle(lastKey)} className="text-[12px] text-[#6CC4FF] font-semibold mt-0.5">{$t("Ver última batalla")}</button>}
                 </span>
                 <button onClick={() => rematch(r)} className="h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1" style={GOLD}>
-                  <Swords size={14} /> Retar
+                  <Swords size={14} /> {$t("Retar")}
                 </button>
               </div>
             );
@@ -385,15 +386,15 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
       )}
 
       {groupsDone.length > 0 && (
-        <Section title="RETOS DE GRUPO TERMINADOS">
+        <Section title={$t("RETOS DE GRUPO TERMINADOS")}>
           {groupsDone.map(({ id, g, status }) => (
             <div key={id} className="rounded-[18px] bg-white/[.05] border border-white/10 px-3.5 py-2.5 flex items-center gap-3">
               <span className="text-2xl">{GROUP_KINDS[g.kind].icon}</span>
               <span className="flex-1 min-w-0">
                 <span className="block text-[14px] font-extrabold">{GROUP_KINDS[g.kind].label}</span>
-                <span className="block text-[12px] text-[#9FB3C2]">{status === "empty" ? "Terminó sin rivales suficientes" : `${(g.players || []).length} jugadores`}</span>
+                <span className="block text-[12px] text-[#9FB3C2]">{status === "empty" ? $t("Terminó sin rivales suficientes") : $t("{0} jugadores", (g.players || []).length)}</span>
               </span>
-              {status === "ready" && <button onClick={() => onOpenGroup(id)} className="text-[12.5px] text-[#6CC4FF] font-bold">Ver batalla</button>}
+              {status === "ready" && <button onClick={() => onOpenGroup(id)} className="text-[12.5px] text-[#6CC4FF] font-bold">{$t("Ver batalla")}</button>}
             </div>
           ))}
         </Section>

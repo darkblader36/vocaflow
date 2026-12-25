@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Axo from "./Axo";
+import { $t } from "../lib/i18n";
 
 // Pantalla de carga al abrir la app (~2 s): Axo con letras y palabras en inglés flotando.
 const SPLASH_MS = 4000; // tocar la pantalla la salta después de 1 s
@@ -63,7 +64,7 @@ export default function Splash({ axo, onDone }) {
           <span key={i} className="vf-letter" style={{ animationDelay: `${0.35 + i * 0.06}s`, color: i < 4 ? "#FFFFFF" : "#3FD0A8" }}>{ch}</span>
         ))}
       </p>
-      <p className="relative text-[14px] font-semibold text-[#9FB3C2] vf-rise" style={{ animationDelay: ".9s" }}>Aprende inglés, una palabra a la vez</p>
+      <p className="relative text-[14px] font-semibold text-[#9FB3C2] vf-rise" style={{ animationDelay: ".9s" }}>{$t("Aprende inglés, una palabra a la vez")}</p>
 
       <div className="relative w-[160px] h-[6px] rounded-full bg-white/10 mt-8 overflow-hidden">
         <div className="h-full rounded-full vf-fill" style={{ background: "linear-gradient(90deg,#3FD0A8,#F5B83D)", animationDuration: `${SPLASH_MS - 100}ms` }} />

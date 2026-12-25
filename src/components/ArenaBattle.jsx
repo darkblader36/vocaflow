@@ -4,6 +4,7 @@ import Axo from "./Axo";
 import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
 import { rankPlayers, teamScores } from "../lib/challenge";
 import { sfx } from "../lib/sound";
+import { $t } from "../lib/i18n";
 
 // Final de los retos de grupo, con castigos según el lugar.
 //
@@ -81,7 +82,7 @@ function Seat({ seat, W, st, innerRef, revealed, started, kind, mvp }) {
           {st.dizzy && <span className="bb-stars" style={{ transform: `scale(${seat.size / 118})` }}><i>⭐</i><i>💫</i><i>⭐</i></span>}
           {st.wet && <span className="bb-drips" style={{ transform: `scale(${seat.size / 118})` }}><i>💧</i><i>💧</i></span>}
           {st.sweat && <span key={st.sweat} className="bb-sweat">💦</span>}
-          {st.uf && <span className="bb-uf" style={seat.flip ? { transform: "translate(-50%,-100%) scaleX(-1)" } : undefined}>¡uf!</span>}
+          {st.uf && <span className="bb-uf" style={seat.flip ? { transform: "translate(-50%,-100%) scaleX(-1)" } : undefined}>{$t("¡uf!")}</span>}
         </div>
       </div>
       {kind !== "team" && (
@@ -96,7 +97,7 @@ function Seat({ seat, W, st, innerRef, revealed, started, kind, mvp }) {
           {mvp && st.crown && <span className="bb-place text-[10px] font-black leading-none rounded-full px-1.5 py-0.5" style={{ background: PLACE_STYLE[0].bg, color: PLACE_STYLE[0].fg }}>MVP</span>}
         </div>
       )}
-      <p className="text-[12px] font-extrabold mt-1 truncate max-w-full leading-tight">{seat.p.me ? "Tú" : seat.p.n}</p>
+      <p className="text-[12px] font-extrabold mt-1 truncate max-w-full leading-tight">{seat.p.me ? $t("Tú") : seat.p.n}</p>
       <p className="text-[15px] font-black tabular-nums leading-tight" style={{ color: revealed ? "#EAF2F7" : "transparent" }}>{revealed ? shown : 0}</p>
     </div>
   );
@@ -248,12 +249,12 @@ function Arena({ kind, players, banner, onReplay }) {
       // 4) Impactos.
       if (LT !== null) { // (la burbujita se crea al cargar; aquí solo se programa su impacto)
         const I = R + flightSmall;
-        at(I, () => { pop(small, face(LT), -1, { scale: 0.5, text: "¡plic!" }); sfx("pop"); setSeat(LT, { face: "squint", cls: "bb-hit-light" }); });
+        at(I, () => { pop(small, face(LT), -1, { scale: 0.5, text: $t("¡plic!") }); sfx("pop"); setSeat(LT, { face: "squint", cls: "bb-hit-light" }); });
         at(I + 520, () => setSeat(LT, { face: "grumpy", cls: "bb-grumpy", kb2: 3, wet: true }));
       }
       const BI = R + flightBig;
       at(BI, () => {
-        pop(big, face(L), 1, { scale: 1, text: "¡PLOP!" }); sfx("pop");
+        pop(big, face(L), 1, { scale: 1, text: $t("¡PLOP!") }); sfx("pop");
         setShake(true); setSeat(L, { face: "squint", cls: "bb-hit", foam: true }); setSeat(F, { face: "xd" });
         setShowBanner(true);
       });
@@ -307,7 +308,7 @@ function Arena({ kind, players, banner, onReplay }) {
       const I = R + flight;
       at(I, () => {
         const p = winner ? mid(losers) : { x: W / 2, y: above([...A, ...B]).y + 10 };
-        giants.forEach((b, i) => (i === 0 ? pop(b, p, winner === "A" ? 1 : winner === "B" ? -1 : 0, { scale: 1.6, text: "¡SPLASH!" }) : b.el.remove()));
+        giants.forEach((b, i) => (i === 0 ? pop(b, p, winner === "A" ? 1 : winner === "B" ? -1 : 0, { scale: 1.6, text: $t("¡SPLASH!") }) : b.el.remove()));
         sfx("pop"); setShake(true); setShowBanner(true);
         if (winner) {
           losers.forEach((k) => setSeat(k, { face: "squint", cls: "bb-hit-med", foam: true }));
@@ -351,7 +352,7 @@ function Arena({ kind, players, banner, onReplay }) {
             const win = lay.winner === t;
             return (
               <div key={t} className="flex-1 rounded-2xl px-3 py-1.5 text-center border" style={{ background: win ? "rgba(245,184,61,.14)" : "rgba(255,255,255,.05)", borderColor: win ? "rgba(245,184,61,.5)" : "rgba(255,255,255,.1)" }}>
-                <p className="text-[11px] font-bold text-[#9FB3C2]">{meTeam === t ? "Tu equipo" : meTeam ? "Rivales" : `Equipo ${t}`}</p>
+                <p className="text-[11px] font-bold text-[#9FB3C2]">{meTeam === t ? $t("Tu equipo") : meTeam ? $t("Rivales") : $t("Equipo {0}", t)}</p>
                 <TeamScore value={lay.scores[t]} on={started} color={win ? "#F5B83D" : "#EAF2F7"} />
               </div>
             );
@@ -361,7 +362,7 @@ function Arena({ kind, players, banner, onReplay }) {
       <div className="min-h-12 flex flex-col items-center justify-center">{showBanner && banner}</div>
       {!skip && (
         <button data-nosfx onClick={onReplay} className="mx-auto flex items-center gap-1.5 text-[12.5px] font-bold text-[#9FB3C2] px-3 py-1.5 rounded-full bg-white/[.06]">
-          <RotateCcw size={13} /> Ver otra vez
+          <RotateCcw size={13} /> {$t("Ver otra vez")}
         </button>
       )}
     </div>
