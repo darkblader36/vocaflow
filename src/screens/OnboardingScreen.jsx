@@ -86,7 +86,7 @@ export default function OnboardingScreen({ store, onStart, onExplore }) {
         <div className="mt-5 flex-1 vf-rise" key={`b${step}`} style={{ animationDelay: ".1s" }}>
           {step === 0 && (
             <>
-            <LangPicker className="justify-center mb-5" />
+            <LangPicker className="mb-4" />
             <ul className="space-y-2.5 text-[14px] text-[#C9D6E0]">
               <li className="flex gap-3 items-center"><span className="text-xl">🃏</span> {$t("Cada palabra es una carta: escúchala, mira cómo se pronuncia y qué significa.")}</li>
               <li className="flex gap-3 items-center"><span className="text-xl">🗺️</span> {$t("Recorre el lago región por región y aprueba sus pruebas.")}</li>

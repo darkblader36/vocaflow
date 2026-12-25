@@ -267,7 +267,7 @@ export default {
       { text: "Englische Zahlen liest man von links nach rechts: 25 ist twenty-five, nicht „fünfundzwanzig“. Achtung: billion heißt „Milliarde“!",
         examples: [["twenty-five","fünfundzwanzig"],["a billion people","eine Milliarde Menschen"]] },
       { text: "Punkt und Komma sind vertauscht: 1,000 ist tausend und 3.5 ist 3,5. Man sagt point.",
-        examples: [["3.5 = three point five=3,5","drei Komma fünf"],["1,000 = one thousand=1.000","tausend"]] },
+        examples: [["3.5 = three point five","3,5 = drei Komma fünf"],["1,000 = one thousand","1.000 = tausend"]] },
     ],
   },
   Quimica: {

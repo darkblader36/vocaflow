@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LOCALES = ["pt", "en", "ja", "ko", "de", "fr"];
+const LOCALES = ["pt", "en", "ja", "ko", "de", "fr", "it"];
 const NO_SPACES = ["ja"]; // idiomas que no separan con espacios
 const TEACHES_ES = ["en"]; // cursos que enseñan español: words.js trae [español, pronunciación, artículo, significado, frase, frase en inglés]
 const files = execSync("git ls-files -co --exclude-standard src").toString().trim().split("\n").filter((f) => /\.jsx?$/.test(f) && !f.includes("locales/") && !f.endsWith("lib/i18n.js"));

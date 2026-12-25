@@ -15,6 +15,7 @@ export const LANGS = {
   ko: { name: "한국어", flag: "🇰🇷", locale: "ko-KR", teaches: "en", course: "영어 배우기", load: () => import("../locales/ko/index.js") },
   de: { name: "Deutsch", flag: "🇩🇪", locale: "de-DE", teaches: "en", course: "Englisch lernen", load: () => import("../locales/de/index.js") },
   fr: { name: "Français", flag: "🇫🇷", locale: "fr-FR", teaches: "en", course: "Apprendre l’anglais", load: () => import("../locales/fr/index.js") },
+  it: { name: "Italiano", flag: "🇮🇹", locale: "it-IT", teaches: "en", course: "Impara l’inglese", load: () => import("../locales/it/index.js") },
 };
 
 function detect() {

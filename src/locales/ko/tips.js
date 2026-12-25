@@ -267,7 +267,7 @@ export default {
       { text: "한국어는 '만' 단위로 끊지만 영어는 세 자리(thousand)로 끊어요. 1만은 ten thousand예요. 앞에 숫자가 있어도 -s는 붙이지 않아요.",
         examples: [["ten thousand won","만 원"],["two hundred people","200명"]] },
       { text: "소수점은 point라고 읽고, 그 뒤는 숫자를 하나씩 읽어요. 한국어와 같아요.",
-        examples: [["3.5 = three point five=3.5","삼 점 오"],["0.25 = zero point two five=0.25","영 점 이오"]] },
+        examples: [["3.5 = three point five","3.5 = 삼 점 오"],["0.25 = zero point two five","0.25 = 영 점 이오"]] },
     ],
   },
   Quimica: {
