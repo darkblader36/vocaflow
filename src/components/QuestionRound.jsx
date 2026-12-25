@@ -5,7 +5,7 @@ import { X, Volume2 } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { pointsFor, QUESTION_MS } from "../lib/challenge";
-import { $t } from "../lib/i18n";
+import { $t, target } from "../lib/i18n";
 
 const PROMPT = { listen: $t("Escucha y elige qué significa"), meaning: $t("¿Qué significa?"), reverse: $t("¿Cómo se dice en inglés?") };
 const OPT = {
@@ -103,7 +103,7 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
             <Volume2 size={42} color="#08322A" strokeWidth={2.4} />
           </button>
         )}
-        {q.kind === "meaning" && <p {...fit(q.word.en, 44, 310, 0.4)} className="text-[44px] font-black mt-3 leading-tight">{q.word.en}</p>}
+        {q.kind === "meaning" && <p {...target()} {...fit(q.word.en, 44, 310, 0.4)} className="text-[44px] font-black mt-3 leading-tight">{q.word.en}</p>}
         {q.kind === "meaning" && <Roma word={q.word} size={18} />}
         {q.kind === "reverse" && (
           <>
@@ -128,7 +128,7 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
             <button key={o.id} data-nosfx onClick={() => answer(o)}
               className="rounded-[18px] border-2 px-2 py-3 min-h-[78px] flex flex-col items-center justify-center gap-1 transition-colors" style={OPT[st]}>
               {showEs && q.kind === "listen" && <span className="text-2xl leading-none">{o.emoji}</span>}
-              <span {...(showEs ? {} : fit(o.en, 15, 142))} className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>{!showEs && <Roma word={o} />}
+              <span {...(showEs ? {} : { ...target(), ...fit(o.en, 15, 142) })} className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>{!showEs && <Roma word={o} />}
             </button>
           );
         })}

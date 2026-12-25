@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Axo from "./Axo";
-import { $t } from "../lib/i18n";
+import { $t, teaches, wordPack } from "../lib/i18n";
 
-// Pantalla de carga al abrir la app (~2 s): Axo con letras y palabras en inglés flotando.
+// Pantalla de carga al abrir la app (~2 s): Axo con letras y palabras del idioma que se aprende flotando.
 const SPLASH_MS = 4000; // tocar la pantalla la salta después de 1 s
-const WORDS = ["hello", "water", "friend", "blue", "home", "love", "sun", "book", "cat", "happy", "day", "eat", "green", "one", "mom", "time"];
+const BASE = ["hello", "water", "friend", "blue", "home", "love", "sun", "book", "cat", "happy", "day", "eat", "green", "one", "mom", "time"];
+// En los cursos de otros idiomas flotan las mismas palabras en el idioma que se aprende (y sus letras, si son otras).
+const WORDS = teaches() === "en" ? BASE : BASE.map((w) => wordPack()[w]?.[0]).filter(Boolean);
+const LETTERS = /ja|ko/.test(teaches()) ? [...WORDS.join("").replace(/ /g, "")] : null;
 const COLORS = ["#3FD0A8", "#F5B83D", "#FF8FAB", "#6CC4FF", "#FFFFFF"];
 
 function rand(seed) { // pseudoaleatorio fijo para que no salte en cada render
@@ -30,7 +33,7 @@ export default function Splash({ axo, onDone }) {
   const glyphs = useMemo(() => Array.from({ length: 46 }, (_, i) => {
     const isWord = i % 3 === 0;
     return {
-      text: isWord ? WORDS[i % WORDS.length] : String.fromCharCode(65 + Math.floor(rand(i) * 26)),
+      text: isWord ? WORDS[i % WORDS.length] : LETTERS ? LETTERS[Math.floor(rand(i) * LETTERS.length)] : String.fromCharCode(65 + Math.floor(rand(i) * 26)),
       left: rand(i + 100) * 100,
       top: rand(i + 200) * 100,
       size: isWord ? 13 + rand(i + 300) * 8 : 18 + rand(i + 300) * 30,

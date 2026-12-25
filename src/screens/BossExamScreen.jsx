@@ -16,7 +16,7 @@ import { Roma } from "../components/Practice";
 import BossFinale from "../components/BossFinale";
 import { hasBossArt } from "../lib/bosses";
 import { WORDS, withRoma } from "../data/words";
-import { $t } from "../lib/i18n";
+import { $t, target } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #3A2347 0%, #1A1830 55%, #0A1A27 100%)";
 const FEEDBACK = {
@@ -252,7 +252,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
           )}
           {q.kind === "choose" && (
             <button data-nosfx onClick={() => speakWord(q.word.en)} className="flex items-center gap-2 mt-3">
-              <span {...fit(q.word.en, 38, 260, 0.4)} className="text-[38px] font-black leading-tight">{q.word.en}</span>
+              <span {...target()} {...fit(q.word.en, 38, 260, 0.4)} className="text-[38px] font-black leading-tight">{q.word.en}</span>
               <Volume2 size={22} color="#3FD0A8" strokeWidth={2.4} />
             </button>
           )}
@@ -282,7 +282,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
         {fb && q.kind !== "choose" && (
           <div className="mt-3 rounded-[18px] px-3.5 py-3 animate-[fadeIn_0.2s_ease]" style={{ background: fb.bg, border: `1px solid ${fb.border}` }}>
             <p className="text-sm font-bold" style={{ color: fb.color }}>{fb.title}</p>
-            {check.result !== "ok" && <p {...fit(q.word.en, 26, 300, 0.5)} className="text-[26px] font-extrabold tracking-wide mt-1">{q.word.en}</p>}
+            {check.result !== "ok" && <p {...target()} {...fit(q.word.en, 26, 300, 0.5)} className="text-[26px] font-extrabold tracking-wide mt-1">{q.word.en}</p>}
             <p className="text-[13px] text-[#C9D6E0] mt-0.5">{$t("{0} {1} · se pronuncia", q.word.emoji, q.word.es)} <b className="text-white">{q.word.phon}</b></p>
             {check.result === "wrong" && <p className="text-xs text-[#9FB3C2] mt-1">{$t("Volverá a tu Repaso para que la practiques.")}</p>}
           </div>

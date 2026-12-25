@@ -19,6 +19,7 @@ export const LANGS = {
   "en-it": { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "it", speak: "I speak", learn: "I'm learning", course: "Italian", load: () => import("../locales/en-it/index.js") },
   "en-ko": { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "ko", speak: "I speak", learn: "I'm learning", course: "Korean", load: () => import("../locales/en-ko/index.js") },
   ja: { name: "日本語", flag: "🇯🇵", locale: "ja-JP", teaches: "en", speak: "話せる言語", learn: "学ぶ言語", course: "英語", load: () => import("../locales/ja/index.js") },
+  "ja-ko": { name: "日本語", flag: "🇯🇵", locale: "ja-JP", teaches: "ko", speak: "話せる言語", learn: "学ぶ言語", course: "韓国語", load: () => import("../locales/ja-ko/index.js") },
   ko: { name: "한국어", flag: "🇰🇷", locale: "ko-KR", teaches: "en", speak: "사용 언어", learn: "배울 언어", course: "영어", load: () => import("../locales/ko/index.js") },
   de: { name: "Deutsch", flag: "🇩🇪", locale: "de-DE", teaches: "en", speak: "Ich spreche", learn: "Ich lerne", course: "Englisch", load: () => import("../locales/de/index.js") },
   fr: { name: "Français", flag: "🇫🇷", locale: "fr-FR", teaches: "en", speak: "Je parle", learn: "J’apprends", course: "Anglais", load: () => import("../locales/fr/index.js") },
@@ -71,6 +72,8 @@ export function setLang(next) {
 
 // Idioma que se aprende en este curso ("en", "es", "fr"…).
 export const teaches = () => LANGS[lang].teaches;
+// Atributos de los textos coreanos en el curso para japoneses: que el renglón se corte entre palabras y no a media palabra.
+export const target = () => (lang === "ja-ko" ? { lang: "ko" } : {});
 export const locale = () => LANGS[lang].locale;
 
 export function $t(key, ...args) {

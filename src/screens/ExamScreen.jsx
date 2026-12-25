@@ -10,7 +10,7 @@ import { checkAnswer } from "../lib/answers";
 import { starsFor, XP_EXAM_PASS, SHELLS_FIRST_PASS } from "../lib/game";
 import { REGIONS, CHAPTERS, PASS_PCT, regionForCat } from "../data/regions";
 import { WORDS, withRoma } from "../data/words";
-import { $t } from "../lib/i18n";
+import { $t, target } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 const FEEDBACK = {
@@ -238,7 +238,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
           <div className="mt-3 rounded-[18px] px-3.5 py-3 animate-[fadeIn_0.2s_ease]" style={{ background: fb.bg, border: `1px solid ${fb.border}` }}>
             <p className="text-sm font-bold" style={{ color: fb.color }}>{fb.title}</p>
             {check.result !== "ok" && (
-              <p {...fit(word.en, 26, 270, 0.5)} className="text-[26px] font-extrabold tracking-wide mt-1">
+              <p {...target()} {...fit(word.en, 26, 270, 0.5)} className="text-[26px] font-extrabold tracking-wide mt-1">
                 {check.result === "almost" && check.range[1] > check.range[0] ? (
                   <>
                     {word.en.slice(0, check.range[0])}

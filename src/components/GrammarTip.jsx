@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { X, Volume2 } from "lucide-react";
 import { speakWord, stopSpeech } from "../lib/audio";
-import { $t } from "../lib/i18n";
+import { $t, target } from "../lib/i18n";
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #0D2131 60%, #0A1A27 100%)";
 
 // Tip de gramática: 2 pantallas cortas con ejemplos que se pueden escuchar.
@@ -31,7 +31,7 @@ export default function GrammarTip({ tip, onDone, onClose, doneLabel = $t("¡Ent
               className="flex items-center gap-3 rounded-[18px] px-4 py-3 text-left border border-white/10 bg-white/[.05] active:scale-[.99] transition-transform">
               <span className="w-9 h-9 rounded-full flex items-center justify-center flex-none bg-[#A88BFF]/20"><Volume2 size={17} color="#C9B8FF" strokeWidth={2.4} /></span>
               <span className="min-w-0">
-                <span className="block text-[16px] font-extrabold">{en}</span>
+                <span {...target()} className="block text-[16px] font-extrabold">{en}</span>
                 {/* En japonés viene antes la lectura: "Kyō… — Today…" */}
                 {es.split(" — ").map((line, i, all) => <span key={i} className={`block text-[13px] ${all.length > 1 && !i ? "text-[#C9B8FF] font-semibold" : "text-[#9FB3C2]"}`}>{line}</span>)}
               </span>
