@@ -266,16 +266,21 @@ export const CATEGORIES = [
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
 const TR = wordPack();
-const SPANISH = teaches() === "es"; // curso de español para quien habla inglés: "en" es siempre la palabra que se aprende
+const FLIP = teaches() !== "en"; // curso de otro idioma para quien habla inglés: "en" es siempre la palabra que se aprende
+// Artículo: "l’m" / "l’f" (francés) = "l’" y el género, que con l’ no se nota.
+const artOf = (a = "") => (/^l’[mf]$/.test(a) ? { art: "l’", gender: a[2] } : { art: a });
 export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS, ...CHAPTER11_WORDS, ...CHAPTER12_WORDS, ...CHAPTER13_WORDS, ...CHAPTER14_WORDS, ...CHAPTER15_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], cat: w[3], exEn: w[4], emoji: w[6],
   // es = significado, phon = pronunciación y exEs = frase, en el idioma del usuario.
   es: TR?.[w[0]]?.[0] ?? w[1], phon: TR?.[w[0]]?.[1] ?? w[2], exEs: TR?.[w[0]]?.[2] ?? w[5],
-  // Al aprender español se voltean: la palabra y su frase van en español y el significado en inglés; art = "el", "la"…
-  ...(SPANISH && TR[w[0]] ? { en: TR[w[0]][0], phon: TR[w[0]][1], art: TR[w[0]][2] || "", es: TR[w[0]][3] || w[0], exEn: TR[w[0]][4] || w[5], exEs: TR[w[0]][5] || w[4] } : null),
+  // Al aprender otro idioma se voltean: la palabra y su frase van en ese idioma y el significado en inglés; art = "el", "la"…
+  ...(FLIP && TR[w[0]] ? { en: TR[w[0]][0], phon: TR[w[0]][1], ...artOf(TR[w[0]][2]), es: TR[w[0]][3] || w[0], exEn: TR[w[0]][4] || w[5], exEs: TR[w[0]][5] || w[4] } : null),
   free: !PREMIUM_CATS.includes(w[3]),
 }));
+
+// La palabra con su artículo, como se dice: "la casa", "l’eau".
+export const withArt = (w) => (w.art ? `${w.art}${w.art.endsWith("’") ? "" : " "}${w.en}` : w.en);
 
 export const FREE_WORDS = WORDS.filter((w) => w.free);
 

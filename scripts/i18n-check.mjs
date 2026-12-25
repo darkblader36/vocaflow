@@ -5,9 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LOCALES = ["pt", "en", "ja", "ko", "de", "fr", "it", "hi"];
+const LOCALES = ["pt", "en", "en-fr", "ja", "ko", "de", "fr", "it", "hi"];
 const NO_SPACES = ["ja"]; // idiomas que no separan con espacios
-const TEACHES_ES = ["en"]; // cursos que enseñan español: words.js trae [español, pronunciación, artículo, significado, frase, frase en inglés]
+// Cursos que no enseñan inglés: words.js trae [palabra que se aprende, pronunciación, artículo, significado, frase, frase en inglés].
+const ARTICLES = { en: /^(|el|la|los|las)$/, "en-fr": /^(|le|la|les|l’[mf])$/ };
 const files = execSync("git ls-files -co --exclude-standard src").toString().trim().split("\n").filter((f) => /\.jsx?$/.test(f) && !f.includes("locales/") && !f.endsWith("lib/i18n.js"));
 const keys = new Set();
 for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/\$t\(("(?:[^"\\]|\\.)*")/g)) keys.add(JSON.parse(m[1]));
@@ -37,9 +38,9 @@ for (const l of LOCALES) {
   report("palabras sin traducir", WORDS.filter((w) => !pack.words[w.en]).map((w) => w.en), all);
   const en = new Set(WORDS.map((w) => w.en));
   report("palabras que no existen", Object.keys(pack.words).filter((w) => !en.has(w)), all);
-  const es = TEACHES_ES.includes(l);
+  const es = !!ARTICLES[l]; // la frase en español puede ser la de la app; en los demás es obligatoria
   report("palabras incompletas", Object.entries(pack.words).filter(([, v]) => es
-    ? !v[0]?.trim() || !v[1]?.trim() || !/^(|el|la|los|las)$/.test(v[2]) || /[(/]/.test(v[0]) || !!v[4] !== !!v[5]
+    ? !v[0]?.trim() || !v[1]?.trim() || !ARTICLES[l].test(v[2]) || /[(/]/.test(v[0]) || (l === "en" ? !!v[4] !== !!v[5] : !v[4])
     : v.length !== 3 || v.some((x) => !x?.trim())).map(([k]) => k), all);
   if (es) report("trucos de Axo sin escribir", TRICKS.filter((t) => !pack.tricks[t.id]).map((t) => t.id), all);
   const seen = {}; // la práctica muestra opciones por significado: no puede haber dos iguales

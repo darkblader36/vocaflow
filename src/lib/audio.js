@@ -17,8 +17,9 @@ export const NEXT_AUDIO_DELAY = 600;
 // velocidad, se recuerda (localStorage) y el modo lento usa la siguiente.
 const NO_RATE_KEY = "vocaflow.voice.norate.v1";
 const TARGET = teaches();
-// Acento preferido: inglés de EE. UU.; español de México y luego otro de América.
-const accent = (l) => (TARGET === "es" ? (/^es[-_]MX$/i.test(l) ? 0 : /^es[-_](US|419)$/i.test(l) ? 2 : /^es[-_]ES$/i.test(l) ? 5 : 3) : /^en[-_]US$/i.test(l) ? 0 : 2);
+// Acento preferido: inglés de EE. UU.; español de México y luego otro de América; francés de Francia…
+const ACCENT = { en: "en-US", es: "es-MX", fr: "fr-FR" }[TARGET];
+const accent = (l) => (l.replace("_", "-").toLowerCase() === ACCENT.toLowerCase() ? 0 : TARGET !== "es" ? 2 : /^es[-_](US|419)$/i.test(l) ? 2 : /^es[-_]ES$/i.test(l) ? 5 : 3);
 let voices = [];
 let noRate = new Set();
 try { noRate = new Set(JSON.parse(localStorage.getItem(NO_RATE_KEY) || "[]")); } catch (e) { /* nada */ }
@@ -92,7 +93,7 @@ export function speakWord(text, rate = NORMAL_RATE) {
     const go = () => parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
       if (voice) u.voice = voice;
-      u.lang = voice?.lang || (TARGET === "es" ? "es-MX" : "en-US");
+      u.lang = voice?.lang || ACCENT;
       u.rate = rate;
       if (parts.length === 1) measure(u, voice, text, slow);
       synth.speak(u);

@@ -26,7 +26,14 @@ function diffRange(typed, correct) {
 
 export function checkAnswer(typed, correct) {
   let t = normalize(typed);
-  const c = normalize(correct);
+  let c = normalize(correct);
+  if (teaches() === "fr") {
+    // Se acepta con artículo y sin él, sin acentos, "oe" por "œ" y espacio por guion.
+    const plain = (s) => s.replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/-/g, " ");
+    const ART = /^(?:(?:le|la|les|un|une|des) |l' ?)/;
+    t = plain(t); c = plain(c);
+    if (t !== c && !ART.test(c)) t = t.replace(ART, "");
+  }
   if (teaches() === "es") {
     // Se acepta con artículo ("la casa") y sin él. Sin acentos vale; "ano" por "año" cuenta como casi.
     const bare = t.replace(/^(el|la|los|las|un|una|unos|unas) /, "");

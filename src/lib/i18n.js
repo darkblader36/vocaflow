@@ -3,8 +3,9 @@
 // Si a un paquete le falta un texto, se ve en español (npm run i18n avisa cuáles faltan).
 //
 // El paquete se carga ANTES que la app (src/main.jsx), así que $t también sirve en constantes de módulo.
-// Cambiar de idioma recarga la página. Cada idioma del usuario lleva su curso: "teaches" es el idioma que se aprende
-// (inglés para todos, menos para quien habla inglés, que aprende español). speak / learn / course = textos del
+// Cambiar de idioma recarga la página. Cada entrada de LANGS es un CURSO (idioma que se sabe → idioma que se aprende, "teaches")
+// y guarda su progreso aparte (lib/storage.js). La clave es el idioma del usuario; si ese idioma ya tiene un curso, lleva
+// también el que se aprende ("en" = inglés → español, "en-fr" = inglés → francés). speak / learn / course = textos del
 // selector en ese idioma: "Hablo Español → Aprendo Inglés" (course = nombre del idioma que se aprende).
 const KEY = "vocaflow.lang.v1";
 
@@ -12,6 +13,7 @@ export const LANGS = {
   es: { name: "Español", flag: "🇲🇽", locale: "es-MX", teaches: "en", speak: "Hablo", learn: "Aprendo", course: "Inglés", load: null },
   pt: { name: "Português", flag: "🇧🇷", locale: "pt-BR", teaches: "en", speak: "Eu falo", learn: "Aprendo", course: "Inglês", load: () => import("../locales/pt/index.js") },
   en: { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "es", speak: "I speak", learn: "I'm learning", course: "Spanish", load: () => import("../locales/en/index.js") },
+  "en-fr": { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "fr", speak: "I speak", learn: "I'm learning", course: "French", load: () => import("../locales/en-fr/index.js") },
   ja: { name: "日本語", flag: "🇯🇵", locale: "ja-JP", teaches: "en", speak: "話せる言語", learn: "学ぶ言語", course: "英語", load: () => import("../locales/ja/index.js") },
   ko: { name: "한국어", flag: "🇰🇷", locale: "ko-KR", teaches: "en", speak: "사용 언어", learn: "배울 언어", course: "영어", load: () => import("../locales/ko/index.js") },
   de: { name: "Deutsch", flag: "🇩🇪", locale: "de-DE", teaches: "en", speak: "Ich spreche", learn: "Ich lerne", course: "Englisch", load: () => import("../locales/de/index.js") },
@@ -20,10 +22,12 @@ export const LANGS = {
   hi: { name: "हिन्दी", flag: "🇮🇳", locale: "hi-IN", teaches: "en", speak: "मेरी भाषा", learn: "सीख रहे हैं", course: "अंग्रेज़ी", load: () => import("../locales/hi/index.js") },
 };
 
+export let pickedLang = false; // ¿el curso se eligió a mano (y no por el idioma del teléfono)?
+
 function detect() {
   try {
     const saved = localStorage.getItem(KEY);
-    if (LANGS[saved]) return saved;
+    if (LANGS[saved]) { pickedLang = true; return saved; }
   } catch (e) { /* sin almacenamiento */ }
   const prefs = typeof navigator === "undefined" ? [] : navigator.languages || [navigator.language || ""];
   for (const p of prefs) {
@@ -60,7 +64,7 @@ export function setLang(next) {
   window.location.reload();
 }
 
-// Idioma que se aprende en este curso ("en" o "es").
+// Idioma que se aprende en este curso ("en", "es", "fr"…).
 export const teaches = () => LANGS[lang].teaches;
 export const locale = () => LANGS[lang].locale;
 
@@ -74,7 +78,7 @@ export function $t(key, ...args) {
 export const spaced = (text) => (/[\u0900-\u097F]/.test(text) ? text : text.split("").join(" "));
 
 // Palabras por su inglés: { hello: [significado, pronunciación, traducción de la frase] }. null = español.
-// En el curso que enseña español: { hello: [palabra en español, pronunciación, artículo, significado si no es la clave, frase propia en español, en inglés] }.
+// En los cursos que no enseñan inglés: { hello: [palabra que se aprende, pronunciación, artículo, significado si no es la clave, frase propia, en inglés] }.
 export const wordPack = () => pack?.words || null;
 // Trucos de Axo en el idioma que se aprende: { wave: [verbo, lo que dice] } (solo si no es inglés).
 export const tricksPack = () => pack?.tricks || null;

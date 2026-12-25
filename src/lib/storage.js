@@ -1,8 +1,19 @@
 // Persistencia local del progreso (localStorage). La clave lleva versión para poder migrar.
-// Cada curso guarda lo suyo: el de inglés usa la clave original y el de español, otra.
-import { teaches } from "./i18n";
-const KEYS = { en: "vocaflow.progress.v1", es: "vocaflow.progress.es.v1" };
-const KEY = KEYS[teaches()];
+// Cada curso (idioma que se sabe → idioma que se aprende) guarda lo suyo y empieza de cero.
+// Español → inglés e inglés → español conservan las claves que ya usaban.
+import { LANGS, lang, pickedLang } from "./i18n";
+const keyFor = (l) => ({ es: "vocaflow.progress.v1", en: "vocaflow.progress.es.v1" })[l] || `vocaflow.progress.${l}.v1`;
+const KEY = keyFor(lang);
+
+// Antes todos los cursos de inglés compartían la clave de español → inglés. Si la app siguió siempre el idioma del
+// teléfono (nunca se cambió a mano), ese progreso es de este curso: se pasa a su clave una sola vez.
+try {
+  const OLD = keyFor("es");
+  if (lang !== "es" && LANGS[lang].teaches === "en" && !pickedLang && !localStorage.getItem(KEY) && localStorage.getItem(OLD)) {
+    localStorage.setItem(KEY, localStorage.getItem(OLD));
+    localStorage.removeItem(OLD);
+  }
+} catch (e) { /* sin almacenamiento */ }
 
 export function loadProgress() {
   try {
@@ -22,21 +33,28 @@ export function saveProgress(data) {
   }
 }
 
-// La copia en la cuenta lleva los dos cursos: el actual arriba y el otro en "other".
-const otherKey = teaches() === "en" ? KEYS.es : KEYS.en;
+// La copia en la cuenta lleva todos los cursos: el actual arriba (course = su clave) y los demás en "others".
+// Las copias viejas solo tenían dos: course "en"/"es" era el idioma que se aprende y el otro curso iba en "other".
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
 export function packSnapshot(data) {
-  let other = null;
-  try { other = JSON.parse(localStorage.getItem(otherKey) || "null"); } catch (e) { /* nada */ }
-  if (other?.cards) other = { ...other, cards: Object.fromEntries(Object.entries(other.cards).filter(([, c]) => c.stage && c.stage !== "new")) };
-  return { ...data, course: teaches(), ...(other ? { other } : {}) };
+  const others = {};
+  for (const l of Object.keys(LANGS)) {
+    const p = l === lang ? null : read(keyFor(l));
+    if (p?.cards) others[l] = { ...p, cards: Object.fromEntries(Object.entries(p.cards).filter(([, c]) => c.stage && c.stage !== "new")) };
+  }
+  return { ...data, v: 2, course: lang, others };
 }
-// Al revés: devuelve el curso actual (o null) y guarda el otro si este teléfono no lo tiene.
+// Al revés: devuelve el curso actual (o null) y guarda los demás si este teléfono no los tiene.
 export function unpackSnapshot(data) {
   if (!data) return data;
-  const { other, course = "en", ...main } = data;
-  const [mine, rest] = course === teaches() ? [main, other] : [other, main];
-  try { if (rest?.cards && !localStorage.getItem(otherKey)) localStorage.setItem(otherKey, JSON.stringify(rest)); } catch (e) { /* nada */ }
-  return mine || null;
+  const { other, others, course, ...main } = data;
+  const all = data.v === 2
+    ? { ...others, [course]: main }
+    : course === "es" ? { en: main, es: other } : { es: main, en: other };
+  for (const [l, p] of Object.entries(all)) {
+    try { if (l !== lang && LANGS[l] && p?.cards && !localStorage.getItem(keyFor(l))) localStorage.setItem(keyFor(l), JSON.stringify(p)); } catch (e) { /* nada */ }
+  }
+  return all[lang] || null;
 }
 
 export function clearProgress() {

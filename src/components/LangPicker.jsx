@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { $t, LANGS, lang, setLang } from "../lib/i18n";
 
-const FLAG = { en: "🇺🇸", es: "🇲🇽" }; // bandera del idioma que se aprende
+const FLAG = { en: "🇺🇸", es: "🇲🇽", fr: "🇫🇷" }; // bandera del idioma que se aprende
 
 const Side = ({ label, flag, name, strong }) => (
   <span className="flex-1 min-w-0 flex items-center gap-2">
@@ -36,7 +36,7 @@ export default function LangPicker({ className = "" }) {
       {open && (
         <div className="mt-2 space-y-1.5">
           {Object.entries(LANGS).filter(([code]) => code !== lang).map(([code, l]) => (
-            <button key={code} lang={code} onClick={() => setLang(code)} className="w-full flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2">
+            <button key={code} lang={l.locale} onClick={() => setLang(code)} className="w-full flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2">
               <Course l={l} />
             </button>
           ))}
