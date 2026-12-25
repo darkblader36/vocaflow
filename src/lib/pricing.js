@@ -6,6 +6,7 @@
 // India ₹299/mes (parecido a los $59 MXN, aun después del 18 % de GST; confirmado por el dueño).
 // China ¥25/mes (un poco más que los $59 MXN, ≈ ¥23). Taiwán y Hong Kong: precio en dólares.
 // Indonesia Rp59.000/mes (un poco más que los $59 MXN de Latinoamérica).
+// Vietnam 89.000 ₫/mes (un poco más que los $59 MXN de Latinoamérica).
 // $59 MXN deja ≥ $35 MXN netos por usuario/mes incluso si la tienda cobra 30 % (59 / 1.16 IVA × 0.70 ≈ $35.6).
 export const TRIAL_DAYS = 7;
 
@@ -18,6 +19,7 @@ const REGIONS = {
   cn: { monthly: "¥25", yearly: "¥250", yearlyPerMonth: "¥20.8" },
   in: { monthly: "₹299", yearly: "₹2,990", yearlyPerMonth: "₹249" },
   id: { monthly: "Rp59.000", yearly: "Rp590.000", yearlyPerMonth: "Rp49.000" },
+  vn: { monthly: "89.000 ₫", yearly: "890.000 ₫", yearlyPerMonth: "74.000 ₫" },
   br: { monthly: "R$ 19,90", yearly: "R$ 199,00", yearlyPerMonth: "R$ 16,58" },
 };
 
@@ -30,6 +32,7 @@ export function regionPrices(lang = typeof navigator !== "undefined" ? navigator
   if (l.startsWith("ko")) return REGIONS.kr;
   if (l.startsWith("hi") || l.endsWith("-in")) return REGIONS.in;
   if (/^(id|in)\b/.test(l)) return REGIONS.id; // "in" = código antiguo del indonesio
+  if (l.startsWith("vi")) return REGIONS.vn;
   if (/^(de|fr|it)/.test(l)) return REGIONS.es; // euro: mismo precio que España
   if (l === "es-es" || l.startsWith("ca") || l.startsWith("gl") || l.startsWith("eu")) return REGIONS.es;
   if (l === "es-us" || l.startsWith("en")) return REGIONS.us;

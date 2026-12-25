@@ -30,6 +30,7 @@ export const LANGS = {
   it: { name: "Italiano", flag: "🇮🇹", locale: "it-IT", teaches: "en", speak: "Parlo", learn: "Imparo", course: "Inglese", load: () => import("../locales/it/index.js") },
   hi: { name: "हिन्दी", flag: "🇮🇳", locale: "hi-IN", teaches: "en", speak: "मेरी भाषा", learn: "सीख रहे हैं", course: "अंग्रेज़ी", load: () => import("../locales/hi/index.js") },
   id: { name: "Bahasa Indonesia", flag: "🇮🇩", locale: "id-ID", teaches: "en", speak: "Saya bisa", learn: "Saya belajar", course: "Bahasa Inggris", load: () => import("../locales/id/index.js") },
+  vi: { name: "Tiếng Việt", flag: "🇻🇳", locale: "vi-VN", teaches: "en", speak: "Mình biết", learn: "Mình học", course: "Tiếng Anh", load: () => import("../locales/vi/index.js") },
 };
 
 export let pickedLang = false; // ¿el curso se eligió a mano (y no por el idioma del teléfono)?
