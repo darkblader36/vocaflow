@@ -3,7 +3,7 @@ import { Camera } from "lucide-react";
 import { axo } from "../lib/axo";
 import { bubbleSvg } from "./BubbleBattle";
 import { rankPlayers, teamScores } from "../lib/challenge";
-import { $t } from "../lib/i18n";
+import { $t, spaced } from "../lib/i18n";
 
 // Imagen para compartir el resultado de un reto (JPG 1080×1920, formato de estados e historias):
 // 1 vs 1 (los dos Axos: el ganador con corona y el perdedor mojado), batallas (podio) y 2 vs 2 (equipos).
@@ -62,7 +62,7 @@ async function draw(canvas, d) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#3FD0A8"; ctx.font = `900 76px ${FONT}`; ctx.fillText("VocaFlow", W / 2, 170);
   ctx.fillStyle = "#F5B83D"; ctx.font = `800 40px ${FONT}`;
-  ctx.fillText(d.label.toUpperCase().split("").join(" "), W / 2, 250, W - 80);
+  ctx.fillText(spaced(d.label.toUpperCase()), W / 2, 250, W - 80);
 
   const players = d.players;
   const me = players.find((p) => p.me) || players[0];

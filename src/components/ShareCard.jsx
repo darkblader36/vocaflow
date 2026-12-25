@@ -2,7 +2,7 @@ import { bossAl, bossEl } from "../data/regions";
 import React, { useEffect, useRef, useState } from "react";
 import { Share2, Download } from "lucide-react";
 import { axo } from "../lib/axo";
-import { $t, locale } from "../lib/i18n";
+import { $t, locale, spaced } from "../lib/i18n";
 
 const W = 1080, H = 1920; // 9:16, formato de estados e historias
 const FONT = "-apple-system, 'SF Pro Display', Inter, system-ui, sans-serif";
@@ -78,7 +78,7 @@ async function draw(canvas, d) {
     ctx.fillText($t("{0} y yo seguimos aprendiendo", d.name), W / 2, 1560, W - 80);
   } else { // el último dato de fillText es el ancho máximo: un texto largo en otro idioma se ajusta, no se corta
     ctx.fillStyle = "#F5B83D"; ctx.font = `800 44px ${FONT}`;
-    ctx.fillText(d.passed ? $t("PRUEBA SUPERADA").split("").join(" ") : $t("P R U E B A   D E   R E G I Ó N"), W / 2, 990, W - 80);
+    ctx.fillText(d.passed ? spaced($t("PRUEBA SUPERADA")) : $t("P R U E B A   D E   R E G I Ó N"), W / 2, 990, W - 80);
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 300px ${FONT}`;
     ctx.fillText(`${d.pct}%`, W / 2, 1270);
 
