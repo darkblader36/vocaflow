@@ -4,18 +4,19 @@
 //
 // El paquete se carga ANTES que la app (src/main.jsx), así que $t también sirve en constantes de módulo.
 // Cambiar de idioma recarga la página. Cada idioma del usuario lleva su curso: "teaches" es el idioma que se aprende
-// (inglés para todos, menos para quien habla inglés, que aprende español). course = nota del selector, en su idioma.
+// (inglés para todos, menos para quien habla inglés, que aprende español). speak / learn / course = textos del
+// selector en ese idioma: "Hablo Español → Aprendo Inglés" (course = nombre del idioma que se aprende).
 const KEY = "vocaflow.lang.v1";
 
 export const LANGS = {
-  es: { name: "Español", flag: "🇲🇽", locale: "es-MX", teaches: "en", course: "aprende inglés", load: null },
-  pt: { name: "Português", flag: "🇧🇷", locale: "pt-BR", teaches: "en", course: "aprenda inglês", load: () => import("../locales/pt/index.js") },
-  en: { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "es", course: "learn Spanish", load: () => import("../locales/en/index.js") },
-  ja: { name: "日本語", flag: "🇯🇵", locale: "ja-JP", teaches: "en", course: "英語を学ぶ", load: () => import("../locales/ja/index.js") },
-  ko: { name: "한국어", flag: "🇰🇷", locale: "ko-KR", teaches: "en", course: "영어 배우기", load: () => import("../locales/ko/index.js") },
-  de: { name: "Deutsch", flag: "🇩🇪", locale: "de-DE", teaches: "en", course: "Englisch lernen", load: () => import("../locales/de/index.js") },
-  fr: { name: "Français", flag: "🇫🇷", locale: "fr-FR", teaches: "en", course: "Apprendre l’anglais", load: () => import("../locales/fr/index.js") },
-  it: { name: "Italiano", flag: "🇮🇹", locale: "it-IT", teaches: "en", course: "Impara l’inglese", load: () => import("../locales/it/index.js") },
+  es: { name: "Español", flag: "🇲🇽", locale: "es-MX", teaches: "en", speak: "Hablo", learn: "Aprendo", course: "Inglés", load: null },
+  pt: { name: "Português", flag: "🇧🇷", locale: "pt-BR", teaches: "en", speak: "Eu falo", learn: "Aprendo", course: "Inglês", load: () => import("../locales/pt/index.js") },
+  en: { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "es", speak: "I speak", learn: "I'm learning", course: "Spanish", load: () => import("../locales/en/index.js") },
+  ja: { name: "日本語", flag: "🇯🇵", locale: "ja-JP", teaches: "en", speak: "話せる言語", learn: "学ぶ言語", course: "英語", load: () => import("../locales/ja/index.js") },
+  ko: { name: "한국어", flag: "🇰🇷", locale: "ko-KR", teaches: "en", speak: "사용 언어", learn: "배울 언어", course: "영어", load: () => import("../locales/ko/index.js") },
+  de: { name: "Deutsch", flag: "🇩🇪", locale: "de-DE", teaches: "en", speak: "Ich spreche", learn: "Ich lerne", course: "Englisch", load: () => import("../locales/de/index.js") },
+  fr: { name: "Français", flag: "🇫🇷", locale: "fr-FR", teaches: "en", speak: "Je parle", learn: "J’apprends", course: "Anglais", load: () => import("../locales/fr/index.js") },
+  it: { name: "Italiano", flag: "🇮🇹", locale: "it-IT", teaches: "en", speak: "Parlo", learn: "Imparo", course: "Inglese", load: () => import("../locales/it/index.js") },
 };
 
 function detect() {
