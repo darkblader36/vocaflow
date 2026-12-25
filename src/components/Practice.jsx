@@ -268,7 +268,7 @@ export default function Practice({ plan, words, onExit, onFinish }) {
                 {status === "ok" ? (ex.type === "pairs" ? $t("¡Todas las parejas!") : $t("¡Muy bien!")) : $t("Casi. Te la vuelvo a preguntar")}
               </p>
               {ex.word && (
-                <p className="text-sm text-[#C9D6E0]"><b className="text-white">{ex.word.en}</b> · {ex.word.phon} · {ex.word.es}</p>
+                <p className="text-sm text-[#C9D6E0]"><b className="text-white">{ex.word.art ? `${ex.word.art} ` : ""}{ex.word.en}</b> · {ex.word.phon} · {ex.word.es}</p>
               )}
             </div>
           </div>

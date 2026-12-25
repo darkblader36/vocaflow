@@ -2,6 +2,7 @@
 // Tipos: listen (escucha y elige el significado), choose (elige la palabra en inglés),
 // build (arma la palabra con letras), pairs (une inglés con español) y sentence (completa la frase de ejemplo).
 import { WORDS } from "../data/words";
+import { teaches } from "./i18n";
 
 export const PRACTICE_BONUS_XP = 10; // práctica perfecta (solo si la lección sumó XP)
 export const MAX_RETRIES = 2; // veces que un ejercicio fallado vuelve al final
@@ -47,7 +48,9 @@ function scrambled(en) {
 // Si en la frase va conjugada o en plural ("blue eyes"), esa palabra no usa este ejercicio.
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function splitSentence(word) {
-  const m = new RegExp(`(^|[^A-Za-z'])(${escapeRe(word.en)})(?![A-Za-z])`, "i").exec(word.exEn || "");
+  const m = (teaches() === "es"
+    ? new RegExp(`(^|[^\\p{L}])(${escapeRe(word.en)})(?!\\p{L})`, "iu")
+    : new RegExp(`(^|[^A-Za-z'])(${escapeRe(word.en)})(?![A-Za-z])`, "i")).exec(word.exEn || "");
   if (!m) return null;
   const at = m.index + m[1].length;
   return { before: word.exEn.slice(0, at), match: m[2], after: word.exEn.slice(at + m[2].length) };
@@ -63,7 +66,7 @@ export function makeExercise(type, word, pool) {
   return null;
 }
 export function makePairs(words) {
-  const left = shuffle(words).filter((w, i, a) => a.findIndex((x) => emojiKey(x) === emojiKey(w)) === i).slice(0, 5);
+  const left = shuffle(words).filter((w, i, a) => a.findIndex((x) => emojiKey(x) === emojiKey(w) || x.en === w.en) === i).slice(0, 5);
   return { type: "pairs", key: `pairs-${seq++}`, left, right: shuffle(left) };
 }
 // Rehace un ejercicio fallado con otro orden de opciones/letras.
@@ -80,7 +83,7 @@ export function buildPractice(words) {
   const listen = w.slice(0, 3);
   const choose = uniq([...w.slice(3, 5), ...w]).slice(0, 2);
   // Para armar se prefieren palabras de hasta 9 letras (caben en una fila); nunca las de dos palabras ("next to").
-  const buildable = (x) => /^[a-z]+$/i.test(x.en);
+  const buildable = (x) => /^[a-záéíóúüñ]+$/i.test(x.en);
   const fits = (x) => buildable(x) && x.en.length <= 9;
   const build = uniq([...w.slice(5, 8).filter(fits), ...shuffle(w).filter(fits), ...w.filter(buildable)]).slice(0, n >= 7 ? 3 : 2);
   // Completa la frase: reemplaza el segundo "elige" y el tercer "escucha" cuando su palabra tiene frase.

@@ -3,6 +3,8 @@
 // - Retos: crear, mandar resultado y leer "mis retos" (funciones de supabase/schema.sql).
 // Si algo falla (sin internet, servidor dormido), la app sigue funcionando solo con enlaces.
 
+import { packSnapshot, unpackSnapshot } from "./storage";
+
 export const CLOUD_URL = "https://itwqkerlkqetjrkxyycj.supabase.co";
 // Clave pública ("publishable"/anon) del proyecto: es segura en la app porque las tablas están cerradas
 // y solo se pueden llamar las funciones de los retos con sesión. NUNCA poner aquí la clave "secret"/service_role.
@@ -196,12 +198,13 @@ export function signOutHere() {
 export async function cloudSaveProgress(data) {
   const s = await session();
   if (!s || s.is_anonymous !== false) return null; // solo cuentas guardadas
-  return rpc("save_progress", { p_data: data });
+  return rpc("save_progress", { p_data: packSnapshot(data) });
 }
 export async function cloudLoadProgress() {
   const s = await session();
   if (!s || s.is_anonymous !== false) return null;
-  return rpc("load_progress");
+  const r = await rpc("load_progress");
+  return r?.data ? { ...r, data: unpackSnapshot(r.data) } : r;
 }
 
 // ----- Reto del día -----

@@ -1,3 +1,4 @@
+import { teaches } from "./i18n";
 // Revisión de respuestas escritas en el examen.
 // "ok": exacta · "almost": un solo error de letra (cuenta como correcta) · "wrong".
 
@@ -23,7 +24,14 @@ function diffRange(typed, correct) {
 }
 
 export function checkAnswer(typed, correct) {
-  const t = normalize(typed), c = normalize(correct);
+  let t = normalize(typed);
+  const c = normalize(correct);
+  if (teaches() === "es") {
+    // Se acepta con artículo ("la casa") y sin él. Sin acentos vale; "ano" por "año" cuenta como casi.
+    const bare = t.replace(/^(el|la|los|las|un|una|unos|unas) /, "");
+    if (t !== c && !/^(el|la|los|las|un|una|unos|unas) /.test(c)) t = bare;
+    if (t === c && /ñ/i.test(correct) && !/[ñ\u0303]/i.test(typed)) { const at = correct.toLowerCase().indexOf("ñ"); return { result: "almost", range: [at, at + 1] }; }
+  }
   if (t === c) return { result: "ok" };
   // Margen de "casi" solo en palabras de 4+ letras, para no aceptar otra palabra corta.
   if (c.length >= 4 && levenshtein(t, c) === 1) return { result: "almost", range: diffRange(t, c) };

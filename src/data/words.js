@@ -13,7 +13,7 @@ import { CHAPTER12_WORDS } from "./words13";
 import { CHAPTER13_WORDS } from "./words14";
 import { CHAPTER14_WORDS } from "./words15";
 import { CHAPTER15_WORDS } from "./words16";
-import { $t, wordPack } from "../lib/i18n";
+import { $t, wordPack, teaches } from "../lib/i18n";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -266,11 +266,14 @@ export const CATEGORIES = [
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
 const TR = wordPack();
+const SPANISH = teaches() === "es"; // curso de español para quien habla inglés: "en" es siempre la palabra que se aprende
 export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS, ...CHAPTER11_WORDS, ...CHAPTER12_WORDS, ...CHAPTER13_WORDS, ...CHAPTER14_WORDS, ...CHAPTER15_WORDS].map((w, i) => ({
   id: i + 1,
   en: w[0], cat: w[3], exEn: w[4], emoji: w[6],
   // es = significado, phon = pronunciación y exEs = frase, en el idioma del usuario.
   es: TR?.[w[0]]?.[0] ?? w[1], phon: TR?.[w[0]]?.[1] ?? w[2], exEs: TR?.[w[0]]?.[2] ?? w[5],
+  // Al aprender español se voltean: la palabra y su frase van en español y el significado en inglés; art = "el", "la"…
+  ...(SPANISH && TR[w[0]] ? { en: TR[w[0]][0], phon: TR[w[0]][1], art: TR[w[0]][2] || "", es: TR[w[0]][3] || w[0], exEn: TR[w[0]][4] || w[5], exEs: TR[w[0]][5] || w[4] } : null),
   free: !PREMIUM_CATS.includes(w[3]),
 }));
 

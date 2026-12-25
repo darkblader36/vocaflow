@@ -1,6 +1,7 @@
-// Voz en inglés (speechSynthesis del navegador) y atajos a los efectos de sonido.
+// Voz en el idioma que se aprende (speechSynthesis del navegador) y atajos a los efectos de sonido.
 import { sfx } from "./sound";
 import { duckMusic } from "./music";
+import { teaches } from "./i18n";
 
 export const NORMAL_RATE = 0.85;
 export const SLOW_RATE = 0.5;
@@ -15,6 +16,9 @@ export const NEXT_AUDIO_DELAY = 600;
 // tiempo real de cada audio que el modo lento sí suene más lento. Si una voz no hace caso a la
 // velocidad, se recuerda (localStorage) y el modo lento usa la siguiente.
 const NO_RATE_KEY = "vocaflow.voice.norate.v1";
+const TARGET = teaches();
+// Acento preferido: inglés de EE. UU.; español de México y luego otro de América.
+const accent = (l) => (TARGET === "es" ? (/^es[-_]MX$/i.test(l) ? 0 : /^es[-_](US|419)$/i.test(l) ? 2 : /^es[-_]ES$/i.test(l) ? 5 : 3) : /^en[-_]US$/i.test(l) ? 0 : 2);
 let voices = [];
 let noRate = new Set();
 try { noRate = new Set(JSON.parse(localStorage.getItem(NO_RATE_KEY) || "[]")); } catch (e) { /* nada */ }
@@ -22,10 +26,10 @@ try { noRate = new Set(JSON.parse(localStorage.getItem(NO_RATE_KEY) || "[]")); }
 function loadVoices() {
   try {
     const all = window.speechSynthesis?.getVoices() || [];
-    const en = all.filter((v) => /^en[-_]/i.test(v.lang) || v.lang === "en");
+    const own = all.filter((v) => new RegExp(`^${TARGET}([-_]|$)`, "i").test(v.lang));
     const score = (v) =>
-      (/^en[-_]US$/i.test(v.lang) ? 0 : 2) + (v.localService ? 0 : 1) + (/novelty|whisper|bells|bad news|jester|zarvox|trinoids|albert|bubbles|boing|cellos|organ|superstar|wobble/i.test(v.name) ? 10 : 0);
-    voices = en.sort((a, b) => score(a) - score(b));
+      accent(v.lang) + (v.localService ? 0 : 1) + (/novelty|whisper|bells|bad news|jester|zarvox|trinoids|albert|bubbles|boing|cellos|organ|superstar|wobble/i.test(v.name) ? 10 : 0);
+    voices = own.sort((a, b) => score(a) - score(b));
   } catch (e) { voices = []; }
 }
 if (typeof window !== "undefined" && window.speechSynthesis) {
@@ -88,7 +92,7 @@ export function speakWord(text, rate = NORMAL_RATE) {
     const go = () => parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
       if (voice) u.voice = voice;
-      u.lang = voice?.lang || "en-US";
+      u.lang = voice?.lang || (TARGET === "es" ? "es-MX" : "en-US");
       u.rate = rate;
       if (parts.length === 1) measure(u, voice, text, slow);
       synth.speak(u);

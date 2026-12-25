@@ -283,9 +283,9 @@ export function bossQuestions(chapterId, cards) {
     const kind = order[i];
     if (kind !== "choose") return { word: w, kind };
     const emoji = (x) => x.emoji.replace(/\uFE0F/g, "");
-    const others = shuffled(all.filter((o) => o.id !== w.id && o.es !== w.es && emoji(o) !== emoji(w)));
+    const others = shuffled(all.filter((o) => o.id !== w.id && o.es !== w.es && o.en !== w.en && emoji(o) !== emoji(w)));
     const opts = [];
-    for (const o of others) { if (opts.length === 3) break; if (!opts.some((p) => emoji(p) === emoji(o))) opts.push(o); }
+    for (const o of others) { if (opts.length === 3) break; if (!opts.some((p) => emoji(p) === emoji(o) || p.en === o.en)) opts.push(o); }
     return { word: w, kind, options: shuffled([w, ...opts]) };
   });
 }
