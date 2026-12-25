@@ -3,12 +3,14 @@
 // Si a un paquete le falta un texto, se ve en español (npm run i18n avisa cuáles faltan).
 //
 // El paquete se carga ANTES que la app (src/main.jsx), así que $t también sirve en constantes de módulo.
-// Cambiar de idioma recarga la página. El curso siempre enseña inglés; cambia el idioma del usuario.
+// Cambiar de idioma recarga la página. Cada idioma del usuario lleva su curso: "teaches" es el idioma que se aprende
+// (inglés para todos, menos para quien habla inglés, que aprende español). course = nota del selector, en su idioma.
 const KEY = "vocaflow.lang.v1";
 
 export const LANGS = {
-  es: { name: "Español", flag: "🇲🇽", locale: "es-MX", load: null },
-  pt: { name: "Português", flag: "🇧🇷", locale: "pt-BR", load: () => import("../locales/pt/index.js") },
+  es: { name: "Español", flag: "🇲🇽", locale: "es-MX", teaches: "en", course: "aprende inglés", load: null },
+  pt: { name: "Português", flag: "🇧🇷", locale: "pt-BR", teaches: "en", course: "aprenda inglês", load: () => import("../locales/pt/index.js") },
+  en: { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "es", course: "learn Spanish", load: () => import("../locales/en/index.js") },
 };
 
 function detect() {
@@ -19,9 +21,14 @@ function detect() {
   const prefs = typeof navigator === "undefined" ? [] : navigator.languages || [navigator.language || ""];
   for (const p of prefs) {
     const l = p.toLowerCase().split("-")[0];
-    if (LANGS[l]) return l;
+    // Quien ya aprendía inglés con el teléfono en inglés sigue en su curso (puede cambiarlo en Perfil).
+    if (LANGS[l] && !(LANGS[l].teaches !== "en" && hasEnglishCourse())) return l;
   }
   return "es";
+}
+
+function hasEnglishCourse() {
+  try { return !!JSON.parse(localStorage.getItem("vocaflow.progress.v1") || "null")?.onboarded; } catch (e) { return false; }
 }
 
 export let lang = "es";
@@ -46,6 +53,8 @@ export function setLang(next) {
   window.location.reload();
 }
 
+// Idioma que se aprende en este curso ("en" o "es").
+export const teaches = () => LANGS[lang].teaches;
 export const locale = () => LANGS[lang].locale;
 
 export function $t(key, ...args) {
@@ -54,7 +63,10 @@ export function $t(key, ...args) {
 }
 
 // Palabras por su inglés: { hello: [significado, pronunciación, traducción de la frase] }. null = español.
+// En el curso que enseña español: { hello: [palabra en español, pronunciación, artículo, significado si no es la clave, frase propia en español, en inglés] }.
 export const wordPack = () => pack?.words || null;
+// Trucos de Axo en el idioma que se aprende: { wave: [verbo, lo que dice] } (solo si no es inglés).
+export const tricksPack = () => pack?.tricks || null;
 export const tipsPack = () => pack?.tips || null;
 // Gramática propia de cada idioma (artículos y contracciones).
 export const grammar = () => pack?.grammar || null;

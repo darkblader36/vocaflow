@@ -17,12 +17,14 @@ export default function WordCard({ word, revealed }) {
   const region = regionForCat(word.cat);
   const frame = FRAME[region?.category.color] || "#FF9548";
   const [speaking, setSpeaking] = useState(null);
+  // En el curso de español la carta enseña la palabra con su artículo ("la casa").
+  const spoken = word.art ? `${word.art} ${word.en}` : word.en;
 
-  useEffect(() => { speakLater(word.en, 300); }, [word.id]); // pausa corta: no se encima con la carta anterior
+  useEffect(() => { speakLater(spoken, 300); }, [word.id]); // pausa corta: no se encima con la carta anterior
 
   const say = (rate, key) => {
     setSpeaking(key);
-    speakWord(word.en, rate);
+    speakWord(spoken, rate);
     setTimeout(() => setSpeaking(null), 900);
   };
 
@@ -39,7 +41,7 @@ export default function WordCard({ word, revealed }) {
         <span className="relative text-[66px] leading-none">{word.emoji}</span>
       </div>
       <div className="px-4 pt-3.5 pb-4 flex flex-col items-center">
-        <p className="text-[42px] font-black leading-none tracking-tight">{word.en}</p>
+        <p className="text-[42px] font-black leading-none tracking-tight text-center">{word.art && <span className="text-[26px] font-extrabold text-[#8A6D3B]">{word.art} </span>}{word.en}</p>
         <p className="text-sm text-[#6B6F86] mt-2">
           {$t("se pronuncia")} <b className="text-[17px] text-[#1E2140] bg-[#FFE7B0] px-2 py-0.5 rounded-lg ml-1">{word.phon}</b>
         </p>

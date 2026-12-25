@@ -44,7 +44,9 @@ export function buildQuestions(wordIds, seed) {
   return wordIds.map((id) => {
     const word = byId.get(id);
     const pool = wordsInCategory(word.cat).filter((w) => w.id !== id);
-    const options = shuffled([word, ...shuffled(pool, rand).slice(0, 3)], rand);
+    // En español hay palabras iguales con otro significado (mañana): nunca dos en la misma pregunta.
+    const others = shuffled(pool, rand).filter((w, i, a) => w.en !== word.en && a.findIndex((x) => x.en === w.en) === i).slice(0, 3);
+    const options = shuffled([word, ...others], rand);
     return { word, kind: kinds[Math.floor(rand() * kinds.length)], options };
   });
 }

@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LOCALES = ["pt"];
+const LOCALES = ["pt", "en"];
+const TEACHES_ES = ["en"]; // cursos que enseñan español: words.js trae [español, pronunciación, artículo, significado, frase, frase en inglés]
 const files = execSync("git ls-files -co --exclude-standard src").toString().trim().split("\n").filter((f) => /\.jsx?$/.test(f) && !f.includes("locales/") && !f.endsWith("lib/i18n.js"));
 const keys = new Set();
 for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/\$t\(("(?:[^"\\]|\\.)*")/g)) keys.add(JSON.parse(m[1]));
@@ -17,6 +18,7 @@ const load = async (entry, name) => {
   return import(pathToFileURL(out).href);
 };
 const { WORDS, CATEGORIES } = await load("src/data/words.js", "words");
+const { TRICKS } = await load("src/lib/tricks.js", "tricks");
 const { TIPS } = await load("src/data/tips.js", "tips");
 CATEGORIES.forEach((c) => keys.add(c.label));
 
@@ -34,9 +36,13 @@ for (const l of LOCALES) {
   report("palabras sin traducir", WORDS.filter((w) => !pack.words[w.en]).map((w) => w.en), all);
   const en = new Set(WORDS.map((w) => w.en));
   report("palabras que no existen", Object.keys(pack.words).filter((w) => !en.has(w)), all);
-  report("palabras incompletas", Object.entries(pack.words).filter(([, v]) => v.length !== 3 || v.some((x) => !x?.trim())).map(([k]) => k), all);
+  const es = TEACHES_ES.includes(l);
+  report("palabras incompletas", Object.entries(pack.words).filter(([, v]) => es
+    ? !v[0]?.trim() || !v[1]?.trim() || !/^(|el|la|los|las)$/.test(v[2]) || /[(/]/.test(v[0]) || !!v[4] !== !!v[5]
+    : v.length !== 3 || v.some((x) => !x?.trim())).map(([k]) => k), all);
+  if (es) report("trucos de Axo sin escribir", TRICKS.filter((t) => !pack.tricks[t.id]).map((t) => t.id), all);
   const seen = {}; // la práctica muestra opciones por significado: no puede haber dos iguales
-  for (const [k, v] of Object.entries(pack.words)) (seen[v[0].toLowerCase()] ??= []).push(k);
+  for (const [k, v] of Object.entries(pack.words)) (seen[(es ? v[3] || k : v[0]).toLowerCase()] ??= []).push(k);
   report("significados repetidos", Object.entries(seen).filter(([, v]) => v.length > 1).map(([k, v]) => `${k}: ${v.join(", ")}`), all);
   report("tips sin escribir", Object.keys(TIPS).filter((k) => !pack.tips[k]), all);
 }
