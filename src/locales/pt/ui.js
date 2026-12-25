@@ -1259,4 +1259,6 @@ export default {
   "Política": "Política",
   "Más música": "Mais música",
   "Arquitectura": "Arquitetura",
+  "🌐 Mi idioma": "🌐 Meu idioma",
+  "Cambia los textos y las traducciones. Tu progreso no se pierde.": "Muda os textos e as traduções. Seu progresso não se perde.",
 };

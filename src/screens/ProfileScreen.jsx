@@ -8,6 +8,7 @@ import { starsFor } from "../lib/game";
 import { CHAPTERS, PREMIUM_SUMMARY, bossAl, bossEl } from "../data/regions";
 import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
 import { accountInfo } from "../lib/cloud";
+import LangPicker from "../components/LangPicker";
 import { $t } from "../lib/i18n";
 
 function Toggle({ on, onChange, label, icon: Icon }) {
@@ -190,6 +191,11 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
             ))}
           </div>
           <p className="text-[12px] text-[#9FB3C2] mt-2">{$t("Palabras por día (aprendidas o repasadas).")}</p>
+        </div>
+        <div className="px-4 py-3.5">
+          <p className="text-[15px] font-semibold">{$t("🌐 Mi idioma")}</p>
+          <LangPicker className="mt-2.5" />
+          <p className="text-[12px] text-[#9FB3C2] mt-2">{$t("Cambia los textos y las traducciones. Tu progreso no se pierde.")}</p>
         </div>
       </div>
 
