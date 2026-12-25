@@ -1,7 +1,7 @@
 import tips from "./tips.js";
 import words from "./words.js";
 // Paquete de portugués de Brasil (curso portugués → inglés).
-import ui from "./ui";
+import ui from "./ui.js";
 
 const FEMININE = /^(Águia|Baleia)/;
 const art = (name) => (FEMININE.test(name) ? "a" : "o");

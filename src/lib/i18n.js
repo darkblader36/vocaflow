@@ -12,6 +12,7 @@ const KEY = "vocaflow.lang.v1";
 export const LANGS = {
   es: { name: "Español", flag: "🇲🇽", locale: "es-MX", teaches: "en", speak: "Hablo", learn: "Aprendo", course: "Inglés", load: null },
   pt: { name: "Português", flag: "🇧🇷", locale: "pt-BR", teaches: "en", speak: "Eu falo", learn: "Aprendo", course: "Inglês", load: () => import("../locales/pt/index.js") },
+  "pt-es": { name: "Português", flag: "🇧🇷", locale: "pt-BR", teaches: "es", speak: "Eu falo", learn: "Aprendo", course: "Espanhol", load: () => import("../locales/pt-es/index.js") },
   en: { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "es", speak: "I speak", learn: "I'm learning", course: "Spanish", load: () => import("../locales/en/index.js") },
   "en-fr": { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "fr", speak: "I speak", learn: "I'm learning", course: "French", load: () => import("../locales/en-fr/index.js") },
   "en-de": { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "de", speak: "I speak", learn: "I'm learning", course: "German", load: () => import("../locales/en-de/index.js") },
