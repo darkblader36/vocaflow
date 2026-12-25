@@ -21,6 +21,7 @@ export function regionPrices(lang = typeof navigator !== "undefined" ? navigator
   if (l.startsWith("pt")) return REGIONS.br;
   if (l.startsWith("ja")) return REGIONS.jp;
   if (l.startsWith("ko")) return REGIONS.kr;
+  if (/^(de|fr|it)/.test(l)) return REGIONS.es; // euro: mismo precio que España
   if (l === "es-es" || l.startsWith("ca") || l.startsWith("gl") || l.startsWith("eu")) return REGIONS.es;
   if (l === "es-us" || l.startsWith("en")) return REGIONS.us;
   return REGIONS.mx; // México y el resto de Latinoamérica
