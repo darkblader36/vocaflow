@@ -15,6 +15,8 @@ import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult } from "../lib/cl
 import { $t } from "../lib/i18n";
 import { playerId, findRival } from "../lib/player";
 import Tag from "../components/Tag";
+import SendToFriends from "../components/SendToFriends";
+import { friendList } from "../lib/friends";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
@@ -114,7 +116,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
       }
       setReward(store.challengeRewardsLeft > 0);
       const sentInfo = mode === "create" ? { words, x: data.x || null, rival: data.rival?.n || null, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : null } : null;
-      store.recordChallenge({ seed, me: mine, them: rival || null, sent: sentInfo, rec, words });
+      store.recordChallenge({ seed, me: mine, them: mode === "incoming" ? rival : null, sent: sentInfo, rec, words });
       if (cloudEnabled()) {
         if (mode === "create") {
           setCloudWait(true);
@@ -237,6 +239,10 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
     const pickKeys = rival && !data.x && data.rec ? (data.rec.w > data.rec.l ? WIN_PHRASES : data.rec.l > data.rec.w ? REVENGE_PHRASES : null) : null;
     const x = data.x || (pickKeys ? phrase : null);
     const at = store.challenges.sent[String(seed)]?.at || Date.now();
+    // Directo a la app de un amigo: al rival si ya es amigo; si es un reto abierto, a quien se elija.
+    const sentTo = store.challenges.sent[String(seed)]?.to || {};
+    const rivalFriend = rival && findRival(store.rivals, rival)?.friend === "ok";
+    const direct = !!cloudId && (rivalFriend || (!rival && friendList(store).some((r) => r.friend === "ok")));
     const sendChallenge = () => share(
       $t("{0}⚔️ Te reto en VocaFlow: hice {1} puntos ({2}/{3}) con {4}. ¿Me ganas?", x ? `${PHRASES[x]} ` : "", me.p, me.c, CHALLENGE_SIZE, topic),
       { seed, words, from: me, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : undefined, x, at, i: cloudId },
@@ -253,10 +259,12 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
           <div className="w-full mt-4"><PhrasePicker keys={pickKeys} value={phrase} onChange={(k) => setPhrase(phrase === k ? null : k)} title={$t("Agrega una frase (opcional):")} /></div>
         ) : x && <p className="mt-3 text-[14px] font-bold rounded-2xl bg-white text-[#1E2140] px-3.5 py-2">{PHRASES[x]}</p>}
         {rival && <div className="mt-3"><Tally rec={data.rec} rival={rival.n} /></div>}
-        <p className="text-[14px] text-[#C9D6E0] mt-4">{$t("Mándale el enlace{0}. Jugará las mismas preguntas y quien gane lanza la burbuja.", rival ? $t(" a {0}", rival.n) : $t(" a un amigo"))}</p>
+        {direct && <SendToFriends store={store} id={cloudId} to={sentTo} single only={rivalFriend ? rival.u || findRival(store.rivals, rival).u : null} phrase={x} onSent={(r) => store.markSentTo(seed, r)} />}
+        {!direct && <p className="text-[14px] text-[#C9D6E0] mt-4">{$t("Mándale el enlace{0}. Jugará las mismas preguntas y quien gane lanza la burbuja.", rival ? $t(" a {0}", rival.n) : $t(" a un amigo"))}</p>}
         <div className="flex-1" />
-        <button onClick={sendChallenge} disabled={cloudWait} className="w-full mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2 disabled:opacity-60" style={GOLD}>
-          <Share2 size={20} /> {cloudWait ? $t("Preparando el reto…") : $t("Mandar el reto")}
+        <button onClick={sendChallenge} disabled={cloudWait} className="w-full mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2 disabled:opacity-60"
+          style={direct ? { background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.18)" } : GOLD}>
+          <Share2 size={20} /> {cloudWait ? $t("Preparando el reto…") : direct ? $t("Mandar por enlace") : $t("Mandar el reto")}
         </button>
         {finishBtn}
       </div>

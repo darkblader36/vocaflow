@@ -367,6 +367,17 @@ export function decodeChallenge(code) {
   } catch (e) { return null; }
 }
 
+// Retos que un amigo mandó directo a la app (vienen del servidor; mismas reglas que un enlace).
+export function cleanInbox(rows) {
+  return (Array.isArray(rows) ? rows : []).map((r) => {
+    const by = cleanPlayer(r?.by), from = cleanPlayer(r?.from), seed = Number(r?.seed);
+    const words = Array.isArray(r?.words) ? [...new Set(r.words)].filter((id) => byId.has(id)).slice(0, CHALLENGE_SIZE) : [];
+    if (!isCloudId(r?.id) || !by || !from || !Number.isInteger(seed) || words.length < 3) return null;
+    return { i: r.id, seed: seed >>> 0, words, from, by, h: cleanTally(r.tally), x: PHRASES[r.x] ? r.x : null, at: Date.parse(r.at) || Date.now(),
+      k: GROUP_KINDS[r.from.k] ? r.from.k : null, tm: r.tm === "B" ? "B" : r.tm === "A" ? "A" : null, l: typeof r.l === "string" && Object.hasOwn(LANGS, r.l) ? r.l : null };
+  }).filter(Boolean);
+}
+
 export function challengeUrl(payload) {
   const { origin, pathname } = window.location;
   return `${origin}${pathname}?reto=${encodeChallenge(payload)}`;
