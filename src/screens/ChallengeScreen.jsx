@@ -8,7 +8,7 @@ import { stopSpeech } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import {
   buildQuestions, topicOf, challengeUrl, shareLink, rematchWords, BOT_LEVELS, titleFor, badgesFor,
-  CHALLENGE_SIZE, PHRASES, WIN_PHRASES, REVENGE_PHRASES,
+  CHALLENGE_SIZE, PHRASES, WIN_PHRASES, REVENGE_PHRASES, otherCourseNote,
 } from "../lib/challenge";
 import { CHALLENGE_XP } from "../hooks/useProgress";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult } from "../lib/cloud";
@@ -186,6 +186,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
               <div className="mt-2"><Axo morph={rival.m} acc={rival.a} expr="wink" size={124} full live /></div>
               <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{rival.n}</span> {data.bot ? $t("quiere entrenar contigo") : $t("te reta")}</p>
               <p className="text-[15px] text-[#C9D6E0] mt-1.5">{$t("Hizo")} <b className="text-white">{$t("{0} puntos", rival.p)}</b> {$t("({0}/{1}) con {2}. ¿Le ganas?", rival.c, CHALLENGE_SIZE, topic)}</p>
+              {otherCourseNote(data.l, rival.n) && <p className="text-[13px] text-[#FFC37A] font-bold mt-1.5">{otherCourseNote(data.l, rival.n)}</p>}
               <div className="mt-3"><Tally rec={baseRec} rival={rival.n} /></div>
             </>
           ) : (
@@ -219,7 +220,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
 
   // ----- Preguntas -----
   if (phase === "play") {
-    return shell(<QuestionRound questions={questions} ghost={mode === "incoming" ? rival : null} onClose={onClose} onFinish={finish} />);
+    return shell(<QuestionRound questions={questions} ghost={mode === "incoming" ? rival : null} runKey={mode === "incoming" && !data.bot ? `c:${seed}` : null} onClose={onClose} onFinish={finish} />);
   }
 
   // ----- Resultado -----
@@ -276,7 +277,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
       : tie ? $t("🤝 ¡Empatamos en VocaFlow! {0} puntos cada uno.", me.p)
       : $t("😅 Me ganaste en VocaFlow: {0} contra mis {1}. Mira mi Axo…", opponent.p, me.p);
     // El historial viaja desde el punto de vista de quien creó el reto (opponent).
-    share(text, { seed, words, from: opponent, vs: me, h: [rec.l, rec.w, rec.t], x: iWon ? chosen : undefined });
+    share(text, { seed, words, from: opponent, vs: me, h: [rec.l, rec.w, rec.t], x: iWon ? chosen : undefined, l: data.l || undefined });
   };
   const rematch = () => onRematch({ words: rematchWords(words), rival: opponent, rec, x: tie ? null : chosen });
 

@@ -6,7 +6,7 @@ import BattleShareCard from "../components/BattleShareCard";
 import { sfx } from "../lib/sound";
 import { buildQuestions, dailyWords, dailySeed, cleanPlayerData, DAILY_XP, badgesFor } from "../lib/challenge";
 import { cloudEnabled, cloudDailySubmit, cloudDailyBoard } from "../lib/cloud";
-import { $t, locale } from "../lib/i18n";
+import { $t, locale, lang } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #4A2E56 0%, #1E1A3A 55%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
@@ -19,13 +19,26 @@ const untilTomorrow = () => {
 };
 const niceDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
 
+// Primer resultado de hoy en este celular (el que guarda el servidor, uno por persona). Devuelve algo solo si fue en otro curso.
+const FIRST_KEY = "vocaflow.dailyfirst.v1";
+function firstOfDay(day, me) {
+  try {
+    const f = JSON.parse(localStorage.getItem(FIRST_KEY) || "null");
+    if (f?.day === day) return f.lang === lang ? null : f;
+    if (me) localStorage.setItem(FIRST_KEY, JSON.stringify({ day, lang, p: me.p, c: me.c }));
+  } catch (e) { /* sin almacenamiento */ }
+  return null;
+}
+
 // Reto del día: las mismas 10 palabras para todos hoy. Se juega una vez y se ve el lugar entre todos.
 export default function DailyScreen({ store, onClose }) {
-  const day = store.today;
+  const [day] = useState(store.today); // el día en que se abrió: si pasa la medianoche jugando, no cambian las preguntas
   const words = useMemo(() => dailyWords(day), [day]);
   const seed = useMemo(() => dailySeed(day), [day]);
   const questions = useMemo(() => buildQuestions(words, seed), [words, seed]);
-  const played = store.daily.me;
+  const [mine, setMine] = useState(store.daily.me);
+  const played = mine;
+  const [first, setFirst] = useState(() => firstOfDay(day)); // si hoy ya jugó en otro curso, en la tabla cuenta aquel resultado
   const [phase, setPhase] = useState(played ? "board" : "intro");
   const [board, setBoard] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -43,7 +56,7 @@ export default function DailyScreen({ store, onClose }) {
   const send = async (me) => {
     if (!cloudEnabled()) return false;
     const ok = await cloudDailySubmit(day, me);
-    if (ok) store.markDailySent();
+    if (ok) store.markDailySent(day);
     return ok;
   };
   useEffect(() => {
@@ -55,7 +68,9 @@ export default function DailyScreen({ store, onClose }) {
 
   const finish = async (scores) => {
     const me = { n: store.axo.name || "Axo", m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin };
-    store.recordDaily(me);
+    store.recordDaily(me, day);
+    setMine(me);
+    setFirst(firstOfDay(day, me));
     setJustXp(true);
     sfx("complete");
     setPhase("board");
@@ -75,14 +90,14 @@ export default function DailyScreen({ store, onClose }) {
   );
   // Logros del reto del día (perfecto, rayo, podio del día, 7 días seguidos).
   useEffect(() => {
-    const me = store.daily.me;
+    const me = mine;
     if (!me) return;
-    store.unlockBadges(badgesFor({ me, dailyRank: board?.rank, dailyStreak: store.dailyStreak }));
-  }, [store.daily.me, board?.rank, store.dailyStreak]); // eslint-disable-line react-hooks/exhaustive-deps
+    store.unlockBadges(badgesFor({ me, dailyRank: first ? null : board?.rank, dailyStreak: store.dailyStreak }));
+  }, [mine, board?.rank, store.dailyStreak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const top = (board?.top || []).map((t) => ({ ...(cleanPlayerData(t.r) || {}), me: t.me }));
 
-  if (phase === "play") return shell(<QuestionRound questions={questions} onClose={onClose} onFinish={finish} />);
+  if (phase === "play") return shell(<QuestionRound questions={questions} runKey={`d:${day}`} onClose={onClose} onFinish={finish} />);
 
   if (phase === "intro") {
     return shell(
@@ -119,7 +134,7 @@ export default function DailyScreen({ store, onClose }) {
   }
 
   // ----- Tabla del día -----
-  const me = store.daily.me;
+  const me = mine && first ? { ...mine, p: first.p, c: first.c } : mine;
   const rank = board?.rank, total = board?.total;
   const meInTop = top.some((p) => p.me);
   return shell(
@@ -138,6 +153,7 @@ export default function DailyScreen({ store, onClose }) {
             <p className="text-[14px] text-[#C9D6E0] mt-1">{loading ? $t("Buscando tu lugar…") : offline ? $t("Tu lugar aparecerá cuando haya conexión.") : $t("puntos")}</p>
           </>
         )}
+        {first && <p className="text-[13px] font-bold text-[#FFC37A] mt-2">{$t("Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.", mine?.p ?? 0)}</p>}
         <div className="flex items-center gap-3 mt-2 text-[13px] text-[#C9D6E0]">
           {justXp && <span className="flex items-center gap-1.5"><Zap size={14} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{DAILY_XP}</b> XP</span>}
           {store.dailyStreak > 0 && <span>🔥 <b className="text-white">{store.dailyStreak}</b> {store.dailyStreak === 1 ? $t("día") : $t("días seguidos")}</span>}

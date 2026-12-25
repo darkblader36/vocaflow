@@ -1265,4 +1265,6 @@ export default {
   ".": ".",
   ", {0}": ", {0}",
   "Cambiar": "Đổi",
+  "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0} chơi bằng {1} còn bạn chơi bằng {2}: cùng những từ đó, mỗi người bằng ngôn ngữ mình đang học.",
+  "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "Hôm nay bạn đã chơi ở khóa học khác: bảng xếp hạng tính kết quả đầu tiên của bạn. Ở đây bạn được {0} điểm.",
 };

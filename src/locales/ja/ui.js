@@ -1265,4 +1265,6 @@ export default {
   "{0}°": "{0}位",
   ".": "です。",
   ", {0}": "（{0}）",
+  "{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.": "{0}さんは{1}、あなたは{2}でプレイします。単語は同じで、それぞれ学んでいる言語で挑戦します。",
+  "Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.": "今日はもう別のコースでプレイしました。ランキングには最初の結果が使われます。このコースでは{0}点でした。",
 };

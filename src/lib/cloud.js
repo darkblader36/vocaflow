@@ -72,6 +72,8 @@ async function session() {
             if (e.status === 400 || e.status === 401) { saveSession({ ...s, access_token: null, expired: true }); }
             return null;
           }
+          // Tampoco se pierde una cuenta automática (y sus retos) por un corte de internet: solo si el servidor ya no la acepta.
+          if (![400, 401, 403, 404].includes(e.status)) return null;
         }
       }
       const d = await call("/auth/v1/signup", { body: {} }); // cuenta anónima

@@ -4,7 +4,7 @@ import { Roma } from "./Practice";
 import { X, Volume2 } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY } from "../lib/audio";
 import { sfx } from "../lib/sound";
-import { pointsFor, QUESTION_MS } from "../lib/challenge";
+import { pointsFor, QUESTION_MS, loadRun, saveRun } from "../lib/challenge";
 import { $t, target } from "../lib/i18n";
 
 const PROMPT = { listen: $t("Escucha y elige qué significa"), meaning: $t("¿Qué significa?"), reverse: $t("¿Cómo se dice en inglés?") };
@@ -16,12 +16,14 @@ const OPT = {
 };
 
 // Ronda de 10 preguntas rápidas de un reto (1 vs 1, 2 vs 2 o batalla de 5).
+// runKey: guarda lo contestado para seguir donde iba si sale a medias (retos de un amigo, de grupo y del día).
 // ghost = { n, q } marcador en vivo del rival (solo 1 vs 1). Las palabras premium llevan una estrellita.
-export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
+export default function QuestionRound({ questions, ghost, runKey, onClose, onFinish }) {
   useEffect(() => stopSpeech, []);
-  const [idx, setIdx] = useState(0);
+  const [before] = useState(() => loadRun(runKey).slice(0, questions.length));
+  const [idx, setIdx] = useState(Math.min(before.length, questions.length - 1));
   const [picked, setPicked] = useState(null);
-  const [scores, setScores] = useState([]);
+  const [scores, setScores] = useState(before);
   const [gain, setGain] = useState(null);
   const [elapsed, setElapsed] = useState(0);
   const [count, setCount] = useState(4); // cuenta regresiva: 4 → "3", 3 → "2", 2 → "1", 1 → "¡Ya!" (0 = jugando)
@@ -45,8 +47,11 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
     return () => clearInterval(t);
   }, [idx, count > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const done = (all) => { saveRun(runKey, null); onFinish(all); };
+  useEffect(() => { if (before.length >= questions.length) done(before); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const answer = (opt) => {
-    if (picked || count > 0) return;
+    if (picked || count > 0 || scores.length >= questions.length) return;
     const ok = opt.id === q.word.id;
     const pts = pointsFor(ok, performance.now() - startRef.current, q.kind);
     setPicked(opt.id); setGain(pts);
@@ -57,10 +62,11 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
     if (q.kind !== "listen") speakLater(q.word.en, 250); // siempre se oye la palabra en inglés
     const next = [...scores, pts];
     setScores(next);
+    saveRun(runKey, next);
     setTimeout(() => {
       setPicked(null); setGain(null);
       if (idx + 1 < questions.length) { stopSpeech(); setIdx(idx + 1); return; }
-      onFinish(next);
+      done(next);
     }, 1000);
   };
 

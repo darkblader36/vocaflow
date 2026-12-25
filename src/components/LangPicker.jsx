@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { $t, LANGS, lang, setLang } from "../lib/i18n";
 
-const FLAG = { en: "🇺🇸", es: "🇲🇽", fr: "🇫🇷", de: "🇩🇪", ja: "🇯🇵", it: "🇮🇹", ko: "🇰🇷" }; // bandera del idioma que se aprende
+import { FLAG } from "../lib/challenge";
 
 const Side = ({ label, flag, name, strong }) => (
   <span className="flex-1 min-w-0 flex items-center gap-2">
