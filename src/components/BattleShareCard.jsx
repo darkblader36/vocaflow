@@ -62,7 +62,7 @@ async function draw(canvas, d) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#3FD0A8"; ctx.font = `900 76px ${FONT}`; ctx.fillText("VocaFlow", W / 2, 170);
   ctx.fillStyle = "#F5B83D"; ctx.font = `800 40px ${FONT}`;
-  ctx.fillText(d.label.toUpperCase().split("").join(" "), W / 2, 250);
+  ctx.fillText(d.label.toUpperCase().split("").join(" "), W / 2, 250, W - 80);
 
   const players = d.players;
   const me = players.find((p) => p.me) || players[0];
@@ -137,8 +137,8 @@ async function draw(canvas, d) {
       ctx.fillStyle = place < 3 ? colors[place] : "rgba(255,255,255,.14)";
       roundRect(ctx, cx - gap * 0.42, baseY - ph, gap * 0.84, ph, 18); ctx.fill();
       ctx.fillStyle = place < 3 ? "#3A2400" : "#fff";
-      if (place < 3) { ctx.font = `900 56px ${FONT}`; ctx.fillText(`${place + 1}°`, cx, baseY - ph + 66); }
-      else { ctx.font = `900 30px ${FONT}`; ctx.fillText(`${place + 1}°`, cx, baseY - 9); } // base baja: el número adentro
+      if (place < 3) { ctx.font = `900 56px ${FONT}`; ctx.fillText($t("{0}°", place + 1), cx, baseY - ph + 66); }
+      else { ctx.font = `900 30px ${FONT}`; ctx.fillText($t("{0}°", place + 1), cx, baseY - 9); } // base baja: el número adentro
       await drawAxo(ctx, p, cx - size / 2, baseY - ph - size * 0.9, size, {
         expr: place === 0 ? "celebrate" : place === n - 1 ? "sad" : n >= 4 && place === n - 2 ? "grumpy" : "content",
         crown: place === 0, medal: place === 1 && n >= 3, wet: place === n - 1 || (n >= 4 && place === n - 2),
@@ -157,8 +157,8 @@ async function draw(canvas, d) {
     ctx.fillStyle = "rgba(255,255,255,.1)"; roundRect(ctx, (W - w) / 2, 1540, w, 80, 28); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.fillText(d.tally, W / 2, 1594);
   }
-  if (d.dueler) { ctx.fillStyle = "#C9D6E0"; ctx.font = `600 38px ${FONT}`; ctx.fillText(d.dueler, W / 2, 1700); }
-  ctx.fillStyle = "#3FD0A8"; ctx.font = `800 46px ${FONT}`; ctx.fillText($t("¿Me ganas? · Aprende inglés con VocaFlow"), W / 2, 1840);
+  if (d.dueler) { ctx.fillStyle = "#C9D6E0"; ctx.font = `600 38px ${FONT}`; ctx.fillText(d.dueler, W / 2, 1700, W - 80); }
+  ctx.fillStyle = "#3FD0A8"; fit(ctx, $t("¿Me ganas? · Aprende inglés con VocaFlow"), W - 80, 800, 46); ctx.fillText($t("¿Me ganas? · Aprende inglés con VocaFlow"), W / 2, 1840);
 }
 
 // Botón "Compartir imagen": la imagen se prepara al aparecer el resultado para compartirla al instante

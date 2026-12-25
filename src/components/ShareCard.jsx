@@ -57,13 +57,13 @@ async function draw(canvas, d) {
     ctx.fillStyle = "#F5B83D"; ctx.font = `800 44px ${FONT}`;
     ctx.fillText($t("C A P Í T U L O   {0}   C O M P L E T A D O", d.chapterId), W / 2, 990);
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 92px ${FONT}`;
-    ctx.fillText(d.chapterTitle, W / 2, 1120);
+    ctx.fillText(d.chapterTitle, W / 2, 1120, W - 80);
     ctx.fillStyle = "#FF8FAB"; ctx.font = `800 54px ${FONT}`;
-    ctx.fillText($t("Vencí {0}", bossAl(d.bossName)), W / 2, 1220);
+    ctx.fillText($t("Vencí {0}", bossAl(d.bossName)), W / 2, 1220, W - 80);
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 200px ${FONT}`;
     ctx.fillText(`${d.pct}%`, W / 2, 1450);
     ctx.fillStyle = "#C9D6E0"; ctx.font = `500 40px ${FONT}`;
-    ctx.fillText($t("{0} de {1} en el examen final", d.correct, d.total), W / 2, 1540);
+    ctx.fillText($t("{0} de {1} en el examen final", d.correct, d.total), W / 2, 1540, W - 80);
     ctx.fillText(new Date().toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }), W / 2, 1600);
   } else if (d.kind === "cert") {
     ctx.fillStyle = "#F5B83D"; ctx.font = `800 44px ${FONT}`;
@@ -71,14 +71,14 @@ async function draw(canvas, d) {
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 300px ${FONT}`;
     ctx.fillText(`${d.count}`, W / 2, 1270);
     ctx.fillStyle = "#FFFFFF"; ctx.font = `800 64px ${FONT}`;
-    ctx.fillText($t("palabras dominadas"), W / 2, 1380);
+    ctx.fillText($t("palabras dominadas"), W / 2, 1380, W - 80);
     ctx.fillStyle = "#C9D6E0"; ctx.font = `500 40px ${FONT}`;
     ctx.fillText(new Date().toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }), W / 2, 1470);
     ctx.fillStyle = "#3FD0A8"; ctx.font = `700 46px ${FONT}`;
-    ctx.fillText($t("{0} y yo seguimos aprendiendo", d.name), W / 2, 1560);
-  } else {
+    ctx.fillText($t("{0} y yo seguimos aprendiendo", d.name), W / 2, 1560, W - 80);
+  } else { // el último dato de fillText es el ancho máximo: un texto largo en otro idioma se ajusta, no se corta
     ctx.fillStyle = "#F5B83D"; ctx.font = `800 44px ${FONT}`;
-    ctx.fillText(d.passed ? "P R U E B A   S U P E R A D A" : $t("P R U E B A   D E   R E G I Ó N"), W / 2, 990);
+    ctx.fillText(d.passed ? $t("PRUEBA SUPERADA").split("").join(" ") : $t("P R U E B A   D E   R E G I Ó N"), W / 2, 990, W - 80);
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 300px ${FONT}`;
     ctx.fillText(`${d.pct}%`, W / 2, 1270);
 
@@ -89,7 +89,7 @@ async function draw(canvas, d) {
     });
 
     ctx.fillStyle = "#FFFFFF"; ctx.font = `800 58px ${FONT}`;
-    ctx.fillText(d.regionName, W / 2, 1530);
+    ctx.fillText(d.regionName, W / 2, 1530, W - 80);
     ctx.fillStyle = "#C9D6E0"; ctx.font = `500 40px ${FONT}`;
     ctx.fillText($t("{0} de {1} palabras correctas", d.correct, d.total), W / 2, 1595);
   }
@@ -106,7 +106,7 @@ async function draw(canvas, d) {
   });
 
   ctx.fillStyle = "#3FD0A8"; ctx.font = `700 42px ${FONT}`;
-  ctx.fillText($t("¿Me ganas? · Aprende inglés con VocaFlow"), W / 2, 1850);
+  ctx.fillText($t("¿Me ganas? · Aprende inglés con VocaFlow"), W / 2, 1850, W - 80);
 }
 
 // Imagen para compartir el resultado de una prueba (JPG 1080×1920).
