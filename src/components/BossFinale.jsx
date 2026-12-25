@@ -430,7 +430,7 @@ function endState(won, chapter) {
 function Score({ label, value, win }) {
   return (
     <div className="flex flex-col items-center w-[40%]">
-      <p className="text-[11px] font-extrabold tracking-[.1em] text-[#9FB3C2] truncate max-w-full">{label}</p>
+      <p className="text-[11px] font-extrabold tracking-[.1em] text-[#9FB3C2] text-center leading-tight max-w-full">{label}</p>
       <p className="text-[40px] font-black leading-none tabular-nums mt-1 transition-colors" style={{ color: win ? "#F5B83D" : "#EAF2F7" }}>{value}%</p>
     </div>
   );

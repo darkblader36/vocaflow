@@ -89,7 +89,7 @@ function Seat({ seat, W, st, innerRef, revealed, started, kind, mvp }) {
         // Lugar: en el podio (1.º a 3.º) o en una plaquita a los pies (4.º y 5.º).
         <div className="w-[86%] flex items-start justify-center rounded-t-lg" style={{ height: Math.max(seat.podium, 16), background: seat.podium ? ps.bg : "transparent", opacity: revealed || !seat.podium ? 1 : 0.35 }}>
           {revealed && <span className={`bb-place text-[11px] font-black leading-none rounded-full px-1.5 py-0.5 ${seat.podium ? "" : "mt-0.5"}`}
-            style={{ color: ps.fg, background: seat.podium ? "transparent" : ps.bg }}>{seat.place + 1}°</span>}
+            style={{ color: ps.fg, background: seat.podium ? "transparent" : ps.bg }}>{$t("{0}°", seat.place + 1)}</span>}
         </div>
       )}
       {kind === "team" && (
