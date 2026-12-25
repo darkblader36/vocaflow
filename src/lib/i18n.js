@@ -69,12 +69,12 @@ export function $t(key, ...args) {
   return args.length ? s.replace(/\{(\d)\}/g, (_, i) => { const v = args[i]; return v === null || v === undefined || v === false ? "" : v; }) : s;
 }
 
-// Palabras por su inglés: { hello: [significado, pronunciación, traducción de la frase] }. null = español.
-// En el curso que enseña español: { hello: [palabra en español, pronunciación, artículo, significado si no es la clave, frase propia en español, en inglés] }.
 // Título con letras separadas ("P R U E B A"). En devanagari los signos van pegados
 // a su consonante: separarlos rompe la palabra, así que se deja igual.
 export const spaced = (text) => (/[\u0900-\u097F]/.test(text) ? text : text.split("").join(" "));
 
+// Palabras por su inglés: { hello: [significado, pronunciación, traducción de la frase] }. null = español.
+// En el curso que enseña español: { hello: [palabra en español, pronunciación, artículo, significado si no es la clave, frase propia en español, en inglés] }.
 export const wordPack = () => pack?.words || null;
 // Trucos de Axo en el idioma que se aprende: { wave: [verbo, lo que dice] } (solo si no es inglés).
 export const tricksPack = () => pack?.tricks || null;
