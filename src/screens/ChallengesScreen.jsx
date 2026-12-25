@@ -371,7 +371,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
                   <span className="block text-[14.5px] font-extrabold truncate">{r.name}</span>
                   <span className="flex items-center gap-1.5 text-[12.5px] font-bold">
                     <Trophy size={12} color="#F5B83D" />
-                    <span style={{ color: lead }}>{$t("Tú {0} – {1}", r.w, r.l)}</span>
+                    <span className="whitespace-nowrap" style={{ color: lead }}>{$t("Tú {0} – {1}", r.w, r.l)}</span>
                     {r.t > 0 && <span className="text-[#9FB3C2] font-semibold">· {r.t} {r.t === 1 ? $t("empate") : $t("empates")}</span>}
                   </span>
                   {canView && <button onClick={() => openBattle(lastKey)} className="text-[12px] text-[#6CC4FF] font-semibold mt-0.5">{$t("Ver última batalla")}</button>}

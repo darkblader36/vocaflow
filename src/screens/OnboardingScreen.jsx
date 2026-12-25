@@ -45,7 +45,8 @@ export default function OnboardingScreen({ store, onStart, onExplore }) {
     store.finishOnboarding({ goal, dailyGoal, name });
     (start ? onStart : onExplore)();
   };
-  const goalLabel = GOALS.find((g) => g.key === goal)?.label.toLowerCase();
+  const goalText = GOALS.find((g) => g.key === goal)?.label || "";
+  const goalLabel = goalText.charAt(0).toLowerCase() + goalText.slice(1); // solo la primera letra: en alemán los sustantivos van con mayúscula
   const displayName = name.trim() || "Axo";
 
   const bubble = [

@@ -13,6 +13,7 @@ export const LANGS = {
   en: { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "es", course: "learn Spanish", load: () => import("../locales/en/index.js") },
   ja: { name: "日本語", flag: "🇯🇵", locale: "ja-JP", teaches: "en", course: "英語を学ぶ", load: () => import("../locales/ja/index.js") },
   ko: { name: "한국어", flag: "🇰🇷", locale: "ko-KR", teaches: "en", course: "영어 배우기", load: () => import("../locales/ko/index.js") },
+  de: { name: "Deutsch", flag: "🇩🇪", locale: "de-DE", teaches: "en", course: "Englisch lernen", load: () => import("../locales/de/index.js") },
 };
 
 function detect() {
