@@ -1311,6 +1311,14 @@ export const hasBossArt = (chapterId) => !!BOSS_ART[chapterId];
 
 let seq = 0;
 // SVG del jefe. head: solo la cabeza (para la barra de vida y el mapa).
+// Carita del jefe para meterla dentro de otro SVG (p. ej. la burbuja del capítulo). Lleva su propio estilo
+// con una clase única para mostrar solo una cara, así funciona igual en la página y convertida en imagen.
+export function bossBadgeSvg(chapterId, { x = 0, y = 0, size = 40, face = "angry" } = {}) {
+  const art = BOSS_ART[chapterId];
+  if (!art) return "";
+  const uid = `bb${chapterId}_${++seq}_`;
+  return `<svg class="${uid}" x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${HEAD_VB[chapterId] || "40 0 104 104"}" overflow="hidden"><style>.${uid} .bs-face{display:none}.${uid} .bs-face-${face}{display:inline}.${uid} .bs-orb,.${uid} .bs-shadow,.${uid} .bs-spark{display:none}</style>${art(uid)}</svg>`;
+}
 export function bossSvg(chapterId, { size = 160, head = false } = {}) {
   const art = BOSS_ART[chapterId];
   if (!art) return "";

@@ -3,6 +3,7 @@ import { RotateCcw } from "lucide-react";
 import Axo from "./Axo";
 import { sfx } from "../lib/sound";
 import { BUBBLE_SKINS, skinDef } from "../lib/challenge";
+import { bossBadgeSvg } from "../lib/bosses";
 
 // Final de un reto 1 vs 1: el Axo ganador carga una burbuja, se la lanza al perdedor en arco,
 // revienta en su cara ("¡PLOP!"), el perdedor sale golpeado, se marea y queda triste y mojado,
@@ -29,11 +30,17 @@ export function bubbleSvg(skinId = "classic") {
     <radialGradient id="${u}f" cx="42%" cy="38%" r="62%"><stop offset="0" stop-color="${k.fill[0]}" stop-opacity="${dark ? 0.75 : 0.18}"/><stop offset=".72" stop-color="${k.fill[1]}" stop-opacity="${dark ? 0.8 : 0.24}"/><stop offset="1" stop-color="${k.fill[2]}" stop-opacity="${dark ? 0.9 : 0.55}"/></radialGradient>
     <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1">${rimStops}</linearGradient>
   </defs>
-  <circle cx="30" cy="30" r="27" fill="url(#${u}f)" stroke="url(#${u}r)" stroke-width="2.8"/>${stars}${k.emoji ? `<text x="30" y="38" font-size="22" text-anchor="middle">${k.emoji}</text>` : ""}
+  <circle cx="30" cy="30" r="27" fill="url(#${u}f)" stroke="url(#${u}r)" stroke-width="2.8"/>${stars}${bubbleCenter(k, u)}
   <path d="M14 22 Q19 12 30 10" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"/>
   <circle cx="40" cy="15" r="2.6" fill="#fff" opacity=".85"/>
   <path d="M44 42 Q40 47 33 48" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".45"/>
 </svg>`;
+}
+// Centro de la burbuja: la carita del jefe del capítulo (recortada en círculo) o el emoji.
+function bubbleCenter(k, u) {
+  const face = k.chapter ? bossBadgeSvg(k.chapter, { x: 9, y: 9, size: 42 }) : "";
+  if (face) return `<clipPath id="${u}c"><circle cx="30" cy="30" r="25.6"/></clipPath><g clip-path="url(#${u}c)">${face}</g>`;
+  return k.emoji ? `<text x="30" y="38" font-size="22" text-anchor="middle">${k.emoji}</text>` : "";
 }
 export const bubbleGlow = (skinId) => (skinDef(skinId) || BUBBLE_SKINS.classic).glow;
 
