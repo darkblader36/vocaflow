@@ -67,7 +67,7 @@ export function syllables(word) {
   return out;
 }
 
-function stressIndex(word, syl) {
+export function stressIndex(word, syl) {
   const acc = syl.findIndex((s) => s.nu.some((v) => "áéíóú".includes(v)));
   if (acc >= 0) return acc;
   if (syl.length === 1) return 0;

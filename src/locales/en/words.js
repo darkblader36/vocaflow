@@ -12,7 +12,7 @@ export default {
   "morning": ["mañana","mah-NYAH-nah","la","","Trabajo en la mañana.","I work in the morning."],
   "night": ["noche","NOH-cheh","la"],
   "family": ["familia","fah-MEE-lyah","la"],
-  "mother": ["madre","MAH-dreh","el"],
+  "mother": ["madre","MAH-dreh","la"],
   "father": ["padre","PAH-dreh","el"],
   "brother": ["hermano","ehr-MAH-noh","el"],
   "sister": ["hermana","ehr-MAH-nah","la"],

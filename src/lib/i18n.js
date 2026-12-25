@@ -23,6 +23,7 @@ export const LANGS = {
   ko: { name: "한국어", flag: "🇰🇷", locale: "ko-KR", teaches: "en", speak: "사용 언어", learn: "배울 언어", course: "영어", load: () => import("../locales/ko/index.js") },
   de: { name: "Deutsch", flag: "🇩🇪", locale: "de-DE", teaches: "en", speak: "Ich spreche", learn: "Ich lerne", course: "Englisch", load: () => import("../locales/de/index.js") },
   fr: { name: "Français", flag: "🇫🇷", locale: "fr-FR", teaches: "en", speak: "Je parle", learn: "J’apprends", course: "Anglais", load: () => import("../locales/fr/index.js") },
+  "fr-es": { name: "Français", flag: "🇫🇷", locale: "fr-FR", teaches: "es", speak: "Je parle", learn: "J’apprends", course: "Espagnol", load: () => import("../locales/fr-es/index.js") },
   it: { name: "Italiano", flag: "🇮🇹", locale: "it-IT", teaches: "en", speak: "Parlo", learn: "Imparo", course: "Inglese", load: () => import("../locales/it/index.js") },
   hi: { name: "हिन्दी", flag: "🇮🇳", locale: "hi-IN", teaches: "en", speak: "मेरी भाषा", learn: "सीख रहे हैं", course: "अंग्रेज़ी", load: () => import("../locales/hi/index.js") },
 };
