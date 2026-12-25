@@ -17,6 +17,7 @@ export const LANGS = {
   de: { name: "Deutsch", flag: "🇩🇪", locale: "de-DE", teaches: "en", speak: "Ich spreche", learn: "Ich lerne", course: "Englisch", load: () => import("../locales/de/index.js") },
   fr: { name: "Français", flag: "🇫🇷", locale: "fr-FR", teaches: "en", speak: "Je parle", learn: "J’apprends", course: "Anglais", load: () => import("../locales/fr/index.js") },
   it: { name: "Italiano", flag: "🇮🇹", locale: "it-IT", teaches: "en", speak: "Parlo", learn: "Imparo", course: "Inglese", load: () => import("../locales/it/index.js") },
+  hi: { name: "हिन्दी", flag: "🇮🇳", locale: "hi-IN", teaches: "en", speak: "मेरी भाषा", learn: "सीख रहे हैं", course: "अंग्रेज़ी", load: () => import("../locales/hi/index.js") },
 };
 
 function detect() {
@@ -70,6 +71,10 @@ export function $t(key, ...args) {
 
 // Palabras por su inglés: { hello: [significado, pronunciación, traducción de la frase] }. null = español.
 // En el curso que enseña español: { hello: [palabra en español, pronunciación, artículo, significado si no es la clave, frase propia en español, en inglés] }.
+// Título con letras separadas ("P R U E B A"). En devanagari los signos van pegados
+// a su consonante: separarlos rompe la palabra, así que se deja igual.
+export const spaced = (text) => (/[\u0900-\u097F]/.test(text) ? text : text.split("").join(" "));
+
 export const wordPack = () => pack?.words || null;
 // Trucos de Axo en el idioma que se aprende: { wave: [verbo, lo que dice] } (solo si no es inglés).
 export const tricksPack = () => pack?.tricks || null;
