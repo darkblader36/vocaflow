@@ -6,6 +6,7 @@ import BattleShareCard from "../components/BattleShareCard";
 import { sfx } from "../lib/sound";
 import { buildQuestions, dailyWords, dailySeed, cleanPlayerData, DAILY_XP, badgesFor } from "../lib/challenge";
 import { cloudEnabled, cloudDailySubmit, cloudDailyBoard } from "../lib/cloud";
+import { $t, locale } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #4A2E56 0%, #1E1A3A 55%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
@@ -16,7 +17,7 @@ const untilTomorrow = () => {
   const m = Math.max(1, Math.round((t - now) / 60000));
   return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
 };
-const niceDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+const niceDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
 
 // Reto del día: las mismas 10 palabras para todos hoy. Se juega una vez y se ve el lugar entre todos.
 export default function DailyScreen({ store, onClose }) {
@@ -68,8 +69,8 @@ export default function DailyScreen({ store, onClose }) {
   );
   const header = (
     <div className="flex items-center px-5 pt-3">
-      <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>
-      <p className="flex-1 text-center text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] -ml-9">🌅 RETO DEL DÍA</p>
+      <button onClick={onClose} aria-label={$t("Cerrar")} className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>
+      <p className="flex-1 text-center text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] -ml-9">{$t("🌅 RETO DEL DÍA")}</p>
     </div>
   );
   // Logros del reto del día (perfecto, rayo, podio del día, 7 días seguidos).
@@ -90,14 +91,14 @@ export default function DailyScreen({ store, onClose }) {
         <div className="flex-1 overflow-y-auto px-5 pb-8 flex flex-col">
           <div className="flex flex-col items-center text-center mt-2">
             <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={120} full live />
-            <p className="text-[26px] font-black mt-1">Reto del día</p>
+            <p className="text-[26px] font-black mt-1">{$t("Reto del día")}</p>
             <p className="text-[14px] text-[#C9D6E0] capitalize">{niceDate(day)}</p>
-            <p className="text-[14.5px] text-[#C9D6E0] mt-2">Hoy <b className="text-white">todos</b> juegan las mismas 10 palabras. Tienes <b className="text-white">un solo intento</b>: ¿en qué lugar quedarás?</p>
+            <p className="text-[14.5px] text-[#C9D6E0] mt-2">{$t("Hoy")} <b className="text-white">{$t("todos")}</b> {$t("juegan las mismas 10 palabras. Tienes")} <b className="text-white">{$t("un solo intento")}</b>{$t(": ¿en qué lugar quedarás?")}</p>
           </div>
           <div className="mt-4 rounded-[18px] bg-white/[.06] border border-white/10 px-4 py-3">
             {board ? (
               <>
-                <p className="text-[13px] font-bold text-[#9FB3C2]">{board.total ? `${board.total} ${board.total === 1 ? "persona ya jugó" : "personas ya jugaron"} hoy` : "¡Sé el primero en jugar hoy!"}</p>
+                <p className="text-[13px] font-bold text-[#9FB3C2]">{board.total ? (board.total === 1 ? $t("1 persona ya jugó hoy") : $t("{0} personas ya jugaron hoy", board.total)) : $t("¡Sé el primero en jugar hoy!")}</p>
                 {top.slice(0, 3).map((p, i) => (
                   <div key={i} className="flex items-center gap-2 mt-1.5 text-[14px]">
                     <span className="w-6 text-center">{MEDAL[i]}</span><Axo morph={p.m} acc={p.a} size={28} />
@@ -105,12 +106,12 @@ export default function DailyScreen({ store, onClose }) {
                   </div>
                 ))}
               </>
-            ) : <p className="text-[13px] text-[#9FB3C2]">{offline ? "Sin conexión con el servidor: podrás jugar y ver tu lugar cuando vuelva." : "Cargando la tabla de hoy…"}</p>}
+            ) : <p className="text-[13px] text-[#9FB3C2]">{offline ? $t("Sin conexión con el servidor: podrás jugar y ver tu lugar cuando vuelva.") : $t("Cargando la tabla de hoy…")}</p>}
           </div>
-          <p className="text-[12.5px] text-[#9FB3C2] mt-3 text-center">⚡ +{DAILY_XP} XP por jugar · cuenta para tu misión diaria{store.dailyStreak > 0 ? ` · 🔥 llevas ${store.dailyStreak} ${store.dailyStreak === 1 ? "día" : "días"}` : ""}</p>
+          <p className="text-[12.5px] text-[#9FB3C2] mt-3 text-center">{$t("⚡ +{0} XP por jugar · cuenta para tu misión diaria{1}", DAILY_XP, store.dailyStreak > 0 ? $t(" · 🔥 llevas {0} {1}", store.dailyStreak, store.dailyStreak === 1 ? $t("día") : $t("días")) : "")}</p>
           <div className="flex-1" />
           <button onClick={() => { sfx("whoosh"); setPhase("play"); }} className="mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2" style={GOLD}>
-            <Sunrise size={20} /> ¡A jugar!
+            <Sunrise size={20} /> {$t("¡A jugar!")}
           </button>
         </div>
       </>
@@ -129,30 +130,30 @@ export default function DailyScreen({ store, onClose }) {
         {rank ? (
           <>
             <p className="text-[52px] font-black leading-none mt-1">{rank <= 3 ? MEDAL[rank - 1] : ""} #{rank}</p>
-            <p className="text-[14px] text-[#C9D6E0] mt-1">de {total} {total === 1 ? "jugador" : "jugadores"} hoy · {me?.p} puntos</p>
+            <p className="text-[14px] text-[#C9D6E0] mt-1">{$t("de {0} {1} hoy · {2} puntos", total, total === 1 ? $t("jugador") : $t("jugadores"), me?.p)}</p>
           </>
         ) : (
           <>
             <p className="text-[48px] font-black leading-none mt-1">{me?.p ?? 0}</p>
-            <p className="text-[14px] text-[#C9D6E0] mt-1">{loading ? "Buscando tu lugar…" : offline ? "Tu lugar aparecerá cuando haya conexión." : "puntos"}</p>
+            <p className="text-[14px] text-[#C9D6E0] mt-1">{loading ? $t("Buscando tu lugar…") : offline ? $t("Tu lugar aparecerá cuando haya conexión.") : $t("puntos")}</p>
           </>
         )}
         <div className="flex items-center gap-3 mt-2 text-[13px] text-[#C9D6E0]">
           {justXp && <span className="flex items-center gap-1.5"><Zap size={14} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{DAILY_XP}</b> XP</span>}
-          {store.dailyStreak > 0 && <span>🔥 <b className="text-white">{store.dailyStreak}</b> {store.dailyStreak === 1 ? "día" : "días seguidos"}</span>}
+          {store.dailyStreak > 0 && <span>🔥 <b className="text-white">{store.dailyStreak}</b> {store.dailyStreak === 1 ? $t("día") : $t("días seguidos")}</span>}
         </div>
 
         {board && (
           <div className="w-full mt-4 rounded-[18px] bg-white/[.05] border border-white/10 px-3 py-2 text-left">
             <div className="flex items-center">
-              <p className="flex-1 text-[12px] font-extrabold tracking-[.12em] text-[#9FB3C2]">LOS MEJORES DE HOY</p>
-              <button onClick={refresh} aria-label="Actualizar" className="w-8 h-8 flex items-center justify-center"><RefreshCw size={15} color="#9FB3C2" className={loading ? "animate-spin" : ""} /></button>
+              <p className="flex-1 text-[12px] font-extrabold tracking-[.12em] text-[#9FB3C2]">{$t("LOS MEJORES DE HOY")}</p>
+              <button onClick={refresh} aria-label={$t("Actualizar")} className="w-8 h-8 flex items-center justify-center"><RefreshCw size={15} color="#9FB3C2" className={loading ? "animate-spin" : ""} /></button>
             </div>
             {top.map((p, i) => (
               <div key={i} className={`flex items-center gap-2 py-1.5 px-1.5 rounded-xl text-[14px] ${p.me ? "bg-[#3FD0A8]/15" : ""}`}>
                 <span className="w-7 text-center font-black text-[#9FB3C2]">{i < 3 ? MEDAL[i] : i + 1}</span>
                 <Axo morph={p.m} acc={p.a} size={30} />
-                <span className={`flex-1 font-bold truncate ${p.me ? "text-[#3FD0A8]" : ""}`}>{p.me ? `${p.n} (tú)` : p.n}</span>
+                <span className={`flex-1 font-bold truncate ${p.me ? "text-[#3FD0A8]" : ""}`}>{p.me ? $t("{0} (tú)", p.n) : p.n}</span>
                 <span className="font-black tabular-nums">{p.p}</span>
               </div>
             ))}
@@ -162,7 +163,7 @@ export default function DailyScreen({ store, onClose }) {
                 <div className="flex items-center gap-2 py-1.5 px-1.5 rounded-xl text-[14px] bg-[#3FD0A8]/15">
                   <span className="w-7 text-center font-black text-[#9FB3C2]">{rank}</span>
                   <Axo morph={store.axo.morph} acc={store.axo.acc} size={30} />
-                  <span className="flex-1 font-bold truncate text-[#3FD0A8]">{me.n} (tú)</span>
+                  <span className="flex-1 font-bold truncate text-[#3FD0A8]">{$t("{0} (tú)", me.n)}</span>
                   <span className="font-black tabular-nums">{me.p}</span>
                 </div>
               </>
@@ -171,13 +172,13 @@ export default function DailyScreen({ store, onClose }) {
         )}
         {me && (
           <BattleShareCard key={`${rank || 0}-${total || 0}`} className="mt-3"
-            data={{ kind: "daily", label: "Reto del día", players: [{ ...me, me: true }], rank, total, title: rank ? (rank === 1 ? "¡Primer lugar del día!" : `Quedé #${rank} en el reto del día`) : "Reto del día",
+            data={{ kind: "daily", label: $t("Reto del día"), players: [{ ...me, me: true }], rank, total, title: rank ? (rank === 1 ? $t("¡Primer lugar del día!") : $t("Quedé #{0} en el reto del día", rank)) : $t("Reto del día"),
               detail: niceDate(day) }}
-            text={rank ? `🌅 Quedé #${rank} de ${total} en el reto del día de VocaFlow (${me.p} puntos). ¿Me ganas hoy?` : `🌅 Hice ${me.p} puntos en el reto del día de VocaFlow. ¿Me ganas?`} />
+            text={rank ? $t("🌅 Quedé #{0} de {1} en el reto del día de VocaFlow ({2} puntos). ¿Me ganas hoy?", rank, total, me.p) : $t("🌅 Hice {0} puntos en el reto del día de VocaFlow. ¿Me ganas?", me.p)} />
         )}
-        <p className="text-[13px] text-[#9FB3C2] mt-3">Nuevo reto en {untilTomorrow()}</p>
+        <p className="text-[13px] text-[#9FB3C2] mt-3">{$t("Nuevo reto en {0}", untilTomorrow())}</p>
         <div className="flex-1" />
-        <button onClick={onClose} className="w-full mt-4 h-12 rounded-[18px] border-[1.5px] border-white/25 text-white font-extrabold">Volver a Retos</button>
+        <button onClick={onClose} className="w-full mt-4 h-12 rounded-[18px] border-[1.5px] border-white/25 text-white font-extrabold">{$t("Volver a Retos")}</button>
       </div>
     </>
   );

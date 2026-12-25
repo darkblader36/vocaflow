@@ -3,8 +3,9 @@ import { X, Volume2 } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { pointsFor, QUESTION_MS } from "../lib/challenge";
+import { $t } from "../lib/i18n";
 
-const PROMPT = { listen: "Escucha y elige qué significa", meaning: "¿Qué significa?", reverse: "¿Cómo se dice en inglés?" };
+const PROMPT = { listen: $t("Escucha y elige qué significa"), meaning: $t("¿Qué significa?"), reverse: $t("¿Cómo se dice en inglés?") };
 const OPT = {
   idle: { background: "rgba(255,255,255,.06)", borderColor: "rgba(255,255,255,.12)" },
   ok: { background: "rgba(63,208,168,.16)", borderColor: "#3FD0A8" },
@@ -68,7 +69,7 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
   return (
     <div className="flex-1 flex flex-col px-5 pt-3 pb-6 relative">
       <div className="flex items-center gap-3">
-        <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>
+        <button onClick={onClose} aria-label={$t("Cerrar")} className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>
         <div className="flex-1 h-2.5 rounded-full bg-white/10 overflow-hidden">
           <div className="h-full rounded-full bg-[#F5B83D] transition-all" style={{ width: `${(idx / questions.length) * 100}%` }} />
         </div>
@@ -76,25 +77,25 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
       </div>
       <div className="flex justify-between items-center mt-3 text-[13px] font-bold">
         <span className="flex items-center gap-1.5">
-          <span className="px-3 py-1.5 rounded-full bg-[#3FD0A8]/15 text-[#3FD0A8]">Tú · {myTotal}</span>
-          {combo >= 3 && <span key={combo} className="bb-banner px-2.5 py-1.5 rounded-full bg-[#FF8F3D]/20 text-[#FFB070]">🔥 Racha x{combo}</span>}
+          <span className="px-3 py-1.5 rounded-full bg-[#3FD0A8]/15 text-[#3FD0A8]">{$t("Tú · {0}", myTotal)}</span>
+          {combo >= 3 && <span key={combo} className="bb-banner px-2.5 py-1.5 rounded-full bg-[#FF8F3D]/20 text-[#FFB070]">{$t("🔥 Racha x{0}", combo)}</span>}
         </span>
         {ghost && <span className="px-3 py-1.5 rounded-full bg-white/[.08] text-[#C9D6E0]">{ghost.n} · {ghostTotal}</span>}
       </div>
 
       {count > 0 && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0A1A27]/70 backdrop-blur-[2px]" data-testid="countdown">
-          <p className="text-[13px] font-extrabold tracking-[.2em] text-[#9FB3C2]">¿LISTO?</p>
-          <p key={count} className="bb-banner text-[120px] font-black leading-none text-white">{count === 1 ? "¡Ya!" : count - 1}</p>
+          <p className="text-[13px] font-extrabold tracking-[.2em] text-[#9FB3C2]">{$t("¿LISTO?")}</p>
+          <p key={count} className="bb-banner text-[120px] font-black leading-none text-white">{count === 1 ? $t("¡Ya!") : count - 1}</p>
         </div>
       )}
       <div className="flex-1 flex flex-col items-center justify-center text-center relative">
         {!q.word.free && (
-          <span className="mb-2 text-[11px] font-extrabold tracking-[.12em] px-2.5 py-1 rounded-full bg-[#F5B83D]/15 text-[#F5B83D] border border-[#F5B83D]/40">⭐ PALABRA PREMIUM</span>
+          <span className="mb-2 text-[11px] font-extrabold tracking-[.12em] px-2.5 py-1 rounded-full bg-[#F5B83D]/15 text-[#F5B83D] border border-[#F5B83D]/40">{$t("⭐ PALABRA PREMIUM")}</span>
         )}
         <p className="text-[15px] font-bold text-[#9FB3C2]">{PROMPT[q.kind]}</p>
         {q.kind === "listen" && (
-          <button data-nosfx onClick={() => speakWord(q.word.en)} aria-label="Escuchar otra vez"
+          <button data-nosfx onClick={() => speakWord(q.word.en)} aria-label={$t("Escuchar otra vez")}
             className="mt-4 w-24 h-24 rounded-full flex items-center justify-center"
             style={{ background: "linear-gradient(160deg,#3FD0A8,#2BA886)", boxShadow: "0 0 30px rgba(63,208,168,.35)" }}>
             <Volume2 size={42} color="#08322A" strokeWidth={2.4} />
@@ -114,7 +115,7 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
         )}
       </div>
 
-      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3" title="Bono de rapidez">
+      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3" title={$t("Bono de rapidez")}>
         <div className="h-full rounded-full" style={{ width: `${(picked ? 0 : left) * 100}%`, background: "linear-gradient(90deg,#F5B83D,#FF8FAB)", transition: "width .1s linear" }} />
       </div>
       <div className="grid grid-cols-2 gap-2.5">

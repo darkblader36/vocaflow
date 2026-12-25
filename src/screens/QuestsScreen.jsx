@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { Shell, Zap, Flag, Check, Gift, Play } from "lucide-react";
 import Axo from "../components/Axo";
-import { regionStates, chapterBosses } from "../data/regions";
+import { regionStates, chapterBosses, bossAl } from "../data/regions";
 import { hoursToMidnight, daysToNextWeek } from "../lib/dates";
 import { sfx } from "../lib/sound";
+import { $t } from "../lib/i18n";
 
 function Reward({ q }) {
   return (
@@ -42,10 +43,10 @@ function QuestRow({ q, onClaim }) {
       {ready && (
         <button data-nosfx onClick={() => onClaim(q)} className="flex-none bg-[#F5B83D] text-[#3A2600] font-extrabold text-[13px] px-3 py-2.5 rounded-xl"
           style={{ boxShadow: "0 0 18px rgba(245,184,61,.5)" }}>
-          Reclamar
+          {$t("Reclamar")}
         </button>
       )}
-      {q.claimed && <span className="flex-none flex items-center gap-1 text-xs font-bold text-[#3FD0A8]"><Check size={14} strokeWidth={3} /> Hecha</span>}
+      {q.claimed && <span className="flex-none flex items-center gap-1 text-xs font-bold text-[#3FD0A8]"><Check size={14} strokeWidth={3} /> {$t("Hecha")}</span>}
     </div>
   );
 }
@@ -68,19 +69,19 @@ export default function QuestsScreen({ store, onPlay }) {
   const claim = (q) => {
     store.claimQuest(q);
     sfx("claim");
-    showToast(<>¡Misión cumplida! <b>+{q.xp} XP</b> · <b>+{q.shells} conchas</b></>);
+    showToast(<>{$t("¡Misión cumplida!")} <b>+{q.xp} XP</b> · <b>{$t("+{0} conchas", q.shells)}</b></>);
   };
   const openChest = () => {
     const reward = quests.chest.reward;
     store.openChest();
     sfx("chest");
-    showToast(reward.item ? <>🎁 ¡Nuevo accesorio para Axo: <b>{reward.item.name}</b>!</> : <>🎁 ¡<b>+{reward.shells} conchas</b>!</>);
+    showToast(reward.item ? <>{$t("🎁 ¡Nuevo accesorio para Axo:")} <b>{reward.item.name}</b>!</> : <>🎁 ¡<b>{$t("+{0} conchas", reward.shells)}</b>!</>);
   };
 
   return (
     <div className="text-[#EAF2F7] px-4 pt-4 pb-28">
       <div className="flex justify-between items-center">
-        <p className="text-[30px] font-extrabold">Misiones</p>
+        <p className="text-[30px] font-extrabold">{$t("Misiones")}</p>
         <div className="flex items-center gap-1.5 bg-white/[.07] border border-white/10 px-2.5 py-1.5 rounded-xl text-sm font-bold">
           <Shell size={16} color="#F5B83D" strokeWidth={2.2} />{store.shells}
         </div>
@@ -91,29 +92,29 @@ export default function QuestsScreen({ store, onPlay }) {
         style={{ background: "linear-gradient(135deg, rgba(245,184,61,.22), rgba(255,143,171,.12))" }}>
         <div className="flex-none"><Axo morph={store.axo.morph} acc={store.axo.acc} size={70} /></div>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1 text-[11px] font-extrabold tracking-[.12em] text-[#F5B83D]"><Flag size={12} strokeWidth={2.6} /> HISTORIA · CAPÍTULO {current?.chapter ?? 1}</p>
+          <p className="flex items-center gap-1 text-[11px] font-extrabold tracking-[.12em] text-[#F5B83D]"><Flag size={12} strokeWidth={2.6} /> {$t("HISTORIA · CAPÍTULO {0}", current?.chapter ?? 1)}</p>
           {current ? (
             <>
               <p className="text-[15px] font-extrabold leading-snug mt-1">{current.story}</p>
               <button onClick={() => onPlay(current)} className="mt-2 flex items-center gap-1 bg-[#3FD0A8] text-[#08322A] text-[13px] font-extrabold px-3 py-1.5 rounded-xl">
-                <Play size={13} fill="#08322A" strokeWidth={2} /> {current.type === "boss" ? (current.state === "cooldown" ? "Repasar para retarlo" : `Retar al ${current.name}`) : `Ir a ${current.name}`}
+                <Play size={13} fill="#08322A" strokeWidth={2} /> {current.type === "boss" ? (current.state === "cooldown" ? $t("Repasar para retarlo") : $t("Retar {0}", bossAl(current.name))) : $t("Ir a {0}", current.name)}
               </button>
             </>
           ) : (
-            <p className="text-[15px] font-extrabold leading-snug mt-1">¡Axo exploró todo el capítulo! Más regiones en Premium.</p>
+            <p className="text-[15px] font-extrabold leading-snug mt-1">{$t("¡Axo exploró todo el capítulo! Más regiones en Premium.")}</p>
           )}
         </div>
       </div>
 
       <div className="flex justify-between items-baseline mt-5 mb-2">
-        <p className="text-[17px] font-bold">Diarias</p>
-        <span className="text-xs text-[#9FB3C2] font-semibold">Se renuevan en {hoursToMidnight()} h</span>
+        <p className="text-[17px] font-bold">{$t("Diarias")}</p>
+        <span className="text-xs text-[#9FB3C2] font-semibold">{$t("Se renuevan en {0} h", hoursToMidnight())}</span>
       </div>
       <div className="flex flex-col gap-2">{quests.daily.map((q) => <QuestRow key={q.key} q={q} onClaim={claim} />)}</div>
 
       <div className="flex justify-between items-baseline mt-5 mb-2">
-        <p className="text-[17px] font-bold">Semanales</p>
-        <span className="text-xs text-[#9FB3C2] font-semibold">Terminan en {daysToNextWeek(store.today)} {daysToNextWeek(store.today) === 1 ? "día" : "días"}</span>
+        <p className="text-[17px] font-bold">{$t("Semanales")}</p>
+        <span className="text-xs text-[#9FB3C2] font-semibold">{$t("Terminan en {0} {1}", daysToNextWeek(store.today), daysToNextWeek(store.today) === 1 ? $t("día") : $t("días"))}</span>
       </div>
       <div className="flex flex-col gap-2">{quests.weekly.map((q) => <QuestRow key={q.key} q={q} onClaim={claim} />)}</div>
 
@@ -122,16 +123,16 @@ export default function QuestsScreen({ store, onPlay }) {
         <div className="flex items-center gap-3">
           <span className="text-[32px]" style={{ filter: quests.chest.opened ? "grayscale(1) opacity(.5)" : "none" }}>🎁</span>
           <div className="flex-1">
-            <p className="text-sm font-bold">Cofre semanal</p>
+            <p className="text-sm font-bold">{$t("Cofre semanal")}</p>
             <p className="text-xs text-[#9FB3C2] mt-0.5">
-              {quests.chest.opened ? "Ya lo abriste. ¡Vuelve la próxima semana!"
-                : <>Completa las 3 semanales ({quests.chest.claimedCount}/3) · Premio: <b className="text-[#FFC2D2]">{quests.chest.reward.item ? quests.chest.reward.item.name : `${quests.chest.reward.shells} conchas`}</b></>}
+              {quests.chest.opened ? $t("Ya lo abriste. ¡Vuelve la próxima semana!")
+                : <>{$t("Completa las 3 semanales ({0}/3) · Premio:", quests.chest.claimedCount)} <b className="text-[#FFC2D2]">{quests.chest.reward.item ? quests.chest.reward.item.name : $t("{0} conchas", quests.chest.reward.shells)}</b></>}
             </p>
           </div>
           {quests.chest.ready && (
             <button data-nosfx onClick={openChest} className="flex-none flex items-center gap-1 bg-[#FF8FAB] text-[#3A0A18] font-extrabold text-[13px] px-3 py-2.5 rounded-xl"
               style={{ boxShadow: "0 0 18px rgba(255,143,171,.5)" }}>
-              <Gift size={14} strokeWidth={2.5} /> Abrir
+              <Gift size={14} strokeWidth={2.5} /> {$t("Abrir")}
             </button>
           )}
         </div>

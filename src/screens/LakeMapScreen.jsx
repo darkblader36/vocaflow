@@ -3,8 +3,9 @@ import { hasBossArt, SHOW_BOSS_SILHOUETTES } from "../lib/bosses";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Shell, Flame, Lock, Crown, Flag, Play, Swords, RotateCcw } from "lucide-react";
 import Axo from "../components/Axo";
-import { CHAPTERS, regionStates, chapterBosses, mapNodes } from "../data/regions";
+import { CHAPTERS, regionStates, chapterBosses, mapNodes, bossAl } from "../data/regions";
 import { starsFor } from "../lib/game";
+import { $t } from "../lib/i18n";
 
 // Medidas del mapa (px). El mapa tiene ancho fijo y se centra en pantalla.
 const MAP_W = 360;
@@ -92,10 +93,10 @@ function Island({ region, pos, index, onTap, innerRef }) {
         {state === "done" && <Stars n={starsFor(region.best)} />}
         {state === "current" && (
           <span className="font-bold text-[#3FD0A8]">
-            {region.lessonsDone < region.totalLessons ? `Lección ${region.lessonsDone + 1} de ${region.totalLessons}` : "¡Prueba lista!"}
+            {region.lessonsDone < region.totalLessons ? $t("Lección {0} de {1}", region.lessonsDone + 1, region.totalLessons) : $t("¡Prueba lista!")}
           </span>
         )}
-        {state === "open" && <span className="text-[#9FB3C2] font-semibold">Disponible</span>}
+        {state === "open" && <span className="text-[#9FB3C2] font-semibold">{$t("Disponible")}</span>}
       </span>
     </button>
   );
@@ -111,7 +112,7 @@ function BossIsland({ boss, pos, onTap, innerRef }) {
   const silhouette = hidden && SHOW_BOSS_SILHOUETTES;
   return (
     <button ref={innerRef} data-current={innerRef ? "" : undefined} onClick={() => onTap(boss)} className="absolute flex flex-col items-center" style={{ left: pos.x - 8, top: pos.y - 10, width: ISLE_W + 16 }}
-      aria-label={`Examen final: ${boss.name}`}>
+      aria-label={$t("Examen final: {0}", boss.name)}>
       {live && <div className="absolute rounded-full pointer-events-none lake-glow" style={{ top: -30, width: 190, height: 150, background: "radial-gradient(circle, rgba(255,92,134,.4), transparent 65%)" }} />}
       <div className="relative flex flex-col items-center lake-float">
         <svg width="148" height="88" viewBox="0 0 148 88" className="relative">
@@ -134,13 +135,13 @@ function BossIsland({ boss, pos, onTap, innerRef }) {
       </div>
       <span className="relative -mt-1 text-xs font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap border border-[#FF8FAB]/40"
         style={{ background: "rgba(40,16,40,.85)", color: hidden ? "#A88FA8" : "#FFE1E8" }}>
-        ⚔️ {hidden ? "Examen final" : boss.name}
+        ⚔️ {hidden ? $t("Examen final") : boss.name}
       </span>
       <span className="relative mt-1 text-xs h-4 font-bold whitespace-nowrap">
-        {state === "locked" && <span className="text-[#7F95A6]">Examen final · {boss.regionsDone}/{boss.totalRegions} regiones</span>}
-        {state === "ready" && <span className="text-[#FF8FAB]">Examen final · ¡te espera!</span>}
-        {state === "cooldown" && <span className="text-[#F5B83D]">Repasa {boss.pendingReview} {boss.pendingReview === 1 ? "palabra" : "palabras"}</span>}
-        {state === "done" && <span className="text-[#3FD0A8]">Vencido · {boss.best}%</span>}
+        {state === "locked" && <span className="text-[#7F95A6]">{$t("Examen final · {0}/{1} regiones", boss.regionsDone, boss.totalRegions)}</span>}
+        {state === "ready" && <span className="text-[#FF8FAB]">{$t("Examen final · ¡te espera!")}</span>}
+        {state === "cooldown" && <span className="text-[#F5B83D]">{$t("Repasa {0} {1}", boss.pendingReview, boss.pendingReview === 1 ? $t("palabra") : $t("palabras"))}</span>}
+        {state === "done" && <span className="text-[#3FD0A8]">{$t("Vencido · {0}%", boss.best)}</span>}
       </span>
     </button>
   );
@@ -175,11 +176,11 @@ function Hud({ store }) {
           <Axo morph={axo.morph} acc={axo.acc} size={50} />
         </div>
         <div>
-          <p className="text-[15px] font-bold text-white">Nv {level.level}</p>
+          <p className="text-[15px] font-bold text-white">{$t("Nv {0}", level.level)}</p>
           <div className="w-32 h-2 rounded-full bg-white/10 mt-1 overflow-hidden">
             <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg,#6CC4FF,#3FD0A8)" }} />
           </div>
-          <p className="text-[11px] text-[#9FB3C2] font-semibold mt-0.5">{level.into} / {level.need} XP</p>
+          <p className="text-[11px] text-[#9FB3C2] font-semibold mt-0.5">{$t("{0} / {1} XP", level.into, level.need)}</p>
         </div>
       </div>
       <div className="flex gap-2">
@@ -195,27 +196,27 @@ function Hud({ store }) {
 }
 
 function MainQuest({ current, onPlay }) {
-  let kicker = "MISIÓN PRINCIPAL", title, sub, label = "Jugar", Icon = Play;
+  let kicker = $t("MISIÓN PRINCIPAL"), title, sub, label = $t("Jugar"), Icon = Play;
   if (!current) {
-    title = "¡Capítulo completado!";
-    sub = "Desbloquea Premium para seguir explorando";
+    title = $t("¡Capítulo completado!");
+    sub = $t("Desbloquea Premium para seguir explorando");
   } else if (current.type === "boss") {
-    kicker = "EXAMEN FINAL";
+    kicker = $t("EXAMEN FINAL");
     title = `${current.emoji} ${current.name}`;
     if (current.state === "cooldown") {
-      sub = `Repasa ${current.pendingReview} ${current.pendingReview === 1 ? "fallada" : "falladas"} para retarlo`;
-      label = "Repasar"; Icon = RotateCcw;
+      sub = $t("Repasa {0} {1} para retarlo", current.pendingReview, current.pendingReview === 1 ? $t("fallada") : $t("falladas"));
+      label = $t("Repasar"); Icon = RotateCcw;
     } else {
-      sub = `Capítulo ${current.chapter} · 30 preguntas · 80%`;
-      label = "Retar"; Icon = Swords;
+      sub = $t("Capítulo {0} · 30 preguntas · 80%", current.chapter);
+      label = $t("Retar"); Icon = Swords;
     }
   } else if (current.lessonsDone < current.totalLessons) {
     title = current.name;
-    sub = `Lección ${current.lessonsDone + 1} de ${current.totalLessons} · ${current.category.icon} ${current.category.label}`;
+    sub = $t("Lección {0} de {1} · {2} {3}", current.lessonsDone + 1, current.totalLessons, current.category.icon, current.category.label);
   } else {
-    title = `Prueba: ${current.name}`;
-    sub = "Aprueba con 80% para seguir";
-    label = "Prueba";
+    title = $t("Prueba: {0}", current.name);
+    sub = $t("Aprueba con 80% para seguir");
+    label = $t("Prueba");
     Icon = Swords;
   }
   return (
@@ -268,8 +269,8 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
   const tap = (r) => {
     if (r.state === "premium") onOpenPaywall();
     else if (r.type === "boss") {
-      if (r.state === "locked") say(`Completa las ${r.totalRegions} regiones del capítulo para retar al ${r.name}.`);
-      else if (r.state === "cooldown") say(`Repasa tus ${r.pendingReview} palabras falladas (en Repaso) para retarlo otra vez, o vuelve mañana.`);
+      if (r.state === "locked") say($t("Completa las {0} regiones del capítulo para retar {1}.", r.totalRegions, bossAl(r.name)));
+      else if (r.state === "cooldown") say($t("Repasa tus {0} palabras falladas (en Repaso) para retarlo otra vez, o vuelve mañana.", r.pendingReview));
       else onOpenBoss(r.chapter);
     } else if (r.state !== "locked") onOpenRegion(r);
   };
@@ -281,7 +282,7 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
       <div className="sticky top-0 z-10 pb-3 backdrop-blur-md" style={{ background: "rgba(13,33,49,.88)" }}>
         <Hud store={store} />
         <div className="flex items-baseline gap-2 px-5 pt-3">
-          <span className="shrink-0 text-[11px] font-extrabold tracking-[.14em] text-[#F5B83D]">CAPÍTULO {chapter.id}</span>
+          <span className="shrink-0 text-[11px] font-extrabold tracking-[.14em] text-[#F5B83D]">{$t("CAPÍTULO {0}", chapter.id)}</span>
           <span className="min-w-0 truncate text-[19px] font-extrabold text-white">{chapter.title}</span>
           <span className="shrink-0 ml-auto text-xs font-semibold text-[#9FB3C2]">{chDone}/{chTotal}</span>
         </div>
@@ -306,7 +307,7 @@ export default function LakeMapScreen({ store, onOpenRegion, onPlay, onOpenPaywa
           <div key={d.chapter.id} className="absolute left-0 right-0 flex items-center gap-2 text-xs font-bold text-[#F5B83D]" style={{ top: d.y }}>
             <span className="flex-1 h-px bg-[#F5B83D]/30" />
             <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#F5B83D]/10 border border-[#F5B83D]/30">
-              {d.chapter.premium && <Crown size={13} strokeWidth={2.4} />} CAPÍTULO {d.chapter.id} · {d.chapter.title}
+              {d.chapter.premium && <Crown size={13} strokeWidth={2.4} />} {$t("CAPÍTULO {0} · {1}", d.chapter.id, d.chapter.title)}
             </span>
             <span className="flex-1 h-px bg-[#F5B83D]/30" />
           </div>

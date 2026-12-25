@@ -5,6 +5,7 @@ import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBatt
 import { sfx } from "../lib/sound";
 import { BOSS_SCORE, PASS_PCT, bossAl, bossEl } from "../data/regions";
 import { bossPoint, BOSS_ATTACK, ANCHOR_SVG, BILL_SVG, GEAR_SVG, ROCK_SVG, FLAKE_SVG, BOMB_SVG, BOOK_SVG, STAR_SVG } from "../lib/bosses";
+import { $t } from "../lib/i18n";
 
 // Escena final del examen de capítulo: tu porcentaje contra el del jefe (siempre 79%) y el vencedor ataca.
 // Ganas: el jefe se burla y alza el tridente, Axo carga una burbuja gigante y se la revienta en la cara,
@@ -12,26 +13,26 @@ import { bossPoint, BOSS_ATTACK, ANCHOR_SVG, BILL_SVG, GEAR_SVG, ROCK_SVG, FLAKE
 // Pierdes: tu burbuja se revienta contra el tridente, el jefe golpea el suelo y lanza una ola verde
 // que empapa a Axo (mareado y luego triste) mientras el jefe se ríe.
 const BOSS_LINES = {
-  1: { taunt: "¡Nadie cruza MI lago!", win: "¡Vuelve cuando estés listo, renacuajo!", lose: "¡Mi casco! Im… imposible…" },
-  15: { taunt: "¡Has llegado lejos… pero las estrellas me obedecen a mí!", win: "¡Vuelve cuando brilles más, pequeño!", lose: "Mi aureola… Eres… la nueva estrella del lago…" },
-  14: { taunt: "¡Hoy toca examen sorpresa, renacuajo!", win: "¡Reprobado! Vuelve a estudiar.", lose: "¡Mi birrete! Me… graduaste…" },
-  13: { taunt: "¡Llevo millones de años esperando un bocadillo!", win: "¡Ñam! Qué rico renacuajo.", lose: "¡Mis placas! Me… extinguieron…" },
-  12: { taunt: "¡Prepárate para mi nuevo invento!", win: "¡Experimento exitoso! Je, je.", lose: "¡Mis lentes! Mi invento… falló…" },
-  11: { taunt: "¡En mi selva, yo soy el cazador!", win: "¡La selva te atrapó, renacuajo!", lose: "¡Mi corona de hojas! La selva… me abandona…" },
-  10: { taunt: "¡Un piquete y te quedas verde, renacuajo!", win: "¡Nadie le gana al rey del oasis!", lose: "¡Mis gafas! No veo… nada…" },
-  9: { taunt: "¡Te voy a congelar hasta los bigotes!", win: "¡Quédate quietecito… para siempre!", lose: "¡Mis hombreras! Qué… frío… hace…" },
-  8: { taunt: "¡Estas ruinas serán tu tumba!", win: "¡Vuelve a la edad de piedra, renacuajo!", lose: "¡Mi casco! Esto… ya es… historia…" },
-  7: { taunt: "¡Iniciando… modo… destrucción!", win: "¡Bip bup! Misión cumplida.", lose: "¡Mi chimenea! Se… me… acaba… la cuerda…" },
-  6: { taunt: "¡Esta ciudad es MÍA, renacuajo!", win: "¡Los negocios son los negocios!", lose: "¡Mis lentes! Esto… me costará caro…" },
-  5: { taunt: "¡Tu tiempo se acabó, renacuajo!", win: "¡El tiempo siempre gana!", lose: "¡Mi reloj! No… me queda… tiempo…" },
-  4: { taunt: "¡Todos a bordo… del fondo del mar!", win: "¡Al agua, grumete!", lose: "¡Mi gorra! Abandonen… el barco…" },
-  3: { taunt: "¡Mis linternas iluminarán tu derrota!", win: "¡Te dejé tostadito, renacuajo!", lose: "¡Mi diadema! Mis… linternas…" },
-  2: { taunt: "¡Desde aquí arriba eres un renacuajo!", win: "¡La tormenta siempre gana!", lose: "¡Mi cresta! Me… me desplumaste…" },
+  1: { taunt: $t("¡Nadie cruza MI lago!"), win: $t("¡Vuelve cuando estés listo, renacuajo!"), lose: $t("¡Mi casco! Im… imposible…") },
+  15: { taunt: $t("¡Has llegado lejos… pero las estrellas me obedecen a mí!"), win: $t("¡Vuelve cuando brilles más, pequeño!"), lose: $t("Mi aureola… Eres… la nueva estrella del lago…") },
+  14: { taunt: $t("¡Hoy toca examen sorpresa, renacuajo!"), win: $t("¡Reprobado! Vuelve a estudiar."), lose: $t("¡Mi birrete! Me… graduaste…") },
+  13: { taunt: $t("¡Llevo millones de años esperando un bocadillo!"), win: $t("¡Ñam! Qué rico renacuajo."), lose: $t("¡Mis placas! Me… extinguieron…") },
+  12: { taunt: $t("¡Prepárate para mi nuevo invento!"), win: $t("¡Experimento exitoso! Je, je."), lose: $t("¡Mis lentes! Mi invento… falló…") },
+  11: { taunt: $t("¡En mi selva, yo soy el cazador!"), win: $t("¡La selva te atrapó, renacuajo!"), lose: $t("¡Mi corona de hojas! La selva… me abandona…") },
+  10: { taunt: $t("¡Un piquete y te quedas verde, renacuajo!"), win: $t("¡Nadie le gana al rey del oasis!"), lose: $t("¡Mis gafas! No veo… nada…") },
+  9: { taunt: $t("¡Te voy a congelar hasta los bigotes!"), win: $t("¡Quédate quietecito… para siempre!"), lose: $t("¡Mis hombreras! Qué… frío… hace…") },
+  8: { taunt: $t("¡Estas ruinas serán tu tumba!"), win: $t("¡Vuelve a la edad de piedra, renacuajo!"), lose: $t("¡Mi casco! Esto… ya es… historia…") },
+  7: { taunt: $t("¡Iniciando… modo… destrucción!"), win: $t("¡Bip bup! Misión cumplida."), lose: $t("¡Mi chimenea! Se… me… acaba… la cuerda…") },
+  6: { taunt: $t("¡Esta ciudad es MÍA, renacuajo!"), win: $t("¡Los negocios son los negocios!"), lose: $t("¡Mis lentes! Esto… me costará caro…") },
+  5: { taunt: $t("¡Tu tiempo se acabó, renacuajo!"), win: $t("¡El tiempo siempre gana!"), lose: $t("¡Mi reloj! No… me queda… tiempo…") },
+  4: { taunt: $t("¡Todos a bordo… del fondo del mar!"), win: $t("¡Al agua, grumete!"), lose: $t("¡Mi gorra! Abandonen… el barco…") },
+  3: { taunt: $t("¡Mis linternas iluminarán tu derrota!"), win: $t("¡Te dejé tostadito, renacuajo!"), lose: $t("¡Mi diadema! Mis… linternas…") },
+  2: { taunt: $t("¡Desde aquí arriba eres un renacuajo!"), win: $t("¡La tormenta siempre gana!"), lose: $t("¡Mi cresta! Me… me desplumaste…") },
 };
 
 export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, onDone }) {
   const won = pct >= PASS_PCT;
-  const lines = BOSS_LINES[chapter] || { taunt: "¡No pasarás!", win: "¡Ja! Inténtalo otra vez.", lose: "No puede ser…" };
+  const lines = BOSS_LINES[chapter] || { taunt: $t("¡No pasarás!"), win: $t("¡Ja! Inténtalo otra vez."), lose: $t("No puede ser…") };
   const skip = reduced();
   const stage = useRef(null), fx = useRef(null), axoRef = useRef(null), bossRef = useRef(null);
   const [started, setStarted] = useState(skip);
@@ -74,7 +75,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
 
     if (won) {
       at(1900, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: lines.taunt }); sfx("boing"); });
-      at(3900, () => set({ say: null, axoFace: "squint", axoSay: "¡Ahora verás!" }));
+      at(3900, () => set({ say: null, axoFace: "squint", axoSay: $t("¡Ahora verás!") }));
       at(4550, () => set({ axoSay: null }));
       // Axo carga la burbuja gigante sobre su cabeza.
       let charge;
@@ -97,13 +98,13 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       });
       at(6150, () => {
         const p = rel(bossRef.current, ...bossPoint(chapter, "head"));
-        splash(fx.current, p, 1, { scale: 1.5, text: "¡PLOP!" }); sfx("pop"); shake();
+        splash(fx.current, p, 1, { scale: 1.5, text: $t("¡PLOP!") }); sfx("pop"); shake();
         set({ bossFace: "hit", rigCls: "bs-crown-fly bs-staff-drop", bossCls: "boss-hit-anim" });
       });
       [6700, 7100].forEach((ms, i) => {
         const fy = i ? 0.62 : 0.3;
         at(ms, () => { sfx("throw"); lob(rel(axoRef.current, 0.6, 0.1), rel(bossRef.current, 0.42, fy), 40, 380, 60); });
-        at(ms + 380, () => { splash(fx.current, rel(bossRef.current, 0.42, fy), 1, { scale: 0.7, text: i ? "¡PLIC!" : "¡PAF!" }); sfx("pop"); });
+        at(ms + 380, () => { splash(fx.current, rel(bossRef.current, 0.42, fy), 1, { scale: 0.7, text: i ? $t("¡PLIC!") : $t("¡PAF!") }); sfx("pop"); });
       });
       at(7800, () => { set({ bossFace: "dizzy", stars: true, rigCls: "bs-crown-gone bs-staff-drop", bossCls: "" }); sfx("boing"); });
       at(8400, () => set({ rigCls: "bs-crown-gone bs-staff-drop bs-cloud-gone" }));
@@ -111,11 +112,11 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       at(9900, () => { set({ say: null, stars: false, ko: true, bossCls: `boss-fall-done fall-c${chapter}` }); sfx("complete"); shake(); });
       at(10600, () => set({ done: true }));
     } else {
-      at(1900, () => set({ axoFace: "squint", axoSay: "¡Toma esto!" }));
+      at(1900, () => set({ axoFace: "squint", axoSay: $t("¡Toma esto!") }));
       at(2400, () => { set({ axoSay: null }); sfx("throw"); lob(rel(axoRef.current, 0.5, 0), rel(bossRef.current, ...bossPoint(chapter, "weapon")), 46, 600, 90); });
       at(2700, () => set({ rigCls: "bs-raise bs-glow" }));
-      at(3000, () => { splash(fx.current, rel(bossRef.current, ...bossPoint(chapter, "weapon")), -1, { scale: 0.6, text: "¡plic!" }); sfx("pop"); set({ axoFace: "surprised" }); });
-      at(3600, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: "¡Ja, ja, ja!" }); sfx("boing"); });
+      at(3000, () => { splash(fx.current, rel(bossRef.current, ...bossPoint(chapter, "weapon")), -1, { scale: 0.6, text: $t("¡plic!") }); sfx("pop"); set({ axoFace: "surprised" }); });
+      at(3600, () => { set({ bossFace: "laugh", rigCls: "bs-raise bs-glow bs-laughing", say: $t("¡Ja, ja, ja!") }); sfx("boing"); });
       at(4600, () => { const fire = BOSS_ATTACK[chapter] === "fire" || BOSS_ATTACK[chapter] === "ink";
         const thrown = BOSS_ATTACK[chapter] === "anchor" || BOSS_ATTACK[chapter] === "book";
         set({ say: null, bossFace: fire ? "laugh" : "angry", rigCls: fire ? "bs-glow bs-breath" : `bs-slam bs-glow${thrown ? " bs-staff-thrown" : ""}`, bossCls: "boss-step" }); shake(); sfx("throw");
@@ -309,7 +310,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         // Mordida gigante: unas mandíbulas aparecen sobre Axo y se cierran de golpe.
         at(4700, () => { set({ biting: true, axoFace: "surprised" }); sfx("throw"); });
         at(5150, () => { shake(); sfx("pop"); });
-        at(5700, () => { set({ biting: false }); splash(fx.current, rel(axoRef.current, 0.5, 0.45), -1, { scale: 1.3, text: "¡ÑAM!", drop: "bb-drop" }); sfx("pop"); shake(); set({ axoFace: "dizzy", stars: true });
+        at(5700, () => { set({ biting: false }); splash(fx.current, rel(axoRef.current, 0.5, 0.45), -1, { scale: 1.3, text: $t("¡ÑAM!"), drop: "bb-drop" }); sfx("pop"); shake(); set({ axoFace: "dizzy", stars: true });
           axoRef.current?.animate([{ transform: "none" }, { transform: "translateX(22px) rotate(-12deg)" }, { transform: "translateX(14px) rotate(-6deg)" }], { duration: 500, easing: "ease-out", fill: "forwards" }); });
         at(7000, () => { set({ axoFace: "sad", stars: false, drips: true, bossFace: "laugh", rigCls: "bs-laughing", bossCls: "", say: lines.win }); });
         at(8400, () => set({ done: true }));
@@ -318,7 +319,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       if (BOSS_ATTACK[chapter] === "vines") {
         // Enredaderas que brotan del suelo y envuelven a Axo; luego se rompen.
         at(4900, () => { set({ vined: true, axoFace: "surprised" }); sfx("boing"); shake(); });
-        at(6400, () => { set({ vined: false }); splash(fx.current, rel(axoRef.current, 0.5, 0.5), -1, { scale: 1.3, text: "¡ATRAPADO!", drop: "bb-leaf" }); sfx("pop"); shake();
+        at(6400, () => { set({ vined: false }); splash(fx.current, rel(axoRef.current, 0.5, 0.5), -1, { scale: 1.3, text: $t("¡ATRAPADO!"), drop: "bb-leaf" }); sfx("pop"); shake();
           set({ axoFace: "dizzy", stars: true }); });
         at(7300, () => { set({ axoFace: "sad", stars: false, drips: true, bossFace: "laugh", rigCls: "bs-laughing", bossCls: "", say: lines.win }); });
         at(8700, () => set({ done: true }));
@@ -327,7 +328,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       if (BOSS_ATTACK[chapter] === "freeze") {
         // Axo queda congelado en un bloque de hielo y luego se rompe.
         at(5150, () => { set({ frozen: true, axoFace: "surprised" }); shake(); sfx("pop"); });
-        at(6300, () => { set({ frozen: false }); splash(fx.current, rel(axoRef.current, 0.5, 0.45), -1, { scale: 1.3, text: "¡CRACK!", drop: "bb-icebit" }); sfx("pop"); shake();
+        at(6300, () => { set({ frozen: false }); splash(fx.current, rel(axoRef.current, 0.5, 0.45), -1, { scale: 1.3, text: $t("¡CRACK!"), drop: "bb-icebit" }); sfx("pop"); shake();
           set({ axoFace: "dizzy", stars: true }); });
         at(7200, () => { set({ axoFace: "sad", stars: false, drips: true, bossFace: "laugh", rigCls: "bs-laughing", bossCls: "", say: lines.win }); });
         at(8600, () => set({ done: true }));
@@ -336,7 +337,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       if (BOSS_ATTACK[chapter] === "venom") at(5200, () => set({ poisoned: true }));
       if (BOSS_ATTACK[chapter] === "book") at(5250, () => axoRef.current?.animate([{ transform: "scale(1,1)" }, { transform: "scale(1.25,.7) translateY(20px)" }, { transform: "scale(.95,1.05)" }, { transform: "scale(1,1)" }], { duration: 600, easing: "ease-out" }));
       at(5200, () => {
-        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: "¡ZAS!", fire: "¡FUAAA!", anchor: "¡CLONC!", ink: "¡SPLOTCH!", cash: "¡PLAF!", gears: "¡CLANG!", rocks: "¡CRASH!", venom: "¡PIC!", bomb: "¡KABUM!", book: "¡PUM!", stars: "¡ESTRELLADO!" }[BOSS_ATTACK[chapter]] || "¡SPLASH!", drop: { fire: "bb-ember", ink: "bb-inkdrop", cash: "bb-coin", gears: "bb-ember", rocks: "bb-dust", venom: "bb-venom", bomb: "bb-ember", book: "bb-paper", stars: "bb-coin" }[BOSS_ATTACK[chapter]] || "bb-drop" }); sfx("pop"); shake();
+        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: $t("¡ZAS!"), fire: $t("¡FUAAA!"), anchor: $t("¡CLONC!"), ink: $t("¡SPLOTCH!"), cash: $t("¡PLAF!"), gears: $t("¡CLANG!"), rocks: $t("¡CRASH!"), venom: $t("¡PIC!"), bomb: $t("¡KABUM!"), book: $t("¡PUM!"), stars: $t("¡ESTRELLADO!") }[BOSS_ATTACK[chapter]] || $t("¡SPLASH!"), drop: { fire: "bb-ember", ink: "bb-inkdrop", cash: "bb-coin", gears: "bb-ember", rocks: "bb-dust", venom: "bb-venom", bomb: "bb-ember", book: "bb-paper", stars: "bb-coin" }[BOSS_ATTACK[chapter]] || "bb-drop" }); sfx("pop"); shake();
         set({ axoFace: "dizzy", stars: true });
         axoRef.current?.animate([{ transform: "none" }, { transform: "translateX(22px) rotate(-12deg)" }, { transform: "translateX(14px) rotate(-6deg)" }], { duration: 500, easing: "ease-out", fill: "forwards" });
       });
@@ -349,14 +350,14 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
   const diff = pct - BOSS_SCORE;
   return (
     <div className="flex-1 flex flex-col items-center px-4 pt-6 pb-6 text-center overflow-hidden" data-testid="boss-finale">
-      <p className="text-[11px] font-extrabold tracking-[.18em] text-[#FF8FAB]">EXAMEN FINAL · CAPÍTULO {chapter}</p>
+      <p className="text-[11px] font-extrabold tracking-[.18em] text-[#FF8FAB]">{$t("EXAMEN FINAL · CAPÍTULO {0}", chapter)}</p>
       <div className="flex items-end justify-between w-full mt-3 px-2">
-        <Score label="TÚ" value={mine} win={s.verdict && won} />
+        <Score label={$t("TÚ")} value={mine} win={s.verdict && won} />
         <span className="text-[22px] font-black text-[#FF8FAB] mb-2">VS</span>
         <Score label={boss.name.toUpperCase()} value={theirs} win={s.verdict && !won} />
       </div>
       <p className={`text-[15px] font-extrabold mt-2 h-6 transition-opacity duration-300 ${s.verdict ? "opacity-100" : "opacity-0"}`} style={{ color: won ? "#F5B83D" : "#FF8FAB" }}>
-        {won ? `¡Lo superaste por ${diff} ${diff === 1 ? "punto" : "puntos"}!` : `Te faltaron ${PASS_PCT - pct} ${PASS_PCT - pct === 1 ? "punto" : "puntos"} para vencerlo`}
+        {won ? $t("¡Lo superaste por {0} {1}!", diff, diff === 1 ? $t("punto") : $t("puntos")) : $t("Te faltaron {0} {1} para vencerlo", PASS_PCT - pct, PASS_PCT - pct === 1 ? $t("punto") : $t("puntos"))}
       </p>
 
       <div className="flex-1 w-full flex items-center">
@@ -410,10 +411,10 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       </div>
       </div>
 
-      <p className="text-[14px] text-[#C9D6E0] font-bold min-h-5">{s.done ? (won ? `¡Venciste ${bossAl(boss.name)}!` : `${bossEl(boss.name)} resistió esta vez.`) : ""}</p>
+      <p className="text-[14px] text-[#C9D6E0] font-bold min-h-5">{s.done ? (won ? $t("¡Venciste {0}!", bossAl(boss.name)) : $t("{0} resistió esta vez.", bossEl(boss.name))) : ""}</p>
       <div className="w-full flex flex-col gap-2 pt-3">
         <button onClick={onDone} className={`h-[54px] rounded-[18px] font-extrabold text-[17px] ${s.done ? "bg-[#3FD0A8] text-[#08322A]" : "bg-white/[.07] text-[#9FB3C2]"}`}>
-          {s.done ? (won ? "Ver mis premios" : "Ver resultado") : "Saltar"}
+          {s.done ? (won ? $t("Ver mis premios") : $t("Ver resultado")) : $t("Saltar")}
         </button>
       </div>
     </div>

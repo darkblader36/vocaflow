@@ -3,6 +3,7 @@ import { Camera } from "lucide-react";
 import { axo } from "../lib/axo";
 import { bubbleSvg } from "./BubbleBattle";
 import { rankPlayers, teamScores } from "../lib/challenge";
+import { $t } from "../lib/i18n";
 
 // Imagen para compartir el resultado de un reto (JPG 1080×1920, formato de estados e historias):
 // 1 vs 1 (los dos Axos: el ganador con corona y el perdedor mojado), batallas (podio) y 2 vs 2 (equipos).
@@ -72,9 +73,9 @@ async function draw(canvas, d) {
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 220px ${FONT}`;
     ctx.fillText(d.rank ? `#${d.rank}` : `${me.p}`, W / 2, 1080);
     ctx.fillStyle = "#C9D6E0"; ctx.font = `700 52px ${FONT}`;
-    ctx.fillText(d.rank ? `de ${d.total} ${d.total === 1 ? "jugador" : "jugadores"} hoy` : "puntos", W / 2, 1160);
+    ctx.fillText(d.rank ? (d.total === 1 ? $t("de 1 jugador hoy") : $t("de {0} jugadores hoy", d.total)) : $t("puntos"), W / 2, 1160);
     ctx.fillStyle = "#EAF2F7"; ctx.font = `700 44px ${FONT}`;
-    ctx.fillText(`${me.p} puntos · ${me.c}/10 correctas`, W / 2, 1240);
+    ctx.fillText($t("{0} puntos · {1}/10 correctas", me.p, me.c), W / 2, 1240);
   } else if (d.kind === "duel") {
     const rival = players.find((p) => !p.me) || players[1];
     const iWon = me.p > rival.p, tie = me.p === rival.p;
@@ -88,13 +89,13 @@ async function draw(canvas, d) {
       const b = await loadSvg(bubbleSvg(winner.b || "classic").replace('width="100%" height="100%"', 'width="120" height="120"'));
       ctx.globalAlpha = 0.9; ctx.drawImage(b, bx - 210, 380, 120, 120); ctx.globalAlpha = 1;
       ctx.save(); ctx.translate(bx, 440); ctx.rotate(-0.12);
-      ctx.font = `900 84px ${FONT}`; ctx.lineWidth = 12; ctx.strokeStyle = "#2A6FB0"; ctx.strokeText("¡PLOP!", 40, 0);
-      ctx.fillStyle = "#fff"; ctx.fillText("¡PLOP!", 40, 0); ctx.restore();
+      ctx.font = `900 84px ${FONT}`; ctx.lineWidth = 12; ctx.strokeStyle = "#2A6FB0"; ctx.strokeText($t("¡PLOP!"), 40, 0);
+      ctx.fillStyle = "#fff"; ctx.fillText($t("¡PLOP!"), 40, 0); ctx.restore();
     }
     [[me, 70 + size / 2, iWon], [rival, W - 70 - size / 2, !iWon && !tie]].forEach(([p, cx, win]) => {
-      ctx.fillStyle = "#fff"; fit(ctx, p.me ? "Yo" : p.n, 400, 800, 56); ctx.fillText(p.me ? "Yo" : p.n, cx, 970);
+      ctx.fillStyle = "#fff"; fit(ctx, p.me ? $t("Yo") : p.n, 400, 800, 56); ctx.fillText(p.me ? $t("Yo") : p.n, cx, 970);
       ctx.fillStyle = win ? "#F5B83D" : "#EAF2F7"; ctx.font = `900 120px ${FONT}`; ctx.fillText(String(p.p), cx, 1100);
-      ctx.fillStyle = "#9FB3C2"; ctx.font = `600 38px ${FONT}`; ctx.fillText(`${p.c}/10 correctas`, cx, 1155);
+      ctx.fillStyle = "#9FB3C2"; ctx.font = `600 38px ${FONT}`; ctx.fillText($t("{0}/10 correctas", p.c), cx, 1155);
     });
   } else if (d.kind === "team") {
     const sc = teamScores(players);
@@ -109,13 +110,13 @@ async function draw(canvas, d) {
       for (let i = 0; i < list.length; i++) {
         const x = ti === 0 ? 40 + i * 240 : W - 40 - size - (list.length - 1 - i) * 240;
         await drawAxo(ctx, list[i], x, 560, size, { expr: !win ? "content" : won ? "celebrate" : "grumpy", crown: list[i] === mvp, wet: lost, flip: ti === 0 });
-        ctx.fillStyle = "#fff"; fit(ctx, list[i].me ? "Yo" : list[i].n, 220, 800, 40); ctx.fillText(list[i].me ? "Yo" : list[i].n, x + size / 2, 850);
+        ctx.fillStyle = "#fff"; fit(ctx, list[i].me ? $t("Yo") : list[i].n, 220, 800, 40); ctx.fillText(list[i].me ? $t("Yo") : list[i].n, x + size / 2, 850);
         ctx.fillStyle = "#C9D6E0"; ctx.font = `700 40px ${FONT}`; ctx.fillText(String(list[i].p), x + size / 2, 900);
       }
       const cx = ti === 0 ? W * 0.27 : W * 0.73;
       ctx.fillStyle = won ? "rgba(245,184,61,.18)" : "rgba(255,255,255,.07)";
       roundRect(ctx, cx - 200, 960, 400, 190, 36); ctx.fill();
-      ctx.fillStyle = "#9FB3C2"; ctx.font = `700 38px ${FONT}`; ctx.fillText(me.t === t ? "Mi equipo" : "Rivales", cx, 1020);
+      ctx.fillStyle = "#9FB3C2"; ctx.font = `700 38px ${FONT}`; ctx.fillText(me.t === t ? $t("Mi equipo") : $t("Rivales"), cx, 1020);
       ctx.fillStyle = won ? "#F5B83D" : "#EAF2F7"; ctx.font = `900 96px ${FONT}`; ctx.fillText(String(sc[t]), cx, 1115);
     }
     ctx.fillStyle = "#9FB3C2"; ctx.font = `900 60px ${FONT}`; ctx.fillText("VS", W / 2, 720);
@@ -142,7 +143,7 @@ async function draw(canvas, d) {
         expr: place === 0 ? "celebrate" : place === n - 1 ? "sad" : n >= 4 && place === n - 2 ? "grumpy" : "content",
         crown: place === 0, medal: place === 1 && n >= 3, wet: place === n - 1 || (n >= 4 && place === n - 2),
       });
-      ctx.fillStyle = p.me ? "#3FD0A8" : "#fff"; fit(ctx, p.me ? "Yo" : p.n, gap * 0.9, 800, 40); ctx.fillText(p.me ? "Yo" : p.n, cx, baseY + 60);
+      ctx.fillStyle = p.me ? "#3FD0A8" : "#fff"; fit(ctx, p.me ? $t("Yo") : p.n, gap * 0.9, 800, 40); ctx.fillText(p.me ? $t("Yo") : p.n, cx, baseY + 60);
       ctx.fillStyle = "#C9D6E0"; ctx.font = `700 40px ${FONT}`; ctx.fillText(String(p.p), cx, baseY + 110);
     }
   }
@@ -157,7 +158,7 @@ async function draw(canvas, d) {
     ctx.fillStyle = "#fff"; ctx.fillText(d.tally, W / 2, 1594);
   }
   if (d.dueler) { ctx.fillStyle = "#C9D6E0"; ctx.font = `600 38px ${FONT}`; ctx.fillText(d.dueler, W / 2, 1700); }
-  ctx.fillStyle = "#3FD0A8"; ctx.font = `800 46px ${FONT}`; ctx.fillText("¿Me ganas? · Aprende inglés con VocaFlow", W / 2, 1840);
+  ctx.fillStyle = "#3FD0A8"; ctx.font = `800 46px ${FONT}`; ctx.fillText($t("¿Me ganas? · Aprende inglés con VocaFlow"), W / 2, 1840);
 }
 
 // Botón "Compartir imagen": la imagen se prepara al aparecer el resultado para compartirla al instante
@@ -191,7 +192,7 @@ export default function BattleShareCard({ data, text, className = "" }) {
       <canvas ref={canvasRef} className="hidden" />
       <button onClick={share} disabled={!file} data-testid="share-image"
         className={`w-full h-12 rounded-[18px] border-[1.5px] border-[#F5B83D]/60 text-[#FFE2A0] font-extrabold flex items-center justify-center gap-2 disabled:opacity-40 ${className}`}>
-        <Camera size={18} /> Compartir imagen
+        <Camera size={18} /> {$t("Compartir imagen")}
       </button>
     </>
   );

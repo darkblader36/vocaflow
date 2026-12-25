@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { X, Volume2 } from "lucide-react";
 import { speakWord, stopSpeech } from "../lib/audio";
+import { $t } from "../lib/i18n";
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #0D2131 60%, #0A1A27 100%)";
 
 // Tip de gramática: 2 pantallas cortas con ejemplos que se pueden escuchar.
-export default function GrammarTip({ tip, onDone, onClose, doneLabel = "¡Entendido!" }) {
+export default function GrammarTip({ tip, onDone, onClose, doneLabel = $t("¡Entendido!") }) {
   const [page, setPage] = useState(0);
   useEffect(() => stopSpeech, []);
   const screen = tip.screens[page];
@@ -15,10 +16,10 @@ export default function GrammarTip({ tip, onDone, onClose, doneLabel = "¡Entend
         <div className="flex gap-1.5">
           {tip.screens.map((_, i) => <span key={i} className="h-1.5 rounded-full transition-all" style={{ width: i === page ? 22 : 8, background: i <= page ? "#A88BFF" : "rgba(255,255,255,.18)" }} />)}
         </div>
-        <button onClick={onClose} aria-label="Cerrar" className="p-2 rounded-full bg-white/10"><X size={18} color="#C9D6E0" /></button>
+        <button onClick={onClose} aria-label={$t("Cerrar")} className="p-2 rounded-full bg-white/10"><X size={18} color="#C9D6E0" /></button>
       </div>
       <div key={page} className="flex-1 overflow-y-auto px-6 pt-6 vf-rise">
-        <p className="text-[11px] font-extrabold tracking-[.16em] text-[#A88BFF]">📘 TIP DE GRAMÁTICA</p>
+        <p className="text-[11px] font-extrabold tracking-[.16em] text-[#A88BFF]">{$t("📘 TIP DE GRAMÁTICA")}</p>
         <div className="flex items-center gap-3 mt-2">
           <span className="text-[40px] leading-none">{tip.emoji}</span>
           <h2 className="text-[24px] font-extrabold leading-tight">{tip.title}</h2>
@@ -41,7 +42,7 @@ export default function GrammarTip({ tip, onDone, onClose, doneLabel = "¡Entend
         <button onClick={() => (last ? onDone() : setPage(page + 1))}
           className="w-full h-14 rounded-[18px] text-[17px] font-extrabold text-[#1B1040]"
           style={{ background: "linear-gradient(180deg,#C2AEFF,#A88BFF)", boxShadow: "0 0 28px rgba(168,139,255,.3)" }}>
-          {last ? doneLabel : "Siguiente"}
+          {last ? doneLabel : $t("Siguiente")}
         </button>
       </div>
     </div>

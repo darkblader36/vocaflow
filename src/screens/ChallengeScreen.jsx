@@ -12,6 +12,7 @@ import {
 } from "../lib/challenge";
 import { CHALLENGE_XP } from "../hooks/useProgress";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult } from "../lib/cloud";
+import { $t } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
@@ -24,11 +25,11 @@ function Tally({ rec, rival }) {
   return (
     <div className="flex items-center justify-center gap-2 text-[13px] font-bold rounded-full px-3.5 py-1.5 bg-white/[.07] border border-white/10">
       <Trophy size={14} color="#F5B83D" />
-      <span>Historial:</span>
-      <span className="text-[#3FD0A8]">Tú {rec.w}</span>
+      <span>{$t("Historial:")}</span>
+      <span className="text-[#3FD0A8]">{$t("Tú {0}", rec.w)}</span>
       <span className="opacity-50">–</span>
       <span className="text-[#FF8FAB]">{rec.l} {rival}</span>
-      {rec.t > 0 && <span className="text-[#9FB3C2] font-semibold">· {rec.t} {rec.t === 1 ? "empate" : "empates"}</span>}
+      {rec.t > 0 && <span className="text-[#9FB3C2] font-semibold">· {rec.t} {rec.t === 1 ? $t("empate") : $t("empates")}</span>}
     </div>
   );
 }
@@ -132,8 +133,8 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
   const flash = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };
   const share = async (text, payload) => {
     const r = await shareLink(text, challengeUrl(payload));
-    if (r === "copied") flash("¡Enlace copiado! Pégalo en WhatsApp");
-    else if (r === "fail") flash("No se pudo compartir el enlace");
+    if (r === "copied") flash($t("¡Enlace copiado! Pégalo en WhatsApp"));
+    else if (r === "fail") flash($t("No se pudo compartir el enlace"));
   };
 
   const shell = (children) => (
@@ -144,10 +145,10 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
   );
   const finishBtn = (
     <button onClick={onClose} className="w-full mt-2 h-12 rounded-[18px] border-[1.5px] border-white/25 text-white font-extrabold">
-      {store.onboarded ? (data.fromList ? "Volver a Retos" : "Volver al lago") : "¡Quiero aprender inglés!"}
+      {store.onboarded ? (data.fromList ? $t("Volver a Retos") : $t("Volver al lago")) : $t("¡Quiero aprender inglés!")}
     </button>
   );
-  const closeBtn = <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>;
+  const closeBtn = <button onClick={onClose} aria-label={$t("Cerrar")} className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>;
 
   // ----- Reto vencido (nadie lo contestó en 5 días) -----
   if (mode === "expired") {
@@ -155,12 +156,12 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
         <div className="flex w-full">{closeBtn}</div>
         <div className="mt-6"><Axo morph={rival.m} acc={rival.a} expr="sleep" size={124} full live /></div>
-        <p className="text-2xl font-black mt-3">Este reto ya venció</p>
-        <p className="text-[15px] text-[#C9D6E0] mt-2">Los retos duran 5 días. Pídele a <b className="text-white">{rival.n}</b> que te mande uno nuevo, o rétalo tú.</p>
+        <p className="text-2xl font-black mt-3">{$t("Este reto ya venció")}</p>
+        <p className="text-[15px] text-[#C9D6E0] mt-2">{$t("Los retos duran 5 días. Pídele a")} <b className="text-white">{rival.n}</b> {$t("que te mande uno nuevo, o rétalo tú.")}</p>
         <div className="flex-1" />
         <button onClick={() => onRematch({ words: rematchWords(words), rival, rec: baseRec, x: null })}
           className="w-full mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2" style={GOLD}>
-          <Swords size={20} /> Retar a {rival.n}
+          <Swords size={20} /> {$t("Retar a {0}", rival.n)}
         </button>
         {finishBtn}
       </div>
@@ -173,7 +174,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col">
         <div className="flex">{closeBtn}</div>
         <div className="flex flex-col items-center text-center mt-1">
-          <p className="text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center gap-1.5"><Swords size={14} /> {data.bot ? `ENTRENAMIENTO · ${BOT_LEVELS[data.bot].label.toUpperCase()}` : "RETO 1 VS 1"}</p>
+          <p className="text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center gap-1.5"><Swords size={14} /> {data.bot ? $t("ENTRENAMIENTO · {0}", BOT_LEVELS[data.bot].label.toUpperCase()) : $t("RETO 1 VS 1")}</p>
           {mode === "incoming" ? (
             <>
               {data.x && (
@@ -183,34 +184,34 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
                 </div>
               )}
               <div className="mt-2"><Axo morph={rival.m} acc={rival.a} expr="wink" size={124} full live /></div>
-              <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{rival.n}</span> {data.bot ? "quiere entrenar contigo" : "te reta"}</p>
-              <p className="text-[15px] text-[#C9D6E0] mt-1.5">Hizo <b className="text-white">{rival.p} puntos</b> ({rival.c}/{CHALLENGE_SIZE}) con {topic}. ¿Le ganas?</p>
+              <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{rival.n}</span> {data.bot ? $t("quiere entrenar contigo") : $t("te reta")}</p>
+              <p className="text-[15px] text-[#C9D6E0] mt-1.5">{$t("Hizo")} <b className="text-white">{$t("{0} puntos", rival.p)}</b> {$t("({0}/{1}) con {2}. ¿Le ganas?", rival.c, CHALLENGE_SIZE, topic)}</p>
               <div className="mt-3"><Tally rec={baseRec} rival={rival.n} /></div>
             </>
           ) : (
             <>
               <div className="mt-3"><Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={124} full live /></div>
-              <p className="text-2xl font-black mt-1">{rival ? `Revancha contra ${rival.n}` : "Pon tu récord"}</p>
-              <p className="text-[15px] text-[#C9D6E0] mt-1.5">Juega primero y luego manda el reto. A tu amigo le tocarán <b className="text-white">las mismas preguntas</b>.</p>
+              <p className="text-2xl font-black mt-1">{rival ? $t("Revancha contra {0}", rival.n) : $t("Pon tu récord")}</p>
+              <p className="text-[15px] text-[#C9D6E0] mt-1.5">{$t("Juega primero y luego manda el reto. A tu amigo le tocarán")} <b className="text-white">{$t("las mismas preguntas")}</b>.</p>
               {rival && <div className="mt-3"><Tally rec={data.rec} rival={rival.n} /></div>}
             </>
           )}
         </div>
         <div className="mt-5 rounded-[18px] bg-white/[.06] border border-white/10 px-4 py-3 text-[13.5px] text-[#C9D6E0] leading-relaxed">
-          ⚡ {questions.length} preguntas rápidas: escuchar, qué significa y cómo se dice.<br />
-          🎯 100 puntos por acierto y hasta 50 más si contestas rápido.<br />
-          🫧 Quien gane le lanza una burbuja al otro.
+          {$t("⚡ {0} preguntas rápidas: escuchar, qué significa y cómo se dice.", questions.length)}<br />
+          {$t("🎯 100 puntos por acierto y hasta 50 más si contestas rápido.")}<br />
+          {$t("🫧 Quien gane le lanza una burbuja al otro.")}
         </div>
         {!store.onboarded && (
           <label className="mt-4 block">
-            <span className="text-[13px] font-bold text-[#9FB3C2]">Nombre de tu Axo (opcional)</span>
+            <span className="text-[13px] font-bold text-[#9FB3C2]">{$t("Nombre de tu Axo (opcional)")}</span>
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={14} placeholder="Axo"
               className="mt-1.5 w-full h-12 rounded-2xl bg-white/[.08] border border-white/15 px-4 text-white text-base outline-none focus:border-[#3FD0A8]" />
           </label>
         )}
         <div className="flex-1" />
         <button onClick={start} className="mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2" style={GOLD}>
-          <Swords size={20} /> {mode === "incoming" ? "Aceptar el reto" : "¡A jugar!"}
+          <Swords size={20} /> {mode === "incoming" ? $t("Aceptar el reto") : $t("¡A jugar!")}
         </button>
       </div>
     );
@@ -235,25 +236,25 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
     const x = data.x || (pickKeys ? phrase : null);
     const at = store.challenges.sent[String(seed)]?.at || Date.now();
     const sendChallenge = () => share(
-      `${x ? `${PHRASES[x]} ` : ""}⚔️ Te reto en VocaFlow: hice ${me.p} puntos (${me.c}/${CHALLENGE_SIZE}) con ${topic}. ¿Me ganas?`,
+      $t("{0}⚔️ Te reto en VocaFlow: hice {1} puntos ({2}/{3}) con {4}. ¿Me ganas?", x ? `${PHRASES[x]} ` : "", me.p, me.c, CHALLENGE_SIZE, topic),
       { seed, words, from: me, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : undefined, x, at, i: cloudId },
     );
     return shell(
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
         <div className="flex w-full">{closeBtn}</div>
         <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={124} full live />
-        <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">¡TU RÉCORD ESTÁ LISTO!</p>
+        <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{$t("¡TU RÉCORD ESTÁ LISTO!")}</p>
         <p className="text-[54px] font-black leading-none mt-1">{me.p}</p>
-        <p className="text-sm text-[#9FB3C2] mt-1">puntos · {me.c}/{CHALLENGE_SIZE} correctas · {topic}</p>
+        <p className="text-sm text-[#9FB3C2] mt-1">{$t("puntos · {0}/{1} correctas · {2}", me.c, CHALLENGE_SIZE, topic)}</p>
         {rewardLine}
         {pickKeys ? (
-          <div className="w-full mt-4"><PhrasePicker keys={pickKeys} value={phrase} onChange={(k) => setPhrase(phrase === k ? null : k)} title="Agrega una frase (opcional):" /></div>
+          <div className="w-full mt-4"><PhrasePicker keys={pickKeys} value={phrase} onChange={(k) => setPhrase(phrase === k ? null : k)} title={$t("Agrega una frase (opcional):")} /></div>
         ) : x && <p className="mt-3 text-[14px] font-bold rounded-2xl bg-white text-[#1E2140] px-3.5 py-2">{PHRASES[x]}</p>}
         {rival && <div className="mt-3"><Tally rec={data.rec} rival={rival.n} /></div>}
-        <p className="text-[14px] text-[#C9D6E0] mt-4">Mándale el enlace{rival ? ` a ${rival.n}` : " a un amigo"}. Jugará las mismas preguntas y quien gane lanza la burbuja.</p>
+        <p className="text-[14px] text-[#C9D6E0] mt-4">{$t("Mándale el enlace{0}. Jugará las mismas preguntas y quien gane lanza la burbuja.", rival ? $t(" a {0}", rival.n) : $t(" a un amigo"))}</p>
         <div className="flex-1" />
         <button onClick={sendChallenge} disabled={cloudWait} className="w-full mt-6 h-14 rounded-[18px] font-extrabold text-[17px] flex items-center justify-center gap-2 disabled:opacity-60" style={GOLD}>
-          <Share2 size={20} /> {cloudWait ? "Preparando el reto…" : "Mandar el reto"}
+          <Share2 size={20} /> {cloudWait ? $t("Preparando el reto…") : $t("Mandar el reto")}
         </button>
         {finishBtn}
       </div>
@@ -265,15 +266,15 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
   const diff = me.p - opponent.p;
   const iWon = diff > 0, tie = diff === 0;
   const rec = mode === "reply" ? data.rec : stored?.rec || addResult(baseRec, diff);
-  const title = iWon ? "¡GANASTE!" : tie ? "¡EMPATE!" : diff > -60 ? "¡PERDISTE POR POCO!" : "ESTA VEZ GANÓ";
+  const title = iWon ? $t("¡GANASTE!") : tie ? $t("¡EMPATE!") : diff > -60 ? $t("¡PERDISTE POR POCO!") : $t("ESTA VEZ GANÓ");
   const choices = iWon ? WIN_PHRASES : REVENGE_PHRASES;
   const chosen = phrase || choices[0];
   const says = !iWon && !tie && data.x ? { side: "right", text: PHRASES[data.x] } : null;
 
   const sendReply = () => {
-    const text = iWon ? `🏆 ¡Te gané en tu reto de VocaFlow! ${me.p} contra ${opponent.p}. ${PHRASES[chosen]}`
-      : tie ? `🤝 ¡Empatamos en VocaFlow! ${me.p} puntos cada uno.`
-      : `😅 Me ganaste en VocaFlow: ${opponent.p} contra mis ${me.p}. Mira mi Axo…`;
+    const text = iWon ? $t("🏆 ¡Te gané en tu reto de VocaFlow! {0} contra {1}. {2}", me.p, opponent.p, PHRASES[chosen])
+      : tie ? $t("🤝 ¡Empatamos en VocaFlow! {0} puntos cada uno.", me.p)
+      : $t("😅 Me ganaste en VocaFlow: {0} contra mis {1}. Mira mi Axo…", opponent.p, me.p);
     // El historial viaja desde el punto de vista de quien creó el reto (opponent).
     share(text, { seed, words, from: opponent, vs: me, h: [rec.l, rec.w, rec.t], x: iWon ? chosen : undefined });
   };
@@ -283,33 +284,33 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
     <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
       <div className="flex w-full items-center">
         {closeBtn}
-        <p className="flex-1 text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center justify-center gap-1.5 -ml-8"><Swords size={14} /> {data.bot ? "ENTRENAMIENTO" : "RETO 1 VS 1"}</p>
+        <p className="flex-1 text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center justify-center gap-1.5 -ml-8"><Swords size={14} /> {data.bot ? $t("ENTRENAMIENTO") : $t("RETO 1 VS 1")}</p>
       </div>
-      {mode === "reply" && <p className="text-[13px] text-[#C9D6E0] -mt-1">{opponent.n} respondió tu reto · {topic}</p>}
+      {mode === "reply" && <p className="text-[13px] text-[#C9D6E0] -mt-1">{$t("{0} respondió tu reto · {1}", opponent.n, topic)}</p>}
       <BubbleBattle left={me} right={opponent} outcome={tie ? "tie" : iWon ? "left" : "right"} says={says}
         banner={<>
           <p className={`bb-banner text-[30px] font-black ${iWon ? "text-[#F5B83D]" : tie ? "text-white" : "text-[#FF8FAB]"}`}>{title}</p>
-          {iWon && !data.bot && <p className="bb-banner text-[14px] font-extrabold text-[#F5B83D] -mt-1">🐚 +1 concha por ganar</p>}
+          {iWon && !data.bot && <p className="bb-banner text-[14px] font-extrabold text-[#F5B83D] -mt-1">{$t("🐚 +1 concha por ganar")}</p>}
         </>} />
       <div className="mt-2"><Tally rec={rec} rival={opponent.n} /></div>
       <BattleShareCard className="mt-3"
         data={{
-          kind: "duel", label: data.bot ? "Entrenamiento" : "Reto 1 vs 1",
+          kind: "duel", label: data.bot ? $t("Entrenamiento") : $t("Reto 1 vs 1"),
           players: [{ ...me, me: true }, { ...opponent, me: false }],
-          title: iWon ? `¡Le gané a ${opponent.n}!` : tie ? "¡Empate!" : `${opponent.n} me ganó… ¡por ahora!`,
+          title: iWon ? $t("¡Le gané a {0}!", opponent.n) : tie ? $t("¡Empate!") : $t("{0} me ganó… ¡por ahora!", opponent.n),
           titleColor: iWon ? "#F5B83D" : tie ? "#FFFFFF" : "#FF8FAB",
           detail: `${me.p} – ${opponent.p} · ${topic}`,
-          tally: rec && rec.w + rec.l + rec.t > 0 ? `Historial: Yo ${rec.w} – ${rec.l} ${opponent.n}` : null,
-          dueler: data.bot ? null : `Mi título: ${titleFor(store.duelStats.wins).title}`,
+          tally: rec && rec.w + rec.l + rec.t > 0 ? $t("Historial: Yo {0} – {1} {2}", rec.w, rec.l, opponent.n) : null,
+          dueler: data.bot ? null : $t("Mi título: {0}", titleFor(store.duelStats.wins).title),
         }}
-        text={iWon ? `🫧 ¡Le gané a ${opponent.n} en VocaFlow! ${me.p} – ${opponent.p}. ¿Tú me ganas?`
-          : tie ? `🤝 ¡Empatamos en VocaFlow! ${me.p} – ${opponent.p}.` : `😅 ${opponent.n} me ganó en VocaFlow (${opponent.p} – ${me.p}). ¡La revancha es mía!`} />
+        text={iWon ? $t("🫧 ¡Le gané a {0} en VocaFlow! {1} – {2}. ¿Tú me ganas?", opponent.n, me.p, opponent.p)
+          : tie ? $t("🤝 ¡Empatamos en VocaFlow! {0} – {1}.", me.p, opponent.p) : $t("😅 {0} me ganó en VocaFlow ({1} – {2}). ¡La revancha es mía!", opponent.n, opponent.p, me.p)} />
       {rewardLine}
 
       {mode === "incoming" && data.bot && (
         <>
-          <p className="w-full mt-4 text-[12.5px] text-[#9FB3C2]">Entrenar da XP. Las conchas y tu récord de retador se ganan contra amigos.</p>
-          <p className="w-full mt-3 text-[12.5px] font-bold text-[#9FB3C2] text-left">Jugar otra vez contra Burbu:</p>
+          <p className="w-full mt-4 text-[12.5px] text-[#9FB3C2]">{$t("Entrenar da XP. Las conchas y tu récord de retador se ganan contra amigos.")}</p>
+          <p className="w-full mt-3 text-[12.5px] font-bold text-[#9FB3C2] text-left">{$t("Jugar otra vez contra Burbu:")}</p>
           <div className="w-full grid grid-cols-3 gap-2 mt-1.5">
             {Object.entries(BOT_LEVELS).map(([lv, L]) => (
               <button key={lv} onClick={() => onPlayBot(lv)} className="h-12 rounded-2xl font-extrabold text-[14px] border"
@@ -321,19 +322,19 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
 
       {mode === "incoming" && !data.bot && (
         <>
-          {iWon && <div className="w-full mt-4"><PhrasePicker keys={WIN_PHRASES} value={chosen} onChange={setPhrase} title={`Elige qué decirle a ${opponent.n}:`} /></div>}
+          {iWon && <div className="w-full mt-4"><PhrasePicker keys={WIN_PHRASES} value={chosen} onChange={setPhrase} title={$t("Elige qué decirle a {0}:", opponent.n)} /></div>}
           {cloudSent && (
             <p className="w-full mt-4 text-[13px] font-bold rounded-2xl px-3 py-2.5 bg-[#3FD0A8]/12 border border-[#3FD0A8]/40 text-[#BFF3E3]">
-              ✅ {opponent.n} verá el resultado y la burbuja en su app.
+              {$t("✅ {0} verá el resultado y la burbuja en su app.", opponent.n)}
             </p>
           )}
           <button onClick={sendReply} className={`w-full ${cloudSent ? "mt-2" : "mt-4"} h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2`} style={GOLD}>
-            <Share2 size={19} /> {cloudSent ? `Mandarle un mensaje a ${opponent.n}` : `Mandarle el resultado a ${opponent.n}`}
+            <Share2 size={19} /> {cloudSent ? $t("Mandarle un mensaje a {0}", opponent.n) : $t("Mandarle el resultado a {0}", opponent.n)}
           </button>
-          {!cloudSent && <p className="text-[12px] text-[#9FB3C2] mt-1.5">{opponent.n} solo verá quién ganó (y la burbuja) cuando le mandes esto.</p>}
+          {!cloudSent && <p className="text-[12px] text-[#9FB3C2] mt-1.5">{$t("{0} solo verá quién ganó (y la burbuja) cuando le mandes esto.", opponent.n)}</p>}
           {!iWon && (
             <button onClick={rematch} className="w-full mt-3 h-12 rounded-[18px] bg-[#3FD0A8] text-[#08322A] font-extrabold flex items-center justify-center gap-2">
-              🫧 {tie ? "Desempatar" : "Revancha: devuélvele la burbuja"}
+              🫧 {tie ? $t("Desempatar") : $t("Revancha: devuélvele la burbuja")}
             </button>
           )}
         </>
@@ -344,12 +345,12 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
           {!tie && (
             <div className="w-full mt-4">
               <PhrasePicker keys={choices} value={chosen} onChange={setPhrase}
-                title={iWon ? `Elige una frase y vuelve a retar a ${opponent.n}:` : `Elige tu frase de revancha:`} />
+                title={iWon ? $t("Elige una frase y vuelve a retar a {0}:", opponent.n) : $t("Elige tu frase de revancha:")} />
             </div>
           )}
           <button onClick={rematch} className="w-full mt-4 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2"
             style={iWon || tie ? GOLD : { background: "#3FD0A8", color: "#08322A" }}>
-            {iWon ? <><Swords size={19} /> Retarlo otra vez</> : tie ? <>🫧 Desempatar</> : <>🫧 Revancha: devuélvele la burbuja</>}
+            {iWon ? <><Swords size={19} /> {$t("Retarlo otra vez")}</> : tie ? <>{$t("🫧 Desempatar")}</> : <>{$t("🫧 Revancha: devuélvele la burbuja")}</>}
           </button>
         </>
       )}

@@ -7,6 +7,7 @@ import { regionForCat, CHAPTERS } from "../data/regions";
 import { MORPHS } from "./axo";
 import { itemById } from "../data/items";
 import { isCloudId } from "./cloud";
+import { $t } from "./i18n";
 
 export const CHALLENGE_SIZE = 10;
 // Un reto sin contestar vence a los 5 días (se borra de "Mis retos" y el enlace ya no se puede jugar).
@@ -88,8 +89,8 @@ export function pickWords(store, from) {
 // ----- Retos de grupo (premium): 2 vs 2 y batalla de 5 -----
 export const GROUP_KINDS = {
   team: { label: "2 vs 2", size: 4, icon: "🤝" },
-  trio: { label: "Batalla de 3", size: 3, icon: "🎯" },
-  group: { label: "Batalla de 5", size: 5, icon: "🏆" },
+  trio: { label: $t("Batalla de 3"), size: 3, icon: "🎯" },
+  group: { label: $t("Batalla de 5"), size: 5, icon: "🏆" },
 };
 export const GROUP_DEADLINE_MS = 24 * 60 * 60 * 1000; // se juega en 24 h
 // Preguntas variadas: 7 de las 390 palabras gratis (todos los temas) y 3 "premium" de los capítulos 2 a 4,
@@ -152,14 +153,14 @@ export function groupInviteUrl(id, g, tm) {
   return challengeUrl({ seed: g.seed, words: g.words, from: g.from, i: id, k: g.kind, tm: g.kind === "team" ? tm : undefined, at: g.at });
 }
 export function groupInviteText(g, tm, myTeam) {
-  const who = g.from?.n || "Tu amigo";
+  const who = g.from?.n || $t("Tu amigo");
   if (g.kind === "team") {
     return tm === myTeam
-      ? `🤝 ¡Únete a mi equipo en un 2 vs 2 de VocaFlow! 10 preguntas y el equipo que pierda se lleva una burbuja gigante 🫧 (24 h para jugar).`
-      : `🤝 ¡Te reto a un 2 vs 2 en VocaFlow con el equipo de ${who}! El equipo que pierda se lleva una burbuja gigante 🫧 (24 h para jugar).`;
+      ? $t("🤝 ¡Únete a mi equipo en un 2 vs 2 de VocaFlow! 10 preguntas y el equipo que pierda se lleva una burbuja gigante 🫧 (24 h para jugar).")
+      : $t("🤝 ¡Te reto a un 2 vs 2 en VocaFlow con el equipo de {0}! El equipo que pierda se lleva una burbuja gigante 🫧 (24 h para jugar).", who);
   }
   const k = GROUP_KINDS[g.kind] || GROUP_KINDS.group;
-  return `${k.icon} ¡${k.label} en VocaFlow! ${who} te invita: 10 preguntas y el último lugar recibe la burbuja 🫧. Tienes 24 h.`;
+  return $t("{0} ¡{1} en VocaFlow! {2} te invita: 10 preguntas y el último lugar recibe la burbuja 🫧. Tienes 24 h.", k.icon, k.label, who);
 }
 
 // Ranking (más puntos, luego más aciertos).
@@ -181,16 +182,16 @@ export function rematchWords(wordIds) {
 // Nombre del tema del reto ("🍎 Comida" o "palabras variadas").
 export function topicOf(wordIds) {
   const cats = new Set(wordIds.map((id) => byId.get(id)?.cat));
-  if (cats.size !== 1) return "palabras variadas";
+  if (cats.size !== 1) return $t("palabras variadas");
   const r = regionForCat([...cats][0]);
-  return r ? `${r.category.icon} ${r.category.label}` : "palabras variadas";
+  return r ? `${r.category.icon} ${r.category.label}` : $t("palabras variadas");
 }
 
 // ----- Enlace -----
 const toB64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fromB64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
 
-const cleanName = (n) => String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || "Tu amigo";
+const cleanName = (n) => String(n || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || $t("Tu amigo");
 const cleanPlayer = (p) => p && typeof p === "object" ? {
   n: cleanName(p.n),
   m: MORPHS[p.m] ? p.m : "leucistico",
@@ -203,12 +204,12 @@ const cleanPlayer = (p) => p && typeof p === "object" ? {
 
 // ----- Burbujas especiales (se desbloquean ganando retos contra amigos; los rivales ven la tuya) -----
 export const BUBBLE_SKINS = {
-  classic: { name: "Clásica", wins: 0, fill: ["#E9F8FF", "#9FDCFF", "#7FC8FF"], rim: ["#FF9AD5", "#8FE8FF", "#FFF19A", "#B39CFF"], glow: "rgba(143,232,255,.55)" },
-  candy: { name: "Chicle", wins: 3, fill: ["#FFE6F3", "#FFB3D9", "#FF7EB6"], rim: ["#FF7EB6", "#FFC1E0", "#FF4F9A", "#FFD6EA"], glow: "rgba(255,126,182,.6)" },
-  fire: { name: "Fuego", wins: 10, fill: ["#FFF1D6", "#FFB15C", "#FF6A2B"], rim: ["#FF3D1F", "#FFB21F", "#FFE45C", "#FF6A2B"], glow: "rgba(255,120,40,.7)" },
-  rainbow: { name: "Arcoíris", wins: 20, fill: ["#F4F0FF", "#C9E8FF", "#FFD6F0"], rim: ["#FF5C5C", "#FFC93D", "#4FD18B", "#5BA8FF", "#B77BFF"], glow: "rgba(200,170,255,.65)" },
-  galaxy: { name: "Galaxia", wins: 35, fill: ["#6B5BD6", "#3A2A8F", "#1E1450"], rim: ["#8F7BFF", "#4FD1FF", "#FF8FE0", "#8F7BFF"], glow: "rgba(130,110,255,.75)", stars: true },
-  gold: { name: "Oro", wins: 50, fill: ["#FFF6D6", "#FFD866", "#E8A91E"], rim: ["#FFE27A", "#C9901E", "#FFF3B0", "#E8A91E"], glow: "rgba(255,200,60,.75)" },
+  classic: { name: $t("Clásica"), wins: 0, fill: ["#E9F8FF", "#9FDCFF", "#7FC8FF"], rim: ["#FF9AD5", "#8FE8FF", "#FFF19A", "#B39CFF"], glow: "rgba(143,232,255,.55)" },
+  candy: { name: $t("Chicle"), wins: 3, fill: ["#FFE6F3", "#FFB3D9", "#FF7EB6"], rim: ["#FF7EB6", "#FFC1E0", "#FF4F9A", "#FFD6EA"], glow: "rgba(255,126,182,.6)" },
+  fire: { name: $t("Fuego"), wins: 10, fill: ["#FFF1D6", "#FFB15C", "#FF6A2B"], rim: ["#FF3D1F", "#FFB21F", "#FFE45C", "#FF6A2B"], glow: "rgba(255,120,40,.7)" },
+  rainbow: { name: $t("Arcoíris"), wins: 20, fill: ["#F4F0FF", "#C9E8FF", "#FFD6F0"], rim: ["#FF5C5C", "#FFC93D", "#4FD18B", "#5BA8FF", "#B77BFF"], glow: "rgba(200,170,255,.65)" },
+  galaxy: { name: $t("Galaxia"), wins: 35, fill: ["#6B5BD6", "#3A2A8F", "#1E1450"], rim: ["#8F7BFF", "#4FD1FF", "#FF8FE0", "#8F7BFF"], glow: "rgba(130,110,255,.75)", stars: true },
+  gold: { name: $t("Oro"), wins: 50, fill: ["#FFF6D6", "#FFD866", "#E8A91E"], rim: ["#FFE27A", "#C9901E", "#FFF3B0", "#E8A91E"], glow: "rgba(255,200,60,.75)" },
 };
 // Burbujas de capítulo: una por cada capítulo del lago (id "c:<número>"), con el emoji de su jefe y su color.
 // Se ganan al vencer el examen final de ese capítulo.
@@ -236,7 +237,7 @@ export function skinUnlocked(id, { wins = 0, chapterExams = {} } = {}) {
 
 // ----- Títulos de retador (por victorias contra amigos) -----
 export const CHALLENGE_TITLES = [
-  [0, "Renacuajo de la burbuja"], [3, "Lanzaburbujas"], [10, "Capitán de las burbujas"], [25, "Maestro del ¡PLOP!"], [50, "Leyenda del lago"],
+  [0, $t("Renacuajo de la burbuja")], [3, $t("Lanzaburbujas")], [10, $t("Capitán de las burbujas")], [25, $t("Maestro del ¡PLOP!")], [50, $t("Leyenda del lago")],
 ];
 export function titleFor(wins) {
   let t = CHALLENGE_TITLES[0][1], next = null;
@@ -246,16 +247,16 @@ export function titleFor(wins) {
 
 // ----- Logros de retos (medallas; solo estéticos) -----
 export const BADGES = [
-  { id: "first_win", emoji: "🫧", name: "Primera burbuja", text: "Gana tu primer reto contra un amigo." },
-  { id: "streak3", emoji: "🔥", name: "En racha", text: "Gana 3 retos seguidos contra amigos." },
-  { id: "streak5", emoji: "⚡", name: "Imparable", text: "Gana 5 retos seguidos contra amigos." },
-  { id: "perfect", emoji: "💯", name: "Perfecto", text: "Contesta las 10 bien en un reto." },
-  { id: "speed", emoji: "🚀", name: "Rayo", text: "Haz 1300 puntos o más en un reto." },
-  { id: "bot_hard", emoji: "🤖", name: "Domador de Burbu", text: "Gánale a Burbu en Difícil." },
-  { id: "team_win", emoji: "🤝", name: "Buen equipo", text: "Gana un 2 vs 2." },
-  { id: "group_win", emoji: "👑", name: "Rey del lago", text: "Queda en 1.er lugar en una batalla de 3 o de 5." },
-  { id: "daily_top3", emoji: "🌅", name: "Podio del día", text: "Queda entre los 3 mejores del reto del día." },
-  { id: "daily_streak7", emoji: "📅", name: "Constante", text: "Juega el reto del día 7 días seguidos." },
+  { id: "first_win", emoji: "🫧", name: $t("Primera burbuja"), text: $t("Gana tu primer reto contra un amigo.") },
+  { id: "streak3", emoji: "🔥", name: $t("En racha"), text: $t("Gana 3 retos seguidos contra amigos.") },
+  { id: "streak5", emoji: "⚡", name: $t("Imparable"), text: $t("Gana 5 retos seguidos contra amigos.") },
+  { id: "perfect", emoji: "💯", name: $t("Perfecto"), text: $t("Contesta las 10 bien en un reto.") },
+  { id: "speed", emoji: "🚀", name: $t("Rayo"), text: $t("Haz 1300 puntos o más en un reto.") },
+  { id: "bot_hard", emoji: "🤖", name: $t("Domador de Burbu"), text: $t("Gánale a Burbu en Difícil.") },
+  { id: "team_win", emoji: "🤝", name: $t("Buen equipo"), text: $t("Gana un 2 vs 2.") },
+  { id: "group_win", emoji: "👑", name: $t("Rey del lago"), text: $t("Queda en 1.er lugar en una batalla de 3 o de 5.") },
+  { id: "daily_top3", emoji: "🌅", name: $t("Podio del día"), text: $t("Queda entre los 3 mejores del reto del día.") },
+  { id: "daily_streak7", emoji: "📅", name: $t("Constante"), text: $t("Juega el reto del día 7 días seguidos.") },
 ];
 export const badgeById = (id) => BADGES.find((b) => b.id === id);
 // Logros que da un resultado (los nuevos se filtran después contra los que ya tiene).
@@ -274,9 +275,9 @@ export function badgesFor({ me, won, mode, bot, place, total, kind, streak, dail
 
 // ----- Burbu: ajolote robot para entrenar (sin amigos, sin servidor) -----
 export const BOT_LEVELS = {
-  easy: { label: "Fácil", acc: 0.5, min: 3200, max: 7000, skin: "classic" },
-  normal: { label: "Normal", acc: 0.72, min: 1800, max: 4800, skin: "candy" },
-  hard: { label: "Difícil", acc: 0.9, min: 900, max: 2800, skin: "fire" },
+  easy: { label: $t("Fácil"), acc: 0.5, min: 3200, max: 7000, skin: "classic" },
+  normal: { label: $t("Normal"), acc: 0.72, min: 1800, max: 4800, skin: "candy" },
+  hard: { label: $t("Difícil"), acc: 0.9, min: 900, max: 2800, skin: "fire" },
 };
 export const BOT_NAME = "Burbu";
 // Respuestas de Burbu para estas preguntas (con la misma semilla siempre salen iguales).
@@ -294,13 +295,13 @@ export function makeBot(level, questions, seed) {
 // Frases para volver a retar. El ganador presume; el perdedor pide revancha ("devolver la burbuja").
 // En el enlace solo viaja su clave (nunca texto libre).
 export const PHRASES = {
-  w0: "¡Burbuja directa! ¿Quieres otra? 😎",
-  w1: "Te gané, pero te dejo intentarlo otra vez 😜",
-  w2: "¿Eso es todo? ¡Te reto de nuevo! 🫧",
-  w3: "Repasa tus palabras y vuelve 😏",
-  r0: "¡Vengo a devolverte la burbuja! 🫧",
-  r1: "Esa fue de suerte. ¡Revancha! 😤",
-  r2: "Ahora sí estoy listo. ¡Prepárate! 💪",
+  w0: $t("¡Burbuja directa! ¿Quieres otra? 😎"),
+  w1: $t("Te gané, pero te dejo intentarlo otra vez 😜"),
+  w2: $t("¿Eso es todo? ¡Te reto de nuevo! 🫧"),
+  w3: $t("Repasa tus palabras y vuelve 😏"),
+  r0: $t("¡Vengo a devolverte la burbuja! 🫧"),
+  r1: $t("Esa fue de suerte. ¡Revancha! 😤"),
+  r2: $t("Ahora sí estoy listo. ¡Prepárate! 💪"),
 };
 export const WIN_PHRASES = ["w0", "w1", "w2", "w3"];
 export const REVENGE_PHRASES = ["r0", "r1", "r2"];
@@ -353,7 +354,7 @@ export function readChallengeFromUrl() {
 // Compartir: hoja de compartir del teléfono (WhatsApp, etc.) o, si no hay, copiar el enlace.
 export async function shareLink(text, url) {
   try {
-    if (navigator.share) { await navigator.share({ title: "Reto VocaFlow", text, url }); return "shared"; }
+    if (navigator.share) { await navigator.share({ title: $t("Reto VocaFlow"), text, url }); return "shared"; }
   } catch (e) {
     if (e?.name === "AbortError") return "cancel";
   }

@@ -1,8 +1,9 @@
+import { tipsPack } from "../lib/i18n";
 // Tips de gramática: cortos y opcionales. Empiezan en el capítulo 5 (la app es para aprender palabras;
 // la gramática solo acompaña y aumenta poco a poco: 2 en el capítulo 5, 3 en el 6, 4 en el 7, 5 en el 8 y como máximo 5 por capítulo, para que las palabras sigan siendo lo principal).
 // Se muestran la primera vez que se abre una lección de su región y quedan en la pantalla de la región.
 // Cada tip: 2 pantallas con una idea y ejemplos [inglés, español].
-export const TIPS = {
+const TIPS_ES = {
   Momentos: {
     emoji: "🕰️", title: "¿Dónde va \"always\"?",
     screens: [
@@ -445,3 +446,6 @@ export const TIPS = {
     ],
   },
 };
+
+// Cada idioma trae sus propios tips (reescritos para sus hablantes, no traducidos).
+export const TIPS = tipsPack() || TIPS_ES;

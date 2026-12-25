@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
+    "i18n": "node scripts/i18n-check.mjs",
     "preview": "vite preview --host",
     "sfx": "node scripts/make-sfx.mjs"
   },

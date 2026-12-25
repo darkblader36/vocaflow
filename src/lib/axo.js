@@ -1,12 +1,13 @@
 import { outfitLayers } from './outfits';
+import { $t } from "./i18n";
 // Axo personalizable (SVG como texto). morph: color real de ajolote. acc: lista de accesorios.
 export const MORPHS = {
-  leucistico: { name: 'Leucístico', body: '#FFB8C8', belly: '#FFE1E8', gill: '#FF5C86', blush: '#FF6B8E' },
-  dorado: { name: 'Dorado', body: '#FFD36B', belly: '#FFF0C2', gill: '#FF8A5B', blush: '#FF9A6B' },
-  salvaje: { name: 'Salvaje', body: '#8C9A62', belly: '#BAC690', gill: '#5E7440', blush: '#C27B6A', spots: '#5E6B3E' },
-  melanoide: { name: 'Melanoide', body: '#3D4360', belly: '#5A617F', gill: '#6E7799', blush: '#8B6F9E', dark: true },
-  cobre: { name: 'Cobre', body: '#DE9566', belly: '#F6CFB3', gill: '#B4532E', blush: '#E0705A', spots: '#B8714A' },
-  lavanda: { name: 'Lavanda', body: '#C9B8F7', belly: '#EDE5FF', gill: '#8C6FE6', blush: '#E08FC0' },
+  leucistico: { name: $t("Leucístico"), body: '#FFB8C8', belly: '#FFE1E8', gill: '#FF5C86', blush: '#FF6B8E' },
+  dorado: { name: $t("Dorado"), body: '#FFD36B', belly: '#FFF0C2', gill: '#FF8A5B', blush: '#FF9A6B' },
+  salvaje: { name: $t("Salvaje"), body: '#8C9A62', belly: '#BAC690', gill: '#5E7440', blush: '#C27B6A', spots: '#5E6B3E' },
+  melanoide: { name: $t("Melanoide"), body: '#3D4360', belly: '#5A617F', gill: '#6E7799', blush: '#8B6F9E', dark: true },
+  cobre: { name: $t("Cobre"), body: '#DE9566', belly: '#F6CFB3', gill: '#B4532E', blush: '#E0705A', spots: '#B8714A' },
+  lavanda: { name: $t("Lavanda"), body: '#C9B8F7', belly: '#EDE5FF', gill: '#8C6FE6', blush: '#E08FC0' },
 };
 const INK = '#1E2140';
 

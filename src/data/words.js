@@ -13,6 +13,7 @@ import { CHAPTER12_WORDS } from "./words13";
 import { CHAPTER13_WORDS } from "./words14";
 import { CHAPTER14_WORDS } from "./words15";
 import { CHAPTER15_WORDS } from "./words16";
+import { $t, wordPack } from "../lib/i18n";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -261,12 +262,15 @@ export const CATEGORIES = [
   { key: "Politica", label: "Política", icon: "🏛️", color: "blue", premium: true },
   { key: "Musica2", label: "Más música", icon: "🎷", color: "amber", premium: true },
   { key: "Arquitectura", label: "Arquitectura", icon: "🏗️", color: "orange", premium: true },
-];
+].map((c) => ({ ...c, label: $t(c.label) }));
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
+const TR = wordPack();
 export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3_WORDS, ...CHAPTER4_WORDS, ...CHAPTER5_WORDS, ...CHAPTER6_WORDS, ...CHAPTER7_WORDS, ...CHAPTER8_WORDS, ...CHAPTER9_WORDS, ...CHAPTER10_WORDS, ...CHAPTER11_WORDS, ...CHAPTER12_WORDS, ...CHAPTER13_WORDS, ...CHAPTER14_WORDS, ...CHAPTER15_WORDS].map((w, i) => ({
   id: i + 1,
-  en: w[0], es: w[1], phon: w[2], cat: w[3], exEn: w[4], exEs: w[5], emoji: w[6],
+  en: w[0], cat: w[3], exEn: w[4], emoji: w[6],
+  // es = significado, phon = pronunciación y exEs = frase, en el idioma del usuario.
+  es: TR?.[w[0]]?.[0] ?? w[1], phon: TR?.[w[0]]?.[1] ?? w[2], exEs: TR?.[w[0]]?.[2] ?? w[5],
   free: !PREMIUM_CATS.includes(w[3]),
 }));
 

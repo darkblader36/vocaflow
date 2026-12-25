@@ -28,14 +28,15 @@ import BadgeToast from "./components/BadgeToast";
 import { regionStates } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
+import { $t } from "./lib/i18n";
 
 const TABS = [
-  { key: "lake", icon: Compass, label: "Lago" },
-  { key: "review", icon: RotateCcw, label: "Repaso" },
-  { key: "retos", icon: Swords, label: "Retos" },
-  { key: "quests", icon: ScrollText, label: "Misiones" },
+  { key: "lake", icon: Compass, label: $t("Lago") },
+  { key: "review", icon: RotateCcw, label: $t("Repaso") },
+  { key: "retos", icon: Swords, label: $t("Retos") },
+  { key: "quests", icon: ScrollText, label: $t("Misiones") },
   { key: "axo", icon: null, label: "Axo" },
-  { key: "profile", icon: User, label: "Perfil" },
+  { key: "profile", icon: User, label: $t("Perfil") },
 ];
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 
@@ -177,7 +178,7 @@ export default function App() {
   };
   const openTip = (cat) => setOverlay({ type: "tip", cat, then: overlay, back: overlay, review: true });
   const openExam = (region) =>
-    setOverlay({ type: "exam", words: region.words.filter((w) => store.cards[w.id].stage !== "new"), title: `Prueba · ${region.name}`, catKey: region.cat, back: overlay });
+    setOverlay({ type: "exam", words: region.words.filter((w) => store.cards[w.id].stage !== "new"), title: $t("Prueba · {0}", region.name), catKey: region.cat, back: overlay });
   const closeOverlay = () => setOverlay(null);
   // Salir a medias (✕): vuelve a donde estaba (la región, si venía de ahí).
   const closeToPrevious = () => setOverlay(overlay?.back || null);
@@ -196,7 +197,7 @@ export default function App() {
   const play = (region) => {
     if (region.type === "boss") return region.state === "cooldown" ? goReview() : openBoss(region.chapter);
     const idx = region.chunks.findIndex((ch) => ch.some((w) => store.cards[w.id].stage === "new"));
-    if (idx >= 0) studyRegionChunk(region.chunks[idx], `Lección ${idx + 1} · ${region.name}`);
+    if (idx >= 0) studyRegionChunk(region.chunks[idx], $t("Lección {0} · {1}", idx + 1, region.name));
     else openExam(region);
   };
 
@@ -245,7 +246,7 @@ export default function App() {
         <RegionScreen cat={overlay.cat} store={store} onStudyChunk={studyRegionChunk} onExam={openExam} onOpenTip={openTip} onBack={closeOverlay} />
       )}
       {overlay?.type === "tip" && (
-        <GrammarTip tip={TIPS[overlay.cat]} doneLabel={overlay.review ? "Listo" : "¡A la lección!"}
+        <GrammarTip tip={TIPS[overlay.cat]} doneLabel={overlay.review ? $t("Listo") : $t("¡A la lección!")}
           onDone={() => { store.markTipSeen(overlay.cat); setOverlay(overlay.then); }}
           onClose={() => { store.markTipSeen(overlay.cat); setOverlay(overlay.then); }} /* el tip es opcional: cerrar = saltarlo */ />
       )}
