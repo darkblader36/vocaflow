@@ -18,7 +18,7 @@ export const NEXT_AUDIO_DELAY = 600;
 const NO_RATE_KEY = "vocaflow.voice.norate.v1";
 const TARGET = teaches();
 // Acento preferido: inglés de EE. UU.; español de México y luego otro de América; francés de Francia…
-const ACCENT = { en: "en-US", es: "es-MX", fr: "fr-FR", de: "de-DE", ja: "ja-JP", it: "it-IT" }[TARGET];
+const ACCENT = { en: "en-US", es: "es-MX", fr: "fr-FR", de: "de-DE", ja: "ja-JP", it: "it-IT", ko: "ko-KR" }[TARGET];
 const accent = (l) => (l.replace("_", "-").toLowerCase() === ACCENT.toLowerCase() ? 0 : TARGET !== "es" ? 2 : /^es[-_](US|419)$/i.test(l) ? 2 : /^es[-_]ES$/i.test(l) ? 5 : 3);
 let voices = [];
 let noRate = new Set();

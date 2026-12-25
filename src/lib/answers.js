@@ -1,4 +1,5 @@
 import { teaches } from "./i18n";
+import { hangulKey, romanKey } from "./hangul";
 import { kanaKey, romajiKey, toHiragana } from "./kana";
 // Revisión de respuestas escritas en el examen.
 // "ok": exacta · "almost": un solo error de letra (cuenta como correcta) · "wrong".
@@ -41,7 +42,23 @@ function checkJapanese(typed, word) {
   return full.length >= 4 && levenshtein(t, full) === 1 ? almost : { result: "wrong" };
 }
 
+// Coreano: vale en hangul (con o sin espacios) o en letras normales, aunque no se escriba igual que la oficial ("kimchi", "annyong").
+function checkKorean(typed, word) {
+  const raw = (s) => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const almost = { result: "almost", range: [0, word.en.length] };
+  if (/\p{Script=Hangul}/u.test(typed)) {
+    const t = raw(typed), right = raw(word.en);
+    if (t === right) return { result: "ok" };
+    const [a, b] = [t.normalize("NFD"), right.normalize("NFD")];
+    return right.length >= 2 && b.length >= 5 && levenshtein(a, b) === 1 ? almost : { result: "wrong" };
+  }
+  const t = romanKey(typed), full = romanKey(word.roma);
+  if (raw(typed) === raw(word.en) || (t && (t === full || t === hangulKey(word.en)))) return { result: "ok" };
+  return full.length >= 5 && levenshtein(t, full) === 1 ? almost : { result: "wrong" };
+}
+
 export function checkAnswer(typed, correct, word) {
+  if (teaches() === "ko" && word?.roma) return checkKorean(typed, word);
   if (teaches() === "ja" && word?.roma) return checkJapanese(typed, word);
   let t = normalize(typed);
   let c = normalize(correct);

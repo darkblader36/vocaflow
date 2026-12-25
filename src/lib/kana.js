@@ -1,3 +1,4 @@
+import { isHangul, syllableSound } from "./hangul.js";
 // Japonés: sonidos en letras normales (romaji) para las fichas de "arma la palabra" y para revisar respuestas.
 const ROWS = {
   "": "あいうえお", k: "かきくけこ", s: "さしすせそ", t: "たちつてと", n: "なにぬねの", h: "はひふへほ", m: "まみむめも", r: "らりるれろ",
@@ -13,8 +14,9 @@ export const toHiragana = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharC
 // "きょう" → ["きょ", "う"]: cada ficha es un sonido.
 export const morae = (kana) => kana.match(/.[ゃゅょぁぃぅぇぉャュョァィゥェォ]?/gu) || [];
 
-// Sonido de una ficha: "きょ" → "kyo", "ティ" → "ti". La pausa (っ) y el alargamiento (ー) llevan un signo.
+// Sonido de una ficha: "きょ" → "kyo", "ティ" → "ti", "물" → "mul". La pausa (っ) y el alargamiento (ー) llevan un signo.
 export function moraSound(m) {
+  if (isHangul(m)) return syllableSound(m);
   const [a, small] = [...toHiragana(m)];
   const base = MONO[a] || a;
   if (!small) return base;

@@ -52,6 +52,12 @@ function scrambled(letters) {
 // Si en la frase va conjugada o en plural ("blue eyes"), esa palabra no usa este ejercicio.
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function splitSentence(word) {
+  if (teaches() === "ko") { // las partículas van pegadas a la palabra: "물을" = 물 + 을
+    const m = new RegExp(`(^|[^가-힣])${escapeRe(word.en)}(?=(은|는|이|가|을|를|에|에서|에게|의|도|만|로|으로|와|과|하고|까지|부터|보다|처럼|마다|예요|이에요)?(?![가-힣]))`).exec(word.exEn || "");
+    if (!m || word.exEn.split(word.en).length !== 2) return null;
+    const at = m.index + m[1].length;
+    return { before: word.exEn.slice(0, at), match: word.en, after: word.exEn.slice(at + word.en.length) };
+  }
   if (teaches() === "ja") { // sin espacios entre palabras: vale si aparece una sola vez y no es una partícula suelta
     const p = word.exEn.split(word.en);
     return p.length === 2 && (word.en.length > 1 || /[一-龯]/.test(word.en)) ? { before: p[0], match: word.en, after: p[1] } : null;
@@ -91,7 +97,7 @@ export function buildPractice(words) {
   const listen = w.slice(0, 3);
   const choose = uniq([...w.slice(3, 5), ...w]).slice(0, 2);
   // Para armar se prefieren palabras de hasta 9 letras (caben en una fila); nunca las de dos palabras ("next to").
-  const buildable = (x) => (x.kana ? /^[ぁ-んァ-ヶー]+$/.test(x.kana) && unitsOf(x).length > 1 : /^\p{L}+$/u.test(x.en));
+  const buildable = (x) => (x.kana ? /^([ぁ-んァ-ヶー]+|[가-힣]+)$/.test(x.kana) && unitsOf(x).length > 1 : /^\p{L}+$/u.test(x.en));
   const fits = (x) => buildable(x) && unitsOf(x).length <= (x.kana ? 6 : 9);
   const build = uniq([...w.slice(5, 8).filter(fits), ...shuffle(w).filter(fits), ...w.filter(buildable)]).slice(0, n >= 7 ? 3 : 2);
   // Completa la frase: reemplaza el segundo "elige" y el tercer "escucha" cuando su palabra tiene frase.
