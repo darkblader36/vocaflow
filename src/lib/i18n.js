@@ -29,6 +29,7 @@ export const LANGS = {
   "fr-es": { name: "Français", flag: "🇫🇷", locale: "fr-FR", teaches: "es", speak: "Je parle", learn: "J’apprends", course: "Espagnol", load: () => import("../locales/fr-es/index.js") },
   it: { name: "Italiano", flag: "🇮🇹", locale: "it-IT", teaches: "en", speak: "Parlo", learn: "Imparo", course: "Inglese", load: () => import("../locales/it/index.js") },
   hi: { name: "हिन्दी", flag: "🇮🇳", locale: "hi-IN", teaches: "en", speak: "मेरी भाषा", learn: "सीख रहे हैं", course: "अंग्रेज़ी", load: () => import("../locales/hi/index.js") },
+  id: { name: "Bahasa Indonesia", flag: "🇮🇩", locale: "id-ID", teaches: "en", speak: "Saya bisa", learn: "Saya belajar", course: "Bahasa Inggris", load: () => import("../locales/id/index.js") },
 };
 
 export let pickedLang = false; // ¿el curso se eligió a mano (y no por el idioma del teléfono)?
@@ -40,7 +41,7 @@ function detect() {
   } catch (e) { /* sin almacenamiento */ }
   const prefs = typeof navigator === "undefined" ? [] : navigator.languages || [navigator.language || ""];
   for (const p of prefs) {
-    const l = p.toLowerCase().split("-")[0];
+    const l = p.toLowerCase().split("-")[0].replace(/^in$/, "id"); // "in" = código antiguo del indonesio
     // Quien ya aprendía inglés con el teléfono en inglés sigue en su curso (puede cambiarlo en Perfil).
     if (LANGS[l] && !(LANGS[l].teaches !== "en" && hasEnglishCourse())) return l;
   }
