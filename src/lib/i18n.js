@@ -14,6 +14,7 @@ export const LANGS = {
   pt: { name: "Português", flag: "🇧🇷", locale: "pt-BR", teaches: "en", speak: "Eu falo", learn: "Aprendo", course: "Inglês", load: () => import("../locales/pt/index.js") },
   en: { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "es", speak: "I speak", learn: "I'm learning", course: "Spanish", load: () => import("../locales/en/index.js") },
   "en-fr": { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "fr", speak: "I speak", learn: "I'm learning", course: "French", load: () => import("../locales/en-fr/index.js") },
+  "en-de": { name: "English", flag: "🇺🇸", locale: "en-US", teaches: "de", speak: "I speak", learn: "I'm learning", course: "German", load: () => import("../locales/en-de/index.js") },
   ja: { name: "日本語", flag: "🇯🇵", locale: "ja-JP", teaches: "en", speak: "話せる言語", learn: "学ぶ言語", course: "英語", load: () => import("../locales/ja/index.js") },
   ko: { name: "한국어", flag: "🇰🇷", locale: "ko-KR", teaches: "en", speak: "사용 언어", learn: "배울 언어", course: "영어", load: () => import("../locales/ko/index.js") },
   de: { name: "Deutsch", flag: "🇩🇪", locale: "de-DE", teaches: "en", speak: "Ich spreche", learn: "Ich lerne", course: "Englisch", load: () => import("../locales/de/index.js") },

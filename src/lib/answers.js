@@ -34,6 +34,16 @@ export function checkAnswer(typed, correct) {
     t = plain(t); c = plain(c);
     if (t !== c && !ART.test(c)) t = t.replace(ART, "");
   }
+  if (teaches() === "de") {
+    // Se acepta con artículo y sin él, "ae/oe/ue" o "a/o/u" por "ä/ö/ü", "ss" por "ß", espacio por guion y sin "sich".
+    const raw = (s) => s.normalize("NFKC").replace(/[‘’]/g, "'").trim().toLowerCase().replace(/ß/g, "ss").replace(/-/g, " ").replace(/\s+/g, " ").replace(/[.!?,…]/g, "").trim();
+    const long = (s) => s.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue");
+    const ART = /^(?:der|die|das|den|dem|ein|eine|einen|sich) /;
+    const bare = (s) => (ART.test(raw(correct)) ? s : s.replace(ART, ""));
+    const typedRaw = bare(raw(typed)), right = raw(correct);
+    if ([right, right.replace(/^sich /, "")].some((x) => long(x) === long(typedRaw) || normalize(x) === normalize(typedRaw))) return { result: "ok" };
+    t = normalize(typedRaw); c = normalize(right);
+  }
   if (teaches() === "es") {
     // Se acepta con artículo ("la casa") y sin él. Sin acentos vale; "ano" por "año" cuenta como casi.
     const bare = t.replace(/^(el|la|los|las|un|una|unos|unas) /, "");
@@ -42,6 +52,6 @@ export function checkAnswer(typed, correct) {
   }
   if (t === c) return { result: "ok" };
   // Margen de "casi" solo en palabras de 4+ letras, para no aceptar otra palabra corta.
-  if (c.length >= 4 && levenshtein(t, c) === 1) return { result: "almost", range: diffRange(t, c) };
+  if (c.length >= 4 && levenshtein(t, c) === 1) return { result: "almost", range: teaches() !== "de" || c.length === correct.length ? diffRange(t, c) : [0, correct.length] };
   return { result: "wrong" };
 }

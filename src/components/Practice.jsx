@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { fit } from "../lib/fit";
 import { X, Volume2, Snail, Check, RotateCcw } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
 import { sfx } from "../lib/sound";
@@ -74,7 +75,7 @@ function ChoiceExercise({ ex, status, picked, setPicked }) {
                 <span className="text-[15px] font-bold">{o.es}</span>
               </>
             ) : (
-              <span className="text-[19px] font-extrabold">{o.en}</span>
+              <span {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span>
             )}
           </Option>
         ))}
@@ -110,7 +111,7 @@ function SentenceExercise({ ex, status, picked, setPicked }) {
       <div className="grid grid-cols-2 gap-2.5">
         {ex.options.map((o) => (
           <Option key={o.id} state={stateOf(o)} onClick={() => { if (!status) setPicked(o.id); }}>
-            <span className="text-[19px] font-extrabold">{o.en}</span>
+            <span {...fit(o.en, 19, 142)} className="text-[19px] font-extrabold">{o.en}</span>
           </Option>
         ))}
       </div>
@@ -194,7 +195,7 @@ function PairsExercise({ ex, status, onSolved }) {
   return (
     <div className="grid grid-cols-2 gap-2.5 mt-2">
       <div className="flex flex-col gap-2.5">
-        {ex.left.map((w) => cell(w.id, "l", <span className="text-[18px] font-extrabold">{w.en}</span>))}
+        {ex.left.map((w) => cell(w.id, "l", <span {...fit(w.en, 18, 142)} className="text-[18px] font-extrabold">{w.en}</span>))}
       </div>
       <div className="flex flex-col gap-2.5">
         {ex.right.map((w) => cell(w.id, "r", <span className="text-[15px] font-bold flex items-center gap-1.5"><span className="text-[20px]">{w.emoji}</span>{w.es}</span>))}
