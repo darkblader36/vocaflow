@@ -1,4 +1,5 @@
 import { teaches } from "./i18n";
+import { kanaKey, romajiKey, toHiragana } from "./kana";
 // Revisión de respuestas escritas en el examen.
 // "ok": exacta · "almost": un solo error de letra (cuenta como correcta) · "wrong".
 
@@ -24,7 +25,24 @@ function diffRange(typed, correct) {
   return [p, Math.max(p, correct.length - s)];
 }
 
-export function checkAnswer(typed, correct) {
+// Japonés: vale en kanji, en kana (hiragana o katakana) o en letras normales ("mizu", "toukyou", "si" por "shi").
+function checkJapanese(typed, word) {
+  const raw = (s) => toHiragana(s.normalize("NFKC").toLowerCase().replace(/[\s、。！？!?.,・「」]/g, ""));
+  const almost = { result: "almost", range: [0, word.en.length] };
+  if (raw(typed) && raw(typed) === raw(word.en)) return { result: "ok" }; // también las siglas: ATM, DNA
+  const bare = / (na|no)$/.test(word.roma) ? 1 : 0; // "静かな": también sin la partícula final
+  if (/[ぁ-ヿ一-龯々]/.test(typed)) {
+    const t = raw(typed), rights = [raw(word.en), raw(word.kana)];
+    if (rights.some((r) => t === r || (bare && t === r.slice(0, -1)))) return { result: "ok" };
+    return rights[1].length >= 4 && levenshtein(t, rights[1]) === 1 ? almost : { result: "wrong" };
+  }
+  const t = romajiKey(typed), full = romajiKey(word.roma);
+  if (t && (t === full || t === kanaKey(word.kana) || (bare && t === romajiKey(word.roma.slice(0, -3))))) return { result: "ok" };
+  return full.length >= 4 && levenshtein(t, full) === 1 ? almost : { result: "wrong" };
+}
+
+export function checkAnswer(typed, correct, word) {
+  if (teaches() === "ja" && word?.roma) return checkJapanese(typed, word);
   let t = normalize(typed);
   let c = normalize(correct);
   if (teaches() === "fr") {

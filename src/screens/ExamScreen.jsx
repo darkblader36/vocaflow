@@ -9,7 +9,7 @@ import StageIntro from "../components/StageIntro";
 import { checkAnswer } from "../lib/answers";
 import { starsFor, XP_EXAM_PASS, SHELLS_FIRST_PASS } from "../lib/game";
 import { REGIONS, CHAPTERS, PASS_PCT, regionForCat } from "../data/regions";
-import { WORDS } from "../data/words";
+import { WORDS, withRoma } from "../data/words";
 import { $t } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
@@ -82,7 +82,7 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
 
       {failed.length > 0 && (
         <p className="text-[13px] text-[#C9D6E0] mt-3 leading-7">
-          {$t("A tu Repaso:")} {failed.map((w) => <span key={w.id} className="inline-block ml-1.5 px-2 rounded-full bg-[#FF8FAB]/15 text-[#FF8FAB] font-bold leading-6">{w.en}</span>)}
+          {$t("A tu Repaso:")} {failed.map((w) => <span key={w.id} className="inline-block ml-1.5 px-2 rounded-full bg-[#FF8FAB]/15 text-[#FF8FAB] font-bold leading-6">{withRoma(w)}</span>)}
         </p>
       )}
 
@@ -177,7 +177,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
 
   const submit = () => {
     if (!answer.trim()) return;
-    const c = checkAnswer(answer, word.en);
+    const c = checkAnswer(answer, word.en, word);
     setCheck(c);
     setStats((s) => ({ ...s, [c.result]: s[c.result] + 1 }));
     if (c.result === "wrong") {

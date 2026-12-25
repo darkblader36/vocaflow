@@ -1,7 +1,7 @@
 import React from "react";
 import { RotateCcw, Clock, Compass } from "lucide-react";
 import Axo from "../components/Axo";
-import { WORDS } from "../data/words";
+import { WORDS, withRoma } from "../data/words";
 import { isDue, isIntroduced } from "../lib/srs";
 import { $t } from "../lib/i18n";
 
@@ -83,7 +83,7 @@ export default function ReviewScreen({ store, onStudy, onGoLake }) {
               <>
                 <div className="flex flex-wrap gap-1.5 mt-3">
                   {session.map((w) => (
-                    <span key={w.id} className="text-[13px] font-bold bg-white/[.08] border border-white/10 rounded-xl px-2 py-1">{w.emoji} {w.en}</span>
+                    <span key={w.id} className="text-[13px] font-bold bg-white/[.08] border border-white/10 rounded-xl px-2 py-1">{w.emoji} {withRoma(w)}</span>
                   ))}
                   {due.length > MAX_SESSION && <span className="text-[13px] font-bold text-[#9FB3C2] px-1 py-1">+{due.length - MAX_SESSION}</span>}
                 </div>

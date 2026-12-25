@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { fit } from "../lib/fit";
+import { Roma } from "./Practice";
 import { X, Volume2 } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY } from "../lib/audio";
 import { sfx } from "../lib/sound";
@@ -103,6 +104,7 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
           </button>
         )}
         {q.kind === "meaning" && <p {...fit(q.word.en, 44, 310, 0.4)} className="text-[44px] font-black mt-3 leading-tight">{q.word.en}</p>}
+        {q.kind === "meaning" && <Roma word={q.word} size={18} />}
         {q.kind === "reverse" && (
           <>
             <span className="text-[54px] leading-none mt-3">{q.word.emoji}</span>
@@ -126,7 +128,7 @@ export default function QuestionRound({ questions, ghost, onClose, onFinish }) {
             <button key={o.id} data-nosfx onClick={() => answer(o)}
               className="rounded-[18px] border-2 px-2 py-3 min-h-[78px] flex flex-col items-center justify-center gap-1 transition-colors" style={OPT[st]}>
               {showEs && q.kind === "listen" && <span className="text-2xl leading-none">{o.emoji}</span>}
-              <span {...(showEs ? {} : fit(o.en, 15, 142))} className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>
+              <span {...(showEs ? {} : fit(o.en, 15, 142))} className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>{!showEs && <Roma word={o} />}
             </button>
           );
         })}

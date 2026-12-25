@@ -44,8 +44,8 @@ export default function WordCard({ word, revealed }) {
       </div>
       <div className="px-4 pt-3.5 pb-4 flex flex-col items-center">
         <p {...fit(word.en, 42, 300, 0.4)} className="text-[42px] font-black leading-none tracking-tight text-center">{word.art && <span className="text-[26px] font-extrabold text-[#8A6D3B]">{word.art}{word.art.endsWith("’") ? "" : " "}</span>}{word.en}{word.gender && <span className="text-[17px] font-bold text-[#8A6D3B]"> ({word.gender}.)</span>}</p>
-        <p className="text-sm text-[#6B6F86] mt-2">
-          {$t("se pronuncia")} <b className="text-[17px] text-[#1E2140] bg-[#FFE7B0] px-2 py-0.5 rounded-lg ml-1">{word.phon}</b>
+        <p className="text-sm text-[#6B6F86] mt-2 text-center">
+          {$t("se pronuncia")} <b className="text-[17px] text-[#1E2140] bg-[#FFE7B0] px-2 py-0.5 rounded-lg ml-1" style={{ boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{word.phon}</b>
         </p>
         <div className="flex gap-2.5 mt-3 items-center">
           <button onClick={() => say(0.85, "n")} aria-label={$t("Escuchar")}
@@ -65,6 +65,7 @@ export default function WordCard({ word, revealed }) {
             </p>
             <div className="mt-2 w-full bg-[#F3EADF] rounded-[14px] px-3 py-2.5 text-sm">
               <p>{word.exEn}</p>
+              {word.exRoma && <p className="text-[13px] font-semibold text-[#8A6D3B] mt-0.5">{word.exRoma}</p>}
               <p className="text-[13px] text-[#6B6F86] mt-0.5">{word.exEs}</p>
             </div>
           </div>

@@ -6,6 +6,10 @@
 html, body { background: #0D2131; }
 /* Japonés: corta las líneas entre frases, no a mitad de palabra (donde el navegador lo permite). */
 :lang(ja) { line-break: strict; word-break: auto-phrase; }
+/* Curso de japonés: letra japonesa solo para sus signos (sin esto, un teléfono en inglés puede mostrar los kanji en su forma china). */
+@font-face { font-family: "VF JP"; font-weight: 100 500; src: local("HiraginoSans-W3"), local("Hiragino Sans W3"), local("NotoSansCJKjp-Regular"), local("Noto Sans CJK JP"), local("Noto Sans JP"), local("Yu Gothic"); unicode-range: U+3000-30FF, U+4E00-9FFF, U+FF00-FFEF; }
+@font-face { font-family: "VF JP"; font-weight: 600 900; src: local("HiraginoSans-W6"), local("Hiragino Sans W6"), local("NotoSansCJKjp-Bold"), local("Noto Sans CJK JP Bold"), local("Noto Sans JP Bold"), local("Yu Gothic Bold"); unicode-range: U+3000-30FF, U+4E00-9FFF, U+FF00-FFEF; }
+html[data-teaches="ja"] { font-family: "VF JP", ui-sans-serif, system-ui, sans-serif; }
 /* Coreano: corta las líneas entre palabras. */
 :lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
 /* Devanagari: el espacio entre letras rompe la línea superior y los signos de vocal necesitan más alto. */

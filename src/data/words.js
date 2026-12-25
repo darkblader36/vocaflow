@@ -266,6 +266,7 @@ export const CATEGORIES = [
 const PREMIUM_CATS = CATEGORIES.filter((c) => c.premium).map((c) => c.key);
 
 const TR = wordPack();
+const JA = teaches() === "ja";
 const FLIP = teaches() !== "en"; // curso de otro idioma para quien habla inglés: "en" es siempre la palabra que se aprende
 // Artículo: "l’m" / "l’f" (francés) = "l’" y el género, que con l’ no se nota.
 const artOf = (a = "") => (/^l’[mf]$/.test(a) ? { art: "l’", gender: a[2] } : { art: a });
@@ -276,11 +277,16 @@ export const WORDS = [...RAW_WORDS, ...MORE_WORDS, ...PREMIUM_WORDS, ...CHAPTER3
   es: TR?.[w[0]]?.[0] ?? w[1], phon: TR?.[w[0]]?.[1] ?? w[2], exEs: TR?.[w[0]]?.[2] ?? w[5],
   // Al aprender otro idioma se voltean: la palabra y su frase van en ese idioma y el significado en inglés; art = "el", "la"…
   ...(FLIP && TR[w[0]] ? { en: TR[w[0]][0], phon: TR[w[0]][1], ...artOf(TR[w[0]][2]), es: TR[w[0]][3] || w[0], exEn: TR[w[0]][4] || w[5], exEs: TR[w[0]][5] || w[4] } : null),
+  // Japonés: "みず · mizu" → kana, romaji y la frase en romaji (quien empieza aún no lee japonés).
+  ...(JA && TR[w[0]] ? { roma: TR[w[0]][1].split(" · ").pop(), kana: TR[w[0]][1].includes(" · ") ? TR[w[0]][1].split(" · ")[0] : TR[w[0]][0], exRoma: TR[w[0]][6] } : null),
   free: !PREMIUM_CATS.includes(w[3]),
 }));
 
 // La palabra con su artículo, como se dice: "la casa", "l’eau".
 export const withArt = (w) => (w.art ? `${w.art}${w.art.endsWith("’") ? "" : " "}${w.en}` : w.en);
+
+// Con su lectura al lado, si la tiene: "水 mizu".
+export const withRoma = (w) => (w.roma ? `${w.en} ${w.roma}` : w.en);
 
 export const FREE_WORDS = WORDS.filter((w) => w.free);
 
