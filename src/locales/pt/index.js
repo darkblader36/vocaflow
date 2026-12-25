@@ -1,3 +1,4 @@
+import words from "./words.js";
 // Paquete de portugués de Brasil (curso portugués → inglés).
 import ui from "./ui";
 
@@ -6,7 +7,7 @@ const art = (name) => (FEMININE.test(name) ? "a" : "o");
 
 export default {
   ui,
-  words: {},
+  words,
   tips: {},
   grammar: {
     bossAl: (name) => `${art(name)} ${name}`, // "Você venceu o Leão…"
