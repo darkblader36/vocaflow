@@ -2,7 +2,7 @@
 // Latinoamérica $59 MXN/mes; Estados Unidos y España 4.99/mes. El plan anual ahorra 2 meses (10 × mensual).
 // Brasil R$ 19,90/mes (parecido a los $59 MXN de Latinoamérica).
 // Japón ¥750/mes (parecido a los US$4.99; confirmado por el dueño).
-// Corea ₩6,900/mes (parecido a los US$4.99; propuesta, falta confirmarla con el dueño).
+// Corea ₩6,900/mes (parecido a los US$4.99; confirmado por el dueño).
 // $59 MXN deja ≥ $35 MXN netos por usuario/mes incluso si la tienda cobra 30 % (59 / 1.16 IVA × 0.70 ≈ $35.6).
 export const TRIAL_DAYS = 7;
 

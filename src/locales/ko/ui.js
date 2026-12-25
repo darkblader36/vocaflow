@@ -1261,6 +1261,7 @@ export default {
   "Política": "정치",
   "Más música": "음악 더 배우기",
   "Arquitectura": "건축",
+  "Cambiar": "변경",
   "{0}°": "{0}위",
   ".": "입니다.",
   ", {0}": "({0})",

@@ -1,20 +1,47 @@
-import React from "react";
-import { LANGS, lang, setLang } from "../lib/i18n";
+import React, { useState } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { $t, LANGS, lang, setLang } from "../lib/i18n";
 
-// Idioma del usuario y, con él, el curso. Cada idioma se muestra en su propio nombre; abajo, el curso del elegido.
+const FLAG = { en: "🇺🇸", es: "🇲🇽" }; // bandera del idioma que se aprende
+
+const Side = ({ label, flag, name, strong }) => (
+  <span className="flex-1 min-w-0 flex items-center gap-2">
+    <span className="text-2xl leading-none">{flag}</span>
+    <span className="min-w-0 text-left leading-tight">
+      <span className="block text-[11px] font-semibold text-[#9FB3C2]">{label}</span>
+      <span className={`block text-[14px] font-bold ${strong ? "text-[#3FD0A8]" : "text-white"}`}>{name}</span>
+    </span>
+  </span>
+);
+
+const Course = ({ l }) => (
+  <>
+    <Side label={l.speak} flag={l.flag} name={l.name} />
+    <ArrowRight size={18} color="#9FB3C2" className="shrink-0" />
+    <Side label={l.learn} flag={FLAG[l.teaches]} name={l.course} strong />
+  </>
+);
+
+// Curso actual ("Hablo Español → Aprendo Inglés") y, al tocar Cambiar, todos los cursos, cada uno en su propio idioma.
 export default function LangPicker({ className = "" }) {
+  const [open, setOpen] = useState(false);
   return (
     <div className={className}>
-      <div className="grid grid-cols-4 gap-1.5">
-        {Object.entries(LANGS).map(([code, l]) => (
-          <button key={code} onClick={() => setLang(code)} aria-pressed={code === lang} aria-label={`${l.name}: ${l.course}`} lang={code}
-            className={`rounded-xl px-1 py-1.5 text-[12px] leading-tight font-bold border ${code === lang ? "bg-[#3FD0A8] text-[#0B1C29] border-[#3FD0A8]" : "border-white/15 text-[#C9D6E0]"}`}>
-            <span className="block text-lg leading-none mb-0.5">{l.flag}</span>
-            {l.name}
-          </button>
-        ))}
-      </div>
-      <p className="mt-1.5 text-center text-[12px] font-semibold text-[#3FD0A8]">{LANGS[lang].course}</p>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="w-full rounded-2xl border border-[#3FD0A8] bg-[#3FD0A8]/10 px-3 pt-2.5 pb-2">
+        <span className="flex items-center gap-2"><Course l={LANGS[lang]} /></span>
+        <span className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-center gap-1 text-[12px] font-bold text-[#C9D6E0]">
+          🌐 {$t("Cambiar")} <ChevronDown size={14} className={open ? "rotate-180" : ""} />
+        </span>
+      </button>
+      {open && (
+        <div className="mt-2 space-y-1.5">
+          {Object.entries(LANGS).filter(([code]) => code !== lang).map(([code, l]) => (
+            <button key={code} lang={code} onClick={() => setLang(code)} className="w-full flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2">
+              <Course l={l} />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

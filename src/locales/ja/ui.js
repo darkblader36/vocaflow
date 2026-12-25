@@ -1261,6 +1261,7 @@ export default {
   "Política": "政治",
   "Más música": "音楽をもっと",
   "Arquitectura": "建築",
+  "Cambiar": "変更",
   "{0}°": "{0}位",
   ".": "です。",
   ", {0}": "（{0}）",

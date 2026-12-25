@@ -134,7 +134,16 @@ export default function App() {
     const words = pickWords(store);
     setChallenge({ mode: "incoming", seed, words, rival: makeBot(level, buildQuestions(words, seed), seed), bot: level, fromList: true });
   };
-  const goTab = (key) => { setTab(key); window.scrollTo(0, 0); if (key === "retos") syncCloud(); };
+  // Al lago siempre se llega centrado en lo que toca ahora (donde está Axo), nunca arriba en el último capítulo.
+  const goLake = () => {
+    setTab("lake");
+    setTimeout(() => document.querySelector("[data-current]")?.scrollIntoView({ block: "center" }), 0);
+  };
+  const goTab = (key) => {
+    if (key === "lake") return goLake();
+    setTab(key); window.scrollTo(0, 0);
+    if (key === "retos") syncCloud();
+  };
 
   // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
   useEffect(() => {
@@ -184,10 +193,7 @@ export default function App() {
   const closeToPrevious = () => setOverlay(overlay?.back || null);
   // Terminar una lección o prueba: directo al mapa del lago.
   // Terminar: al mapa, centrado en lo que toca ahora.
-  const finishToMap = () => {
-    setOverlay(null); setTab("lake"); window.scrollTo(0, 0);
-    setTimeout(() => document.querySelector("[data-current]")?.scrollIntoView({ block: "center" }), 60);
-  };
+  const finishToMap = () => { setOverlay(null); goLake(); };
 
   const openBoss = (chapterId) => { sfx("whoosh"); setOverlay({ type: "boss", chapterId }); };
   const goReview = () => { setOverlay(null); setTab("review"); window.scrollTo(0, 0); };
@@ -207,7 +213,7 @@ export default function App() {
 
       <div className="max-w-sm mx-auto">
         {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} onOpenBoss={openBoss} />}
-        {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={() => { setTab("lake"); window.scrollTo(0, 0); }} />}
+        {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={goLake} />}
         {tab === "retos" && (
           <ChallengesScreen store={store} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
@@ -262,7 +268,7 @@ export default function App() {
         <BossExamScreen chapterId={overlay.chapterId} store={store} onClose={closeOverlay} onDone={finishToMap} onGoReview={goReview} />
       )}
       {!store.onboarded && (
-        <OnboardingScreen store={store} onStart={() => play(regionStates(store)[0])} onExplore={() => { setTab("lake"); window.scrollTo(0, 0); }} />
+        <OnboardingScreen store={store} onStart={() => play(regionStates(store)[0])} onExplore={goLake} />
       )}
       {group && (
         <GroupChallengeScreen key={`${group.mode}:${group.id || group.seed}`} data={group} store={store}

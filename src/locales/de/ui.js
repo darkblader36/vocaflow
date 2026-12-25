@@ -1261,6 +1261,7 @@ export default {
   "Política": "Politik",
   "Más música": "Mehr Musik",
   "Arquitectura": "Architektur",
+  "Cambiar": "Ändern",
   "{0}°": "{0}.",
   ".": ".",
   ", {0}": ", {0}",
