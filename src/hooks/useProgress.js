@@ -2,13 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { WORDS, FREE_WORDS } from "../data/words";
 import { newCard, countsAsReview, reviewCorrect, demoteAfterExamFailure } from "../lib/srs";
 import { daysBetween, dayNumber, weekKey } from "../lib/dates";
-import { loadProgress, saveProgress, clearProgress } from "../lib/storage";
+import { loadProgress, saveProgress, clearProgress, unpackSnapshot, storeCourses, openCourse } from "../lib/storage";
+import { pickShared, chaptersWonOf } from "../lib/profile";
+import { lang } from "../lib/i18n";
 import { XP_PER_WORD, XP_EXAM_PASS, SHELLS_FIRST_PASS, levelFromXp } from "../lib/game";
 import { PASS_PCT, CHAPTERS, BOSS_XP, BOSS_SHELLS } from "../data/regions";
 import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
 import { itemById, isOwned, chestReward, MORPH_UNLOCKS, equip } from "../data/items";
 import { useToday } from "./useToday";
-import { playerId, putRival, findRival, cleanAxoName } from "../lib/player";
+import { playerId, putRival, findRival, cleanAxoName, rivalKey } from "../lib/player";
 import { DAILY_XP, BOT_NAME } from "../lib/challenge";
 
 // Retos enviados: { at, words, x, h, rival } (antes era `true`). Los que nadie contestó se dejan de mostrar a los 5 días,
@@ -49,6 +51,10 @@ function emptyState() {
     dailyGoal: DEFAULT_DAILY_GOAL,
     onboarded: false, // ya vio la bienvenida
     goal: null, // para qué aprende: viajar | trabajo | escuela | conversar | gusto
+    named: false, // ya eligió su nombre (en cualquier curso)
+    topXp: 0, // XP del curso con más avance (abre lo de Axo en todos)
+    chaptersWon: {}, // capítulos vencidos en cualquier curso (burbujas de jefe)
+    friendsOf: null, // cuenta con la que el servidor confirmó la lista de amigos
     streak: { count: 0, lastDay: null }, // lastDay: último día con estudio
     daily: { day: null, count: 0 }, // palabras repasadas en "day"
     xp: 0,
@@ -96,7 +102,7 @@ function hydrate(saved) {
     if (!saved.dailyDuel) state.dailyDuel = { day: state.daily.day, me: state.daily.me, sent: !!state.daily.sent };
     state.daily = { day: state.daily.day, count: 0 };
   }
-  return { ...state, cards: withAllCards(state.cards), challenges: cleanChallenges(state.challenges) };
+  return { ...state, chaptersWon: chaptersWonOf(state), cards: withAllCards(state.cards), challenges: cleanChallenges(state.challenges) };
 }
 
 // Registra actividad de hoy: actualiza racha y contador diario.
@@ -182,6 +188,7 @@ export function useProgress() {
         },
         xp: prev.xp + (passed ? XP_EXAM_PASS : 0) + (firstPass ? BOSS_XP : 0),
         shells: prev.shells + (firstPass ? BOSS_SHELLS : 0),
+        chaptersWon: passed ? { ...prev.chaptersWon, [chapterId]: true } : prev.chaptersWon,
         owned: firstPass && item && !prev.owned.includes(item) ? [...prev.owned, item] : prev.owned,
       };
     });
@@ -241,6 +248,7 @@ export function useProgress() {
 
   // ----- Axo -----
   const level = levelFromXp(state.xp);
+  const topLevel = (s) => levelFromXp(Math.max(s.topXp || 0, s.xp)).level; // el más alto de sus cursos
   const buyItem = useCallback((id) => {
     setState((prev) => {
       const item = itemById(id);
@@ -253,7 +261,7 @@ export function useProgress() {
   const toggleItem = useCallback((id) => {
     setState((prev) => {
       const item = itemById(id);
-      if (!item || !isOwned(item, { owned: prev.owned, level: levelFromXp(prev.xp).level })) return prev;
+      if (!item || !isOwned(item, { owned: prev.owned, level: topLevel(prev) })) return prev;
       const acc = prev.axo.acc;
       const next = acc.includes(id) ? acc.filter((a) => a !== id) : equip(acc, id);
       return { ...prev, axo: { ...prev.axo, acc: next } };
@@ -263,7 +271,7 @@ export function useProgress() {
   const setMorph = useCallback((morph) => {
     setState((prev) => {
       const u = MORPH_UNLOCKS.find((m) => m.id === morph);
-      if (!u || levelFromXp(prev.xp).level < u.level) return prev;
+      if (!u || topLevel(prev) < u.level) return prev;
       return { ...prev, axo: { ...prev.axo, morph } };
     });
   }, []);
@@ -274,7 +282,7 @@ export function useProgress() {
 
   const setAxoName = useCallback((name) => {
     const clean = cleanAxoName(name);
-    if (clean) setState((prev) => ({ ...prev, axo: { ...prev.axo, name: clean } }));
+    if (clean) setState((prev) => ({ ...prev, named: true, axo: { ...prev.axo, name: clean } }));
   }, []);
 
   const setDailyGoal = useCallback((n) => setState((prev) => ({ ...prev, dailyGoal: n })), []);
@@ -283,6 +291,7 @@ export function useProgress() {
     setState((prev) => ({
       ...prev,
       onboarded: true,
+      named: true,
       goal: goal ?? prev.goal,
       dailyGoal: dailyGoal ?? prev.dailyGoal,
       axo: cleanAxoName(name) ? { ...prev.axo, name: cleanAxoName(name) } : prev.axo,
@@ -447,17 +456,63 @@ export function useProgress() {
     Object.entries(state.cards).forEach(([id, c]) => { if (c.stage && c.stage !== "new") cards[id] = c; });
     return { v: 1, savedAt: Date.now(), ...state, cards, playerId: playerId() };
   }, [state]);
-  // Reemplazar el progreso de este celular por el de la cuenta.
+  // Reemplazar el progreso de este celular por el de la cuenta (todos sus cursos y su usuario).
   const importSnapshot = useCallback((data) => {
-    if (!data || typeof data !== "object" || !data.cards) return false;
-    const { v, savedAt, playerId: _, ...rest } = data; // eslint-disable-line no-unused-vars
-    setState(hydrate({ ...rest, onboarded: true }));
+    const acc = unpackSnapshot(data);
+    if (!acc) return false;
+    storeCourses(acc, true);
+    if (!acc.courses[lang]) { openCourse(acc); return true; }
+    const { v, savedAt, playerId: _, ...rest } = acc.courses[lang]; // eslint-disable-line no-unused-vars
+    setState(hydrate({ ...rest, ...acc.profile, onboarded: true }));
     return true;
   }, []);
 
+  // Borra lo aprendido en este curso; el usuario (nombre, Axo, amigos, conchas) se queda.
   const resetProgress = useCallback(() => {
     clearProgress();
-    setState({ ...emptyState(), cards: withAllCards({}) });
+    setState((prev) => ({ ...emptyState(), ...pickShared(prev), cards: withAllCards({}) }));
+  }, []);
+
+  // ----- Amigos -----
+  // Agregar (o confirmar) un amigo: entra a "rivals" con su historial, si ya habían jugado.
+  const addFriend = useCallback((p, sure = false) => {
+    if (!p?.u) return;
+    setState((prev) => {
+      const old = findRival(prev.rivals || {}, p) || {};
+      return { ...prev, rivals: putRival(prev.rivals || {}, p, { w: old.w || 0, l: old.l || 0, t: old.t || 0, friend: sure ? "ok" : old.friend || "link" }) };
+    });
+  }, []);
+  // Quitar un amigo: el historial de sus duelos se conserva; si nunca jugaron, desaparece.
+  const dropFriend = useCallback((p) => {
+    setState((prev) => {
+      const rivals = { ...(prev.rivals || {}) }, key = rivalKey(rivals, p), r = rivals[key];
+      if (!r) return prev;
+      if (r.w + r.l + r.t > 0) { const { friend, ...rest } = r; rivals[key] = rest; } else delete rivals[key]; // eslint-disable-line no-unused-vars
+      return { ...prev, rivals };
+    });
+  }, []);
+  // Lista del servidor: entran los nuevos, se actualizan nombre y Axo, y salen los que me quitaron
+  // (solo si la lista es de la misma cuenta de antes; con otra cuenta se vuelven a mandar, ver App).
+  const syncFriends = useCallback((list, owner) => {
+    setState((prev) => {
+      let rivals = prev.rivals || {};
+      list.forEach((p) => {
+        const old = findRival(rivals, p) || {};
+        if (old.friend === "ok" && old.name === p.n && old.m === p.m && String(old.a) === String(p.a)) return;
+        const at = old.at;
+        rivals = putRival(rivals, p, { w: old.w || 0, l: old.l || 0, t: old.t || 0, friend: "ok" });
+        if (at) rivals[`#${p.u}`].at = at;
+      });
+      const codes = new Set(list.map((p) => p.u));
+      const next = {};
+      Object.entries(rivals).forEach(([k, r]) => {
+        if (r.friend !== "ok" || codes.has(r.u)) { next[k] = r; return; }
+        if (prev.friendsOf !== owner) { next[k] = { ...r, friend: "link" }; return; }
+        const { friend, ...rest } = r; // eslint-disable-line no-unused-vars
+        if (r.w + r.l + r.t > 0) next[k] = rest;
+      });
+      return { ...prev, rivals: next, friendsOf: owner };
+    });
   }, []);
 
   // Valores derivados para hoy.
@@ -477,6 +532,13 @@ export function useProgress() {
     wordOfDay,
     xp: state.xp,
     level,
+    axoLevel: topLevel(state),
+    named: state.named,
+    friendsOf: state.friendsOf,
+    chaptersWon: Object.fromEntries(Object.keys(state.chaptersWon || {}).map((id) => [id, { passed: true }])),
+    addFriend,
+    dropFriend,
+    syncFriends,
     shells: state.shells,
     examResults: state.examResults,
     chapterExams: state.chapterExams || {},

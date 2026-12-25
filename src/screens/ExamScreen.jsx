@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { fit } from "../lib/fit";
+import ConfirmExit from "../components/ConfirmExit";
 import { X, Zap, Volume2, Shell, MapPin, Crown, RotateCcw, Swords } from "lucide-react";
 import Axo from "../components/Axo";
 import ShareCard from "../components/ShareCard";
@@ -122,6 +123,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
   const [round, setRound] = useState(0);
   const [questions, setQuestions] = useState(shuffle);
   const [idx, setIdx] = useState(0);
+  const [leaving, setLeaving] = useState(false); // aviso antes de salir a medias
   const [answer, setAnswer] = useState("");
   const [check, setCheck] = useState(null); // { result, range }
   const [stats, setStats] = useState({ ok: 0, almost: 0, wrong: 0, total });
@@ -202,9 +204,10 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
+      {leaving && <ConfirmExit axo={store.axo} title={$t("¿Salir de la prueba?")} text={$t("Si sales ahora, esta prueba no cuenta y tendrás que empezarla de nuevo.")} onStay={() => setLeaving(false)} onLeave={onClose} />}
       {intro && <StageIntro kind="exam" title={region?.name || title} axo={store.axo} onDone={() => setIntro(false)} />}
       <div className="flex items-center gap-3 px-4 pt-4">
-        <button onClick={onClose} aria-label={$t("Salir")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
+        <button onClick={() => setLeaving(true)} aria-label={$t("Salir")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
         <div className="flex-1 text-center">
           <p className="text-[10.5px] font-extrabold tracking-[.14em] text-[#F5B83D]">{$t("PRUEBA DE REGIÓN")}</p>
           <p className="text-[17px] font-bold">{region?.name || title}</p>

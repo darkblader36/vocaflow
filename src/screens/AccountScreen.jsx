@@ -5,6 +5,7 @@ import {
   AUTH_METHODS, accountInfo, startEmailSave, verifyEmailSave, startEmailLogin, verifyEmailLogin,
   startOAuth, cloudSaveProgress, cloudLoadProgress, signOutHere,
 } from "../lib/cloud";
+import { unpackSnapshot, storeCourses, packSnapshot } from "../lib/storage";
 import { levelFromXp } from "../lib/game";
 import { $t } from "../lib/i18n";
 
@@ -22,9 +23,13 @@ function niceError(e) {
   if (/offline|abort|fetch|network/.test(t)) return $t("Sin internet. Intenta otra vez.");
   return $t("Algo salió mal. Intenta otra vez.");
 }
+// Resumen de una copia: todos sus cursos juntos.
 const summary = (d) => {
-  const words = Object.values(d?.cards || {}).filter((c) => c.stage && c.stage !== "new").length;
-  return { level: levelFromXp(d?.xp || 0).level, words, name: d?.axo?.name || "Axo" };
+  const { courses, profile } = unpackSnapshot(d);
+  const list = Object.values(courses);
+  const words = list.reduce((n, p) => n + Object.values(p.cards).filter((c) => c.stage && c.stage !== "new").length, 0);
+  const xp = Math.max(profile.topXp || 0, ...list.map((p) => p.xp || 0));
+  return { level: levelFromXp(xp).level, words, xp, name: profile.axo?.name || "Axo" };
 };
 const when = (ms) => {
   if (!ms) return $t("nunca");
@@ -54,15 +59,20 @@ export default function AccountScreen({ store, mode, onClose }) {
     if (r) { localStorage.setItem(LAST_SYNC_KEY, String(Date.now())); setLastSync(Date.now()); }
     return !!r;
   };
+  const useRemote = (data) => { store.importSnapshot(data); localStorage.setItem(LAST_SYNC_KEY, String(Date.now())); setStep("done"); };
   // Después de entrar: ¿hay progreso guardado en la cuenta? Si sí, se pregunta cuál usar.
   const afterSignIn = async () => {
     setInfo(accountInfo());
     const r = await cloudLoadProgress();
-    if (r?.data?.cards) { setRemote(r); setStep("merge"); return; }
+    if (r?.data?.cards) {
+      const here = summary(packSnapshot(store.exportSnapshot()));
+      if (!here.words && !here.xp) { useRemote(r.data); return; } // celular nuevo: no hay nada que elegir
+      setRemote(r); setStep("merge"); return;
+    }
     await uploadLocal();
     setStep("done");
   };
-  useEffect(() => { if (mode === "afterOAuth") afterSignIn(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (mode === "afterOAuth") run(afterSignIn); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (fn) => { setBusy(true); setError(""); try { await fn(); } catch (e) { setError(niceError(e)); } finally { setBusy(false); } };
   const sendCode = () => run(async () => {
@@ -168,7 +178,7 @@ export default function AccountScreen({ store, mode, onClose }) {
   // ----- Ya hay progreso en la cuenta: ¿cuál usar? -----
   if (step === "merge") {
     if (!remote) return shell(<p className="text-center mt-10 text-[#C9D6E0]">{error || $t("Revisando tu cuenta…")}</p>);
-    const cloud = summary(remote.data), here = summary(store.exportSnapshot());
+    const cloud = summary(remote.data), here = summary(packSnapshot(store.exportSnapshot()));
     const Card = ({ title, s, onPick, primary }) => (
       <button onClick={onPick} disabled={busy} className="w-full rounded-[18px] px-4 py-3 text-left border flex items-center gap-3"
         style={primary ? { background: "rgba(245,184,61,.14)", borderColor: "rgba(245,184,61,.5)" } : { background: "rgba(255,255,255,.05)", borderColor: "rgba(255,255,255,.12)" }}>
@@ -184,8 +194,8 @@ export default function AccountScreen({ store, mode, onClose }) {
         <p className="text-2xl font-black mt-2">{$t("¿Qué progreso usamos?")}</p>
         <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">{$t("Tu cuenta ya tiene progreso guardado. Elige con cuál seguir; el otro se reemplaza.")}</p>
         <div className="flex flex-col gap-2.5 mt-5">
-          <Card title={$t("El guardado en mi cuenta")} s={cloud} primary onPick={() => run(async () => { store.importSnapshot(remote.data); localStorage.setItem(LAST_SYNC_KEY, String(Date.now())); setStep("done"); })} />
-          <Card title={$t("El de este celular")} s={here} onPick={() => run(async () => { await uploadLocal(); setStep("done"); })} />
+          <Card title={$t("El guardado en mi cuenta")} s={cloud} primary onPick={() => run(async () => useRemote(remote.data))} />
+          <Card title={$t("El de este celular")} s={here} onPick={() => run(async () => { storeCourses(unpackSnapshot(remote.data), false); await uploadLocal(); setStep("done"); })} />
         </div>
         {errorBox}
       </>

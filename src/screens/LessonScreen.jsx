@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { X, Sparkles, Zap } from "lucide-react";
 import WordCard from "../components/WordCard";
 import Axo from "../components/Axo";
+import ConfirmExit from "../components/ConfirmExit";
 import { sfx } from "../lib/sound";
 import StageIntro from "../components/StageIntro";
 import Practice from "../components/Practice";
@@ -26,6 +27,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
   const [intro, setIntro] = useState(true);
   const [plan] = useState(() => buildPractice(words));
   const [practice, setPractice] = useState(null); // { firstTry, total } al terminarla
+  const [leaving, setLeaving] = useState(false); // aviso antes de salir a medias
   const total = words.length;
   const word = words[idx];
 
@@ -52,10 +54,16 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
+      {leaving && (
+        <ConfirmExit axo={store.axo} title={$t("¿Salir de la lección?")} onStay={() => setLeaving(false)} onLeave={onClose}
+          text={phase === "practice" ? $t("Tus cartas ya están guardadas. Solo te falta terminar la práctica.")
+            : idx > 0 ? $t("Vas {0} de {1}. Las cartas que ya guardaste se quedan contigo, pero te falta terminar la lección.", idx, total)
+            : $t("Aún no guardas ninguna carta de esta lección.")} />
+      )}
       {intro ? (
         <StageIntro kind="lesson" title={title} count={total} axo={store.axo} onDone={() => setIntro(false)} />
       ) : phase === "practice" ? (
-        <Practice plan={plan} words={words} onExit={onClose} onFinish={setPractice} />
+        <Practice plan={plan} words={words} onExit={() => setLeaving(true)} onFinish={setPractice} />
       ) : phase === "done" ? (
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-2 overflow-y-auto">
           <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={150} />
@@ -97,7 +105,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
       ) : (
         <>
           <div className="flex items-center gap-3 px-4 pt-4">
-            <button onClick={onClose} aria-label={$t("Cerrar")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
+            <button onClick={() => setLeaving(true)} aria-label={$t("Cerrar")}><X size={22} color="#9FB3C2" strokeWidth={2.5} /></button>
             <div className="flex-1 flex gap-1">
               {words.map((w, i) => (
                 <i key={w.id} className="flex-1 h-2 rounded-full" style={{ background: i < idx ? "#3FD0A8" : i === idx ? "linear-gradient(90deg,#3FD0A8 50%,rgba(255,255,255,.12) 50%)" : "rgba(255,255,255,.12)" }} />

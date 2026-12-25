@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Swords, Share2, Trash2, Trophy, Clock, Lock, X } from "lucide-react";
+import { Swords, Share2, Trash2, Trophy, Clock, Lock, X, Users } from "lucide-react";
 import Axo from "../components/Axo";
 import {
   topicOf, challengeUrl, shareLink, rematchWords, CHALLENGE_TTL_MS, CHALLENGE_SIZE, PHRASES,
@@ -89,7 +89,7 @@ function SkinChip({ id, name, open, on, hint, onPick }) {
 
 // Burbujas: las especiales se ganan venciendo amigos; las de capítulo, venciendo el examen final de cada capítulo.
 function BubblePicker({ store }) {
-  const ctx = { wins: store.duelStats.wins, chapterExams: store.chapterExams };
+  const ctx = { wins: store.duelStats.wins, chapterExams: store.chaptersWon };
   const chapterOpen = CHAPTER_SKIN_IDS.filter((id) => skinUnlocked(id, ctx));
   const nextLocked = CHAPTER_SKIN_IDS.filter((id) => !skinUnlocked(id, ctx)).slice(0, 2);
   const pick = (id) => store.setBubbleSkin(id);
@@ -208,7 +208,7 @@ function DailyCard({ store, onOpenDaily }) {
   );
 }
 
-export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen, onOpenGroup, onOpenPaywall, onPlayBot, onOpenDaily }) {
+export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen, onOpenGroup, onOpenPaywall, onPlayBot, onOpenDaily, onOpenFriends, requests }) {
   const [toast, setToast] = useState("");
   const [sheet, setSheet] = useState(false);
   const { played, sent } = store.challenges;
@@ -249,6 +249,31 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
   };
   const pick = (kind) => { setSheet(false); if (kind === "duel") onNewDuel(); else onNewGroup(kind); };
 
+  const friends = rivals.filter((r) => r.friend), others = rivals.filter((r) => !r.friend);
+  const rivalCard = (r) => {
+    const lead = r.w > r.l ? "#3FD0A8" : r.w < r.l ? "#FF8FAB" : "#C9D6E0";
+    const lastKey = r.seed != null ? String(r.seed) : null;
+    const canView = lastKey && played[lastKey]?.them && !played[lastKey]?.fresh;
+    return (
+      <div key={r.u || r.name} className="rounded-[18px] bg-white/[.05] border border-white/10 px-3 py-2.5 flex items-center gap-3">
+        <Axo morph={r.m || "leucistico"} acc={r.a || []} size={46} />
+        <span className="flex-1 min-w-0">
+          <span className="block text-[14.5px] font-extrabold truncate">{r.name}<Tag u={r.u} /></span>
+          {r.was && <span className="block text-[11.5px] text-[#9FB3C2] truncate">{$t("Antes: {0}", r.was)}</span>}
+          <span className="flex items-center gap-1.5 text-[12.5px] font-bold">
+            <Trophy size={12} color="#F5B83D" />
+            <span className="whitespace-nowrap" style={{ color: lead }}>{$t("Tú {0} – {1}", r.w, r.l)}</span>
+            {r.t > 0 && <span className="text-[#9FB3C2] font-semibold">· {r.t} {r.t === 1 ? $t("empate") : $t("empates")}</span>}
+          </span>
+          {canView && <button onClick={() => openBattle(lastKey)} className="text-[12px] text-[#6CC4FF] font-semibold mt-0.5">{$t("Ver última batalla")}</button>}
+        </span>
+        <button onClick={() => rematch(r)} className="h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1" style={GOLD}>
+          <Swords size={14} /> {$t("Retar")}
+        </button>
+      </div>
+    );
+  };
+
   const empty = !fresh.length && !waiting.length && !rivals.length && !groups.length;
 
   return (
@@ -283,6 +308,10 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
       <DuelerCard store={store} />
       <button onClick={() => setSheet(true)} className="w-full mt-3 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
         <Swords size={19} /> {$t("Retar a mis amigos")}
+      </button>
+      <button onClick={onOpenFriends} data-testid="friends" className="w-full mt-2 h-12 rounded-[18px] font-extrabold text-[15px] flex items-center justify-center gap-2 border border-[#3FD0A8]/50 bg-[#3FD0A8]/10 text-[#7FE8CB]">
+        <Users size={18} /> {$t("Agregar amigos")}
+        {requests > 0 && <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#FF8FAB] text-[#3A0A18] text-[12.5px] font-black flex items-center justify-center">{requests}</span>}
       </button>
       <BotCard store={store} onPlayBot={onPlayBot} />
 
@@ -362,33 +391,8 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
         </Section>
       )}
 
-      {rivals.length > 0 && (
-        <Section title={$t("TUS RIVALES")}>
-          {rivals.map((r) => {
-            const lead = r.w > r.l ? "#3FD0A8" : r.w < r.l ? "#FF8FAB" : "#C9D6E0";
-            const lastKey = r.seed != null ? String(r.seed) : null;
-            const canView = lastKey && played[lastKey]?.them && !played[lastKey]?.fresh;
-            return (
-              <div key={r.u || r.name} className="rounded-[18px] bg-white/[.05] border border-white/10 px-3 py-2.5 flex items-center gap-3">
-                <Axo morph={r.m || "leucistico"} acc={r.a || []} size={46} />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[14.5px] font-extrabold truncate">{r.name}<Tag u={r.u} /></span>
-                  {r.was && <span className="block text-[11.5px] text-[#9FB3C2] truncate">{$t("Antes: {0}", r.was)}</span>}
-                  <span className="flex items-center gap-1.5 text-[12.5px] font-bold">
-                    <Trophy size={12} color="#F5B83D" />
-                    <span className="whitespace-nowrap" style={{ color: lead }}>{$t("Tú {0} – {1}", r.w, r.l)}</span>
-                    {r.t > 0 && <span className="text-[#9FB3C2] font-semibold">· {r.t} {r.t === 1 ? $t("empate") : $t("empates")}</span>}
-                  </span>
-                  {canView && <button onClick={() => openBattle(lastKey)} className="text-[12px] text-[#6CC4FF] font-semibold mt-0.5">{$t("Ver última batalla")}</button>}
-                </span>
-                <button onClick={() => rematch(r)} className="h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1" style={GOLD}>
-                  <Swords size={14} /> {$t("Retar")}
-                </button>
-              </div>
-            );
-          })}
-        </Section>
-      )}
+      {friends.length > 0 && <Section title={$t("TUS AMIGOS · {0}", friends.length)}>{friends.map(rivalCard)}</Section>}
+      {others.length > 0 && <Section title={$t("TUS RIVALES")}>{others.map(rivalCard)}</Section>}
 
       {groupsDone.length > 0 && (
         <Section title={$t("RETOS DE GRUPO TERMINADOS")}>

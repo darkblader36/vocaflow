@@ -41,7 +41,9 @@ export default function OnboardingScreen({ store, onStart, onExplore, onLogin })
   const [dailyGoal, setDailyGoal] = useState(10);
   const [name, setName] = useState(store.axo.name);
 
-  const next = () => { sfx("whoosh"); setStep((s) => s + 1); };
+  // Quien ya usa la app en otro idioma conserva su nombre: no se le vuelve a preguntar.
+  const [skipName] = useState(store.named);
+  const next = () => { sfx("whoosh"); setStep((s) => (s === 2 && skipName ? 4 : s + 1)); };
   const finish = (start) => {
     sfx("complete");
     store.finishOnboarding({ goal, dailyGoal, name });

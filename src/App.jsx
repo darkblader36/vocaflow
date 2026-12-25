@@ -30,6 +30,8 @@ import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
 import { $t, teaches } from "./lib/i18n";
 import { findRival } from "./lib/player";
+import FriendsScreen, { FriendInvite } from "./screens/FriendsScreen";
+import { readFriendInvite, clearFriendInvite, syncFriends } from "./lib/friends";
 
 const TABS = [
   { key: "lake", icon: Compass, label: $t("Lago") },
@@ -50,6 +52,16 @@ export default function App() {
   const [challenge, setChallenge] = useState(null);
   const [group, setGroup] = useState(null); // reto de grupo abierto (crear, unirse o ver)
   const [dailyOpen, setDailyOpen] = useState(false); // reto del día
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [friendInfo, setFriendInfo] = useState(null); // solicitudes de amistad (null: sin servidor)
+  const [invite, setInvite] = useState(readFriendInvite); // enlace de amigo (?amigo=...) sin contestar
+  const storeRef = useRef(store);
+  storeRef.current = store;
+  const refreshFriends = async () => {
+    if (!cloudEnabled() || !storeRef.current.onboarded) return;
+    const r = await syncFriends(storeRef.current);
+    if (r) setFriendInfo(r);
+  };
   const [account, setAccount] = useState(null); // pantalla "Guardar mi progreso": null | "normal" | "afterOAuth"
   const [, setMethods] = useState(0); // se vuelve a dibujar cuando el servidor dice qué formas de entrar están activadas
   useEffect(() => { loadAuthMethods().then((changed) => changed && setMethods((n) => n + 1)); }, []);
@@ -128,10 +140,11 @@ export default function App() {
     });
   };
   // También al volver a la app (en iPhone se queda abierta de fondo por días).
+  useEffect(() => { refreshFriends(); }, [store.onboarded, store.axo.name]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     syncCloud();
     let last = Date.now();
-    const onShow = () => { if (document.visibilityState === "visible" && Date.now() - last > 30000) { last = Date.now(); syncCloud(); } };
+    const onShow = () => { if (document.visibilityState === "visible" && Date.now() - last > 30000) { last = Date.now(); syncCloud(); refreshFriends(); } };
     document.addEventListener("visibilitychange", onShow);
     return () => document.removeEventListener("visibilitychange", onShow);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -157,7 +170,7 @@ export default function App() {
   const goTab = (key) => {
     if (key === "lake") return goLake();
     setTab(key); window.scrollTo(0, 0);
-    if (key === "retos") syncCloud();
+    if (key === "retos") { syncCloud(); refreshFriends(); }
   };
 
   // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
@@ -230,7 +243,7 @@ export default function App() {
         {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} onOpenBoss={openBoss} />}
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={goLake} />}
         {tab === "retos" && (
-          <ChallengesScreen store={store} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
+          <ChallengesScreen store={store} requests={friendInfo?.requests.length || 0} onOpenFriends={() => setFriendsOpen(true)} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
             onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
         )}
@@ -246,7 +259,7 @@ export default function App() {
             const color = active ? "#3FD0A8" : "#7F95A6";
             return (
               <button key={t.key} onClick={() => goTab(t.key)} className="relative flex flex-col items-center gap-1 px-1 py-1 flex-1 min-w-0">
-                {((t.key === "quests" && store.quests.claimable > 0) || (t.key === "retos" && (freshResults > 0 || (store.onboarded && !store.daily.me)))) && (
+                {((t.key === "quests" && store.quests.claimable > 0) || (t.key === "retos" && (freshResults > 0 || friendInfo?.requests.length > 0 || (store.onboarded && !store.daily.me)))) && (
                   <i className="absolute top-0 right-3 w-[9px] h-[9px] rounded-full bg-[#FF8FAB] border-2 border-[#0B1C29]" />
                 )}
                 {t.icon ? (
@@ -296,9 +309,13 @@ export default function App() {
           onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, fromList: challenge.fromList })}
           onPlayBot={startBot} />
       )}
+      {friendsOpen && <FriendsScreen store={store} info={friendInfo} onSync={refreshFriends} onClose={() => setFriendsOpen(false)} />}
+      {invite && store.onboarded && (
+        <FriendInvite store={store} from={invite} onDone={(added) => { clearFriendInvite(); setInvite(null); if (added) { goTab("retos"); setFriendsOpen(false); } }} />
+      )}
       {store.badgeToast.length > 0 && <BadgeToast ids={store.badgeToast} onDone={store.clearBadgeToast} />}
       {dailyOpen && <DailyScreen store={store} onClose={() => setDailyOpen(false)} />}
-      {account && <AccountScreen store={store} mode={account} onClose={() => setAccount(null)} />}
+      {account && <AccountScreen store={store} mode={account} onClose={() => { setAccount(null); refreshFriends(); }} />}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (
         <PaywallScreen onUpgrade={() => { store.setPremium(true); closeOverlay(); }} onClose={closeOverlay} />

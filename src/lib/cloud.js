@@ -3,7 +3,7 @@
 // - Retos: crear, mandar resultado y leer "mis retos" (funciones de supabase/schema.sql).
 // Si algo falla (sin internet, servidor dormido), la app sigue funcionando solo con enlaces.
 
-import { packSnapshot, unpackSnapshot } from "./storage";
+import { packSnapshot } from "./storage";
 import { adoptPlayerId } from "./player";
 
 export const CLOUD_URL = "https://itwqkerlkqetjrkxyycj.supabase.co";
@@ -233,10 +233,11 @@ export async function cloudSaveProgress(data) {
 }
 export async function cloudLoadProgress() {
   const s = await session();
-  if (!s || s.is_anonymous !== false) return null;
-  const r = await rpc("load_progress");
+  if (!s || s.is_anonymous !== false) throw Object.assign(new Error("offline"), { code: "offline" });
+  // Con error (sin internet) se avisa: nunca se confunde con "la cuenta no tiene copia", que haría subir la de este celular.
+  const r = await call("/rest/v1/rpc/load_progress", { body: {}, token: s.access_token });
   adoptPlayerId(r?.data?.playerId); // una cuenta = un número de jugador, en todos sus celulares
-  return r?.data ? { ...r, data: unpackSnapshot(r.data) } : r;
+  return r;
 }
 
 // ----- Reto del día -----
@@ -248,3 +249,17 @@ export async function cloudDailyBoard(day) {
   const r = await rpc("daily_board", { p_day: day });
   return r && typeof r === "object" && Array.isArray(r.top) ? r : null;
 }
+
+// ----- Amigos (supabase/006_amigos.sql) -----
+// Mi tarjeta se guarda en el servidor y regresa { friends: [jugador], requests: [{ id, p }], sent: [{ id, p }] },
+// o null (sin internet o si el servidor aún no tiene estas funciones: entonces solo se agregan con enlace).
+export async function cloudFriendSync(me) {
+  const s = await session();
+  const r = s && await rpc("friend_sync", { p_me: me });
+  return r && Array.isArray(r.friends) ? { ...r, owner: s.user_id } : null;
+}
+export const cloudFriendFind = (name, digits) => rpc("friend_find", { p_name: name, p_digits: digits }); // [{ id, p }] o null
+export const cloudFriendRequest = (id) => rpc("friend_request", { p_id: id }); // "sent" | "friends" | "full" | null
+export const cloudFriendByCode = (code) => rpc("friend_by_code", { p_code: code }); // "friends" | "unknown" | "full" | null
+export const cloudFriendAnswer = (id, ok) => rpc("friend_answer", { p_id: id, p_ok: ok });
+export const cloudFriendRemove = (code) => rpc("friend_remove", { p_code: code });
