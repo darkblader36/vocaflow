@@ -250,6 +250,12 @@ export async function cloudDailyBoard(day) {
   return r && typeof r === "object" && Array.isArray(r.top) ? r : null;
 }
 
+// ----- Retos directos a un amigo (supabase/007_retos_directos.sql) -----
+// "sent" | "not_friends" | "gone" | "full" | null (sin internet o sin la función: queda el enlace).
+export const cloudChallengeSend = (id, code, { l, tm, x } = {}) => rpc("challenge_send", { p_id: id, p_code: code, p_lang: l || null, p_team: tm || null, p_phrase: x || null });
+export const cloudChallengeInbox = () => rpc("challenge_inbox");
+export const cloudChallengeDecline = (id) => rpc("challenge_decline", { p_id: id });
+
 // ----- Amigos (supabase/006_amigos.sql) -----
 // Mi tarjeta se guarda en el servidor y regresa { friends: [jugador], requests: [{ id, p }], sent: [{ id, p }] },
 // o null (sin internet o si el servidor aún no tiene estas funciones: entonces solo se agregan con enlace).

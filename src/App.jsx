@@ -17,9 +17,9 @@ import AxoScreen from "./screens/AxoScreen";
 import OnboardingScreen from "./screens/OnboardingScreen";
 import Splash from "./components/Splash";
 import ChallengeScreen from "./screens/ChallengeScreen";
-import { readChallengeFromUrl, newSeed, pickWords, isExpired } from "./lib/challenge";
+import { readChallengeFromUrl, newSeed, pickWords, isExpired, cleanInbox, rematchWords } from "./lib/challenge";
 import ChallengesScreen from "./screens/ChallengesScreen";
-import { cloudEnabled, cloudMyChallenges, AUTH_METHODS, loadAuthMethods, accountInfo, finishOAuthFromUrl, cloudSaveProgress } from "./lib/cloud";
+import { cloudEnabled, cloudMyChallenges, cloudChallengeInbox, cloudChallengeDecline, AUTH_METHODS, loadAuthMethods, accountInfo, finishOAuthFromUrl, cloudSaveProgress } from "./lib/cloud";
 import AccountScreen, { LAST_SYNC_KEY } from "./screens/AccountScreen";
 import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS, buildQuestions, makeBot } from "./lib/challenge";
 import GroupChallengeScreen from "./screens/GroupChallengeScreen";
@@ -30,6 +30,8 @@ import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
 import { $t, teaches } from "./lib/i18n";
 import { findRival } from "./lib/player";
+import FriendProfile from "./screens/FriendProfile";
+import InviteBanner from "./components/InviteBanner";
 import FriendsScreen, { FriendInvite } from "./screens/FriendsScreen";
 import { readFriendInvite, clearFriendInvite, syncFriends } from "./lib/friends";
 
@@ -55,6 +57,9 @@ export default function App() {
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [friendInfo, setFriendInfo] = useState(null); // solicitudes de amistad (null: sin servidor)
   const [invite, setInvite] = useState(readFriendInvite); // enlace de amigo (?amigo=...) sin contestar
+  const [inboxAll, setInbox] = useState([]); // retos que un amigo mandó directo a la app
+  const [bannerOff, setBannerOff] = useState(() => { try { return JSON.parse(localStorage.getItem("vocaflow.invitesseen.v1") || "[]"); } catch (e) { return []; } });
+  const [profile, setProfile] = useState(null); // perfil de un amigo: { n, u }
   const storeRef = useRef(store);
   storeRef.current = store;
   const refreshFriends = async () => {
@@ -62,6 +67,13 @@ export default function App() {
     const r = await syncFriends(storeRef.current);
     if (r) setFriendInfo(r);
   };
+  const refreshInbox = async () => {
+    if (!cloudEnabled() || !storeRef.current.onboarded) return;
+    const rows = await cloudChallengeInbox();
+    if (Array.isArray(rows)) setInbox(cleanInbox(rows));
+  };
+  // Los que ya jugué (también si fue por enlace) no se muestran aunque el servidor aún no lo sepa.
+  const inbox = inboxAll.filter((c) => (c.k ? !store.groups[c.i]?.players?.some((p) => p.me) : !store.challenges.played[String(c.seed)]));
   const [account, setAccount] = useState(null); // pantalla "Guardar mi progreso": null | "normal" | "afterOAuth"
   const [, setMethods] = useState(0); // se vuelve a dibujar cuando el servidor dice qué formas de entrar están activadas
   useEffect(() => { loadAuthMethods().then((changed) => changed && setMethods((n) => n + 1)); }, []);
@@ -140,14 +152,39 @@ export default function App() {
     });
   };
   // También al volver a la app (en iPhone se queda abierta de fondo por días).
-  useEffect(() => { refreshFriends(); }, [store.onboarded, store.axo.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { refreshFriends(); refreshInbox(); }, [store.onboarded, store.axo.name]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     syncCloud();
     let last = Date.now();
-    const onShow = () => { if (document.visibilityState === "visible" && Date.now() - last > 30000) { last = Date.now(); syncCloud(); refreshFriends(); } };
+    const onShow = () => { if (document.visibilityState === "visible" && Date.now() - last > 30000) { last = Date.now(); syncCloud(); refreshFriends(); refreshInbox(); } };
     document.addEventListener("visibilitychange", onShow);
     return () => document.removeEventListener("visibilitychange", onShow);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Mi avance cambia: a los 15 s se actualiza lo que ven mis amigos en mi perfil.
+  useEffect(() => {
+    const t = setTimeout(refreshFriends, 15000);
+    return () => clearTimeout(t);
+  }, [store.xp, store.duelStats, store.bubbleSkin]); // eslint-disable-line react-hooks/exhaustive-deps
+  // En la pestaña Retos se revisa cada 45 s si llegó un reto o un resultado.
+  useEffect(() => {
+    if (tab !== "retos") return undefined;
+    const t = setInterval(() => { if (document.visibilityState === "visible") { syncCloud(); refreshInbox(); } }, 45000);
+    return () => clearInterval(t);
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hideBanner = (c) => {
+    const next = [c.i, ...bannerOff].slice(0, 60);
+    setBannerOff(next);
+    try { localStorage.setItem("vocaflow.invitesseen.v1", JSON.stringify(next)); } catch (e) { /* nada */ }
+  };
+  // Jugar un reto que llegó directo: igual que si se hubiera abierto su enlace.
+  const openInvite = (c) => {
+    hideBanner(c);
+    if (c.k) { setGroup({ mode: "gjoin", id: c.i, kind: c.k, seed: c.seed, words: c.words, from: c.from, tm: c.tm, at: c.at, l: c.l }); return; }
+    // Si ya tengo historial con ese amigo vale el mío; el que trae el reto solo sirve la primera vez.
+    const known = findRival(store.rivals, c.from);
+    setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from, h: known && known.w + known.l + known.t > 0 ? null : c.h, x: c.x, i: c.i, l: c.l, fromList: true });
+  };
+  const declineInvite = (c) => { hideBanner(c); setInbox((list) => list.filter((x) => x.i !== c.i)); cloudChallengeDecline(c.i); };
   const startChallenge = (words, fromList = false) => setChallenge({ mode: "create", seed: newSeed(), words: pickWords(store, words), fromList });
   const freshResults = Object.values(store.challenges.played).filter((p) => p.fresh && p.them).length
     + Object.values(store.groups).filter((g) => !g.seen && groupStatus(g) === "ready").length;
@@ -170,7 +207,7 @@ export default function App() {
   const goTab = (key) => {
     if (key === "lake") return goLake();
     setTab(key); window.scrollTo(0, 0);
-    if (key === "retos") { syncCloud(); refreshFriends(); }
+    if (key === "retos") { syncCloud(); refreshFriends(); refreshInbox(); }
   };
 
   // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
@@ -235,6 +272,10 @@ export default function App() {
     else openExam(region);
   };
 
+  // Aviso de reto nuevo: solo en las pestañas (nunca encima de una lección, prueba o reto).
+  const banner = store.onboarded && !splash && !overlay && !challenge && !group && !dailyOpen && !account && !friendsOpen && !profile && !invite && tab !== "retos"
+    ? inbox.find((c) => !bannerOff.includes(c.i)) : null;
+
   return (
     <div className="min-h-screen pb-24" style={{ fontFamily: `${teaches() === "ja" ? "'VF JP', " : ""}'Inter', system-ui, sans-serif`, background: DARK_BG }}>
       <style>{`@keyframes fadeIn { from { opacity:0; transform:translateY(-4px);} to { opacity:1; transform:translateY(0);} }`}</style>
@@ -243,7 +284,10 @@ export default function App() {
         {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} onOpenBoss={openBoss} />}
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={goLake} />}
         {tab === "retos" && (
-          <ChallengesScreen store={store} requests={friendInfo?.requests.length || 0} onOpenFriends={() => setFriendsOpen(true)} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
+          <ChallengesScreen store={store} requests={friendInfo?.requests.length || 0} onOpenFriends={() => setFriendsOpen(true)}
+            inbox={inbox} onOpenInvite={openInvite} onDecline={declineInvite} onOpenProfile={(r) => setProfile({ n: r.name, u: r.u })}
+            onResume={(seed, s) => setChallenge({ mode: "create", seed, words: s.words, x: s.x || null, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined, fromList: true })}
+            onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
             onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
         )}
@@ -259,7 +303,7 @@ export default function App() {
             const color = active ? "#3FD0A8" : "#7F95A6";
             return (
               <button key={t.key} onClick={() => goTab(t.key)} className="relative flex flex-col items-center gap-1 px-1 py-1 flex-1 min-w-0">
-                {((t.key === "quests" && store.quests.claimable > 0) || (t.key === "retos" && (freshResults > 0 || friendInfo?.requests.length > 0 || (store.onboarded && !store.daily.me)))) && (
+                {((t.key === "quests" && store.quests.claimable > 0) || (t.key === "retos" && (freshResults > 0 || inbox.length > 0 || friendInfo?.requests.length > 0 || (store.onboarded && !store.daily.me)))) && (
                   <i className="absolute top-0 right-3 w-[9px] h-[9px] rounded-full bg-[#FF8FAB] border-2 border-[#0B1C29]" />
                 )}
                 {t.icon ? (
@@ -309,7 +353,21 @@ export default function App() {
           onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, fromList: challenge.fromList })}
           onPlayBot={startBot} />
       )}
-      {friendsOpen && <FriendsScreen store={store} info={friendInfo} onSync={refreshFriends} onClose={() => setFriendsOpen(false)} />}
+      {friendsOpen && <FriendsScreen store={store} info={friendInfo} onSync={refreshFriends} onClose={() => setFriendsOpen(false)} onOpenProfile={(r) => setProfile({ n: r.name, u: r.u })} />}
+      {profile && (
+        <FriendProfile store={store} who={profile} onClose={() => setProfile(null)}
+          onChallenge={(r) => {
+            const words = r.seed != null ? store.challenges.played[String(r.seed)]?.words : null;
+            setProfile(null); setFriendsOpen(false);
+            setChallenge({ mode: "create", seed: newSeed(), words: words?.length ? rematchWords(words) : pickWords(store), rival: { n: r.name, u: r.u, m: r.m || "leucistico", a: r.a || [] }, rec: { w: r.w, l: r.l, t: r.t }, fromList: true });
+          }}
+          onOpenBattle={(key) => {
+            const p = store.challenges.played[key], sent = store.challenges.sent[key];
+            setProfile(null); setFriendsOpen(false);
+            setChallenge({ mode: sent ? "reply" : "incoming", seed: Number(key), words: p.words || sent?.words || [], rival: p.them, me: p.me, rec: findRival(store.rivals, p.them), fromList: true });
+          }} />
+      )}
+      {banner && <InviteBanner invite={banner} onOpen={() => openInvite(banner)} onClose={() => hideBanner(banner)} />}
       {invite && store.onboarded && (
         <FriendInvite store={store} from={invite} onDone={(added) => { clearFriendInvite(); setInvite(null); if (added) { goTab("retos"); setFriendsOpen(false); } }} />
       )}

@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { X, Share2, Search, UserPlus, Check, Trash2, Copy } from "lucide-react";
+import { X, Share2, Search, UserPlus, Check, ChevronRight, Copy } from "lucide-react";
 import Axo from "../components/Axo";
 import Tag from "../components/Tag";
 import { myTag } from "../lib/player";
 import { shareLink } from "../lib/challenge";
-import { friendUrl, friendText, parseTag, cleanRows } from "../lib/friends";
-import { cloudFriendFind, cloudFriendRequest, cloudFriendAnswer, cloudFriendRemove, cloudFriendByCode } from "../lib/cloud";
+import { friendUrl, friendText, parseTag, cleanRows, friendList } from "../lib/friends";
+import { cloudFriendFind, cloudFriendRequest, cloudFriendAnswer, cloudFriendByCode } from "../lib/cloud";
 import { sfx } from "../lib/sound";
 import { $t } from "../lib/i18n";
 
@@ -28,13 +28,12 @@ const Title = ({ children }) => <p className="text-[12px] font-extrabold trackin
 
 // Agregar amigos: por enlace (WhatsApp), por nombre#número, y contestar solicitudes.
 // info: { requests, sent } del servidor, o null si no hay conexión (entonces solo se puede con enlace).
-export default function FriendsScreen({ store, info, onSync, onClose }) {
+export default function FriendsScreen({ store, info, onSync, onClose, onOpenProfile }) {
   const [text, setText] = useState("");
   const [found, setFound] = useState(null); // resultados de la búsqueda
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [asking, setAsking] = useState(null); // amigo que se va a quitar
-  const friends = Object.values(store.rivals).filter((r) => r.friend).sort((a, b) => a.name.localeCompare(b.name));
+  const friends = friendList(store);
   const flash = (m) => { setMsg(m); setTimeout(() => setMsg(""), 3200); };
   const run = async (fn) => { if (busy) return; setBusy(true); try { await fn(); } finally { setBusy(false); } };
   const offline = () => flash($t("Sin internet. Intenta otra vez."));
@@ -72,14 +71,6 @@ export default function FriendsScreen({ store, info, onSync, onClose }) {
     if (ok) { sfx("collect"); flash($t("¡{0} y tú ya son amigos!", row.p.n)); }
     return onSync();
   });
-  const remove = (r) => run(async () => {
-    // Si el servidor lo tiene, primero ahí: si no, volvería a aparecer.
-    if (r.friend === "ok" && (await cloudFriendRemove(r.u)) === null) return offline();
-    store.dropFriend({ n: r.name, u: r.u });
-    setAsking(null);
-    return undefined;
-  });
-
   return (
     <div className="fixed inset-0 z-[42] flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
       <div className="flex items-center px-4 pt-3">
@@ -137,16 +128,9 @@ export default function FriendsScreen({ store, info, onSync, onClose }) {
         {friends.length === 0 && <p className="text-[13.5px] text-[#9FB3C2]">{$t("Todavía no tienes amigos aquí. ¡Manda tu primera invitación!")}</p>}
         <div className="flex flex-col gap-2">
           {friends.map((r) => (
-            <Row key={r.u || r.name} p={{ n: r.name, u: r.u, m: r.m || "leucistico", a: r.a || [] }} note={asking === r.u ? $t("¿Quitar de tus amigos?") : $t("Tú {0} – {1}", r.w, r.l)}>
-              {asking === r.u ? (
-                <>
-                  <button onClick={() => setAsking(null)} className="h-9 px-2.5 text-[12.5px] font-bold text-[#9FB3C2]">{$t("No")}</button>
-                  <button onClick={() => remove(r)} disabled={busy} className="h-9 px-3 rounded-full text-[12.5px] font-extrabold bg-[#FF8FAB]/20 text-[#FF8FAB]">{$t("Quitar")}</button>
-                </>
-              ) : (
-                <button onClick={() => setAsking(r.u)} aria-label={$t("Quitar amigo")} className="w-9 h-9 rounded-full bg-white/[.07] flex items-center justify-center"><Trash2 size={15} color="#9FB3C2" /></button>
-              )}
-            </Row>
+            <button key={r.u || r.name} onClick={() => onOpenProfile(r)} className="text-left">
+              <Row p={{ n: r.name, u: r.u, m: r.m || "leucistico", a: r.a || [] }} note={$t("Tú {0} – {1}", r.w, r.l)}><ChevronRight size={18} color="#9FB3C2" /></Row>
+            </button>
           ))}
         </div>
 

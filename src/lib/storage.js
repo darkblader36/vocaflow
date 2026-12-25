@@ -39,6 +39,9 @@ export function saveProgress(data) {
   write(PROFILE_KEY, pickShared(data));
 }
 
+// Los demás cursos de este celular: { clave: progreso } (para el resumen que ven los amigos).
+export const otherCourses = () => Object.fromEntries(Object.keys(LANGS).filter((l) => l !== lang).map((l) => [l, read(keyFor(l))]).filter(([, p]) => p?.cards));
+
 // La copia en la cuenta lleva todos los cursos: el actual arriba (course = su clave, con los datos del usuario;
 // shared: 1) y los demás en "others". Las copias viejas solo tenían dos: course "en"/"es" era el idioma que se
 // aprende y el otro curso iba en "other". Las de antes de "shared" traían un usuario por curso.

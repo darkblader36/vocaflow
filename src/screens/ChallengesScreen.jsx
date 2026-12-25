@@ -11,6 +11,7 @@ import { $t } from "../lib/i18n";
 import { addDuel } from "../hooks/useProgress";
 import { findRival } from "../lib/player";
 import Tag from "../components/Tag";
+import { inviteText } from "../components/InviteBanner";
 
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
 const FRESH_CARD = { background: "linear-gradient(160deg, rgba(245,184,61,.16), rgba(255,143,171,.06))" };
@@ -208,7 +209,7 @@ function DailyCard({ store, onOpenDaily }) {
   );
 }
 
-export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen, onOpenGroup, onOpenPaywall, onPlayBot, onOpenDaily, onOpenFriends, requests }) {
+export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen, onOpenGroup, onOpenPaywall, onPlayBot, onOpenDaily, onOpenFriends, requests, inbox, onOpenInvite, onDecline, onOpenProfile, onResume }) {
   const [toast, setToast] = useState("");
   const [sheet, setSheet] = useState(false);
   const { played, sent } = store.challenges;
@@ -250,15 +251,16 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
   const pick = (kind) => { setSheet(false); if (kind === "duel") onNewDuel(); else onNewGroup(kind); };
 
   const friends = rivals.filter((r) => r.friend), others = rivals.filter((r) => !r.friend);
+  const canSend = friends.some((r) => r.friend === "ok");
   const rivalCard = (r) => {
     const lead = r.w > r.l ? "#3FD0A8" : r.w < r.l ? "#FF8FAB" : "#C9D6E0";
     const lastKey = r.seed != null ? String(r.seed) : null;
     const canView = lastKey && played[lastKey]?.them && !played[lastKey]?.fresh;
     return (
       <div key={r.u || r.name} className="rounded-[18px] bg-white/[.05] border border-white/10 px-3 py-2.5 flex items-center gap-3">
-        <Axo morph={r.m || "leucistico"} acc={r.a || []} size={46} />
+        <button onClick={() => onOpenProfile(r)} aria-label={$t("Ver perfil de {0}", r.name)} className="flex-none"><Axo morph={r.m || "leucistico"} acc={r.a || []} size={46} /></button>
         <span className="flex-1 min-w-0">
-          <span className="block text-[14.5px] font-extrabold truncate">{r.name}<Tag u={r.u} /></span>
+          <button onClick={() => onOpenProfile(r)} className="block max-w-full text-left text-[14.5px] font-extrabold truncate">{r.name}<Tag u={r.u} /><span className="text-[#9FB3C2]"> ›</span></button>
           {r.was && <span className="block text-[11.5px] text-[#9FB3C2] truncate">{$t("Antes: {0}", r.was)}</span>}
           <span className="flex items-center gap-1.5 text-[12.5px] font-bold">
             <Trophy size={12} color="#F5B83D" />
@@ -280,6 +282,24 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
     <div className="text-[#EAF2F7] px-4 pt-4 pb-28">
       <p className="text-[30px] font-extrabold">{$t("Retos")}</p>
       <p className="text-[13.5px] text-[#9FB3C2] -mt-0.5">{$t("Juega contra tus amigos. Quien pierde se lleva la burbuja 🫧")}</p>
+      {inbox.length > 0 && (
+        <Section title={$t("TE RETARON")}>
+          {inbox.map((c) => (
+            <div key={c.i} className="flex items-center gap-1 rounded-[18px] pl-3 pr-1 py-2.5 border border-[#FF8FAB]/50" style={{ background: "linear-gradient(160deg, rgba(255,143,171,.2), rgba(120,100,255,.1))" }}>
+              <button onClick={() => onOpenInvite(c)} data-testid="invite" className="flex-1 min-w-0 flex items-center gap-3 text-left">
+                <Axo morph={c.by.m} acc={c.by.a} expr="wink" size={46} />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[14.5px] font-extrabold truncate">{c.by.n}<Tag u={c.by.u} /></span>
+                  <span className="block text-[12.5px] text-[#E9DCEB]">{inviteText(c)}</span>
+                  <span className="block text-[11.5px] text-[#9FB3C2]">{timeLeft(c.at, c.k ? GROUP_DEADLINE_MS : CHALLENGE_TTL_MS)}</span>
+                </span>
+                <span className="text-[12.5px] font-extrabold rounded-full px-3 py-2" style={GOLD}>{$t("Jugar")}</span>
+              </button>
+              <button onClick={() => onDecline(c)} aria-label={$t("Quitar este reto")} className="w-8 h-9 flex items-center justify-center"><X size={16} color="#9FB3C2" /></button>
+            </div>
+          ))}
+        </Section>
+      )}
       {(fresh.length > 0 || groupsNew.length > 0) && (
         <Section title={$t("RESULTADOS NUEVOS")}>
           {groupsNew.map(({ id, g }) => (
@@ -356,6 +376,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
                     <button onClick={() => share(groupInviteText(g), groupInviteUrl(id, g))} className="flex-1 h-9 rounded-full bg-[#3FD0A8] text-[#08322A] text-[12.5px] font-extrabold flex items-center justify-center gap-1"><Share2 size={13} /> {$t("Invitar jugadores")}</button>
                   )}
                 </div>
+                {canSend && iPlayed && <button onClick={() => onOpenGroup(id)} className="mt-2 w-full h-9 rounded-full text-[12.5px] font-extrabold border border-[#3FD0A8]/50 bg-[#3FD0A8]/10 text-[#7FE8CB]">{$t("Invitar directo a mis amigos")}</button>}
               </div>
             );
           })}
@@ -380,6 +401,10 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
                   <span className="flex-1 flex items-center gap-1 text-[12.5px] text-[#9FB3C2] whitespace-nowrap">
                     {me && <>{$t("Tu récord:")} <b className="text-white">{me.p}</b><span className="opacity-40 mx-1">·</span></>}<Clock size={12} /> {timeLeft(entry.at || Date.now())}
                   </span>
+                  {entry.to ? <span className="text-[12px] font-extrabold text-[#7FE8CB] whitespace-nowrap">{$t("✅ En su app")}</span>
+                    : canSend && entry.cloud && me && entry.words && (
+                      <button onClick={() => onResume(Number(key), entry)} className="h-9 px-3 rounded-full text-[12.5px] font-extrabold whitespace-nowrap" style={GOLD}>{$t("A un amigo")}</button>
+                    )}
                   <button onClick={() => resend(key, entry)} className="h-9 px-3.5 rounded-full bg-[#3FD0A8] text-[#08322A] text-[12.5px] font-extrabold flex items-center gap-1.5">
                     <Share2 size={14} /> {$t("Reenviar")}
                   </button>

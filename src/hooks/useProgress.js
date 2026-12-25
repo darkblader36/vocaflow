@@ -18,12 +18,15 @@ import { DAILY_XP, BOT_NAME } from "../lib/challenge";
 // Las partidas contra Burbu no se vuelven a abrir: se borran a los 2 días.
 const KEEP_SENT_MS = 30 * 24 * 60 * 60 * 1000;
 const KEEP_BOT_MS = 2 * 24 * 60 * 60 * 1000;
-function cleanChallenges(ch) {
+function cleanChallenges(ch, seen = {}) {
   if (!ch) return ch;
   const now = Date.now();
   const sent = {}, played = { ...(ch.played || {}) };
   Object.entries(ch.sent || {}).forEach(([key, v]) => {
     const entry = v && typeof v === "object" ? v : { at: now };
+    // Antes, una revancha recién mandada guardaba al rival como si ya hubiera contestado y su resultado nunca llegaba:
+    // sin "fresh" y sin haber visto la batalla, nadie ha contestado de verdad.
+    if (played[key]?.them && played[key].fresh === undefined && !seen[`d:${key}`]) played[key] = { ...played[key], them: null };
     const answered = !!played[key]?.them;
     if (!answered && now - (entry.at || now) > KEEP_SENT_MS) { delete played[key]; return; }
     sent[key] = entry;
@@ -102,7 +105,7 @@ function hydrate(saved) {
     if (!saved.dailyDuel) state.dailyDuel = { day: state.daily.day, me: state.daily.me, sent: !!state.daily.sent };
     state.daily = { day: state.daily.day, count: 0 };
   }
-  return { ...state, chaptersWon: chaptersWonOf(state), cards: withAllCards(state.cards), challenges: cleanChallenges(state.challenges) };
+  return { ...state, chaptersWon: chaptersWonOf(state), cards: withAllCards(state.cards), challenges: cleanChallenges(state.challenges, state.duelStats?.seen) };
 }
 
 // Registra actividad de hoy: actualiza racha y contador diario.
@@ -346,6 +349,15 @@ export function useProgress() {
       return { ...prev, challenges: { ...prev.challenges, sent: { ...prev.challenges.sent, [key]: { ...entry, cloud: id } } } };
     });
   }, []);
+  // A quién se le mandó directo a su app: 1 vs 1 (id = semilla) o de grupo (id del servidor; team = equipo).
+  const markSentTo = useCallback((id, friend, team = null) => {
+    setState((prev) => {
+      if (prev.groups?.[id]) return { ...prev, groups: { ...prev.groups, [id]: { ...prev.groups[id], to: { ...(prev.groups[id].to || {}), [friend.u]: team || true } } } };
+      const entry = prev.challenges?.sent?.[String(id)];
+      if (!entry) return prev;
+      return { ...prev, challenges: { ...prev.challenges, sent: { ...prev.challenges.sent, [String(id)]: { ...entry, rival: friend.name, to: { [friend.u]: true } } } } };
+    });
+  }, []);
   // Resultado de un amigo que llegó solo por el servidor: se guarda, suma al historial y se marca como nuevo.
   const receiveCloudReply = useCallback((seed, them) => {
     setState((prev) => {
@@ -487,7 +499,7 @@ export function useProgress() {
     setState((prev) => {
       const rivals = { ...(prev.rivals || {}) }, key = rivalKey(rivals, p), r = rivals[key];
       if (!r) return prev;
-      if (r.w + r.l + r.t > 0) { const { friend, ...rest } = r; rivals[key] = rest; } else delete rivals[key]; // eslint-disable-line no-unused-vars
+      if (r.w + r.l + r.t > 0) { const { friend, s, ...rest } = r; rivals[key] = rest; } else delete rivals[key]; // eslint-disable-line no-unused-vars
       return { ...prev, rivals };
     });
   }, []);
@@ -498,9 +510,9 @@ export function useProgress() {
       let rivals = prev.rivals || {};
       list.forEach((p) => {
         const old = findRival(rivals, p) || {};
-        if (old.friend === "ok" && old.name === p.n && old.m === p.m && String(old.a) === String(p.a)) return;
+        if (old.friend === "ok" && old.name === p.n && old.m === p.m && String(old.a) === String(p.a) && JSON.stringify(old.s || null) === JSON.stringify(p.s || null)) return;
         const at = old.at;
-        rivals = putRival(rivals, p, { w: old.w || 0, l: old.l || 0, t: old.t || 0, friend: "ok" });
+        rivals = putRival(rivals, p, { w: old.w || 0, l: old.l || 0, t: old.t || 0, friend: "ok", s: p.s || old.s });
         if (at) rivals[`#${p.u}`].at = at;
       });
       const codes = new Set(list.map((p) => p.u));
@@ -508,7 +520,7 @@ export function useProgress() {
       Object.entries(rivals).forEach(([k, r]) => {
         if (r.friend !== "ok" || codes.has(r.u)) { next[k] = r; return; }
         if (prev.friendsOf !== owner) { next[k] = { ...r, friend: "link" }; return; }
-        const { friend, ...rest } = r; // eslint-disable-line no-unused-vars
+        const { friend, s, ...rest } = r; // eslint-disable-line no-unused-vars
         if (r.w + r.l + r.t > 0) next[k] = rest;
       });
       return { ...prev, rivals: next, friendsOf: owner };
@@ -528,6 +540,7 @@ export function useProgress() {
     goal: state.goal,
     today,
     streak,
+    streakRaw: state.streak,
     todayCount,
     wordOfDay,
     xp: state.xp,
@@ -589,6 +602,7 @@ export function useProgress() {
     saveGroup,
     markGroupSeen,
     setChallengeCloudId,
+    markSentTo,
     receiveCloudReply,
     deleteChallenge,
   };

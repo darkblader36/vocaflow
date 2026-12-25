@@ -13,7 +13,8 @@ import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult, cloudGroupSlots 
 import { CHALLENGE_XP } from "../hooks/useProgress";
 import { playerId } from "../lib/player";
 import Tag from "../components/Tag";
-import { $t } from "../lib/i18n";
+import SendToFriends from "../components/SendToFriends";
+import { $t, locale } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
 
@@ -245,7 +246,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
               <p className="text-2xl font-black mt-1"><span className="text-[#3FD0A8]">{data.from.n}<Tag u={data.from.u} /></span> {$t("te invitó")}</p>
               <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">
                 {kind === "team" ? <>{$t("Reto")} <b className="text-white">{$t("2 vs 2")}</b> {$t("· juegas en el")} <b className="text-white">{teamName(myTeam)}</b>{$t(".")}</> : <>{$t("Batalla de hasta")} <b className="text-white">{$t("{0} jugadores", info.size)}</b>{$t(".")}</>}
-                {$t("Los puntos se ven al final, cuando jueguen todos.")}
+                {/^(ja|zh)/.test(locale()) ? "" : " "}{$t("Los puntos se ven al final, cuando jueguen todos.")}
               </p>
               {otherCourseNote(data.l, data.from.n) && <p className="text-[13px] text-[#FFC37A] font-bold mt-1.5">{otherCourseNote(data.l, data.from.n)}</p>}
               {slots && !linkTeamFull && (
@@ -321,6 +322,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         <p className="text-sm text-[#9FB3C2] mt-1">{$t("puntos · {0}/10 correctas · nadie verá tus puntos hasta el final", mine?.c)}</p>
         {rewardLine}
         <p className="text-[14px] text-[#C9D6E0] mt-4">{$t("{0} Tienen 24 horas.", kind === "team" ? $t("Invita a 1 amigo a tu equipo y a 2 rivales.") : $t("Invita hasta {0} amigos. Puedes mandar el enlace a varios.", info.size - 1))}</p>
+        <SendToFriends store={store} id={id} to={g.to} team={kind === "team" ? "A" : null} onSent={(r, t) => store.markSentTo(id, r, t)} />
         <div className="flex-1" />
         {kind === "team" ? (
           <>
@@ -347,6 +349,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         {mine && <p className="text-sm text-[#9FB3C2] mt-2">{$t("Hiciste {0} puntos · {1}/10 correctas", mine.p, mine.c)}</p>}
         {rewardLine}
         <p className="flex items-center gap-1 text-[12.5px] text-[#9FB3C2] mt-3"><Clock size={12} /> {$t("{0}/{1} jugaron", players.length, info.size)}</p>
+        {g && groupStatus(g) === "open" && <SendToFriends store={store} id={id} to={g.to} team={kind === "team" ? myTeam : null} onSent={(r, t) => store.markSentTo(id, r, t)} />}
         <div className="flex-1" />
         {kind !== "team" && g && (
           <button onClick={() => share(groupInviteText(g), groupInviteUrl(id, g))} className="w-full mt-5 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}><Share2 size={19} /> {$t("Invitar a más amigos")}</button>
