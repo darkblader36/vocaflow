@@ -3,6 +3,7 @@ import Axo from "./Axo";
 import Boss from "./Boss";
 import { hasBossArt } from "../lib/bosses";
 import { BOSS_SCORE } from "../data/regions";
+import { SHOW_SLOW_AUDIO } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { $t } from "../lib/i18n";
 
@@ -11,13 +12,13 @@ export const INTRO_MS = 4000;
 
 const TIPS = [
   $t("Escucha cada palabra y repítela en voz alta."),
-  $t("Toca 🐌 para oír la palabra más despacio."),
+  SHOW_SLOW_AUDIO && $t("Toca 🐌 para oír la palabra más despacio."),
   $t("Repasar un poco cada día vale más que mucho un solo día."),
   $t("Si fallas una palabra, volverá pronto para que la practiques."),
   $t("Las palabras dominadas se siguen repasando para no olvidarlas."),
   $t("Intenta usar la palabra nueva en una frase propia."),
   $t("Mira la pronunciación escrita: te ayuda a decirla bien."),
-];
+].filter(Boolean);
 
 export default function StageIntro({ kind = "lesson", title, count, axo, boss, onDone }) {
   const start = useRef(Date.now());
