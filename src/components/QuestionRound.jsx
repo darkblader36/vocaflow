@@ -4,7 +4,7 @@ import { Roma, CantHear } from "./Practice";
 import { X, Volume2 } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, preloadWords, NEXT_AUDIO_DELAY } from "../lib/audio";
 import { sfx } from "../lib/sound";
-import { pointsFor, QUESTION_MS, loadRun, saveRun } from "../lib/challenge";
+import { pointsFor, QUESTION_MS, loadRun, saveRun, sawNext } from "../lib/challenge";
 import { $t, target, lang, LANGS, languageName } from "../lib/i18n";
 
 const PROMPT = { listen: $t("Escucha y elige qué significa"), meaning: $t("¿Qué significa?"), reverse: $t("¿Cómo se dice en inglés?") };
@@ -23,6 +23,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
   const tg = LANGS[course].teaches; // idioma de las palabras (puede no ser el del curso abierto)
   const attrs = course === lang ? target() : { lang: tg };
   const [before] = useState(() => loadRun(runKey, course).slice(0, questions.length));
+  const [stale] = useState(() => (sawNext(runKey, course) ? before.length : -1)); // salió con esta pregunta a la vista: ya no da puntos por rapidez
   const [idx, setIdx] = useState(Math.min(before.length, questions.length - 1));
   const [picked, setPicked] = useState(null);
   const [scores, setScores] = useState(before);
@@ -45,6 +46,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
   useEffect(() => {
     if (count > 0) return undefined;
     startRef.current = performance.now(); setElapsed(0);
+    saveRun(runKey, scores, course, idx);
     if (q.kind === "listen") speakLater(q.word.en, idx === 0 ? 400 : NEXT_AUDIO_DELAY, undefined, tg);
     const t = setInterval(() => setElapsed(performance.now() - startRef.current), 100);
     return () => clearInterval(t);
@@ -56,7 +58,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
   const answer = (opt) => {
     if (picked || count > 0 || scores.length >= questions.length) return;
     const ok = opt.id === q.word.id;
-    const pts = pointsFor(ok, performance.now() - startRef.current, q.kind);
+    const pts = pointsFor(ok, idx === stale ? Infinity : performance.now() - startRef.current, q.kind);
     setPicked(opt.id); setGain(pts);
     sfx(ok ? "correct" : "wrong");
     const nextCombo = ok ? combo + 1 : 0;
@@ -65,7 +67,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
     if (q.kind !== "listen") speakLater(q.word.en, 250, undefined, tg); // siempre se oye la palabra en el idioma del reto
     const next = [...scores, pts];
     setScores(next);
-    saveRun(runKey, next, course);
+    saveRun(runKey, next, course, idx);
     setTimeout(() => {
       setPicked(null); setGain(null);
       if (idx + 1 < questions.length) { stopSpeech(); setIdx(idx + 1); return; }
@@ -75,7 +77,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
 
   const myTotal = scores.reduce((a, b) => a + b, 0);
   const ghostTotal = ghost ? (ghost.q || []).slice(0, scores.length).reduce((a, b) => a + b, 0) : null;
-  const left = Math.max(0, 1 - elapsed / QUESTION_MS);
+  const left = idx === stale ? 0 : Math.max(0, 1 - elapsed / QUESTION_MS);
   const showEs = q.kind !== "reverse";
   const veil = count > 0 ? "invisible" : ""; // en la cuenta regresiva no se ve la pregunta ni las opciones (guardan su lugar)
   return (
@@ -131,6 +133,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
         )}
       </div>
 
+      {idx === stale && !veil && <p className="mb-2 text-center text-[12.5px] font-bold text-[#FFC37A]" data-testid="stale">{$t("Ya habías visto esta pregunta: sin puntos por rapidez.")}</p>}
       <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3" title={$t("Bono de rapidez")}>
         <div className="h-full rounded-full" style={{ width: `${(picked ? 0 : left) * 100}%`, background: "linear-gradient(90deg,#F5B83D,#FF8FAB)", transition: "width .1s linear" }} />
       </div>

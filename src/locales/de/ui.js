@@ -1549,4 +1549,5 @@ export default {
   "💨 Si te quedas atrás, te empuja el viento.": "💨 Liegst du zurück, hilft dir der Wind.",
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 Jede richtige Antwort ist ein Zug. Antwortet dein Partner fast gleichzeitig richtig, zieht ihr doppelt.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 Es gewinnt, wer das andere Team ins Wasser zieht oder bei Zeitablauf vorne liegt.",
+  "Ya habías visto esta pregunta: sin puntos por rapidez.": "Diese Frage hast du schon gesehen: keine Tempopunkte.",
 };

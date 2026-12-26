@@ -207,12 +207,14 @@ export function loadRun(key, course = lang) {
   const s = key && readRuns()[`${course}:${key}`]?.s;
   return Array.isArray(s) ? s.map(Number) : [];
 }
-export function saveRun(key, scores, course = lang) { // scores = null: terminó
+// ¿Ya había visto la pregunta que sigue? Entonces, al volver, esa ya no da puntos por rapidez.
+export const sawNext = (key, course = lang) => { const r = key && readRuns()[`${course}:${key}`]; return !!r && Array.isArray(r.s) && r.v === r.s.length; };
+export function saveRun(key, scores, course = lang, seen) { // scores = null: terminó; seen = número de la última pregunta vista
   if (!key) return;
   try {
     const all = readRuns(), k = `${course}:${key}`;
     delete all[k];
-    if (scores) all[k] = { s: scores, at: Date.now() };
+    if (scores) all[k] = { s: scores, v: seen, at: Date.now() };
     localStorage.setItem(RUNS_KEY, JSON.stringify(Object.fromEntries(Object.entries(all).slice(-12))));
   } catch (e) { /* sin almacenamiento */ }
 }

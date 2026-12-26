@@ -1549,4 +1549,5 @@ export default {
   "💨 Si te quedas atrás, te empuja el viento.": "💨 Kalau tertinggal, angin mendorongmu.",
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 Tiap jawaban benar adalah satu tarikan. Kalau rekanmu benar hampir bersamaan, tarikannya ganda.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 Tim yang menarik lawan ke air menang, atau yang unggul saat waktu habis.",
+  "Ya habías visto esta pregunta: sin puntos por rapidez.": "Kamu sudah melihat soal ini: tanpa poin kecepatan.",
 };
