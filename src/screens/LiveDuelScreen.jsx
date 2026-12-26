@@ -6,7 +6,7 @@ import BubbleBattle from "../components/BubbleBattle";
 import BattleShareCard from "../components/BattleShareCard";
 import DuelArena from "../components/DuelArena";
 import ConfirmExit from "../components/ConfirmExit";
-import { Roma, CantHear } from "../components/Practice";
+import { Roma } from "../components/Practice";
 import { fit } from "../lib/fit";
 import { speakWord, speakLater, stopSpeech, preloadWords } from "../lib/audio";
 import { sfx } from "../lib/sound";
@@ -430,13 +430,12 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
   return shell(null);
 }
 
-// Preguntas sin fin: escuchar o leer la palabra y elegir su significado. Fallar enseña la respuesta y cuesta 1.5 s.
+// Preguntas sin fin: la palabra siempre sale escrita y con su audio; se elige su significado. Fallar enseña la respuesta y cuesta 1.5 s.
 function Round({ store, frozen, onGo, onHit, onMiss }) {
   const [deck] = useState(() => makeDeck(store));
   const [q, setQ] = useState(() => deck.next());
   const [n, setN] = useState(0);
   const [picked, setPicked] = useState(null);
-  const [reading, setReading] = useState(-1);
   const [count, setCount] = useState(4);
   const [combo, setCombo] = useState(0);
   const tg = LANGS[lang].teaches;
@@ -448,27 +447,21 @@ function Round({ store, frozen, onGo, onHit, onMiss }) {
     const t = setTimeout(() => setCount((c) => c - 1), count === 1 ? 650 : 600);
     return () => clearTimeout(t);
   }, [count]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (count <= 0 && q.kind === "listen") speakLater(q.word.en, 200); }, [n, count > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (count <= 0) speakLater(q.word.en, 60); }, [n, count > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = (o) => {
     if (picked || count > 0 || frozen) return;
     const ok = o.id === q.word.id;
     setPicked(o.id); setCombo(ok ? combo + 1 : 0);
-    stopSpeech();
-    if (ok) onHit(); else { sfx("wrong"); onMiss(q.word); deck.again(q); speakLater(q.word.en, 200); }
+    if (ok) onHit(); else { stopSpeech(); sfx("wrong"); onMiss(q.word); deck.again(q); speakLater(q.word.en, 200); }
     timer.current = setTimeout(() => { stopSpeech(); setPicked(null); setQ(deck.next()); setN((x) => x + 1); }, ok ? OK_MS : WRONG_MS);
   };
-  const said = q.kind === "meaning" || reading === n || (picked && picked !== q.word.id);
   return (
     <div className="flex-1 min-h-0 flex flex-col px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center relative">
-        <p className="text-[14px] font-bold text-[#9FB3C2]">{q.kind === "listen" ? $t("Escucha y elige qué significa") : $t("¿Qué significa?")}</p>
-        {q.kind === "listen" && (
-          <button data-nosfx onClick={() => speakWord(q.word.en)} aria-label={$t("Escuchar otra vez")} className="mt-2 w-[72px] h-[72px] rounded-full flex items-center justify-center flex-none"
-            style={{ background: "linear-gradient(160deg,#3FD0A8,#2BA886)", boxShadow: "0 0 26px rgba(63,208,168,.35)" }}><Volume2 size={34} color="#08322A" strokeWidth={2.4} /></button>
-        )}
-        {said ? <><p {...target()} {...fit(q.word.en, q.kind === "listen" ? 26 : 40, 310, 0.4)} data-testid="word" className="font-black mt-2 leading-tight" style={{ fontSize: q.kind === "listen" ? 26 : 40, ...(fit(q.word.en, q.kind === "listen" ? 26 : 40, 310, 0.4)?.style || {}) }}>{q.word.en}</p><Roma word={q.word} size={16} /></>
-          : <CantHear onClick={() => setReading(n)} />}
+        <p className="text-[14px] font-bold text-[#9FB3C2]">{$t("¿Qué significa?")}</p>
+        <p {...target()} {...fit(q.word.en, 44, 310, 0.4)} data-testid="word" className="text-[44px] font-black mt-2 leading-tight">{q.word.en}</p>
+        <Roma word={q.word} size={18} />
         {combo >= 3 && <span key={combo} className="bb-banner absolute top-2 right-0 px-2.5 py-1 rounded-full bg-[#FF8F3D]/20 text-[#FFB070] text-[12.5px] font-bold">{$t("🔥 Racha x{0}", combo)}</span>}
       </div>
       <div className="grid grid-cols-2 gap-2.5" data-testid="options" data-answer={window.__vfTest ? q.options.findIndex((o) => o.id === q.word.id) : undefined}>
