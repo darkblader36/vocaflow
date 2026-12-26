@@ -1549,4 +1549,5 @@ export default {
   "💨 Si te quedas atrás, te empuja el viento.": "💨 पीछे रहने पर हवा मदद करती है।",
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 हर सही जवाब एक खिंचाव है। साथी भी लगभग साथ में सही हो तो दोहरा ज़ोर।",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 जो टीम दूसरी को पानी में खींचे, या समय खत्म होने पर आगे हो, वह जीतती है।",
+  "Ya habías visto esta pregunta: sin puntos por rapidez.": "यह सवाल आप पहले देख चुके हैं: तेज़ी के अंक नहीं।",
 };

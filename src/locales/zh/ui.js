@@ -1549,4 +1549,5 @@ export default {
   "💨 Si te quedas atrás, te empuja el viento.": "💨 落后时，风会推你一把。",
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 每答对一题就拉一下。队友几乎同时答对，拉力翻倍。",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 把对方拉进水里，或时间到时领先的队伍获胜。",
+  "Ya habías visto esta pregunta: sin puntos por rapidez.": "这道题你已经看过：没有速度分。",
 };

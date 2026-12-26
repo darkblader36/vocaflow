@@ -1549,4 +1549,5 @@ export default {
   "💨 Si te quedas atrás, te empuja el viento.": "💨 If you fall behind, the wind helps you.",
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 Every right answer is a pull. If your teammate gets one at nearly the same time, you pull double.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 Pull the other team into the water to win, or be ahead when time runs out.",
+  "Ya habías visto esta pregunta: sin puntos por rapidez.": "You’d already seen this question: no speed points.",
 };

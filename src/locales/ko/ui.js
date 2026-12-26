@@ -1549,4 +1549,5 @@ export default {
   "💨 Si te quedas atrás, te empuja el viento.": "💨 뒤처지면 바람이 밀어줘요.",
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 정답마다 줄을 당겨요. 팀원도 거의 동시에 맞히면 두 배로 당겨요.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 상대 팀을 물에 빠뜨리거나, 시간이 끝날 때 앞선 팀이 이겨요.",
+  "Ya habías visto esta pregunta: sin puntos por rapidez.": "이미 본 문제라 스피드 점수는 없어요.",
 };
