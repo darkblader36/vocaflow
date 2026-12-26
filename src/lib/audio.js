@@ -3,7 +3,7 @@
 import { sfx } from "./sound";
 import { duckMusic } from "./music";
 import { teaches } from "./i18n";
-import { playVoice, stopVoice, preloadVoice, RECORDED } from "./voice";
+import { playVoice, stopVoice, preloadVoice, unlockPlayer, logSound, RECORDED } from "./voice";
 
 export const NORMAL_RATE = 0.85;
 export const SLOW_RATE = 0.5;
@@ -83,7 +83,10 @@ export function stopSpeech() {
 }
 
 // Calienta los audios de una lección, prueba o reto.
-export const preloadWords = (texts, tg = TARGET) => preloadVoice(texts, tg);
+export function preloadWords(texts, tg = TARGET) {
+  if (!RECORDED.includes(tg)) phoneNeeded = true; // reto en otro idioma: el siguiente toque abre la voz del teléfono
+  preloadVoice(texts, tg);
+}
 
 let spoken = 0; // número de audio: si se pide otro, los reintentos del anterior se cancelan
 export async function speakWord(text, rate = NORMAL_RATE, tg = TARGET) {
@@ -99,9 +102,12 @@ export async function speakWord(text, rate = NORMAL_RATE, tg = TARGET) {
 }
 
 // El iPhone solo deja hablar al teléfono si la primera vez fue dentro de un toque: se "abre" con una frase muda.
+// Solo si hace falta: en iOS usar la voz del teléfono interrumpe los demás sonidos de la página.
 let opened = false;
+let phoneNeeded = !RECORDED.includes(TARGET);
 export function unlockVoice() {
-  if (opened) return; // también en inglés: un reto puede ser en otro idioma o faltar un audio
+  unlockPlayer();
+  if (opened || !phoneNeeded) return;
   opened = true;
   try {
     const u = new SpeechSynthesisUtterance(" ");
@@ -126,6 +132,7 @@ function phoneVoice(text, rate, tg, mine, retry = false) {
     if (synth.paused) synth.resume();
     duckMusic(slow ? 2.2 + parts.length * 0.3 : 1.4);
     let started = false;
+    if (!retry) logSound({ w: text, how: `teléfono (${voices.length} voces)` });
     const go = () => mine === spoken && parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
       if (voice) u.voice = voice;
