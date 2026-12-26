@@ -148,7 +148,7 @@ async function draw(canvas, d) {
         crown: place === 0, medal: place === 1 && n >= 3, wet: place === n - 1 || (n >= 4 && place === n - 2),
       });
       ctx.fillStyle = p.me ? "#3FD0A8" : "#fff"; fit(ctx, p.me ? $t("Yo") : p.n, gap * 0.9, 800, 40); ctx.fillText(p.me ? $t("Yo") : p.n, cx, baseY + 60);
-      ctx.fillStyle = "#C9D6E0"; ctx.font = `700 40px ${FONT}`; ctx.fillText(String(p.p), cx, baseY + 110);
+      ctx.fillStyle = "#C9D6E0"; ctx.font = `700 40px ${FONT}`; if (p.note) fit(ctx, p.note, gap * 0.92, 700, 34); ctx.fillText(p.note ?? String(p.p), cx, baseY + 110);
     }
   }
 

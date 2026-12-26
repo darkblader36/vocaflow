@@ -37,7 +37,8 @@ import FriendProfile from "./screens/FriendProfile";
 import InviteBanner from "./components/InviteBanner";
 import FriendsScreen, { FriendInvite } from "./screens/FriendsScreen";
 import LiveDuelScreen from "./screens/LiveDuelScreen";
-import { useFriendCalls, readDuelFromUrl } from "./lib/liveDuel";
+import LiveRoomScreen from "./screens/LiveRoomScreen";
+import { useFriendCalls, readDuelFromUrl, LIVE_GAMES } from "./lib/liveDuel";
 import { readFriendInvite, clearFriendInvite, syncFriends } from "./lib/friends";
 
 const TABS = [
@@ -304,7 +305,7 @@ export default function App() {
           <ChallengesScreen store={store} requests={friendInfo?.requests.length || 0} onOpenFriends={() => setFriendsOpen(true)}
             inbox={inbox} onOpenInvite={openInvite} onDecline={declineInvite} onOpenProfile={(r) => setProfile({ n: r.name, u: r.u })}
             onResume={(seed, s) => setChallenge({ mode: "create", seed, words: s.words, x: s.x || null, l: s.l, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined, fromList: true })}
-            onLive={(game) => openLive({ mode: "host", game })} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={() => openPaywall("retos")}
+            onLive={(game) => (LIVE_GAMES[game].group && !store.isPremium ? openPaywall("retos") : openLive({ mode: "host", game }))} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={() => openPaywall("retos")}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
             onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
         )}
@@ -385,10 +386,10 @@ export default function App() {
             setChallenge({ mode: sent ? "reply" : "incoming", seed: Number(key), words: p.words || sent?.words || [], rival: p.them, me: p.me, rec: findRival(store.rivals, p.them), fromList: true });
           }} />
       )}
-      {liveDuel && (
-        <LiveDuelScreen key={liveDuel.code || `host:${liveDuel.game}`} data={liveDuel} store={store} online={online} call={call} onBusy={setLiveBusy}
-          onJoin={(c) => openLive({ mode: "join", game: c.game, code: c.code, from: c.from })} onClose={() => { setLiveDuel(null); if (store.onboarded) goTab("retos"); }} />
-      )}
+      {liveDuel && React.createElement(LIVE_GAMES[liveDuel.game]?.group ? LiveRoomScreen : LiveDuelScreen, {
+        key: liveDuel.code || `host:${liveDuel.game}`, data: liveDuel, store, online, call, onBusy: setLiveBusy,
+        onJoin: (c) => openLive({ mode: "join", game: c.game, code: c.code, from: c.from }), onClose: () => { setLiveDuel(null); if (store.onboarded) goTab("retos"); },
+      })}
       {liveCall && <InviteBanner invite={{ live: true, game: liveCall.game, by: liveCall.from }} onOpen={() => openLive({ mode: "join", game: liveCall.game, code: liveCall.code, from: liveCall.from })} onClose={clearCall} />}
       {banner && !liveCall && <InviteBanner invite={banner} onOpen={() => openInvite(banner)} onClose={() => hideBanner(banner)} />}
       {invite && store.onboarded && (

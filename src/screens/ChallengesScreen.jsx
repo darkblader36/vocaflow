@@ -8,6 +8,7 @@ import {
 } from "../lib/challenge";
 import { bubbleSvg } from "../components/BubbleBattle";
 import { $t, lang } from "../lib/i18n";
+import { LIVE_GAMES } from "../lib/liveDuel";
 import { addDuel } from "../hooks/useProgress";
 import { findRival } from "../lib/player";
 import Tag from "../components/Tag";
@@ -328,18 +329,30 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
       <div className="mt-3 rounded-[22px] border border-[#8FE8FF]/45 p-3" style={{ background: "linear-gradient(150deg, rgba(108,196,255,.24), rgba(120,100,255,.18) 60%, rgba(255,143,171,.16))" }}>
         <p className="flex items-center gap-2 text-[13px] font-bold text-[#D5E6F2]">
           <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[.14em] px-2 py-0.5 rounded-full bg-[#FF5C7A] text-white"><i className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />{$t("EN VIVO")}</span>
-          {$t("Los dos al mismo tiempo")}
+          {$t("Todos juegan al mismo tiempo")}
         </p>
-        <div className="grid grid-cols-2 gap-2.5 mt-2.5">
-          {[{ g: "duel", icon: "🫧", name: $t("Duelo de burbujas"), text: $t("Cada acierto es un burbujazo."), face: "squint" }, { g: "goal", icon: "⚽", name: $t("Penales"), text: $t("Tira y ataja con palabras."), face: "surprised" }].map((x) => (
-            <button key={x.g} onClick={() => onLive(x.g)} data-testid={`live-${x.g}`} className="rounded-[18px] bg-[#0B1C29]/60 border border-white/15 px-2.5 pt-2.5 pb-3 flex flex-col items-center text-center">
-              <span className="flex items-end"><Axo morph={store.axo.morph} acc={store.axo.acc} expr={x.face} size={58} /><span className="text-[30px] leading-none -ml-2 mb-0.5">{x.icon}</span></span>
-              <span className="text-[15px] font-black leading-tight mt-1.5">{x.name}</span>
-              <span className="flex-1 text-[12px] text-[#C9D6E0] leading-snug mt-0.5">{x.text}</span>
-              <span className="mt-2 text-[13px] font-extrabold rounded-full px-5 py-1.5" style={GOLD}>{$t("Jugar")}</span>
-            </button>
-          ))}
-        </div>
+        {[{ title: $t("1 VS 1"), list: [{ g: "duel", text: $t("Cada acierto es un burbujazo."), face: "squint" }, { g: "goal", text: $t("Tira y ataja con palabras."), face: "surprised" }] },
+          { title: $t("DE 3 A 5 JUGADORES"), premium: true, list: [{ g: "hot", text: $t("Pásala antes de que truene."), face: "surprised" }] }].map((group) => (
+          <div key={group.title}>
+            <p className="flex items-center gap-2 text-[11px] font-extrabold tracking-[.14em] text-[#9FB3C2] mt-3">{group.title}{group.premium && <span className="text-[10px] font-black tracking-[.08em] px-1.5 py-0.5 rounded-full bg-[#F5B83D] text-[#3A2400]">{$t("PREMIUM")}</span>}</p>
+            <div className="grid grid-cols-2 gap-2.5 mt-1.5">
+              {group.list.map((x, i, l) => {
+                const wide = i === l.length - 1 && i % 2 === 0; // el último sin pareja ocupa todo el ancho
+                return (
+                  <button key={x.g} onClick={() => onLive(x.g)} data-testid={`live-${x.g}`} className={`rounded-[18px] bg-[#0B1C29]/60 border border-white/15 px-2.5 pt-2.5 pb-3 flex items-center ${wide ? "col-span-2 gap-3 text-left" : "flex-col text-center"}`}>
+                    <span className="flex items-end flex-none"><Axo morph={store.axo.morph} acc={store.axo.acc} expr={x.face} size={58} /><span className="text-[30px] leading-none -ml-2 mb-0.5">{LIVE_GAMES[x.g].icon}</span></span>
+                    <span className="flex-1 flex flex-col min-w-0">
+                      <span className={`text-[15px] font-black leading-tight ${wide ? "" : "mt-1.5"}`}>{LIVE_GAMES[x.g].name}</span>
+                      <span className="flex-1 text-[12px] text-[#C9D6E0] leading-snug mt-0.5">{x.text}</span>
+                    </span>
+                    <span className={`flex-none text-[13px] font-extrabold rounded-full px-5 py-1.5 ${wide ? "" : "mt-2"}`} style={GOLD}>{$t("Jugar")}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {group.premium && !store.isPremium && <p className="text-[12px] text-[#C9D6E0] mt-1.5">{$t("Con Premium abres la sala. Tus amigos entran gratis.")}</p>}
+          </div>
+        ))}
       </div>
       <DailyCard store={store} onOpenDaily={onOpenDaily} />
       <DuelerCard store={store} />

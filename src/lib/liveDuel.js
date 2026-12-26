@@ -5,6 +5,7 @@ import { buildQuestions, cleanPlayerData, newSeed } from "./challenge";
 import { playerId } from "./player";
 import { joinChannel, sendTo } from "./live";
 import { cleanKicks, cleanAnswers, cleanPool } from "./penalty";
+import { $t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 
 export const LIFE = 15; // aciertos para ganar: ~1 minuto (40 s entre rápidos, 90 s entre principiantes)
@@ -40,7 +41,13 @@ export const BOT_LIVE = { easy: [5000, 10000], normal: [3200, 6400], hard: [2200
 // ----- Invitaciones -----
 const CODE = /^[a-z0-9]{12}$/;
 // Juegos en vivo: comparten sala, invitaciones y resultado.
-export const cleanGame = (g) => (g === "goal" ? "goal" : "duel");
+// group = de 3 a 5 (LiveRoomScreen; solo Premium abre la sala). Los demás son 1 vs 1 (LiveDuelScreen, gratis).
+export const LIVE_GAMES = {
+  duel: { icon: "🫧", name: $t("Duelo de burbujas"), invite: $t("te reta a un duelo EN VIVO"), share: $t("⚔️ ¡Te reto a un duelo de burbujas EN VIVO en VocaFlow! Entra ahora, te espero:") },
+  goal: { icon: "⚽", name: $t("Penales"), invite: $t("te reta a unos penales EN VIVO"), share: $t("⚽ ¡Te reto a unos penales EN VIVO en VocaFlow! Entra ahora, te espero:") },
+  hot: { icon: "🔥", name: $t("Burbuja caliente"), group: true, invite: $t("te invita a Burbuja caliente EN VIVO"), share: $t("🔥 ¡Únete a mi Burbuja caliente EN VIVO en VocaFlow! Entra ahora, te espero:") },
+};
+export const cleanGame = (g) => (Object.hasOwn(LIVE_GAMES, g) ? g : "duel");
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(12)), (n) => (n % 36).toString(36)).join("");
 const toB64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fromB64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));

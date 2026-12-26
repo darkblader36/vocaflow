@@ -170,7 +170,8 @@ export function groupInviteText(g, tm, myTeam) {
 }
 
 // Ranking (más puntos, luego más aciertos).
-export const rankPlayers = (players) => [...players].sort((a, b) => b.p - a.p || b.c - a.c);
+// rk = lugar ya decidido (juegos donde gana quien aguanta más, no quien suma más).
+export const rankPlayers = (players) => [...players].sort((a, b) => (a.rk ?? 0) - (b.rk ?? 0) || b.p - a.p || b.c - a.c);
 // Puntaje de equipo = promedio de sus jugadores (justo aunque un equipo tenga 1 solo).
 export function teamScores(players) {
   const avg = (t) => { const xs = players.filter((p) => p.t === t); return xs.length ? Math.round(xs.reduce((a, p) => a + p.p, 0) / xs.length) : 0; };
