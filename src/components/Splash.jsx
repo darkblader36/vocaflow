@@ -43,7 +43,7 @@ export default function Splash({ axo, onDone }) {
       dur: 5 + rand(i + 600) * 5,
       rot: (rand(i + 700) - 0.5) * 40,
     };
-  }), []);
+  }).filter((g) => !(g.top > 84 && g.left > 8 && g.left < 90)), []); // sin letras detrás del nombre de la empresa
 
   return (
     <div data-splash onClick={skip} className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden transition-opacity duration-400 ${leaving ? "opacity-0" : "opacity-100"}`}
@@ -72,6 +72,10 @@ export default function Splash({ axo, onDone }) {
       <div className="relative w-[160px] h-[6px] rounded-full bg-white/10 mt-8 overflow-hidden">
         <div className="h-full rounded-full vf-fill" style={{ background: "linear-gradient(90deg,#3FD0A8,#F5B83D)", animationDuration: `${SPLASH_MS - 100}ms` }} />
       </div>
+
+      <p translate="no" className="absolute inset-x-0 text-center text-[15px] text-white/90 vf-rise" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 28px)", animationDelay: "1.1s" }}>
+        <b className="font-extrabold">Salinas</b> Systems Works
+      </p>
     </div>
   );
 }
