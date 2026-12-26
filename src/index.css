@@ -1008,3 +1008,5 @@ html[lang^="en"][data-teaches="ko"] { word-break: keep-all; overflow-wrap: break
 /* Iconos propios en lugar de emojis (lib/icons): ocupan lo mismo que una letra y siguen su tamaño */
 img.vf-i { display: inline-block; width: 1.4em; height: 1.4em; max-width: none; margin: -.2em 0; vertical-align: -.13em; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .leading-none > img.vf-i:only-child { width: 1.2em; height: 1.2em; margin: -.1em 0; vertical-align: top; }
+/* Tiempo para elegir esquina en los penales */
+@keyframes vf-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }

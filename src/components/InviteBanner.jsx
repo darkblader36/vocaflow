@@ -5,7 +5,7 @@ import { GROUP_KINDS } from "../lib/challenge";
 import { langTag } from "../lib/course";
 import { $t } from "../lib/i18n";
 
-export const inviteText = (c) => (c.live ? $t("te reta a un duelo EN VIVO") : c.k ? $t("te invita: {0}", GROUP_KINDS[c.k].label) : $t("te reta a un 1 vs 1")) + (c.l ? ` · ${langTag(c.l)}` : "");
+export const inviteText = (c) => (c.live ? (c.game === "goal" ? $t("te reta a unos penales EN VIVO") : $t("te reta a un duelo EN VIVO")) : c.k ? $t("te invita: {0}", GROUP_KINDS[c.k].label) : $t("te reta a un 1 vs 1")) + (c.l ? ` · ${langTag(c.l)}` : "");
 
 // Aviso de un reto que acaba de llegar de un amigo (una vez por reto).
 export default function InviteBanner({ invite, onOpen, onClose }) {

@@ -4,6 +4,7 @@ import { WORDS, FREE_WORDS } from "../data/words";
 import { buildQuestions, cleanPlayerData, newSeed } from "./challenge";
 import { playerId } from "./player";
 import { joinChannel, sendTo } from "./live";
+import { cleanKicks, cleanAnswers, cleanPool } from "./penalty";
 import { useEffect, useRef, useState } from "react";
 
 export const LIFE = 15; // aciertos para ganar: ~1 minuto (40 s entre rápidos, 90 s entre principiantes)
@@ -38,29 +39,31 @@ export const BOT_LIVE = { easy: [5000, 10000], normal: [3200, 6400], hard: [2200
 
 // ----- Invitaciones -----
 const CODE = /^[a-z0-9]{12}$/;
+// Juegos en vivo: comparten sala, invitaciones y resultado.
+export const cleanGame = (g) => (g === "goal" ? "goal" : "duel");
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(12)), (n) => (n % 36).toString(36)).join("");
 const toB64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fromB64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
-export const duelUrl = (code, me) => `${window.location.origin}${window.location.pathname}?duelo=${toB64(JSON.stringify({ c: code, p: { n: me.n, m: me.m, a: me.a, u: me.u } }))}`;
+export const duelUrl = (code, me, game) => `${window.location.origin}${window.location.pathname}?duelo=${toB64(JSON.stringify({ c: code, g: game, p: { n: me.n, m: me.m, a: me.a, u: me.u } }))}`;
 export function readDuelFromUrl() {
   try {
     const raw = new URLSearchParams(window.location.search).get("duelo");
     if (!raw) return null;
     window.history.replaceState(null, "", window.location.pathname + window.location.hash);
     const d = JSON.parse(fromB64(raw)), from = cleanPlayerData(d.p);
-    return CODE.test(d.c) && from ? { mode: "join", code: d.c, from } : null;
+    return CODE.test(d.c) && from ? { mode: "join", code: d.c, from, game: cleanGame(d.g) } : null;
   } catch (e) { return null; }
 }
 
 // Canal personal: por aquí llegan las invitaciones de los amigos y la pregunta "¿estás conectado?".
 const inbox = (u) => `u:${u}`;
 export const askOnline = (friends) => friends.length ? sendTo(friends.map((r) => [inbox(r.u), "who", { u: playerId() }])) : Promise.resolve();
-export const inviteFriend = (u, code, me) => sendTo([[inbox(u), "duel", { u: playerId(), c: code, p: { n: me.n, m: me.m, a: me.a, u: me.u } }]]);
+export const inviteFriend = (u, code, me, game) => sendTo([[inbox(u), "duel", { u: playerId(), c: code, g: game, p: { n: me.n, m: me.m, a: me.a, u: me.u } }]]);
 export const cancelInvite = (u, code) => sendTo([[inbox(u), "off", { u: playerId(), c: code }]]);
 
 // Escucha el canal personal mientras la app está a la vista y hay amigos. Solo se atiende a amigos confirmados.
 export function useFriendCalls(store, busy) {
-  const [call, setCall] = useState(null); // invitación en vivo: { code, from, at }
+  const [call, setCall] = useState(null); // invitación en vivo: { code, game, from, at }
   const [online, setOnline] = useState({}); // amigos conectados: código → { at, busy }
   const [seen, setSeen] = useState(document.visibilityState === "visible");
   const now = useRef({});
@@ -78,7 +81,7 @@ export function useFriendCalls(store, busy) {
       if (friend?.friend !== "ok") return;
       if (event === "who") sendTo([[inbox(d.u), "here", { u: playerId(), b: now.current.busy ? 1 : 0 }]]);
       else if (event === "here") setOnline((o) => ({ ...o, [d.u]: { at: Date.now(), busy: !!d.b } }));
-      else if (event === "duel" && CODE.test(d.c)) setCall({ code: d.c, from: { ...cleanPlayerData(d.p || {}), n: friend.name, u: d.u }, at: Date.now() });
+      else if (event === "duel" && CODE.test(d.c)) setCall({ code: d.c, game: cleanGame(d.g), from: { ...cleanPlayerData(d.p || {}), n: friend.name, u: d.u }, at: Date.now() });
       else if (event === "off") setCall((c) => (c?.code === d.c ? null : c));
     });
     return ch.leave;
@@ -98,6 +101,7 @@ export const cleanState = (d) => {
   return p && typeof d.s === "string" ? {
     p, s: d.s.slice(0, 20), v: typeof d.v === "string" ? d.v.slice(0, 20) : null, h: !!d.h, rd: num(d.rd, 999),
     r: num(d.r, 999), c: num(d.c, LIFE), a: num(d.a, 999), f: d.f == null ? null : num(d.f, 1e7), e: !!d.e, bye: !!d.bye,
+    n: num(d.n, 99), q: cleanAnswers(d.q), pool: cleanPool(d), kicks: cleanKicks(d.d), // penales
   } : null;
 };
 

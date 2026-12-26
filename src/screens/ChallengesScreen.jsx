@@ -325,15 +325,22 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
           ))}
         </Section>
       )}
-      <button onClick={onLive} data-testid="live-open" className="w-full mt-3 rounded-[22px] border border-[#8FE8FF]/45 px-4 py-3 flex items-center gap-3 text-left overflow-hidden" style={{ background: "linear-gradient(150deg, rgba(108,196,255,.28), rgba(120,100,255,.2) 60%, rgba(255,143,171,.18))" }}>
-        <span className="flex-1 min-w-0">
+      <div className="mt-3 rounded-[22px] border border-[#8FE8FF]/45 p-3" style={{ background: "linear-gradient(150deg, rgba(108,196,255,.24), rgba(120,100,255,.18) 60%, rgba(255,143,171,.16))" }}>
+        <p className="flex items-center gap-2 text-[13px] font-bold text-[#D5E6F2]">
           <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[.14em] px-2 py-0.5 rounded-full bg-[#FF5C7A] text-white"><i className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />{$t("EN VIVO")}</span>
-          <span className="block text-[18px] font-black mt-1 leading-tight">{$t("Duelo de burbujas")}</span>
-          <span className="block text-[12.5px] text-[#D5E6F2] leading-snug mt-0.5">{$t("Los dos al mismo tiempo: cada acierto es un burbujazo.")}</span>
-        </span>
-        <Axo morph={store.axo.morph} acc={store.axo.acc} expr="squint" size={62} />
-        <span className="text-[13px] font-extrabold rounded-full px-3.5 py-2" style={GOLD}>{$t("Jugar")}</span>
-      </button>
+          {$t("Los dos al mismo tiempo")}
+        </p>
+        <div className="grid grid-cols-2 gap-2.5 mt-2.5">
+          {[{ g: "duel", icon: "🫧", name: $t("Duelo de burbujas"), text: $t("Cada acierto es un burbujazo."), face: "squint" }, { g: "goal", icon: "⚽", name: $t("Penales"), text: $t("Tira y ataja con palabras."), face: "surprised" }].map((x) => (
+            <button key={x.g} onClick={() => onLive(x.g)} data-testid={`live-${x.g}`} className="rounded-[18px] bg-[#0B1C29]/60 border border-white/15 px-2.5 pt-2.5 pb-3 flex flex-col items-center text-center">
+              <span className="flex items-end"><Axo morph={store.axo.morph} acc={store.axo.acc} expr={x.face} size={58} /><span className="text-[30px] leading-none -ml-2 mb-0.5">{x.icon}</span></span>
+              <span className="text-[15px] font-black leading-tight mt-1.5">{x.name}</span>
+              <span className="flex-1 text-[12px] text-[#C9D6E0] leading-snug mt-0.5">{x.text}</span>
+              <span className="mt-2 text-[13px] font-extrabold rounded-full px-5 py-1.5" style={GOLD}>{$t("Jugar")}</span>
+            </button>
+          ))}
+        </div>
+      </div>
       <DailyCard store={store} onOpenDaily={onOpenDaily} />
       <DuelerCard store={store} />
       <button onClick={() => setSheet(true)} className="w-full mt-3 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}>
