@@ -304,7 +304,7 @@ export default function App() {
           <ChallengesScreen store={store} requests={friendInfo?.requests.length || 0} onOpenFriends={() => setFriendsOpen(true)}
             inbox={inbox} onOpenInvite={openInvite} onDecline={declineInvite} onOpenProfile={(r) => setProfile({ n: r.name, u: r.u })}
             onResume={(seed, s) => setChallenge({ mode: "create", seed, words: s.words, x: s.x || null, l: s.l, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined, fromList: true })}
-            onLive={() => openLive({ mode: "host" })} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={() => openPaywall("retos")}
+            onLive={(game) => openLive({ mode: "host", game })} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={() => openPaywall("retos")}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
             onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
         )}
@@ -386,10 +386,10 @@ export default function App() {
           }} />
       )}
       {liveDuel && (
-        <LiveDuelScreen key={liveDuel.code || "host"} data={liveDuel} store={store} online={online} call={call} onBusy={setLiveBusy}
-          onJoin={(c) => openLive({ mode: "join", code: c.code, from: c.from })} onClose={() => { setLiveDuel(null); if (store.onboarded) goTab("retos"); }} />
+        <LiveDuelScreen key={liveDuel.code || `host:${liveDuel.game}`} data={liveDuel} store={store} online={online} call={call} onBusy={setLiveBusy}
+          onJoin={(c) => openLive({ mode: "join", game: c.game, code: c.code, from: c.from })} onClose={() => { setLiveDuel(null); if (store.onboarded) goTab("retos"); }} />
       )}
-      {liveCall && <InviteBanner invite={{ live: true, by: liveCall.from }} onOpen={() => openLive({ mode: "join", code: liveCall.code, from: liveCall.from })} onClose={clearCall} />}
+      {liveCall && <InviteBanner invite={{ live: true, game: liveCall.game, by: liveCall.from }} onOpen={() => openLive({ mode: "join", game: liveCall.game, code: liveCall.code, from: liveCall.from })} onClose={clearCall} />}
       {banner && !liveCall && <InviteBanner invite={banner} onOpen={() => openInvite(banner)} onClose={() => hideBanner(banner)} />}
       {invite && store.onboarded && (
         <FriendInvite store={store} from={invite} onDone={(added) => { clearFriendInvite(); setInvite(null); if (added) { goTab("retos"); setFriendsOpen(false); } }} />

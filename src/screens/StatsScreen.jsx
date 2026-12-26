@@ -10,7 +10,7 @@ const pct = (n, of) => (of ? Math.round((n / of) * 100) : 0);
 // "en-fr" → "Inglés → francés"
 const inSpanish = new Intl.DisplayNames(["es"], { type: "language" });
 const courseName = (k) => { const s = inSpanish.of(k.split("-")[0]); return LANGS[k] ? `${s[0].toUpperCase()}${s.slice(1)} → ${inSpanish.of(LANGS[k].teaches)}` : k; };
-const DUEL = { bot: "Entrenar con Burbu", friend: "1 vs 1 con un amigo", daily: "Reto del día", team: "2 vs 2", trio: "Batalla de 3", group: "Batalla de 5" };
+const DUEL = { bot: "Entrenar con Burbu", friend: "1 vs 1 con un amigo", daily: "Reto del día", team: "2 vs 2", trio: "Batalla de 3", group: "Batalla de 5", live: "Duelo de burbujas en vivo", live_bot: "Duelo de burbujas con Burbu", goal: "Penales en vivo", goal_bot: "Penales con Burbu" };
 const FROM = { lake: "El mapa", profile: "Perfil", retos: "Retos de grupo" };
 const PLAN = { yearly: "Plan anual", monthly: "Plan mensual" };
 const GOAL = { viajar: "Para viajar", trabajo: "Para el trabajo", escuela: "Para la escuela", conversar: "Para hablar con otros", gusto: "Por gusto" };
