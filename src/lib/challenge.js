@@ -174,6 +174,7 @@ export function groupInviteText(g, tm, myTeam) {
 export const rankPlayers = (players) => [...players].sort((a, b) => (a.rk ?? 0) - (b.rk ?? 0) || b.p - a.p || b.c - a.c);
 // Puntaje de equipo = promedio de sus jugadores (justo aunque un equipo tenga 1 solo).
 export function teamScores(players) {
+  if (players[0]?.ts) return players[0].ts; // jalón de cuerda: ya viene el marcador
   const avg = (t) => { const xs = players.filter((p) => p.t === t); return xs.length ? Math.round(xs.reduce((a, p) => a + p.p, 0) / xs.length) : 0; };
   return { A: avg("A"), B: avg("B") };
 }
