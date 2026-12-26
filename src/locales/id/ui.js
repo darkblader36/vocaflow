@@ -1554,5 +1554,4 @@ export default {
   "Reparar sonido": "Perbaiki suara",
   "Listo, ya debe oírse.": "Selesai, sekarang seharusnya terdengar.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "Masih tidak ada suara? Coba tes suara",
-  "🎵 Toca para empezar con música": "🎵 Ketuk untuk mulai dengan musik",
 };

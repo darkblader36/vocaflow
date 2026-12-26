@@ -42,66 +42,81 @@ export function audio() {
 // El motor que ya existe, sin crearlo: en iPhone solo debe nacer dentro de un toque (creado antes puede quedarse mudo).
 export const liveAudio = () => ctx;
 
-// "playback" = suena aunque el iPhone esté en silencio. Se pide antes de crear cualquier sonido.
-function session() {
-  try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch { /* no soportado */ }
+// Modo de sonido de iOS. "playback" suena aunque el iPhone esté en silencio, pero al reabrir la app iOS a veces lo niega
+// (iOS 26: el motor no pasa de "suspended" y el reproductor corre mudo). Si pasa, se prueban los demás, en orden.
+const TYPES = ["playback", "ambient", "auto", "transient"];
+let typeAt = 0;
+let fails = 0; // intentos seguidos sin sonido
+const iosSession = typeof navigator !== "undefined" ? navigator.audioSession : null;
+function session(type = TYPES[typeAt]) {
+  try { if (iosSession && iosSession.type !== type) iosSession.type = type; } catch { /* no soportado */ }
 }
-session();
+// Ningún modo funcionó: solo queda la voz del teléfono, que va por otro camino (lib/voice.js).
+export const audioDead = () => fails >= TYPES.length;
 
-// iOS a veces deja el AudioContext atorado: "interrupted" (resume() no lo revive) o "running" con el reloj congelado.
-// Tras cada toque se comprueba que el reloj avance; si no, el siguiente toque crea otro motor.
+// Tras cada toque se comprueba que el motor corra y su reloj avance; si no, se crea otro.
 let broken = false;
 let stuckAt = 0; // reloj del motor cuando se vio atorado
 let checking = null;
 const rebuilt = new Set();
 export const onAudioRebuilt = (fn) => rebuilt.add(fn);
+const revived = new Set();
+export const onAudioRetry = (fn) => revived.add(fn); // motor nuevo sin esperar otro toque: la música vuelve a empezar
 const notes = new Set();
 export const onAudioNote = (fn) => notes.add(fn); // para el registro de public/sonido.html
-const note = (how) => notes.forEach((fn) => fn(how));
+const note = (how) => notes.forEach((fn) => fn(iosSession ? `${how} (${iosSession.type})` : how));
 let healthy = false;
 function checkClock() {
   if (checking) return;
   const c = ctx, t0 = c.currentTime;
+  // Menos de 1 s: iOS todavía cuenta lo que se haga aquí como parte del toque.
   checking = setTimeout(() => {
     checking = null;
     if (c !== ctx || document.hidden) return;
     const ok = c.state === "running" && c.currentTime - t0 > 0.05;
     if (ok !== healthy || !ok) note(ok ? "motor bien" : "motor atorado");
     healthy = ok; broken = !ok; stuckAt = c.currentTime;
+    if (ok) { fails = 0; return; }
+    fails += 1;
+    if (iosSession && fails < TYPES.length) { start(); revived.forEach((fn) => fn()); }
   }, 900);
 }
-function rebuild() {
+function drop() { // suelta el motor actual
   const old = ctx;
   clearTimeout(checking); checking = null;
   ctx = null; unlocked = false; broken = false; healthy = false;
   rebuilt.forEach((fn) => fn());
+  return () => { try { old?.close()?.catch?.(() => {}); } catch { /* ya estaba cerrado */ } };
+}
+function rebuild() {
+  const close = drop();
   audio(); // primero nace el nuevo: si no queda ninguno, iOS apaga el sonido de la página
-  try { old?.close()?.catch?.(() => {}); } catch { /* ya estaba cerrado */ }
+  close();
 }
 // Reinicio completo desde Perfil → Ajustes. Llamar dentro de un toque.
 export function resetAudio() {
-  try { if (navigator.audioSession) navigator.audioSession.type = "auto"; } catch { /* no soportado */ }
   note("reinicio a mano");
+  if (broken) typeAt = (typeAt + 1) % TYPES.length; else typeAt = 0;
+  session("auto");
   rebuild();
   return unlockAudio();
 }
 if (typeof document !== "undefined") {
-  // Al salir se pausa todo; al volver se intenta revivir y, si no pudo, el primer toque crea otro motor.
+  // Al salir de la app se suelta el sonido por completo. En iOS primero se quita "playback": mientras está puesto,
+  // el iPhone no libera el sonido y la siguiente vez que se abre la app puede quedarse muda.
+  const release = () => {
+    typeAt = 0; fails = 0;
+    session("auto");
+    if (ctx) drop()();
+  };
   document.addEventListener("visibilitychange", () => {
+    if (iosSession) { if (document.hidden) release(); return; } // al volver, el siguiente toque lo enciende
     if (!ctx || !unlocked) return;
     clearTimeout(checking); checking = null;
     if (document.hidden) ctx.suspend().catch(() => {});
-    else { session(); ctx.resume().catch(() => {}); checkClock(); }
+    else { ctx.resume().catch(() => {}); checkClock(); }
   });
-  // Al cerrar la app se suelta el audio para que la siguiente vez empiece limpio.
-  window.addEventListener("pagehide", () => {
-    if (!ctx) return;
-    const old = ctx;
-    clearTimeout(checking); checking = null;
-    ctx = null; unlocked = false; broken = false; healthy = false;
-    rebuilt.forEach((fn) => fn());
-    try { old.close().catch(() => {}); } catch { /* ya estaba cerrado */ }
-  });
+  window.addEventListener("pagehide", release);
 }
 export const voiceOut = () => (audio() ? voiceBus : null);
 export const buses = () => (audio() ? { music: musicBus, sfx: sfxBus } : null);
@@ -116,9 +131,12 @@ const inGesture = () => (navigator.userActivation ? navigator.userActivation.isA
 
 // Cada toque: enciende el audio (iOS) o lo revive si se atoró.
 export function unlockAudio() {
-  if (!inGesture()) return false;
+  return inGesture() ? start() : false;
+}
+function start() {
+  if (broken && ctx?.state === "running" && ctx.currentTime - stuckAt > 0.05) { broken = false; fails = 0; } // solo tardó en arrancar
+  if (broken) typeAt = (typeAt + 1) % TYPES.length;
   session();
-  if (broken && ctx?.state === "running" && ctx.currentTime - stuckAt > 0.05) broken = false; // solo tardó en arrancar
   if (ctx && (broken || ctx.state === "closed")) rebuild();
   const c = audio(); if (!c) return false;
   if (c.state !== "running") c.resume().catch(() => {});

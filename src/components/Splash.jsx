@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Axo from "./Axo";
-import { getSettings } from "../lib/sound";
 import { $t, teaches, wordPack } from "../lib/i18n";
 
 // Pantalla de carga al abrir la app (~2 s): Axo con letras y palabras del idioma que se aprende flotando.
@@ -73,9 +72,6 @@ export default function Splash({ axo, onDone }) {
       <div className="relative w-[160px] h-[6px] rounded-full bg-white/10 mt-8 overflow-hidden">
         <div className="h-full rounded-full vf-fill" style={{ background: "linear-gradient(90deg,#3FD0A8,#F5B83D)", animationDuration: `${SPLASH_MS - 100}ms` }} />
       </div>
-
-      {/* El iPhone no deja sonar nada hasta que se toca la pantalla */}
-      {getSettings().music && <p data-testid="tap-music" className="relative mt-5 text-[15px] font-bold text-white vf-rise" style={{ animationDelay: ".7s" }}>{$t("🎵 Toca para empezar con música")}</p>}
 
       <p translate="no" className="absolute inset-x-0 text-center text-[15px] text-white/90 vf-rise" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 28px)", animationDelay: "1.1s" }}>
         <b className="font-extrabold">Salinas</b> Systems Works

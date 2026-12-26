@@ -1554,5 +1554,4 @@ export default {
   "Reparar sonido": "Fix sound",
   "Listo, ya debe oírse.": "Done, you should hear it now.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "Still no sound? Run the sound test",
-  "🎵 Toca para empezar con música": "🎵 Tap to start with music",
 };

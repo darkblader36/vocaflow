@@ -1554,5 +1554,4 @@ export default {
   "Reparar sonido": "Reparar som",
   "Listo, ya debe oírse.": "Pronto, já deve dar para ouvir.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "Continua sem som? Faça o teste de som",
-  "🎵 Toca para empezar con música": "🎵 Toque para começar com música",
 };

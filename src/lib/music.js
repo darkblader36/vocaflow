@@ -1,7 +1,7 @@
 // Música de fondo: archivos ya grabados (public/music/*.mp3) que se repiten en bucle.
 // Antes se creaba con código en el teléfono y en algunos iPhone fallaba al entrar; ahora solo se reproduce.
 // Para cambiarla por otra: poner los mp3 nuevos y su duración en TRACKS (la propia se graba con "npm run music").
-import { audio, liveAudio, buses, isUnlocked, getSettings, onSettings, onAudioRebuilt } from "./sound";
+import { audio, liveAudio, buses, isUnlocked, getSettings, onSettings, onAudioRebuilt, onAudioRetry } from "./sound";
 
 // loop = segundos de una vuelta. pad = margen repetido al inicio y al final del archivo: el mp3 agrega un
 // silencio que cambia según el teléfono, y con el margen el bucle siempre cierra sin corte.
@@ -113,4 +113,5 @@ export function duckMusic(seconds = 1.4) {
   duck.gain.setTargetAtTime(1, t + seconds, 0.3);
 }
 
+onAudioRetry(() => sync());
 onAudioRebuilt(() => { duck = null; current = null; }); // audio nuevo: la música vuelve a empezar con resumeMusic()

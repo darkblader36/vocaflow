@@ -1554,5 +1554,4 @@ export default {
   "Reparar sonido": "音を直す",
   "Listo, ya debe oírse.": "直しました。もう聞こえるはずです。",
   "¿Sigue sin oírse? Haz la prueba de sonido": "まだ聞こえませんか？音のテストをする",
-  "🎵 Toca para empezar con música": "🎵 タップして音楽と一緒に始めよう",
 };
