@@ -9,7 +9,7 @@ import numpy as np
 import onnxruntime as rt
 from kokoro_onnx import Kokoro
 
-VOICE = "af_heart"
+VOICE = os.environ.get("VOICE", "af_heart")
 # Palabras que se escriben igual y suenan distinto, o que la voz dice mal: texto que se le da en su lugar (o "/fonemas/").
 FIX = json.load(open(os.path.join(sys.argv[1], "fix.json"))) if os.path.exists(os.path.join(sys.argv[1], "fix.json")) else {}
 
@@ -31,6 +31,17 @@ def trim(a, sr):  # quita silencio, deja 40 ms antes y 90 ms después, e iguala 
     a = a.copy(); a[:n] *= np.linspace(0, 1, n); a[-n:] *= np.linspace(1, 0, n)
     loud = np.sqrt(np.mean(a[np.abs(a) > .02] ** 2)) if (np.abs(a) > .02).any() else 1
     return np.concatenate([a * min(.16 / loud, .95 / np.abs(a).max()), np.zeros(int(sr * .05))]).astype(np.float32)
+
+
+# espeak escribe los sonidos de otra forma que la que aprendió Kokoro (sin esto, "boy" suena casi como "bye").
+SOUNDS = [("ʔn", "tᵊn"), ("eɪ", "A"), ("aɪ", "I"), ("oʊ", "O"), ("ɔɪ", "Y"), ("aʊ", "W"), ("tʃ", "ʧ"), ("dʒ", "ʤ"), ("ɜːɹ", "ɜɹ"), ("ɜː", "ɜɹ"),
+          ("ɪə", "iə"), ("ɚ", "əɹ"), ("ɐ", "ə"), ("əl", "ᵊl"), ("ɬ", "l"), ("ʲ", ""), ("̩", ""), ("ː", ""), ("r", "ɹ"), ("x", "k"), ("ç", "k"), ("e", "A"), ("ᵻ", "ɪ")]
+
+
+def kokoro_sounds(ph):
+    for a, b in SOUNDS:
+        ph = ph.replace(a, b)
+    return ph
 
 
 def after_pause(a, sr):  # lo que sigue a la pausa más larga ("The word is: … water")
@@ -70,7 +81,7 @@ def main():
                  else [(say, .9), (say, 1), (say, .8)]) if word else [(say, .92), (say, 1), (say, .85), (say, .8)]
         for n, (t, speed) in enumerate(tries):
             ph = t.startswith("/")
-            a, sr = tts.create(t.strip("/") if ph else t, voice=VOICE, speed=speed, lang="en-us", is_phonemes=ph)
+            a, sr = tts.create(kokoro_sounds(t.strip("/") if ph else tts.tokenizer.phonemize(t, "en-us")), voice=VOICE, speed=speed, is_phonemes=True)
             a = trim(after_pause(a, sr) if t == cut else a, sr)
             best = best if best is not None else a
             if not asr:
