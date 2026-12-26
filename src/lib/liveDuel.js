@@ -14,7 +14,7 @@ export const GONE_MS = 15000; // sin señales del rival: se fue
 const POOL = 60, AGAIN = 4; // una palabra fallada vuelve a salir 4 preguntas después
 
 const mix = (l) => { const o = [...l]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
-// Preguntas de un jugador: escuchar o ver la palabra y elegir su significado.
+// Preguntas de un jugador: la palabra se ve y se oye a la vez (nadie tiene ventaja) y se elige su significado.
 export function makeDeck(store) {
   const known = mix(WORDS.filter((w) => store.cards[w.id] && store.cards[w.id].stage !== "new"));
   const extra = known.length >= 20 ? [] : mix(FREE_WORDS.slice(0, 30).filter((w) => !known.includes(w))).slice(0, 20 - known.length);
@@ -22,14 +22,14 @@ export function makeDeck(store) {
   let queue = [], round = 0;
   const fill = () => {
     const ids = (round ? mix(words) : words).map((w) => w.id);
-    queue.push(...buildQuestions(ids, newSeed()).map((q, i) => ({ ...q, kind: (i + round) % 2 ? "meaning" : "listen" })));
+    queue.push(...buildQuestions(ids, newSeed()));
     round += 1;
   };
   fill();
   return {
     words,
     next: () => { if (queue.length <= AGAIN) fill(); return queue.shift(); },
-    again: (q) => queue.splice(AGAIN, 0, { ...q, kind: "meaning", options: mix(q.options) }),
+    again: (q) => queue.splice(AGAIN, 0, { ...q, options: mix(q.options) }),
   };
 }
 
