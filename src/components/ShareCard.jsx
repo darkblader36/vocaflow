@@ -2,6 +2,7 @@ import { bossAl, bossEl } from "../data/regions";
 import React, { useEffect, useRef, useState } from "react";
 import { Share2, Download } from "lucide-react";
 import { axo } from "../lib/axo";
+import { iconCanvas } from "../lib/icons";
 import { $t, locale, spaced } from "../lib/i18n";
 
 const W = 1080, H = 1920; // 9:16, formato de estados e historias
@@ -29,6 +30,7 @@ function loadSvg(svg) {
 async function draw(canvas, d) {
   const ctx = canvas.getContext("2d");
   canvas.width = W; canvas.height = H;
+  await iconCanvas(ctx, "🔥📚");
 
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, "#0F2E44"); bg.addColorStop(1, "#0B1D2B");

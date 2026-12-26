@@ -14,6 +14,7 @@ import { CHAPTER13_WORDS } from "./words14";
 import { CHAPTER14_WORDS } from "./words15";
 import { CHAPTER15_WORDS } from "./words16";
 import { $t, wordPack, teaches } from "../lib/i18n";
+import { wordIcon } from "../lib/icons";
 
 // Cada palabra: [en, es, phon, cat, exEn, exEs, emoji]
 // Pronunciación (phon): sílaba fuerte con tilde; th suave = z (zenks), th sonora = d (móder),
@@ -274,7 +275,8 @@ export function buildWords(TR, target) {
   const FLIP = target !== "en"; // curso de otro idioma: "en" es siempre la palabra que se aprende
   return ALL.map((w, i) => ({
     id: i + 1,
-    en: w[0], cat: w[3], exEn: w[4], emoji: w[6],
+    en: w[0], cat: w[3], exEn: w[4], emoji: wordIcon(w[0]) ?? w[6], // dibujo propio de la palabra, si tiene
+   
     // es = significado, phon = pronunciación y exEs = frase, en el idioma del usuario.
     es: TR?.[w[0]]?.[0] ?? w[1], phon: TR?.[w[0]]?.[1] ?? w[2], exEs: TR?.[w[0]]?.[2] ?? w[5],
     // Al aprender otro idioma se voltean: la palabra y su frase van en ese idioma y el significado en inglés; art = "el", "la"…

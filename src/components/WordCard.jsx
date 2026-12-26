@@ -40,7 +40,7 @@ export default function WordCard({ word, revealed }) {
       </div>
       <div className="relative h-[120px] flex items-center justify-center overflow-hidden" style={{ background: "linear-gradient(160deg,#DFF1FF,#BFE3FF)" }}>
         <div className="absolute w-[60px] h-[220px] bg-white/50 rotate-[30deg] left-10 -top-10 blur-md" />
-        <span className="relative text-[66px] leading-none">{word.emoji}</span>
+        <span className="relative text-[88px] leading-none">{word.emoji}</span>
       </div>
       <div className="px-4 pt-3.5 pb-4 flex flex-col items-center">
         <p {...target()} {...fit(word.en, 42, 300, 0.4)} className="text-[42px] font-black leading-none tracking-tight text-center">{word.art && <span className="text-[26px] font-extrabold text-[#8A6D3B]">{word.art}{word.art.endsWith("’") ? "" : " "}</span>}{word.en}{word.gender && <span className="text-[17px] font-bold text-[#8A6D3B]"> ({word.gender}.)</span>}</p>

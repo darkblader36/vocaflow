@@ -997,3 +997,7 @@ html[lang^="en"][data-teaches="ko"] { word-break: keep-all; overflow-wrap: break
 .fall-c15.boss-fall .boss-c15 .bs-arm-l, .fall-c15.boss-fall-done .boss-c15 .bs-arm-l { animation: bs2-arm-flop .8s ease-out forwards; }
 .fall-c15.boss-fall .boss-c15 .bs-arm-r, .fall-c15.boss-fall-done .boss-c15 .bs-arm-r { animation: bs4-arm-flop .8s ease-out forwards; }
 .fall-c15.boss-fall .boss-c15 .bs-cape, .fall-c15.boss-fall-done .boss-c15 .bs-cape { opacity: 0; transition: opacity .4s; }
+
+/* Iconos propios en lugar de emojis (lib/icons): ocupan lo mismo que una letra y siguen su tamaño */
+img.vf-i { display: inline-block; width: 1.4em; height: 1.4em; max-width: none; margin: -.2em 0; vertical-align: -.33em; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.leading-none > img.vf-i:only-child { width: 1.2em; height: 1.2em; margin: -.1em 0; vertical-align: top; }
