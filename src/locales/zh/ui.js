@@ -1554,4 +1554,7 @@ export default {
   "Reparar sonido": "修复声音",
   "Listo, ya debe oírse.": "好了，现在应该能听到了。",
   "¿Sigue sin oírse? Haz la prueba de sonido": "还是听不到？做个声音测试",
+  "¡Hola de nuevo, {0}!": "欢迎回来，{0}！",
+  "¡Te damos la bienvenida!": "欢迎你！",
+  "Tu lago te espera con palabras nuevas.": "你的湖里有新单词在等你。",
 };

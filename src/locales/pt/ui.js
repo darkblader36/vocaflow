@@ -1554,4 +1554,7 @@ export default {
   "Reparar sonido": "Reparar som",
   "Listo, ya debe oírse.": "Pronto, já deve dar para ouvir.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "Continua sem som? Faça o teste de som",
+  "¡Hola de nuevo, {0}!": "Olá de novo, {0}!",
+  "¡Te damos la bienvenida!": "Boas-vindas!",
+  "Tu lago te espera con palabras nuevas.": "Seu lago espera você com palavras novas.",
 };

@@ -399,7 +399,7 @@ export default function App() {
       {dailyOpen && <DailyScreen store={store} onClose={() => setDailyOpen(false)} />}
       {account && <AccountScreen store={store} mode={account} onClose={() => { setAccount(null); refreshFriends(); }} />}
       {statsOpen && <StatsScreen onClose={() => setStatsOpen(false)} />}
-      {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
+      {splash && <Splash axo={store.axo} known={store.onboarded} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (
         <PaywallScreen onUpgrade={() => { store.setPremium(true); closeOverlay(); }} onClose={closeOverlay} />
       )}

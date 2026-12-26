@@ -1554,4 +1554,7 @@ export default {
   "Reparar sonido": "Fix sound",
   "Listo, ya debe oírse.": "Done, you should hear it now.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "Still no sound? Run the sound test",
+  "¡Hola de nuevo, {0}!": "Welcome back, {0}!",
+  "¡Te damos la bienvenida!": "Welcome!",
+  "Tu lago te espera con palabras nuevas.": "Your lake is waiting with new words.",
 };

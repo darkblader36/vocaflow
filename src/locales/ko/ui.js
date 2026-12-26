@@ -1554,4 +1554,7 @@ export default {
   "Reparar sonido": "소리 고치기",
   "Listo, ya debe oírse.": "됐어요. 이제 들릴 거예요.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "아직 안 들리나요? 소리 테스트 하기",
+  "¡Hola de nuevo, {0}!": "다시 만나 반가워요, {0}!",
+  "¡Te damos la bienvenida!": "환영해요!",
+  "Tu lago te espera con palabras nuevas.": "호수에서 새 단어가 기다리고 있어요.",
 };

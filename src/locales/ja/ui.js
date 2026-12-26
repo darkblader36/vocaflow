@@ -1554,4 +1554,7 @@ export default {
   "Reparar sonido": "音を直す",
   "Listo, ya debe oírse.": "直しました。もう聞こえるはずです。",
   "¿Sigue sin oírse? Haz la prueba de sonido": "まだ聞こえませんか？音のテストをする",
+  "¡Hola de nuevo, {0}!": "おかえり、{0}！",
+  "¡Te damos la bienvenida!": "ようこそ！",
+  "Tu lago te espera con palabras nuevas.": "湖で新しい単語が待っています。",
 };

@@ -1554,4 +1554,7 @@ export default {
   "Reparar sonido": "Sửa âm thanh",
   "Listo, ya debe oírse.": "Xong, giờ bạn sẽ nghe được.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "Vẫn không nghe thấy? Thử kiểm tra âm thanh",
+  "¡Hola de nuevo, {0}!": "Chào mừng trở lại, {0}!",
+  "¡Te damos la bienvenida!": "Chào mừng bạn!",
+  "Tu lago te espera con palabras nuevas.": "Hồ của bạn đang chờ với những từ mới.",
 };
