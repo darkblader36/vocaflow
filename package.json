@@ -8,6 +8,7 @@
     "build": "vite build",
     "i18n": "node scripts/i18n-check.mjs",
     "preview": "vite preview --host",
+    "music": "node scripts/make-music.mjs",
     "sfx": "node scripts/make-sfx.mjs"
   },
   "dependencies": {

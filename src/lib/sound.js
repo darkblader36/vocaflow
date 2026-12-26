@@ -21,39 +21,22 @@ export function onSettings(fn) { listeners.add(fn); return () => listeners.delet
 let ctx = null;
 let sfxBus = null;
 let musicBus = null;
-let reverbIn = null;
-
-export function impulse(c, seconds = 2.4, decay = 3) {
-  const len = Math.floor(c.sampleRate * seconds);
-  const buf = c.createBuffer(2, len, c.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = buf.getChannelData(ch);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
-  }
-  return buf;
-}
 
 export function audio() {
   if (ctx) return ctx;
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return null;
-  // En Android el búfer de audio "interactivo" es muy pequeño y, si el teléfono se ocupa (animaciones,
-  // scroll), se vacía y se oyen chasquidos. "playback" usa un búfer más grande (un poco más de retraso, inaudible aquí).
-  const android = /Android/i.test(navigator.userAgent || "");
-  try { ctx = new C(android ? { latencyHint: "playback" } : undefined); } catch { ctx = new C(); }
+  // El búfer de audio "interactivo" es muy pequeño y, si el teléfono se ocupa (animaciones al entrar, scroll),
+  // se vacía y se oyen chasquidos. "playback" usa un búfer más grande (un poco más de retraso, inaudible aquí).
+  try { ctx = new C({ latencyHint: "playback" }); } catch { ctx = new C(); }
   const master = ctx.createDynamicsCompressor();
   master.threshold.value = -10; master.ratio.value = 4;
   master.connect(ctx.destination);
   sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
   musicBus = ctx.createGain(); musicBus.gain.value = settings.music ? 1 : 0; musicBus.connect(master);
-  // Reverb compartida (sala amplia, "lago").
-  const conv = ctx.createConvolver(); conv.buffer = impulse(ctx);
-  const wet = ctx.createGain(); wet.gain.value = 0.5;
-  reverbIn = ctx.createGain();
-  reverbIn.connect(conv); conv.connect(wet); wet.connect(musicBus);
   return ctx;
 }
-export const buses = () => (audio() ? { music: musicBus, sfx: sfxBus, reverb: reverbIn } : null);
+export const buses = () => (audio() ? { music: musicBus, sfx: sfxBus } : null);
 
 onSettings((s) => {
   if (!ctx) return;
