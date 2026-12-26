@@ -1,11 +1,23 @@
-// Voz grabada (public/voice/<idioma>/*.mp3): suena por el mismo camino que la música y los efectos, así no depende
-// de las voces de cada teléfono (en algunos iPhone la del navegador se queda muda sin avisar).
+// Voz grabada (public/voice/<idioma>/*.mp3). No depende de las voces de cada teléfono (en algunos iPhone la del
+// navegador se queda muda sin avisar). Suena con un reproductor normal (<audio>): en iOS el AudioContext de la música
+// puede quedarse mudo aunque diga "running" (al volver de WhatsApp o al cerrar otra pestaña con sonido; WebKit 291892
+// y 276687) y el reproductor sigue funcionando. Si falla, se intenta por el AudioContext y al final habla el teléfono.
 // Los archivos se graban con scripts/make-voice.py. Lo que no está grabado usa la voz del teléfono (lib/audio.js).
 import { audio, voiceOut } from "./sound";
 
 export const RECORDED = ["en"]; // idiomas con audios
 const MAX = 80; // audios listos en memoria
-const buffers = new Map(); // "en/archivo" → promesa del audio (null = no existe)
+const clips = new Map(); // "en/archivo" → { ready, url, data } (url = null si no existe)
+
+// Últimos sonidos, solo en este teléfono: public/sonido.html los muestra para saber por qué alguien no oye.
+const LOG_KEY = "vocaflow.audiolog.v1";
+const BUILD = (import.meta.url.match(/([\w-]+)\.js/) || [])[1] || "dev";
+export function logSound(entry) {
+  try {
+    const old = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+    localStorage.setItem(LOG_KEY, JSON.stringify([...old.slice(-24), { t: Date.now(), b: BUILD, ctx: audio()?.state, ...entry }]));
+  } catch (e) { /* sin espacio */ }
+}
 
 // Mismo nombre que voice_name() de scripts/make-voice.py.
 function hash(text, seed) {
@@ -17,56 +29,111 @@ export const voiceName = (text) => hash(text, 0x811c9dc5) + hash(text, 0x1234567
 
 function load(text, tg) {
   const key = `${tg}/${voiceName(text)}`;
-  const had = buffers.get(key);
-  if (had) { buffers.delete(key); buffers.set(key, had); return had; }
-  const c = audio();
-  const p = (async () => {
+  const had = clips.get(key);
+  if (had) { clips.delete(key); clips.set(key, had); return had; }
+  const clip = { url: undefined, data: null };
+  clip.ready = (async () => {
     const res = await fetch(`${import.meta.env.BASE_URL || "./"}voice/${key}.mp3`);
-    if (res.status === 404 || (res.ok && !(res.headers.get("content-type") || "").includes("audio"))) return null;
+    if (res.status === 404 || (res.ok && !(res.headers.get("content-type") || "").includes("audio"))) { clip.url = null; return; }
     if (!res.ok) throw new Error(res.status);
-    const data = await res.arrayBuffer();
-    return new Promise((ok, no) => c.decodeAudioData(data, ok, no));
+    clip.data = await res.blob();
+    clip.url = URL.createObjectURL(clip.data);
   })();
-  buffers.set(key, p);
-  p.catch(() => buffers.delete(key)); // sin internet: se intenta otra vez
-  if (buffers.size > MAX) buffers.delete(buffers.keys().next().value);
-  return p;
+  clips.set(key, clip);
+  clip.ready.catch(() => clips.delete(key)); // sin internet: se intenta otra vez
+  if (clips.size > MAX) {
+    const [oldKey, old] = clips.entries().next().value;
+    clips.delete(oldKey);
+    if (old.url && player?.src !== old.url) URL.revokeObjectURL(old.url);
+  }
+  return clip;
 }
 
 // Deja listos los audios que vienen (al abrir una lección o un reto) para que suenen al instante.
 export function preloadVoice(texts, tg) {
-  if (!RECORDED.includes(tg) || !audio()) return;
-  texts.filter(Boolean).slice(0, MAX - 10).forEach((t) => load(t, tg).catch(() => {}));
+  if (!RECORDED.includes(tg)) return;
+  texts.filter(Boolean).slice(0, MAX - 10).forEach((t) => load(t, tg));
 }
 
-let playing = null;
+// Un solo reproductor: el iPhone solo deja sonar sin toque al que ya sonó dentro de uno, así que se "abre" en el primero.
+let player = null;
+let playerOpen = false;
+function silence() { // WAV mudo de 0.1 s
+  const n = 800, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer);
+  [[0, "RIFF"], [8, "WAVEfmt "], [36, "data"]].forEach(([at, s]) => [...s].forEach((c, k) => { b[at + k] = c.charCodeAt(0); }));
+  v.setUint32(4, 36 + n, true); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); v.setUint32(40, n, true);
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+function getPlayer() {
+  if (!player && typeof Audio !== "undefined") { player = new Audio(); player.preload = "auto"; player.setAttribute("playsinline", ""); }
+  return player;
+}
+export function unlockPlayer() {
+  const el = getPlayer();
+  if (!el || playerOpen || !el.paused) return;
+  el.src = silence();
+  el.play()?.then(() => { playerOpen = true; }, () => {});
+}
+
+let source = null; // respaldo por AudioContext
 let turn = 0; // si se pide otro audio (o se calla) mientras uno carga, el viejo ya no suena
 export function stopVoice() {
   turn += 1;
-  try { playing?.stop(); } catch (e) { /* ya había terminado */ }
-  playing = null;
+  try { source?.stop(); } catch (e) { /* ya había terminado */ }
+  source = null;
+  if (player && !player.paused && playerOpen) player.pause();
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function withPlayer(url, rate) {
+  const el = getPlayer();
+  if (!el) throw new Error("sin reproductor");
+  el.src = url;
+  el.defaultPlaybackRate = rate; el.playbackRate = rate;
+  await Promise.race([el.play(), wait(2500).then(() => { throw new Error("no arrancó"); })]);
+  playerOpen = true;
+  return (Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 1.2) / rate;
+}
+
+async function withContext(clip, rate, mine) {
+  const c = audio();
+  if (!c) return null;
+  if (c.state !== "running") c.resume().catch(() => {});
+  const data = await clip.data.arrayBuffer();
+  const buf = await new Promise((ok, no) => c.decodeAudioData(data, ok, no));
+  for (let i = 0; i < 10 && c.state !== "running"; i++) await wait(50);
+  if (mine !== turn) return 0;
+  if (c.state !== "running") return null;
+  source = c.createBufferSource();
+  source.buffer = buf; source.playbackRate.value = rate;
+  source.connect(voiceOut()); source.start();
+  return buf.duration / rate;
+}
+
 // Devuelve los segundos que dura, 0 si ya no hacía falta, o null si no se pudo (entonces habla el teléfono).
+// Si el audio ya está descargado suena de inmediato, dentro del mismo toque.
 export async function playVoice(text, tg, rate = 1) {
   if (!RECORDED.includes(tg)) return null;
-  const c = audio(); if (!c) return null;
   stopVoice();
   const mine = turn;
-  // Llamada, Siri o cambio de app: el iPhone deja el audio "interrumpido" y hay que reactivarlo.
-  if (c.state !== "running") c.resume().catch(() => {});
+  const clip = load(text, tg);
+  if (clip.url === undefined) {
+    try { await Promise.race([clip.ready, wait(4000)]); } catch (e) { /* sin internet */ }
+    if (mine !== turn) return 0;
+  }
+  if (!clip.url) { logSound({ w: text, how: "sin archivo" }); return null; }
   try {
-    const buf = await Promise.race([load(text, tg), wait(4000).then(() => undefined)]);
+    const seconds = await withPlayer(clip.url, rate);
+    if (mine === turn) setTimeout(() => mine === turn && logSound({ w: text, how: "reproductor", at: +player.currentTime.toFixed(2) }), 350);
+    return seconds;
+  } catch (e) {
     if (mine !== turn) return 0;
-    if (!buf) return null;
-    for (let i = 0; i < 10 && c.state !== "running"; i++) await wait(50);
-    if (mine !== turn) return 0;
-    if (c.state !== "running") return null;
-    const src = c.createBufferSource();
-    src.buffer = buf; src.playbackRate.value = rate;
-    src.connect(voiceOut()); src.start();
-    playing = src;
-    return buf.duration / rate;
-  } catch (e) { return mine === turn ? null : 0; }
+    player?.pause();
+    let seconds = null;
+    try { seconds = await withContext(clip, rate, mine); } catch (e2) { /* habla el teléfono */ }
+    logSound({ w: text, how: seconds === null ? "nada" : "respaldo", err: `${e?.name || ""} ${e?.message || ""}`.trim().slice(0, 90) });
+    return mine === turn ? seconds : 0;
+  }
 }

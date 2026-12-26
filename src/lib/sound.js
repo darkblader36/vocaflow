@@ -19,6 +19,7 @@ export function setSetting(key, value) {
 export function onSettings(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 let ctx = null;
+let unlocked = false;
 let sfxBus = null;
 let musicBus = null;
 let voiceBus = null;
@@ -38,6 +39,21 @@ export function audio() {
   voiceBus = ctx.createGain(); voiceBus.gain.value = 1.3; voiceBus.connect(master); // palabras grabadas (lib/voice.js)
   return ctx;
 }
+// iOS a veces deja el AudioContext atorado ("interrupted") y resume() ya no lo revive: en el siguiente toque se crea otro.
+let stuckSince = 0;
+const rebuilt = new Set();
+export const onAudioRebuilt = (fn) => rebuilt.add(fn);
+function rebuildIfStuck() {
+  if (!ctx || !unlocked) return;
+  if (ctx.state === "running") { stuckSince = 0; return; }
+  if (!stuckSince) { stuckSince = Date.now(); return; }
+  if (Date.now() - stuckSince < 1200) return;
+  stuckSince = 0;
+  const old = ctx;
+  ctx = null; unlocked = false;
+  try { old.close(); } catch { /* ya estaba cerrado */ }
+  rebuilt.forEach((fn) => fn());
+}
 export const voiceOut = () => (audio() ? voiceBus : null);
 export const buses = () => (audio() ? { music: musicBus, sfx: sfxBus } : null);
 
@@ -47,11 +63,11 @@ onSettings((s) => {
 });
 
 // Primer toque: activa el audio (iOS) y deja sonar aunque el iPhone esté en silencio.
-let unlocked = false;
 export function unlockAudio() {
+  rebuildIfStuck();
   const c = audio(); if (!c) return false;
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* no soportado */ }
-  if (c.state !== "running") c.resume();
+  if (c.state !== "running") c.resume().catch(() => {});
   if (!unlocked) {
     const src = c.createBufferSource(); src.buffer = c.createBuffer(1, 1, 22050);
     src.connect(c.destination); src.start(0);
