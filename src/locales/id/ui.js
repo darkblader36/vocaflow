@@ -1071,6 +1071,8 @@ export default {
   "Ajustes": "Pengaturan",
   "Música": "Musik",
   "Efectos de sonido": "Efek suara",
+  "Ayudar a mejorar la app": "Bantu tingkatkan aplikasi",
+  "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "Mengirim data penggunaan anonim, tanpa nama atau emailmu.",
   "🎯 Meta diaria": "🎯 Target harian",
   "Palabras por día (aprendidas o repasadas).": "Kata per hari (dipelajari atau diulang).",
   "🌐 Mi idioma": "🌐 Bahasaku",

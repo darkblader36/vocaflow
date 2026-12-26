@@ -1071,6 +1071,8 @@ export default {
   "Ajustes": "सेटिंग",
   "Música": "संगीत",
   "Efectos de sonido": "ध्वनि प्रभाव",
+  "Ayudar a mejorar la app": "ऐप को बेहतर बनाने में मदद करें",
+  "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "बिना नाम और ईमेल के, गुमनाम उपयोग डेटा भेजता है।",
   "🎯 Meta diaria": "🎯 रोज़ का लक्ष्य",
   "Palabras por día (aprendidas o repasadas).": "हर दिन के शब्द (सीखे या दोहराए हुए)।",
   "🌐 Mi idioma": "🌐 मेरी भाषा",

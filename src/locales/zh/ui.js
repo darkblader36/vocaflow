@@ -1071,6 +1071,8 @@ export default {
   "Ajustes": "设置",
   "Música": "音乐",
   "Efectos de sonido": "音效",
+  "Ayudar a mejorar la app": "帮助改进应用",
+  "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "发送匿名使用数据，不包含你的名字和邮箱。",
   "🎯 Meta diaria": "🎯 每日目标",
   "Palabras por día (aprendidas o repasadas).": "每天的单词数（学习或复习）。",
   "🌐 Mi idioma": "🌐 我的语言",

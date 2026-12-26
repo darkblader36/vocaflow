@@ -11,13 +11,14 @@ import { buildPractice, PRACTICE_BONUS_XP } from "../lib/practice";
 import { countsAsReview } from "../lib/srs";
 import { XP_PER_WORD } from "../lib/game";
 import { WORDS, withRoma } from "../data/words";
+import { track } from "../lib/track";
 import { $t } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 
 // Lección: cada palabra es una carta ("Mostrar significado" → "Guardar en mi colección"),
 // luego una ronda de práctica (escuchar, elegir, armar, unir) y el resumen.
-export default function LessonScreen({ words, title, store, onAdvanceWord, onComplete, onClose, onDone }) {
+export default function LessonScreen({ words, title, statKey, store, onAdvanceWord, onComplete, onClose, onDone }) {
   useEffect(() => stopSpeech, []); // al salir, que no siga sonando la voz
   // Lo que cuenta para XP se decide al empezar (repetir antes de tiempo no suma).
   const [counting] = useState(() => words.filter((w) => countsAsReview(store.cards[w.id])).map((w) => w.id));
@@ -38,10 +39,12 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
   const perfect = !!practice && practice.firstTry === practice.total;
   const bonus = perfect && counting.length > 0 ? PRACTICE_BONUS_XP : 0;
 
+  useEffect(() => { track("lesson_start", statKey); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Al terminar: cuenta para las misiones solo si la lección tuvo algo que sumar.
   useEffect(() => {
     if (phase !== "done") return;
     sfx("complete");
+    track("lesson_end", statKey);
     if (counting.length > 0 && onComplete) onComplete(bonus);
   }, [phase === "done"]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -55,7 +58,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
   return (
     <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
       {leaving && (
-        <ConfirmExit axo={store.axo} title={$t("¿Salir de la lección?")} onStay={() => setLeaving(false)} onLeave={onClose}
+        <ConfirmExit axo={store.axo} title={$t("¿Salir de la lección?")} onStay={() => setLeaving(false)} onLeave={() => { track("lesson_leave", statKey); onClose(); }}
           text={phase === "practice" ? $t("Tus cartas ya están guardadas. Solo te falta terminar la práctica.")
             : idx > 0 ? $t("Vas {0} de {1}. Las cartas que ya guardaste se quedan contigo, pero te falta terminar la lección.", idx, total)
             : $t("Aún no guardas ninguna carta de esta lección.")} />

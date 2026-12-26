@@ -25,11 +25,13 @@ import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS
 import GroupChallengeScreen from "./screens/GroupChallengeScreen";
 import DailyScreen from "./screens/DailyScreen";
 import BadgeToast from "./components/BadgeToast";
-import { regionStates } from "./data/regions";
+import { regionStates, PASS_PCT } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
 import { playMusic, resumeMusic } from "./lib/music";
-import { $t, teaches } from "./lib/i18n";
+import { $t, teaches, lang } from "./lib/i18n";
 import { findRival } from "./lib/player";
+import { track, startTracking } from "./lib/track";
+import StatsScreen from "./screens/StatsScreen";
 import FriendProfile from "./screens/FriendProfile";
 import InviteBanner from "./components/InviteBanner";
 import FriendsScreen, { FriendInvite } from "./screens/FriendsScreen";
@@ -77,6 +79,8 @@ export default function App() {
   const [account, setAccount] = useState(null); // pantalla "Guardar mi progreso": null | "normal" | "afterOAuth"
   const [, setMethods] = useState(0); // se vuelve a dibujar cuando el servidor dice qué formas de entrar están activadas
   useEffect(() => { loadAuthMethods().then((changed) => changed && setMethods((n) => n + 1)); }, []);
+  const [statsOpen, setStatsOpen] = useState(false); // reporte del dueño
+  useEffect(() => startTracking({ isNew: !storeRef.current.onboarded, course: lang }), []);
   const accountsOn = cloudEnabled() && Object.values(AUTH_METHODS).some(Boolean);
   // Al volver de Google/Apple: guardar la sesión y preguntar qué progreso usar.
   useEffect(() => { finishOAuthFromUrl().then((r) => { if (r === "ok") setAccount("afterOAuth"); else if (r === "error") setAccount("oauthError"); }); }, []);
@@ -190,7 +194,7 @@ export default function App() {
     + Object.values(store.groups).filter((g) => !g.seen && groupStatus(g) === "ready").length;
   // Reto de grupo nuevo: solo Premium lo crea (los invitados pueden ser gratis).
   const startGroup = (kind) => {
-    if (!kind || !store.isPremium) { setGroup(null); setChallenge(null); setOverlay({ type: "paywall" }); return; }
+    if (!kind || !store.isPremium) { setGroup(null); setChallenge(null); openPaywall("retos"); return; }
     setGroup({ mode: "gcreate", kind, seed: newSeed(), words: pickGroupWords() });
   };
   // Entrenar contra Burbu (sin amigos ni servidor): mismas reglas que un reto 1 vs 1.
@@ -240,13 +244,14 @@ export default function App() {
     lastLevel.current = store.level.level;
   }, [store.level.level]);
 
-  const openPaywall = () => setOverlay({ type: "paywall" });
+  const openPaywall = (from) => { track("paywall", from); setOverlay({ type: "paywall" }); };
   const openRegion = (region) => { sfx("whoosh"); setOverlay({ type: "region", cat: region.cat }); };
-  const studyChunk = (words, title) => setOverlay({ type: "lesson", words, title, back: overlay });
+  const studyChunk = (words, title) => setOverlay({ type: "lesson", words, title, statKey: "review", back: overlay });
   // Lección de una región: si la región tiene tip de gramática sin ver (desde el capítulo 5), primero el tip.
   const studyRegionChunk = (words, title) => {
     const cat = words[0]?.cat;
-    const lesson = { type: "lesson", words, title, back: overlay };
+    const idx = regionStates(store).find((r) => r.cat === cat)?.chunks.findIndex((ch) => ch[0].id === words[0].id) ?? 0;
+    const lesson = { type: "lesson", words, title, statKey: `${cat}:${idx}`, back: overlay };
     if (TIPS[cat] && !store.seenTips.includes(cat)) setOverlay({ type: "tip", cat, then: lesson, back: overlay });
     else setOverlay(lesson);
   };
@@ -281,19 +286,19 @@ export default function App() {
       <style>{`@keyframes fadeIn { from { opacity:0; transform:translateY(-4px);} to { opacity:1; transform:translateY(0);} }`}</style>
 
       <div className="max-w-sm mx-auto">
-        {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={openPaywall} onOpenBoss={openBoss} />}
+        {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={() => openPaywall("lake")} onOpenBoss={openBoss} />}
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={goLake} />}
         {tab === "retos" && (
           <ChallengesScreen store={store} requests={friendInfo?.requests.length || 0} onOpenFriends={() => setFriendsOpen(true)}
             inbox={inbox} onOpenInvite={openInvite} onDecline={declineInvite} onOpenProfile={(r) => setProfile({ n: r.name, u: r.u })}
             onResume={(seed, s) => setChallenge({ mode: "create", seed, words: s.words, x: s.x || null, l: s.l, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined, fromList: true })}
-            onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
+            onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={() => openPaywall("retos")}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
             onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
         )}
         {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
         {tab === "axo" && <AxoScreen store={store} />}
-        {tab === "profile" && <ProfileScreen store={store} onOpenAccount={accountsOn ? () => setAccount("normal") : undefined} onOpenPaywall={openPaywall} onResetProgress={store.resetProgress} />}
+        {tab === "profile" && <ProfileScreen store={store} onOpenAccount={accountsOn ? () => setAccount("normal") : undefined} onOpenPaywall={() => openPaywall("profile")} onOpenStats={() => setStatsOpen(true)} onResetProgress={store.resetProgress} />}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 max-w-sm mx-auto border-t border-white/10 z-10" style={{ background: "rgba(8,22,33,.95)" }}>
@@ -329,11 +334,11 @@ export default function App() {
           onClose={() => { store.markTipSeen(overlay.cat); setOverlay(overlay.then); }} /* el tip es opcional: cerrar = saltarlo */ />
       )}
       {overlay?.type === "lesson" && (
-        <LessonScreen words={overlay.words} title={overlay.title} store={store} onAdvanceWord={store.markCorrect} onComplete={store.completeLesson} onClose={closeToPrevious} onDone={finishToMap} />
+        <LessonScreen statKey={overlay.statKey} words={overlay.words} title={overlay.title} store={store} onAdvanceWord={store.markCorrect} onComplete={store.completeLesson} onClose={closeToPrevious} onDone={finishToMap} />
       )}
       {overlay?.type === "exam" && (
         <ExamScreen title={overlay.title} catKey={overlay.catKey} candidates={overlay.words} store={store} onCorrect={store.markCorrect} onFail={store.markExamFailure}
-          onFinish={(pct, correct) => overlay.catKey && store.recordExam(overlay.catKey, pct, correct)} onClose={closeToPrevious} onDone={finishToMap}
+          onFinish={(pct, correct) => { if (!overlay.catKey) return; track(pct >= PASS_PCT ? "exam_pass" : "exam_fail", overlay.catKey); store.recordExam(overlay.catKey, pct, correct); }} onClose={closeToPrevious} onDone={finishToMap}
           onChallenge={(words) => startChallenge(words)} />
       )}
       {overlay?.type === "boss" && (
@@ -374,6 +379,7 @@ export default function App() {
       {store.badgeToast.length > 0 && <BadgeToast ids={store.badgeToast} onDone={store.clearBadgeToast} />}
       {dailyOpen && <DailyScreen store={store} onClose={() => setDailyOpen(false)} />}
       {account && <AccountScreen store={store} mode={account} onClose={() => { setAccount(null); refreshFriends(); }} />}
+      {statsOpen && <StatsScreen onClose={() => setStatsOpen(false)} />}
       {splash && <Splash axo={store.axo} onDone={() => setSplash(false)} />}
       {overlay?.type === "paywall" && (
         <PaywallScreen onUpgrade={() => { store.setPremium(true); closeOverlay(); }} onClose={closeOverlay} />

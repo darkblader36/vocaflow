@@ -1071,6 +1071,8 @@ export default {
   "Ajustes": "설정",
   "Música": "음악",
   "Efectos de sonido": "효과음",
+  "Ayudar a mejorar la app": "앱 개선에 도움 주기",
+  "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "익명의 사용 데이터를 보내요. 이름과 이메일은 포함되지 않아요.",
   "🎯 Meta diaria": "🎯 하루 목표",
   "Palabras por día (aprendidas o repasadas).": "하루 단어 수 (새 단어와 복습).",
   "🌐 Mi idioma": "🌐 내 언어",
