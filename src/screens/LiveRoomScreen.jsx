@@ -367,7 +367,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
   if (phase === "result" && end && isRaid) {
     const { why, won, crew, top, reward, missed, shell: prize, fight: f } = end, b = bossOf(f.c);
     return shell(
-      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center" data-testid="room-result" data-won={won ? 1 : 0} data-why={end.end || why}>
+      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col [&>*]:shrink-0 items-center text-center" data-testid="room-result" data-won={won ? 1 : 0} data-why={end.end || why}>
         <div className="flex w-full items-center">{closeBtn}<div className="flex-1 -ml-8">{tag}</div></div>
         {why === "net" ? (
           <div className="mt-6 flex flex-col items-center"><Axo morph={me.m} acc={me.a} expr="sad" size={124} full live /><p className="text-2xl font-black mt-2">{$t("Se perdió la conexión")}</p><p className="text-[14px] font-bold text-[#C9D6E0] mt-1">{$t("Este duelo no cuenta.")}</p></div>
@@ -402,7 +402,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     const title = place === 0 ? $t("¡PRIMER LUGAR!") : place === N - 1 ? $t("¡ÚLTIMO LUGAR!") : $t("¡{0}.º LUGAR!", place + 1);
     const color = place === 0 ? "#F5B83D" : place === N - 1 ? "#FF8FAB" : "#fff";
     return shell(
-      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center" data-testid="room-result" data-place={place}>
+      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col [&>*]:shrink-0 items-center text-center" data-testid="room-result" data-place={place}>
         <div className="flex w-full items-center">{closeBtn}<div className="flex-1 -ml-8">{tag}</div></div>
         {why === "net" ? (
           <div className="mt-6 flex flex-col items-center"><Axo morph={me.m} acc={me.a} expr="sad" size={124} full live /><p className="text-2xl font-black mt-2">{$t("Se perdió la conexión")}</p><p className="text-[14px] font-bold text-[#C9D6E0] mt-1">{$t("Este duelo no cuenta.")}</p></div>
@@ -429,7 +429,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
   const full = !host && !inside && seats.length >= MAX;
   const missing = MIN - seats.length;
   return shell(
-    <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center" data-testid="room" data-live={live ? 1 : 0} data-seats={seats.length}>
+    <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col [&>*]:shrink-0 items-center text-center" data-testid="room" data-live={live ? 1 : 0} data-seats={seats.length}>
       <div className="flex w-full items-center">{closeBtn}<div className="flex-1 -ml-8">{tag}</div></div>
       {host ? <p className="text-2xl font-black mt-2">{G.icon} {G.name}</p>
         : <p className="text-2xl font-black mt-2"><span className="text-[#3FD0A8]">{data.from.n}<Tag u={data.from.u} /></span> {$t("te invitó")}<span className="block text-[17px] mt-0.5">{G.icon} {G.name}</span></p>}
