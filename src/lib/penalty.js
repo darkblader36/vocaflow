@@ -34,14 +34,16 @@ const readPool = (s) => {
   } catch (e) { return () => 0; }
 };
 // Las palabras de la partida: las que los dos ya estudiaron; si faltan, de las primeras gratis.
-export function makeKicks(mine, theirs) {
-  const a = readPool(mine.w), b = readPool(theirs.w), bad = new Set([...mine.x, ...theirs.x]);
-  const both = mix(WORDS.filter((w) => a(w.id) && b(w.id))).slice(0, KICKS);
-  const fill = mix(FILL.filter((w) => !bad.has(w.id) && !both.includes(w))).slice(0, KICKS - both.length);
+export const makeKicks = (mine, theirs) => commonKicks([mine, theirs], KICKS);
+// Igual para cualquier número de jugadores: count preguntas [palabra, opciones].
+export function commonKicks(pools, count) {
+  const has = pools.map((p) => readPool(p.w)), bad = new Set(pools.flatMap((p) => p.x));
+  const both = mix(WORDS.filter((w) => has.every((f) => f(w.id)))).slice(0, count);
+  const fill = mix(FILL.filter((w) => !bad.has(w.id) && !both.includes(w))).slice(0, count - both.length);
   return buildQuestions(mix([...both, ...fill]).map((w) => w.id), newSeed()).map((q) => [q.word.id, q.options.map((o) => o.id)]);
 }
 const isId = (x) => Number.isInteger(x) && x >= 1 && x <= WORDS.length;
-export const cleanKicks = (d) => (Array.isArray(d) && d.length >= SHOTS * 2 && d.length <= KICKS
+export const cleanKicks = (d, max = KICKS) => (Array.isArray(d) && d.length >= SHOTS * 2 && d.length <= max
   && d.every((k) => Array.isArray(k) && isId(k[0]) && Array.isArray(k[1]) && k[1].length === 4 && new Set(k[1]).size === 4 && k[1].every(isId) && k[1].includes(k[0]))
   ? d.map(([w, o]) => [w, [...o]]) : null);
 export const cleanAnswers = (q) => (Array.isArray(q) ? q.slice(0, KICKS).map((x) => (Array.isArray(x)

@@ -100,7 +100,8 @@ function Seat({ seat, W, st, innerRef, revealed, started, kind, mvp }) {
         </div>
       )}
       <p className="text-[12px] font-extrabold mt-1 truncate max-w-full leading-tight">{seat.p.me ? $t("Tú") : seat.p.n}{seat.twin && <Tag u={seat.p.u} />}</p>
-      <p className="text-[15px] font-black tabular-nums leading-tight" style={{ color: revealed ? "#EAF2F7" : "transparent" }}>{revealed ? shown : 0}</p>
+      {seat.p.note ? <p className="text-[12px] font-bold text-[#9FB3C2] leading-tight whitespace-nowrap">{revealed ? seat.p.note : "\u00a0"}</p>
+        : <p className="text-[15px] font-black tabular-nums leading-tight" style={{ color: revealed ? "#EAF2F7" : "transparent" }}>{revealed ? shown : 0}</p>}
     </div>
   );
 }
