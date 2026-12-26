@@ -1554,4 +1554,5 @@ export default {
   "Reparar sonido": "Sửa âm thanh",
   "Listo, ya debe oírse.": "Xong, giờ bạn sẽ nghe được.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "Vẫn không nghe thấy? Thử kiểm tra âm thanh",
+  "🎵 Toca para empezar con música": "🎵 Chạm để bắt đầu cùng âm nhạc",
 };

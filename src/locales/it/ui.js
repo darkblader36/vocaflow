@@ -1554,4 +1554,5 @@ export default {
   "Reparar sonido": "Ripara audio",
   "Listo, ya debe oírse.": "Fatto, ora dovresti sentire.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "Ancora niente? Fai la prova audio",
+  "🎵 Toca para empezar con música": "🎵 Tocca per iniziare con la musica",
 };

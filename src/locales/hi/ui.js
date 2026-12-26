@@ -1554,4 +1554,5 @@ export default {
   "Reparar sonido": "आवाज़ ठीक करें",
   "Listo, ya debe oírse.": "हो गया, अब सुनाई देना चाहिए।",
   "¿Sigue sin oírse? Haz la prueba de sonido": "अब भी आवाज़ नहीं? साउंड टेस्ट करें",
+  "🎵 Toca para empezar con música": "🎵 संगीत के साथ शुरू करने के लिए छुएँ",
 };
