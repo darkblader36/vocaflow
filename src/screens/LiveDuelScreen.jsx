@@ -6,6 +6,7 @@ import BubbleBattle from "../components/BubbleBattle";
 import BattleShareCard from "../components/BattleShareCard";
 import DuelArena from "../components/DuelArena";
 import PenaltyGame from "../components/PenaltyGame";
+import HockeyGame from "../components/HockeyGame";
 import Countdown from "../components/Countdown";
 import LiveInvites from "../components/LiveInvites";
 import ConfirmExit from "../components/ConfirmExit";
@@ -22,7 +23,8 @@ import { joinChannel, isLive, onLive } from "../lib/live";
 import {
   LIFE, WRONG_MS, OK_MS, BEAT, GONE_MS, BOT_LIVE, makeDeck, newCode, duelUrl, cleanState, verdict, LIVE_GAMES,
 } from "../lib/liveDuel";
-import { SHOTS, myPool, makeKicks, tally } from "../lib/penalty";
+import { SHOTS, KICKS, myPool, commonKicks, tally } from "../lib/penalty";
+import { GOALS, QUESTIONS, startPuck, isOver as puckOver } from "../lib/puck";
 import { CHALLENGE_XP } from "../hooks/useProgress";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
@@ -37,7 +39,7 @@ const FRESH = { rd: 0, r: 0, c: 0, a: 0, f: null, e: false, bye: false, n: 0, q:
 const newSession = () => Math.random().toString(36).slice(2, 12);
 const makeRival = (lv) => ({ n: BOT_NAME, m: "lavanda", a: ["visor"], b: BOT_LEVELS[lv].skin });
 
-// Juegos 1 vs 1 en vivo: "duel" (burbujas) y "goal" (penales); cambia solo la partida. data: { game, y además
+// Juegos 1 vs 1 en vivo: "duel" (burbujas), "goal" (penales) y "hockey"; cambia solo la partida. data: { game, y además
 //  mode: "host" } (abre la sala) · { mode: "join", code, from } (entra) · { mode: "bot", level }.
 // call = otra invitación en vivo que llegó mientras espero; onBusy avisa si estoy ocupado (jugando) o solo esperando.
 export default function LiveDuelScreen({ data, store, online = {}, call, onJoin, onBusy, onClose }) {
@@ -45,7 +47,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
   const [code] = useState(() => data.code || newCode());
   const [name, setName] = useState("");
   const host = data.mode !== "join";
-  const game = data.game || "duel", goal = game === "goal", room = `${game}:${code}`;
+  const game = data.game || "duel", goal = game === "goal", hockey = game === "hockey", shared = goal || hockey, room = `${game}:${code}`;
   const myName = (!store.onboarded && name.trim()) ? name.trim().slice(0, 14) : store.axo.name || "Axo";
   const me = { n: myName, m: store.axo.morph, a: store.axo.acc, b: store.bubbleSkin, u: playerId(), l: lang };
 
@@ -61,18 +63,20 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
   const [toast, setToast] = useState("");
 
   // Lo que necesitan los mensajes y relojes sin esperar a que se vuelva a dibujar.
-  const R = useRef({ s: newSession(), me: FRESH, them: null, seen: 0, over: true, phase, t0: 0, missed: new Set(), kicks: null, pool: null });
-  if (goal && !R.current.pool) R.current.pool = myPool(store);
+  const R = useRef({ s: newSession(), me: FRESH, them: null, seen: 0, over: true, phase, t0: 0, missed: new Set(), kicks: null, pool: null, puck: null });
+  const [puck, setPuck] = useState(null); // hockey: por dónde va la burbuja
+  const side = host ? 0 : 1; // hockey: mi lado de la mesa
+  if (shared && !R.current.pool) R.current.pool = myPool(store);
   const first = host === (R.current.me.r % 2 === 1); // penales: quién tira primero se alterna en cada partida
   R.current.phase = phase;
   const chan = useRef(null), arena = useRef(null), cardRef = useRef(me), botRef = useRef(bot);
   cardRef.current = me;
   const storeRef = useRef(store); // los relojes viven toda la pantalla: siempre el progreso de ahora
   storeRef.current = store;
-  const gameKey = () => { const S = R.current; return botRef.current ? `v:${S.s}:${S.me.r}` : `${goal ? "p" : "v"}:${code}:${S.me.r}:${[S.s, S.them.s].sort().join("")}`; };
+  const gameKey = () => { const S = R.current; return botRef.current ? `v:${S.s}:${S.me.r}` : `${goal ? "p" : hockey ? "h" : "v"}:${code}:${S.me.r}:${[S.s, S.them.s].sort().join("")}`; };
 
   const say = () => chan.current?.send("s", { ...R.current.me, p: cardRef.current, s: R.current.s, v: (!R.current.them?.bye && R.current.them?.s) || null, h: host,
-    ...(goal && host && R.current.kicks ? { d: R.current.kicks } : {}), ...(goal && !host && R.current.phase !== "play" ? R.current.pool : {}) });
+    ...(shared && host && R.current.kicks ? { d: R.current.kicks } : {}), ...(hockey && R.current.puck ? { t: R.current.puck } : {}), ...(shared && !host && R.current.phase !== "play" ? R.current.pool : {}) });
   const update = (patch) => { R.current.me = { ...R.current.me, ...patch }; setMine(R.current.me); say(); };
 
   const finish = (result, why) => {
@@ -87,7 +91,8 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
     const count = why !== "net";
     const note = (s) => $t("{0} de {1} respuestas", s.c, Math.max(s.a, s.c));
     if (goal) { const t = tally(S.kicks, S.me.q, S.them.q, host === (S.me.r % 2 === 1), host); S.me = { ...S.me, c: t.goals[0], a: t.saves[0] }; S.them = { ...S.them, c: t.goals[1], a: t.saves[1] }; }
-    const under = goal ? (s) => $t("Atajadas: {0}", s.a) : note;
+    if (hockey) { const { s, b } = S.puck; S.me = { ...S.me, c: s[side], a: b[side] }; S.them = { ...S.them, c: s[1 - side], a: b[1 - side] }; }
+    const under = hockey ? (s) => $t("Cañonazos: {0}", s.a) : goal ? (s) => $t("Atajadas: {0}", s.a) : note;
     const res = {
       won, why, rec, missed: [...S.missed], reward: count && store.challengeRewardsLeft > 0,
       left: { ...cardRef.current, p: S.me.c, note: under(S.me) }, right: { ...rival, p: S.them.c, note: under(S.them) },
@@ -97,19 +102,28 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
       const streak = won ? store.duelStats.streak + 1 : 0;
       setTimeout(() => store.unlockBadges(badgesFor(isBot ? { won, bot: botRef.current } : { won, mode: "friend", streak })), 5600);
     }
-    track("duel", `${goal ? "goal" : "live"}${isBot ? "_bot" : ""}`);
-    setTimeout(() => { setEnd(res); setPhase("result"); setQuiet(false); }, why || goal ? 0 : 900);
+    track("duel", `${shared ? game : "live"}${isBot ? "_bot" : ""}`);
+    setTimeout(() => { setEnd(res); setPhase("result"); setQuiet(false); }, why || goal ? 0 : hockey ? 1700 : 900);
   };
 
   const begin = () => { // empieza una partida (los dos están listos)
     const S = R.current;
     S.me = { ...FRESH, r: S.me.rd, rd: S.me.rd }; S.over = false; S.seen = Date.now(); S.t0 = 0; S.missed = new Set();
     if (S.them) S.them = { ...S.them, r: S.me.r, c: 0, a: 0, f: null, e: false, n: botRef.current ? 99 : 0, q: [] };
+    S.puck = hockey ? startPuck(S.me.r % 2) : null; setPuck(S.puck);
     setThem(S.them); setMine(S.me); setEnd(null); setPhase("play"); say();
   };
 
-  // Penales: quien abrió la sala escoge las palabras (que los dos ya estudiaron) y las manda al decir que está listo.
-  const start = (d) => { const S = R.current; if (goal && !host) { if (!d.kicks) return; S.kicks = d.kicks; } begin(); };
+  // Hockey: la burbuja cambió (la moví yo, Burbu o llegó del rival). Con 5 goles se acaba.
+  const movePuck = (t, mineToTell) => {
+    const S = R.current;
+    if (S.over || !S.puck || t.k <= S.puck.k) return;
+    S.puck = t; setPuck(t);
+    if (mineToTell) say();
+    if (puckOver(t)) finish(t.s[side] >= GOALS ? "win" : "lose");
+  };
+  // Penales y hockey: quien abrió la sala escoge las palabras (que los dos ya estudiaron) y las manda al decir que está listo.
+  const start = (d) => { const S = R.current; if (shared && !host) { if (!d.kicks) return; S.kicks = d.kicks; } begin(); };
 
   // Llegó el estado del rival.
   const receive = (raw) => {
@@ -137,7 +151,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
     setThem(d);
     if (!S.over) {
       if (d.r === S.me.r) {
-        if (d.c > before.c && !d.bye) arena.current?.hit("right", LIFE - d.c);
+        if (hockey) { if (d.t) movePuck(d.t); if (S.over) return; } else if (d.c > before.c && !d.bye) arena.current?.hit("right", LIFE - d.c);
         if (d.f != null && !S.me.e) { S.me = { ...S.me, e: true }; setMine(S.me); say(); }
       }
       const v = d.bye ? "win" : verdict(S.me, d, host);
@@ -189,7 +203,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
     if (S.them && !botRef.current) { S.me = { ...S.me, bye: true }; say(); }
     botRef.current = level; setBot(level);
     S.them = { ...FRESH, p: makeRival(level), s: "bot" }; S.me = { ...FRESH, r: S.me.r, rd: S.me.r + 1 };
-    if (goal) S.kicks = makeKicks(S.pool, S.pool);
+    if (shared) S.kicks = commonKicks([S.pool], hockey ? QUESTIONS : KICKS);
     begin();
   };
   useEffect(() => { if (data.mode === "bot") playBot(data.level); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -221,7 +235,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
     if (botRef.current) { playBot(botRef.current); return; }
     if (!store.onboarded && name.trim()) store.setAxoName(name);
     sfx("whoosh");
-    if (goal && host && S.me.rd === S.me.r) S.kicks = makeKicks(S.pool, S.theirPool || S.them.pool);
+    if (shared && host && S.me.rd === S.me.r) S.kicks = commonKicks([S.pool, S.theirPool || S.them.pool], hockey ? QUESTIONS : KICKS);
     update({ rd: S.me.r + 1 });
     if (S.them && !S.them.bye && S.them.rd === S.me.rd) start(S.them);
   };
@@ -246,7 +260,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
     </div>
   );
   const closeBtn = <button onClick={close} aria-label={$t("Cerrar")} className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>;
-  const tag = <p className="text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center justify-center gap-1.5"><Swords size={14} /> {bot ? $t("ENTRENAMIENTO · {0}", BOT_LEVELS[bot].label.toUpperCase()) : goal ? $t("PENALES EN VIVO") : $t("DUELO EN VIVO")}</p>;
+  const tag = <p className="text-[11px] font-extrabold tracking-[.2em] text-[#F5B83D] flex items-center justify-center gap-1.5"><Swords size={14} /> {bot ? $t("ENTRENAMIENTO · {0}", BOT_LEVELS[bot].label.toUpperCase()) : hockey ? $t("HOCKEY EN VIVO") : goal ? $t("PENALES EN VIVO") : $t("DUELO EN VIVO")}</p>;
   const botRow = (title) => (
     <div className="w-full mt-4">
       <p className="text-[12.5px] font-bold text-[#9FB3C2] text-left">{title}</p>
@@ -266,7 +280,12 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
   );
   const rules = (
     <div className="w-full mt-4 rounded-[18px] bg-white/[.06] border border-white/10 px-4 py-3 text-[13.5px] text-[#C9D6E0] leading-relaxed text-left">
-      {goal ? <>
+      {hockey ? <>
+        {$t("🏒 La burbuja viene hacia ti: toca el significado para devolverla.")}<br />
+        {$t("⚡ Cada golpe la hace más rápida. Si contestas rapidísimo, sale un cañonazo.")}<br />
+        {$t("🧊 Si fallas, se acerca de golpe. Gana quien meta {0} goles.", GOALS)}<br />
+        {$t("📚 Los dos ven la misma palabra, de las que ambos ya estudiaron.")}
+      </> : goal ? <>
         {$t("⚽ {0} tiros cada quien: toca la esquina con el significado correcto.", SHOTS)}<br />
         {$t("🧤 Cuando atajas, toca esa esquina antes que tu rival.")}<br />
         {$t("📚 Los dos ven la misma palabra, de las que ambos ya estudiaron.")}
@@ -282,7 +301,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
   if (phase === "lobby") {
     const from = data.from;
     return shell(
-      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
+      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col [&>*]:shrink-0 items-center text-center">
         <div className="flex w-full">{closeBtn}</div>
         {tag}
         <div className="mt-2">{host ? <Axo morph={me.m} acc={me.a} expr="celebrate" size={112} full live /> : <Axo morph={from.m} acc={from.a} expr="wink" size={112} full live />}</div>
@@ -322,7 +341,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
   if (phase === "ready" && them) {
     const waiting = mine.rd > mine.r, gone = them.bye;
     return shell(
-      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
+      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col [&>*]:shrink-0 items-center text-center">
         <div className="flex w-full">{closeBtn}</div>
         {tag}
         <div className="w-full flex items-end justify-center gap-3 mt-5">
@@ -358,6 +377,15 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
     );
   }
 
+  // ----- Hockey -----
+  if (phase === "play" && them && hockey && puck) {
+    return shell(
+      <HockeyGame key={mine.r} t={puck} kicks={R.current.kicks} side={side} me={me} rival={them.p} bot={bot} ready={mine.n > 0 && them.n > 0} frozen={R.current.over}
+        before={<div className="-ml-1 -mr-1 flex-none">{closeBtn}</div>} notice={quiet && (live ? $t("Esperando a {0}…", them.p.n) : $t("Conectando…"))}
+        onReady={() => update({ n: 1 })} onMove={(t) => movePuck(t, true)} onMiss={(w) => R.current.missed.add(w)} />
+    );
+  }
+
   // ----- Pelea -----
   if (phase === "play" && them) {
     return shell(
@@ -375,10 +403,10 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
   if (phase === "result" && end) {
     const { won, why, left, right } = end;
     const waiting = !bot && mine.rd > mine.r, gone = !bot && (them.bye || !!why);
-    const title = won ? $t("¡GANASTE!") : why === "net" ? $t("Se perdió la conexión") : right.p - left.p <= (goal ? 1 : 2) && !why ? $t("¡PERDISTE POR POCO!") : $t("ESTA VEZ GANÓ");
+    const title = won ? $t("¡GANASTE!") : why === "net" ? $t("Se perdió la conexión") : right.p - left.p <= (shared ? 1 : 2) && !why ? $t("¡PERDISTE POR POCO!") : $t("ESTA VEZ GANÓ");
     const because = why === "left" ? $t("{0} salió del duelo.", right.n) : why === "away" ? $t("Saliste de la app durante el duelo.") : why === "net" ? $t("Este duelo no cuenta.") : null;
     return shell(
-      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col items-center text-center">
+      <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col [&>*]:shrink-0 items-center text-center">
         <div className="flex w-full items-center">{closeBtn}<div className="flex-1 -ml-8">{tag}</div></div>
         {why === "net" ? <div className="mt-6 flex flex-col items-center"><Axo morph={me.m} acc={me.a} expr="sad" size={124} full live /><p className="text-2xl font-black mt-2">{title}</p></div> : (
           <BubbleBattle left={left} right={right} outcome={won ? "left" : "right"}
@@ -409,7 +437,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
         {why !== "net" && (
           <BattleShareCard className="mt-3"
             data={{
-              kind: "duel", label: bot ? $t("Entrenamiento") : goal ? $t("Penales en vivo") : $t("Duelo en vivo"),
+              kind: "duel", label: bot ? $t("Entrenamiento") : hockey ? $t("Hockey en vivo") : goal ? $t("Penales en vivo") : $t("Duelo en vivo"),
               players: [{ ...left, me: true }, { ...right, me: false }],
               title: won ? $t("¡Le gané a {0}!", right.n) : $t("{0} me ganó… ¡por ahora!", right.n),
               titleColor: won ? "#F5B83D" : "#FF8FAB", detail: `${left.p} – ${right.p}`,

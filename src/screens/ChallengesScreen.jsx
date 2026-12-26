@@ -331,7 +331,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
           <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-[.14em] px-2 py-0.5 rounded-full bg-[#FF5C7A] text-white"><i className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />{$t("EN VIVO")}</span>
           {$t("Todos juegan al mismo tiempo")}
         </p>
-        {[{ title: $t("1 VS 1"), list: [{ g: "duel", text: $t("Cada acierto es un burbujazo."), face: "squint" }, { g: "goal", text: $t("Tira y ataja con palabras."), face: "surprised" }] },
+        {[{ title: $t("1 VS 1"), list: [{ g: "duel", text: $t("Cada acierto es un burbujazo."), face: "squint" }, { g: "goal", text: $t("Tira y ataja con palabras."), face: "surprised" }, { g: "hockey", text: $t("Devuélvela, cada vez más rápido."), face: "celebrate" }] },
           { title: $t("EN GRUPO"), premium: true, list: [{ g: "hot", text: $t("Pásala antes de que truene."), face: "surprised" }, { g: "raid", text: $t("Todos contra un jefe que ataca."), face: "squint" }] }].map((group) => (
           <div key={group.title}>
             <p className="flex items-center gap-2 text-[11px] font-extrabold tracking-[.14em] text-[#9FB3C2] mt-3">{group.title}{group.premium && <span className="text-[10px] font-black tracking-[.08em] px-1.5 py-0.5 rounded-full bg-[#F5B83D] text-[#3A2400]">{$t("PREMIUM")}</span>}</p>

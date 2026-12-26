@@ -33,9 +33,7 @@ const readPool = (s) => {
     return (id) => ((b.charCodeAt(id >> 3) || 0) >> (id & 7)) & 1;
   } catch (e) { return () => 0; }
 };
-// Las palabras de la partida: las que los dos ya estudiaron; si faltan, de las primeras gratis.
-export const makeKicks = (mine, theirs) => commonKicks([mine, theirs], KICKS);
-// Igual para cualquier número de jugadores: count preguntas [palabra, opciones].
+// Las palabras de la partida: las que todos ya estudiaron; si faltan, de las primeras gratis. count preguntas [palabra, opciones].
 export function commonKicks(pools, count) {
   const has = pools.map((p) => readPool(p.w)), bad = new Set(pools.flatMap((p) => p.x));
   const both = mix(WORDS.filter((w) => has.every((f) => f(w.id)))).slice(0, count);

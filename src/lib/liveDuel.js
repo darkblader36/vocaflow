@@ -5,6 +5,7 @@ import { buildQuestions, cleanPlayerData, newSeed } from "./challenge";
 import { playerId } from "./player";
 import { joinChannel, sendTo } from "./live";
 import { cleanKicks, cleanAnswers, cleanPool } from "./penalty";
+import { cleanPuck, QUESTIONS } from "./puck";
 import { $t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 
@@ -45,6 +46,7 @@ const CODE = /^[a-z0-9]{12}$/;
 export const LIVE_GAMES = {
   duel: { icon: "🫧", name: $t("Duelo de burbujas"), invite: $t("te reta a un duelo EN VIVO"), share: $t("⚔️ ¡Te reto a un duelo de burbujas EN VIVO en VocaFlow! Entra ahora, te espero:") },
   goal: { icon: "⚽", name: $t("Penales"), invite: $t("te reta a unos penales EN VIVO"), share: $t("⚽ ¡Te reto a unos penales EN VIVO en VocaFlow! Entra ahora, te espero:") },
+  hockey: { icon: "🏒", name: $t("Hockey de burbuja"), invite: $t("te reta a un hockey EN VIVO"), share: $t("🏒 ¡Te reto a un hockey de burbuja EN VIVO en VocaFlow! Entra ahora, te espero:") },
   hot: { icon: "🔥", name: $t("Burbuja caliente"), group: true, invite: $t("te invita a Burbuja caliente EN VIVO"), share: $t("🔥 ¡Únete a mi Burbuja caliente EN VIVO en VocaFlow! Entra ahora, te espero:") },
   raid: { icon: "🐉", name: $t("Jefe en equipo"), group: true, invite: $t("te invita a vencer a un jefe EN VIVO"), share: $t("🐉 ¡Ayúdame a vencer a un jefe EN VIVO en VocaFlow! Entra ahora, te espero:") },
 };
@@ -109,7 +111,8 @@ export const cleanState = (d) => {
   return p && typeof d.s === "string" ? {
     p, s: d.s.slice(0, 20), v: typeof d.v === "string" ? d.v.slice(0, 20) : null, h: !!d.h, rd: num(d.rd, 999),
     r: num(d.r, 999), c: num(d.c, LIFE), a: num(d.a, 999), f: d.f == null ? null : num(d.f, 1e7), e: !!d.e, bye: !!d.bye,
-    n: num(d.n, 99), q: cleanAnswers(d.q), pool: cleanPool(d), kicks: cleanKicks(d.d), // penales
+    n: num(d.n, 99), q: cleanAnswers(d.q), pool: cleanPool(d), kicks: cleanKicks(d.d, QUESTIONS), // penales y hockey
+    t: cleanPuck(d.t), // hockey: por dónde va la burbuja
   } : null;
 };
 
