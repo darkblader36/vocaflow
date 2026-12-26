@@ -7,7 +7,7 @@ import { SHOW_SLOW_AUDIO } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { $t } from "../lib/i18n";
 
-// Pantalla de carga al entrar a una lección, repaso o prueba (4 s; tocar la salta después de 1 s).
+// Pantalla de carga al entrar a una lección, repaso o prueba (4 s; tocarla no la quita).
 export const INTRO_MS = 4000;
 
 const TIPS = [
@@ -21,7 +21,6 @@ const TIPS = [
 ].filter(Boolean);
 
 export default function StageIntro({ kind = "lesson", title, count, axo, boss, onDone }) {
-  const start = useRef(Date.now());
   const done = useRef(false);
   const finish = () => { if (!done.current) { done.current = true; onDone(); } };
   useEffect(() => {
@@ -29,7 +28,6 @@ export default function StageIntro({ kind = "lesson", title, count, axo, boss, o
     const t = setTimeout(finish, INTRO_MS);
     return () => clearTimeout(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const skip = () => { if (Date.now() - start.current > 1000) finish(); };
   const tip = useMemo(() => TIPS[Math.floor(Math.random() * TIPS.length)], []);
 
   const [head, place] = (title || "").split(" · ");
@@ -38,7 +36,7 @@ export default function StageIntro({ kind = "lesson", title, count, axo, boss, o
   const accent = isBoss ? "#FF8FAB" : exam ? "#F5B83D" : "#3FD0A8";
 
   return (
-    <div onClick={skip} className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-8 overflow-hidden vf-intro"
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-8 overflow-hidden vf-intro"
       style={{ background: "radial-gradient(120% 70% at 50% 40%, #17405A 0%, #0D2131 65%, #0A1A27 100%)" }}>
       {/* burbujas */}
       {Array.from({ length: 14 }).map((_, i) => (
