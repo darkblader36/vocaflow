@@ -14,6 +14,7 @@ import { CHALLENGE_XP } from "../hooks/useProgress";
 import { playerId } from "../lib/player";
 import Tag from "../components/Tag";
 import SendToFriends from "../components/SendToFriends";
+import { track } from "../lib/track";
 import { $t, locale, lang, LANGS } from "../lib/i18n";
 import { joinPlan, useCourseWords } from "../lib/course";
 import { JoinLang, PickLang } from "../components/ChallengeLang";
@@ -173,6 +174,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
     const me = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin, u: playerId(), l: course };
     setMine(me);
     setReward(store.challengeRewardsLeft > 0);
+    track("duel", kind);
     store.recordChallenge({ seed, me, them: null, sent: null, words });
     sfx("whoosh");
     setPhase("upload");

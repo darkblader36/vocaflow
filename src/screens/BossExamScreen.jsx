@@ -17,6 +17,7 @@ import { Roma } from "../components/Practice";
 import BossFinale from "../components/BossFinale";
 import { hasBossArt } from "../lib/bosses";
 import { WORDS, withRoma } from "../data/words";
+import { track } from "../lib/track";
 import { $t, target } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #3A2347 0%, #1A1830 55%, #0A1A27 100%)";
@@ -179,6 +180,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
     const pct = Math.round(((stats.ok + stats.almost) / stats.total) * 100);
     setFirstPass(pct >= PASS_PCT && !store.chapterExams[chapterId]?.passed);
     sfx(pct >= PASS_PCT ? "complete" : "wrong");
+    track(pct >= PASS_PCT ? "boss_win" : "boss_lose", String(chapterId));
     store.recordChapterExam(chapterId, pct, stats.ok + stats.almost, failed.map((w) => w.id));
   }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
 

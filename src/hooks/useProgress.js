@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { track } from "../lib/track";
 import { WORDS, FREE_WORDS } from "../data/words";
 import { newCard, countsAsReview, reviewCorrect, demoteAfterExamFailure } from "../lib/srs";
 import { daysBetween, dayNumber, weekKey } from "../lib/dates";
@@ -305,6 +306,7 @@ export function useProgress() {
   const setDailyGoal = useCallback((n) => setState((prev) => ({ ...prev, dailyGoal: n })), []);
 
   const finishOnboarding = useCallback(({ goal, dailyGoal, name }) => {
+    track("onboard", goal || "");
     setState((prev) => ({
       ...prev,
       onboarded: true,

@@ -10,6 +10,7 @@ import { playerId } from "../lib/player";
 import Tag from "../components/Tag";
 import { langTag } from "../lib/course";
 import { LangPill } from "../components/ChallengeLang";
+import { track } from "../lib/track";
 import { $t, locale, lang, teaches } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #4A2E56 0%, #1E1A3A 55%, #0A1A27 100%)";
@@ -61,6 +62,7 @@ export default function DailyScreen({ store, onClose }) {
 
   const finish = async (scores) => {
     const me = { n: store.axo.name || "Axo", m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin, u: playerId().slice(0, 4) }; // la tabla la ven todos: solo los 4 dígitos
+    track("duel", "daily");
     store.recordDaily(me, day);
     setMine(me);
     setJustXp(true);

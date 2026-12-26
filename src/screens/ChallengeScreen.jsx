@@ -12,6 +12,7 @@ import {
 } from "../lib/challenge";
 import { CHALLENGE_XP } from "../hooks/useProgress";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult } from "../lib/cloud";
+import { track } from "../lib/track";
 import { $t, lang, LANGS } from "../lib/i18n";
 import { joinPlan, langTag, myCourses, useCourseWords } from "../lib/course";
 import { JoinLang, PickLang } from "../components/ChallengeLang";
@@ -122,6 +123,7 @@ export default function ChallengeScreen({ data, store, onClose, onRematch, onPla
       }
       setReward(store.challengeRewardsLeft > 0);
       const sentInfo = mode === "create" ? { words, l: course, x: data.x || null, rival: data.rival?.n || null, h: data.rec ? [data.rec.w, data.rec.l, data.rec.t] : null } : null;
+      track("duel", data.bot ? "bot" : "friend");
       store.recordChallenge({ seed, me: mine, them: mode === "incoming" ? rival : null, sent: sentInfo, rec, words });
       if (cloudEnabled()) {
         if (mode === "create") {

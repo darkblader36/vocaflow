@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown } from "lucide-react";
+import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown, BarChart3 } from "lucide-react";
 import Axo from "../components/Axo";
 import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
@@ -8,7 +8,7 @@ import { starsFor } from "../lib/game";
 import { bossSvg } from "../lib/bosses";
 import { CHAPTERS, PREMIUM_SUMMARY, bossAl, bossEl } from "../data/regions";
 import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
-import { accountInfo } from "../lib/cloud";
+import { accountInfo, cloudIsStatsOwner } from "../lib/cloud";
 import LangPicker from "../components/LangPicker";
 import { $t } from "../lib/i18n";
 import { playerId } from "../lib/player";
@@ -37,11 +37,15 @@ function Stat({ icon: Icon, color, value, label }) {
 }
 
 // Pestaña Perfil: nivel, estadísticas, certificados y ajustes.
-export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, onOpenAccount }) {
+export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, onOpenAccount, onOpenStats }) {
   const { cards, isPremium, level, axo } = store;
   const [settings, setSettings] = useState(getSettings);
   const [openCert, setOpenCert] = useState(null);
   useEffect(() => onSettings(setSettings), []);
+
+  // Reporte de uso: el servidor dice si esta es la cuenta del dueño.
+  const [owner, setOwner] = useState(false);
+  useEffect(() => { if (accountInfo().saved) cloudIsStatsOwner().then((x) => setOwner(x === true)); }, []);
 
   const available = WORDS.filter((w) => isPremium || w.free);
   const collected = available.filter((w) => cards[w.id].stage !== "new").length;
@@ -94,6 +98,14 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
           </button>
         );
       })()}
+
+      {owner && (
+        <button onClick={onOpenStats} className="mt-3 w-full rounded-[20px] p-4 flex items-center gap-3 text-left bg-white/[.05] border border-white/10">
+          <BarChart3 size={22} color="#3FD0A8" strokeWidth={2.4} />
+          <span className="flex-1 text-[15px] font-extrabold">Datos de la app</span>
+          <span className="text-[#9FB3C2] text-lg">›</span>
+        </button>
+      )}
 
       {/* Certificados */}
       <p className="text-lg font-extrabold mt-6 mb-2">{$t("Certificados")}</p>
@@ -183,6 +195,10 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
       <div className="rounded-[20px] bg-white/[.05] border border-white/10 divide-y divide-white/10">
         <Toggle icon={Music} label={$t("Música")} on={settings.music} onChange={(v) => setSetting("music", v)} />
         <Toggle icon={Volume2} label={$t("Efectos de sonido")} on={settings.sfx} onChange={(v) => { setSetting("sfx", v); if (v) sfx("tap"); }} />
+        <div>
+          <Toggle icon={BarChart3} label={$t("Ayudar a mejorar la app")} on={settings.stats} onChange={(v) => setSetting("stats", v)} />
+          <p className="text-[12px] text-[#9FB3C2] px-4 pb-3.5 -mt-1.5">{$t("Manda datos de uso anónimos, sin tu nombre ni tu correo.")}</p>
+        </div>
         <div className="px-4 py-3.5">
           <p className="text-[15px] font-semibold">{$t("🎯 Meta diaria")}</p>
           <div className="mt-2.5 grid grid-cols-4 gap-2">

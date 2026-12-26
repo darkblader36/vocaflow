@@ -1071,6 +1071,8 @@ export default {
   "Ajustes": "Ajustes",
   "Música": "Música",
   "Efectos de sonido": "Efeitos sonoros",
+  "Ayudar a mejorar la app": "Ajudar a melhorar o app",
+  "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "Envia dados de uso anônimos, sem seu nome nem seu e-mail.",
   "🎯 Meta diaria": "🎯 Meta diária",
   "Palabras por día (aprendidas o repasadas).": "Palavras por dia (aprendidas ou revisadas).",
   "Borrar progreso": "Apagar progresso",

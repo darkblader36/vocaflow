@@ -1071,6 +1071,8 @@ export default {
   "Ajustes": "Cài đặt",
   "Música": "Nhạc",
   "Efectos de sonido": "Hiệu ứng âm thanh",
+  "Ayudar a mejorar la app": "Giúp cải thiện ứng dụng",
+  "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "Gửi dữ liệu sử dụng ẩn danh, không có tên hay email của bạn.",
   "🎯 Meta diaria": "🎯 Mục tiêu mỗi ngày",
   "Palabras por día (aprendidas o repasadas).": "Số từ mỗi ngày (học mới hoặc ôn lại).",
   "🌐 Mi idioma": "🌐 Ngôn ngữ của mình",

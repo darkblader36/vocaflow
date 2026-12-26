@@ -1071,6 +1071,8 @@ export default {
   "Ajustes": "設定",
   "Música": "音楽",
   "Efectos de sonido": "効果音",
+  "Ayudar a mejorar la app": "アプリの改善に協力する",
+  "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "匿名の利用データを送ります。名前やメールアドレスは含まれません。",
   "🎯 Meta diaria": "🎯 1日の目標",
   "Palabras por día (aprendidas o repasadas).": "1日の単語数（新しい単語と復習）。",
   "🌐 Mi idioma": "🌐 表示言語",

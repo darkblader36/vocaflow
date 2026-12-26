@@ -2,7 +2,7 @@
 // En iPhone el audio solo arranca tras el primer toque: unlockAudio() se llama desde ese gesto.
 
 const SETTINGS_KEY = "vocaflow.settings.v1";
-const DEFAULT_SETTINGS = { music: true, sfx: true };
+const DEFAULT_SETTINGS = { music: true, sfx: true, stats: true } /* stats: datos de uso anónimos (lib/track.js) */;
 
 export function loadSettings() {
   try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") }; }

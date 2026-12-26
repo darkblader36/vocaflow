@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { regionPrices, TRIAL_DAYS } from "../lib/pricing";
 import { PREMIUM_SUMMARY as P } from "../data/regions";
 import { X, Crown } from "lucide-react";
+import { track } from "../lib/track";
 import { $t } from "../lib/i18n";
 
 // Premium (demo: aún no cobra; solo activa el modo premium en este dispositivo).
@@ -57,7 +58,7 @@ export default function PaywallScreen({ onUpgrade, onClose }) {
           ))}
         </div>
         <div className="flex flex-col gap-3 mt-auto">
-          <button onClick={onUpgrade} className="h-14 rounded-[18px] text-[#3A2600] text-[16px] font-extrabold"
+          <button onClick={() => { track("premium_tap", plan); onUpgrade(); }} className="h-14 rounded-[18px] text-[#3A2600] text-[16px] font-extrabold"
             style={{ background: "linear-gradient(180deg,#FFCB5C,#F5B83D)", boxShadow: "0 0 28px rgba(245,184,61,.35)" }}>
             {$t("Prueba {0} días gratis", TRIAL_DAYS)}
           </button>

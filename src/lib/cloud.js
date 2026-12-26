@@ -271,3 +271,8 @@ export const cloudFriendRequest = (id) => rpc("friend_request", { p_id: id }); /
 export const cloudFriendByCode = (code) => rpc("friend_by_code", { p_code: code }); // "friends" | "unknown" | "full" | null
 export const cloudFriendAnswer = (id, ok) => rpc("friend_answer", { p_id: id, p_ok: ok });
 export const cloudFriendRemove = (code) => rpc("friend_remove", { p_code: code });
+
+// ----- Medición anónima (supabase/009_medicion.sql) -----
+export const cloudTrack = (id, rows) => rpc("track", { p_id: id, p_rows: rows });
+export const cloudIsStatsOwner = () => rpc("is_stats_owner"); // true solo en la cuenta del dueño
+export const cloudStatsReport = (me) => rpc("stats_report", { p_me: me });
