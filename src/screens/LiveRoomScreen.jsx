@@ -51,6 +51,14 @@ const RULES = {
 };
 const COUNTDOWN = 2500; // 3, 2, 1, ¡Ya!
 const bossOf = (c) => CHAPTERS.find((x) => x.id === c)?.boss || CHAPTERS[0].boss;
+// all = los 15 jefes seguidos: c = por cuál van, n y ms = peleas y tiempo que llevan.
+const FIGHT = { c: 1, lv: "normal", all: 0, n: 0, ms: 0 };
+const runOf = (r) => ({ c: r?.c || 1, n: r?.n || 0, ms: r?.ms || 0 });
+const cleanFight = (o) => {
+  const int = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+  return o && int(o.c, 1, CHAPTERS.length) && Object.hasOwn(raid.LEVELS, o.lv) && int(o.n || 0, 0, 1e5) && int(o.ms || 0, 0, 1e10) ? { c: o.c, lv: o.lv, all: o.all ? 1 : 0, n: o.n || 0, ms: o.ms || 0 } : null;
+};
+const clock = (ms) => { const s = Math.round(ms / 1000), p = (x) => String(x).padStart(2, "0"); return s >= 3600 ? `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`; };
 const cleanSeats = (l, MAX) => {
   if (!Array.isArray(l) || !l.length || l.length > MAX) return null;
   const out = l.map((x) => { const p = cleanPlayerData(x?.p || {}); return p && typeof x.s === "string" ? { s: x.s.slice(0, 20), p, b: BOT_LEVELS[x.b] ? x.b : null } : null; });
@@ -72,7 +80,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
   const [slow, setSlow] = useState(false);
   const [seats, setSeatsState] = useState([]); // lo que se ve en la sala
   const [level, setLevel] = useState("normal");
-  const [fight, setFight] = useState({ c: 1, lv: "normal" }); // jefe y dificultad (los elige quien abre la sala)
+  const [fight, setFight] = useState(FIGHT); // jefe y dificultad (los elige quien abre la sala)
   const [token, setToken] = useState(null);
   const [end, setEnd] = useState(null);
   const [note, setNote] = useState(null); // aviso durante la partida
@@ -83,7 +91,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
 
   // Lo que necesitan los mensajes y relojes sin esperar a que se vuelva a dibujar.
   const R = useRef(null);
-  if (!R.current) R.current = { s: Math.random().toString(36).slice(2, 12), pool: myPool(store), people: new Map(), seats: [], qs: null, t: null, at: 0, plan: null, over: true, missed: new Set(), hostSeen: 0, busy: false, fight: { c: 1, lv: "normal" }, act: null, acts: new Map(), bots: [], ref: false, step: 0 };
+  if (!R.current) R.current = { s: Math.random().toString(36).slice(2, 12), pool: myPool(store), people: new Map(), seats: [], qs: null, t: null, at: 0, plan: null, over: true, missed: new Set(), hostSeen: 0, busy: false, fight: FIGHT, act: null, acts: new Map(), bots: [], ref: false, step: 0 };
   const chan = useRef(null), cardRef = useRef(me), storeRef = useRef(store);
   cardRef.current = me; storeRef.current = store;
   R.current.phase = phase;
@@ -191,17 +199,25 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
 
   const finishRaid = (t, why) => {
     const S = R.current, st = storeRef.current, seat = S.seats.findIndex((x) => x.s === S.s), won = t.end === "win", key = `r:${code}:${t.g}`;
-    if (why === "left") return; // salirse no da nada
+    if (why === "left" && !isOver(t)) return; // salirse no da nada
+    const run = S.fight.all ? { lv: S.fight.lv, n: S.fight.n + 1, ms: S.fight.ms + Math.round(raid.timeOf(t.c) - t.tl) } : null, last = !!run && won && t.c === CHAPTERS.length;
     const people = S.seats.filter((x, i) => i !== seat && !x.b && !t.pl[i].x), missed = [...S.missed].map((id) => WORDS[id - 1]);
     const reward = why !== "net" && st.challengeRewardsLeft > 0;
     if (why !== "net") {
       st.recordLive({ key, rival: null, won, missed: missed.map((w) => w.id) });
       if (won && people.length) st.awardWin(key, 1);
       track("duel", people.length ? "raid" : "raid_bot");
+      if (last && people.length) setTimeout(() => st.unlockBadges(["raid15"]), 2500);
+      if (run && host) { // quien abre la sala guarda por dónde van
+        const old = st.raidRuns[run.lv] || {}, next = last ? { c: 1, n: 0, ms: 0 } : { c: won ? t.c + 1 : t.c, n: run.n, ms: run.ms };
+        st.saveRaidRun(run.lv, { ...next, done: (old.done || 0) + (last ? 1 : 0), best: last ? Math.min(old.best || Infinity, run.ms) : old.best || 0 });
+        S.fight = { ...S.fight, ...next }; setFight(S.fight); say();
+      }
     }
+    if (why === "left") return;
     // Quién ayudó más: golpes y defensas.
     const crew = S.seats.map((x, i) => ({ ...x.p, me: i === seat, gone: t.pl[i].x, r: t.pl[i].r, bl: t.pl[i].bl })), top = Math.max(...crew.map((x) => x.r + x.bl));
-    setEnd({ why, won, crew, top, reward, missed, shell: won && people.length > 0, fight: { c: t.c, lv: t.lv }, end: t.end, hp: t.hp, max: t.max });
+    setEnd({ why, won, crew, top, reward, missed, shell: won && people.length > 0, fight: { c: t.c, lv: t.lv }, run, last, end: t.end, hp: t.hp, max: t.max });
     setPhase("result"); setNote(null);
   };
 
@@ -230,7 +246,8 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
         if (!old) say(); // que me vea en cuanto llego
         setHostGone(false);
         const t = clean(d.t), list = cleanSeats(d.seats, MAX);
-        if (isRaid && S.over && Number.isInteger(d.o?.c) && d.o.c >= 1 && d.o.c <= CHAPTERS.length && raid.LEVELS[d.o.lv] && (d.o.c !== S.fight.c || d.o.lv !== S.fight.lv)) { S.fight = { c: d.o.c, lv: d.o.lv }; setFight(S.fight); }
+        const o = isRaid && S.over ? cleanFight(d.o) : null;
+        if (o && Object.keys(o).some((k) => o[k] !== S.fight[k])) { S.fight = o; setFight(o); }
         if (list && (S.over || !t)) {
           const qs = !shared ? [] : cleanKicks(d.qs, QUESTIONS);
           // Empezó una partida nueva conmigo adentro.
@@ -326,7 +343,13 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
   };
   const onLed = (a) => { const S = R.current; if (S.over || !S.act) return; S.act = { ...a, g: S.act.g }; say(); }; // nenúfar, carrera y cuerda
   const swapTeams = () => { const [a, b, ...l] = R.current.seats; setSeats([a, ...l, b]); sfx("tap"); say(); }; // otra pareja para quien abrió la sala
-  const chooseFight = (p) => { const S = R.current; S.fight = { ...S.fight, ...p }; setFight(S.fight); sfx("tap"); say(); };
+  const chooseFight = (p) => {
+    const S = R.current, f = { ...S.fight, ...p };
+    if (p.reset) { const old = store.raidRuns[f.lv]; store.saveRaidRun(f.lv, { ...runOf(null), done: old?.done || 0, best: old?.best || 0 }); }
+    delete f.reset;
+    S.fight = f.all ? { ...f, ...runOf(p.reset ? null : store.raidRuns[f.lv]) } : p.all === 0 ? { ...f, c: 1, n: 0, ms: 0 } : f;
+    setFight(S.fight); sfx("tap"); say();
+  };
   const addBot = () => {
     const S = R.current, used = S.seats.filter((x) => x.b).map((x) => x.p.n), b = BOTS.find((x) => !used.includes(x.n));
     if (S.seats.length >= MAX || !b) return;
@@ -344,13 +367,15 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     if (shared) S.qs = commonKicks(S.seats.filter((x) => !x.b).map((x) => (x.s === S.s ? S.pool : S.people.get(x.s)?.pool || { w: "", x: [] })), QUESTIONS);
     begin((led ? M.start : startToken)((S.t?.g || 0) + 1, S.seats.length));
   };
-  const again = () => { // quien abrió la sala vuelve a ella con los que siguen aquí y los mismos bots
-    if (host) {
-      const S = R.current;
-      const list = S.seats.filter((x, i) => !gone(i));
-      S.people.forEach((p, s) => { if (list.length < MAX && !p.bye && Date.now() - p.at < HERE_MS && !list.some((x) => x.s === s) && p.p.u !== playerId()) list.push({ s, p: p.p, b: null }); });
-      setSeats(list);
-    }
+  const regroup = () => { // los que siguen aquí, los mismos bots y quien estaba esperando
+    const S = R.current, list = S.seats.filter((x, i) => !gone(i));
+    S.people.forEach((p, s) => { if (list.length < MAX && !p.bye && Date.now() - p.at < HERE_MS && !list.some((x) => x.s === s) && p.p.u !== playerId()) list.push({ s, p: p.p, b: null }); });
+    setSeats(list);
+    return list.length;
+  };
+  const nextFight = () => { if (regroup() < MIN) { setPhase("lobby"); sfx("tap"); } else start(); }; // los 15 jefes: directo a la siguiente pelea
+  const again = () => { // quien abrió la sala vuelve a ella
+    if (host) regroup();
     setPhase("lobby"); sfx("tap");
   };
   const flash = (m) => { setToast(m); setTimeout(() => setToast(""), 2600); };
@@ -414,7 +439,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
   ) : <p className="mt-4 text-[14px] font-bold text-[#C9D6E0]">{$t("{0} salió de la sala.", data.from.n)}</p>;
   const exitBtn = <button onClick={onClose} className="w-full mt-3 h-12 rounded-[18px] border-[1.5px] border-white/25 text-white font-extrabold">{store.onboarded ? $t("Volver a Retos") : $t("¡Quiero aprender inglés!")}</button>;
   if (phase === "result" && end && isRaid) {
-    const { why, won, crew, top, reward, missed, shell: prize, fight: f } = end, b = bossOf(f.c);
+    const { why, won, crew, top, reward, missed, shell: prize, fight: f, run, last } = end, b = bossOf(f.c);
     return shell(
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col [&>*]:shrink-0 items-center text-center" data-testid="room-result" data-won={won ? 1 : 0} data-why={end.end || why}>
         <div className="flex w-full items-center">{closeBtn}<div className="flex-1 -ml-8">{tag}</div></div>
@@ -422,8 +447,10 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
           <div className="mt-6 flex flex-col items-center"><Axo morph={me.m} acc={me.a} expr="sad" size={124} full live /><p className="text-2xl font-black mt-2">{$t("Se perdió la conexión")}</p><p className="text-[14px] font-bold text-[#C9D6E0] mt-1">{$t("Este duelo no cuenta.")}</p></div>
         ) : (
           <>
-            <p className="bb-banner text-[28px] font-black mt-2 leading-tight" style={{ color: won ? "#F5B83D" : "#FF8FAB" }}>{won ? $t("¡VICTORIA!") : $t("GANÓ EL JEFE")}</p>
+            {run && <p data-testid="run" className="text-[13px] font-extrabold text-[#C9B8F7] mt-2">{$t("LOS 15 JEFES · {0} de 15", f.c)} · {BOT_LEVELS[f.lv].label}</p>}
+            <p className="bb-banner text-[28px] font-black mt-1 leading-tight" style={{ color: won ? "#F5B83D" : "#FF8FAB" }}>{last ? $t("¡VENCIERON A LOS 15 JEFES!") : won ? $t("¡VICTORIA!") : $t("GANÓ EL JEFE")}</p>
             <p className="text-[14.5px] font-bold text-[#C9D6E0] mt-1">{won ? $t("¡Vencieron {0}!", bossAl(b.name)) : end.end === "time" ? $t("Se les acabó el tiempo. Le quedaba {0} % de vida.", Math.max(1, Math.round((end.hp / end.max) * 100))) : $t("{0} atrapó a todos. Le quedaba {1} % de vida.", bossEl(b.name), Math.max(1, Math.round((end.hp / end.max) * 100)))}</p>
+            {last && <p className="text-[15px] font-extrabold text-[#F5B83D] mt-1">🏆 {$t("Peleas: {0} · Tiempo peleando: {1}", run.n, clock(run.ms))}</p>}
             {prize && <p className="text-[14px] font-extrabold text-[#F5B83D] mt-1">{$t("🐚 +1 concha por vencer al jefe con amigos")}</p>}
             <Boss chapter={f.c} size={150} face={won ? "defeated" : "laugh"} live className={won ? "bs-crown-gone bs-staff-drop bs-cloud-gone" : "bs-laughing"} />
             <div className="w-full flex flex-col gap-2 mt-2">
@@ -440,7 +467,11 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
           </>
         )}
         {reward && xpRow}
-        {againBtn}
+        {!run || last || why === "net" ? againBtn : host ? <>
+          <button onClick={nextFight} data-testid="next-boss" className="w-full mt-4 min-h-14 py-2 px-3 rounded-[18px] font-extrabold text-[16px] leading-tight flex items-center justify-center gap-2" style={GOLD}><Swords size={18} className="flex-none" /> {won ? $t("Siguiente: {0}", bossOf(f.c + 1).name) : $t("Intentarlo otra vez")}</button>
+          <button onClick={again} data-testid="again" className="w-full mt-3 h-12 rounded-[18px] border-[1.5px] border-[#F5B83D]/70 text-[#FFE2A8] font-extrabold">{$t("Volver a la sala")}</button>
+          <p className="text-[12.5px] font-bold text-[#9FB3C2] mt-2">{$t("Su avance se guarda: pueden seguir otro día.")}</p>
+        </> : hostGone ? againBtn : <p className="mt-4 text-[14.5px] font-extrabold text-[#FFE2A8]">{won ? $t("Espera: {0} empieza la siguiente pelea.", data.from.n) : $t("Espera: {0} empieza el siguiente intento.", data.from.n)}</p>}
         {words(missed)}
         {exitBtn}
       </div>
@@ -488,8 +519,8 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
           : host ? $t("Sala abierta: {0} de {1}", seats.length, MAX) : R.current.busy ? $t("Ya están jugando. Entras en la siguiente.") : full ? $t("La sala está llena.")
           : inside ? $t("¡Estás dentro! Espera a que {0} empiece.", data.from.n) : slow ? $t("{0} no está en la sala. Avísale que ya llegaste.", data.from.n) : $t("Esperando a {0}…", data.from.n)}
       </p>
-      {isRaid && (host ? <BossPicker won={store.chaptersWon} fight={fight} onPick={chooseFight} /> : (
-        <div className="mt-3 flex flex-col items-center"><Boss chapter={fight.c} size={120} live /><p className="text-[14px] font-extrabold text-[#FF8FAB]">{bossOf(fight.c).name} · {BOT_LEVELS[fight.lv].label}</p></div>
+      {isRaid && (host ? <BossPicker won={store.chaptersWon} runs={store.raidRuns} fight={fight} onPick={chooseFight} /> : (
+        <div className="mt-3 flex flex-col items-center"><Boss chapter={fight.c} size={120} live /><p className="text-[14px] font-extrabold text-[#FF8FAB]">{bossOf(fight.c).name} · {BOT_LEVELS[fight.lv].label}</p>{!!fight.all && <p className="text-[13px] font-extrabold text-[#C9B8F7]">{$t("LOS 15 JEFES · {0} de 15", fight.c)}</p>}</div>
       ))}
       {isRope && host && seats.length === 4 && <button onClick={swapTeams} data-testid="swap" className="mt-3 h-9 px-4 rounded-full border border-white/20 bg-white/[.06] text-[13px] font-extrabold flex items-center gap-1.5"><RotateCcw size={14} /> {$t("Cambiar equipos")}</button>}
       <div className={`w-full flex flex-wrap justify-center gap-2 ${isRope ? "mt-3" : "mt-4"}`}>
@@ -530,8 +561,9 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
           {$t("🫧 Cada acierto golpea al jefe y carga la burbuja gigante del equipo.")}<br />
           {$t("🛡️ Si te apunta, acierta antes del golpe o pierdes un corazón.")}<br />
           {$t("💚 A veces se cura: golpéenlo rápido para detenerlo.")}<br />
-          {$t("🆘 Sin corazones quedas atrapado; el equipo te libera con aciertos.")}<br />
-          {$t("🐉 El jefe gana si atrapa a todos o se acaba el tiempo. Con poca vida se enfurece.")}
+          {$t("🆘 Sin corazones quedas atrapado y no puedes atacar; tu equipo te libera con aciertos.")}<br />
+          {$t("🐉 El jefe gana si atrapa a todos o se acaba el tiempo. Con poca vida se enfurece.")}<br />
+          {$t("📚 Salen sobre todo palabras del capítulo de ese jefe. Cada jefe es más fuerte que el anterior.")}
         </> : game === "lily" ? <>
           {$t("🪷 Sale una palabra: elige el nenúfar con su significado. Todos saltan a la vez.")}<br />
           {$t("💦 No caben todos: quien falla o llega al último cae al agua y pierde un corazón.")}<br />
@@ -573,11 +605,33 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
 }
 
 // Elegir jefe: los de los capítulos 1 a 3 y todos los que ya venciste. Los demás salen en sombra.
-function BossPicker({ won = {}, fight, onPick }) {
+// O los 15 seguidos: ahí se pelea con el que sigue.
+function BossPicker({ won = {}, runs, fight, onPick }) {
+  const [sure, setSure] = useState(false), cur = useRef(null), run = runs[fight.lv] || {};
+  useEffect(() => { setSure(false); const e = cur.current; if (e) e.parentNode.scrollLeft = e.offsetLeft - e.parentNode.offsetLeft - (e.parentNode.clientWidth - e.offsetWidth) / 2; }, [fight.all, fight.lv, fight.c]);
   const list = CHAPTERS.map((ch) => ({ id: ch.id, name: ch.boss.name, open: ch.id <= 3 || !!won[ch.id] }));
   return (
     <div className="w-full mt-3">
-      <div className="flex gap-2 overflow-x-auto -mx-5 px-5 pb-1.5">
+      <div className="grid grid-cols-2 gap-1.5 mb-2.5">
+        {[$t("Un jefe"), $t("Los 15 jefes")].map((name, i) => (
+          <button key={i} onClick={() => !!fight.all !== !!i && onPick({ all: i })} data-testid={`mode-${i}`} className="h-10 rounded-full text-[14px] font-extrabold border" style={!!fight.all === !!i ? { background: "rgba(245,184,61,.22)", borderColor: "#F5B83D", color: "#FFE2A8" } : { background: "rgba(255,255,255,.05)", borderColor: "rgba(255,255,255,.13)", color: "#9FB3C2" }}>{name}</button>
+        ))}
+      </div>
+      {!!fight.all && (
+        <div className="flex gap-2 overflow-x-auto -mx-5 px-5 pb-1.5" data-testid="run-row" data-c={fight.c}>
+          {CHAPTERS.map((ch) => {
+            const done = ch.id < fight.c, now = ch.id === fight.c;
+            return (
+              <div key={ch.id} ref={now ? cur : undefined} className="relative flex-none w-[98px] rounded-[18px] border px-1 pt-1 pb-1.5 flex flex-col items-center" style={now ? { background: "rgba(255,143,171,.2)", borderColor: "#FF8FAB" } : done ? { background: "rgba(63,208,168,.1)", borderColor: "rgba(63,208,168,.45)" } : { background: "rgba(255,255,255,.04)", borderColor: "rgba(255,255,255,.1)" }}>
+                <Boss chapter={ch.id} size={76} head face={done ? "defeated" : "angry"} silhouette={!done && !now} />
+                <span className="text-[11.5px] font-extrabold leading-tight min-h-[29px] flex items-center" style={now ? undefined : { color: "#9FB3C2" }}>{done || now ? ch.boss.name : $t("Jefe {0}", ch.id)}</span>
+                {done && <span className="absolute top-1 right-1 text-[16px]">✅</span>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {!fight.all && <div className="flex gap-2 overflow-x-auto -mx-5 px-5 pb-1.5">
         {list.map((b) => (
           <button key={b.id} disabled={!b.open} onClick={() => onPick({ c: b.id })} data-testid="boss-pick" className="flex-none w-[98px] rounded-[18px] border px-1 pt-1 pb-1.5 flex flex-col items-center"
             style={fight.c === b.id ? { background: "rgba(255,143,171,.2)", borderColor: "#FF8FAB" } : { background: "rgba(255,255,255,.05)", borderColor: "rgba(255,255,255,.13)" }}>
@@ -585,7 +639,7 @@ function BossPicker({ won = {}, fight, onPick }) {
             <span className="text-[11.5px] font-extrabold leading-tight min-h-[29px] flex items-center" style={b.open ? undefined : { color: "#9FB3C2" }}>{b.open ? b.name : $t("🔒 Capítulo {0}", b.id)}</span>
           </button>
         ))}
-      </div>
+      </div>}
       <div className="flex items-center gap-2 mt-1.5">
         <span className="text-[12.5px] font-bold text-[#FF8FAB] flex-none">{$t("Jefe:")}</span>
         <div className="flex-1 grid grid-cols-3 gap-1.5">
@@ -594,7 +648,12 @@ function BossPicker({ won = {}, fight, onPick }) {
           ))}
         </div>
       </div>
-      <p className="text-[12px] text-[#9FB3C2] mt-1.5">{$t("Vence a más jefes en el Lago para retarlos aquí.")}</p>
+      {fight.all ? <>
+        <p className="text-[12.5px] font-bold text-[#C9D6E0] mt-2 leading-snug">{$t("Del jefe 1 al 15, cada uno más fuerte. Si pierden, lo intentan otra vez. Su avance se guarda para seguir otro día.")}</p>
+        {fight.n > 0 && <p className="text-[12.5px] font-extrabold text-[#C9B8F7] mt-1">{$t("Peleas: {0} · Tiempo peleando: {1}", fight.n, clock(fight.ms))}</p>}
+        {run.done > 0 && <p className="text-[12.5px] font-extrabold text-[#F5B83D] mt-1">🏆 {$t("Los 15 vencidos: {0} · Mejor tiempo: {1}", run.done, clock(run.best))}</p>}
+        {fight.n > 0 && <button data-testid="run-reset" onClick={() => (sure ? onPick({ reset: 1 }) : setSure(true))} className="mt-1.5 h-9 px-4 rounded-full border text-[12.5px] font-extrabold" style={sure ? { borderColor: "#FF8FAB", color: "#FFD0DC" } : { borderColor: "rgba(255,255,255,.2)", color: "#9FB3C2" }}>{sure ? $t("¿Seguro? Toca otra vez para borrar su avance") : $t("Empezar desde el jefe 1")}</button>}
+      </> : <p className="text-[12px] text-[#9FB3C2] mt-1.5">{$t("Vence a más jefes en el Lago para retarlos aquí.")}</p>}
     </div>
   );
 }
