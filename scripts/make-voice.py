@@ -64,16 +64,16 @@ def main():
         if os.path.exists(path):
             continue
         say, heard, best = FIX.get(text, text), None, None
-        # En palabras sueltas: si el reconocedor no la entiende, se intenta de otras formas y queda la primera que sí.
+        # Si el reconocedor no la entiende, se intenta de otras formas y queda la primera que sí.
         cut = f"The word is: {say}."  # con contexto y recortada: evita el "a" que a veces mete delante de palabras muy cortas
         tries = ([(say, .9), (say, 1), (say + ".", .85), (say + ".", 1), (cut, .85), (cut, .95), (say + "!", .85), (say, .75)] if not say.startswith("/")
-                 else [(say, .9), (say, 1), (say, .8)]) if word else [(say, .92)]
+                 else [(say, .9), (say, 1), (say, .8)]) if word else [(say, .92), (say, 1), (say, .85), (say, .8)]
         for n, (t, speed) in enumerate(tries):
             ph = t.startswith("/")
             a, sr = tts.create(t.strip("/") if ph else t, voice=VOICE, speed=speed, lang="en-us", is_phonemes=ph)
             a = trim(after_pause(a, sr) if t == cut else a, sr)
             best = best if best is not None else a
-            if not (word and asr):
+            if not asr:
                 break
             got = hear(a, sr); heard = heard or got
             if norm(got) == norm(text) or (got and sounds(got) == sounds(say)):
