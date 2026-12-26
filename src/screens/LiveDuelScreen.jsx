@@ -19,7 +19,7 @@ import { BOT_LEVELS, BOT_NAME, badgesFor, shareLink } from "../lib/challenge";
 import { playerId, findRival } from "../lib/player";
 import { joinChannel, isLive, onLive } from "../lib/live";
 import {
-  LIFE, BEAT, GONE_MS, BOT_LIVE, newCode, duelUrl, cleanState, verdict, LIVE_GAMES,
+  LIFE, BEAT, GONE_MS, BOT_LIVE, BOT_FORM, newCode, duelUrl, cleanState, verdict, LIVE_GAMES,
 } from "../lib/liveDuel";
 import { SHOTS, KICKS, myPool, commonKicks, tally } from "../lib/penalty";
 import { GOALS, QUESTIONS, startPuck, isOver as puckOver } from "../lib/puck";
@@ -201,6 +201,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
   useEffect(() => { if (data.mode === "bot") playBot(data.level); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const botGo = () => {
     const [min, max] = BOT_LIVE[botRef.current], S = R.current, round = S.me.r;
+    const form = 1 + (Math.random() * 2 - 1) * BOT_FORM;
     const step = () => setTimeout(() => {
       if (S.over || S.me.r !== round || !botRef.current) return;
       const c = S.them.c + 1;
@@ -208,7 +209,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
       setThem(S.them);
       arena.current?.hit("right", LIFE - c);
       if (c >= LIFE) finish("lose"); else step();
-    }, min + Math.random() * (max - min));
+    }, (min + Math.random() * (max - min)) * form);
     step();
   };
 

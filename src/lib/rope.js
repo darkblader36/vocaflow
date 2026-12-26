@@ -46,7 +46,7 @@ export function step(t, dt, acts, gone) {
 // Marcador final: si un equipo se fue completo, no cuenta lo que llevaba.
 export const scoreOf = (t) => { const [a, b] = t.pt, w = t.end === "A"; return { A: w ? Math.max(a, 1) : b > a ? a : 0, B: w ? (a > b ? b : 0) : Math.max(b, 1) }; };
 
-export const BOT = { easy: [4300, 7800, 0.25], normal: [3000, 5600, 0.15], hard: [2100, 3900, 0.08] };
+export const BOT = { easy: [4300, 7800, 0.25], normal: [1650, 3350, 0.09], hard: [1250, 2400, 0.05] };
 export const newBot = (t, i) => ({ g: t.g, h: t.pl[i].h, f: 0, at: 1200 });
 export function botStep(a, t, i, level, dt, rnd = Math.random) {
   const [lo, hi, bad] = BOT[level];

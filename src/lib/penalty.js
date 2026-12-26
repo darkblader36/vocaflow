@@ -83,7 +83,7 @@ export function tally(kicks, mine, theirs, first, host) {
 }
 
 // Burbu: qué tanto atina y en cuánto tiempo.
-export const BOT_KICK = { easy: [0.6, 2800, 5400], normal: [0.78, 1900, 3800], hard: [0.92, 1200, 2700] };
+export const BOT_KICK = { easy: [0.6, 2800, 5400], normal: [0.88, 1100, 2700], hard: [0.95, 750, 1850] };
 export function botAnswer(level, kick) {
   const [acc, min, max] = BOT_KICK[level], g = goalAt(kick);
   return [Math.random() < acc ? g : (g + 1 + Math.floor(Math.random() * 3)) % 4, Math.round(min + Math.random() * (max - min))];

@@ -58,7 +58,7 @@ export function cleanToken(t) {
 }
 
 // ----- Bots -----
-export const BOT_HOT = { easy: [0.6, 2600, 5200], normal: [0.78, 1800, 3700], hard: [0.92, 1100, 2400] };
+export const BOT_HOT = { easy: [0.6, 2600, 5200], normal: [0.9, 1100, 2500], hard: [0.96, 800, 1800] };
 export function botMove(level, right) {
   const [acc, min, max] = BOT_HOT[level];
   return { x: Math.random() < acc ? right : (right + 1 + Math.floor(Math.random() * 3)) % 4, ms: Math.round(min + Math.random() * (max - min)) };
