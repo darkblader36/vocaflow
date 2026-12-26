@@ -332,7 +332,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
           {$t("Todos juegan al mismo tiempo")}
         </p>
         {[{ title: $t("1 VS 1"), list: [{ g: "duel", text: $t("Cada acierto es un burbujazo."), face: "squint" }, { g: "goal", text: $t("Tira y ataja con palabras."), face: "surprised" }] },
-          { title: $t("DE 3 A 5 JUGADORES"), premium: true, list: [{ g: "hot", text: $t("Pásala antes de que truene."), face: "surprised" }] }].map((group) => (
+          { title: $t("EN GRUPO"), premium: true, list: [{ g: "hot", text: $t("Pásala antes de que truene."), face: "surprised" }, { g: "raid", text: $t("Todos contra un jefe que ataca."), face: "squint" }] }].map((group) => (
           <div key={group.title}>
             <p className="flex items-center gap-2 text-[11px] font-extrabold tracking-[.14em] text-[#9FB3C2] mt-3">{group.title}{group.premium && <span className="text-[10px] font-black tracking-[.08em] px-1.5 py-0.5 rounded-full bg-[#F5B83D] text-[#3A2400]">{$t("PREMIUM")}</span>}</p>
             <div className="grid grid-cols-2 gap-2.5 mt-1.5">

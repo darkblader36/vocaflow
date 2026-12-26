@@ -4,7 +4,8 @@ import Boss from "./Boss";
 import { bubbleSvg, bubbleGlow, splash, reduced, useCountUp } from "./BubbleBattle";
 import { sfx } from "../lib/sound";
 import { BOSS_SCORE, PASS_PCT, bossAl, bossEl } from "../data/regions";
-import { bossPoint, BOSS_ATTACK, ANCHOR_SVG, BILL_SVG, GEAR_SVG, ROCK_SVG, FLAKE_SVG, BOMB_SVG, BOOK_SVG, STAR_SVG } from "../lib/bosses";
+import { bossPoint, BOSS_ATTACK } from "../lib/bosses";
+import { attackFx, attackHit } from "../lib/bossAttack";
 import { $t } from "../lib/i18n";
 
 // Escena final del examen de capítulo: tu porcentaje contra el del jefe (siempre 79%) y el vencedor ataca.
@@ -120,191 +121,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       at(4600, () => { const fire = BOSS_ATTACK[chapter] === "fire" || BOSS_ATTACK[chapter] === "ink";
         const thrown = BOSS_ATTACK[chapter] === "anchor" || BOSS_ATTACK[chapter] === "book";
         set({ say: null, bossFace: fire ? "laugh" : "angry", rigCls: fire ? "bs-glow bs-breath" : `bs-slam bs-glow${thrown ? " bs-staff-thrown" : ""}`, bossCls: "boss-step" }); shake(); sfx("throw");
-        if (BOSS_ATTACK[chapter] === "stars") {
-          // Lluvia de estrellas fugaces que caen en diagonal sobre Axo.
-          const b = rel(axoRef.current, 0.5, 0.4);
-          for (let i = 0; i < 7; i++) {
-            const st = document.createElement("i");
-            st.className = "absolute pointer-events-none";
-            const sx = b.x + 120 + i * 22, sy = b.y - 220 - (i % 3) * 30;
-            Object.assign(st.style, { left: `${sx - 30}px`, top: `${sy - 14}px`, width: "60px", height: "28px" });
-            st.innerHTML = STAR_SVG;
-            fx.current.appendChild(st);
-            const tx = b.x + ((i * 37) % 50 - 25), ty = b.y + ((i * 29) % 40 - 20), ang = Math.atan2(ty - sy, tx - sx);
-            st.animate([{ transform: `translate(0,0) rotate(${ang}rad)`, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: `translate(${tx - sx}px, ${ty - sy}px) rotate(${ang}rad)`, opacity: 1 }],
-              { duration: 520, delay: i * 90, easing: "ease-in", fill: "both" }).onfinish = () => st.remove();
-          }
-          return;
-        }
-        if (BOSS_ATTACK[chapter] === "book") {
-          // Libro gigante: sale girando en arco y cae sobre la cabeza de Axo.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.2);
-          const bk = document.createElement("i");
-          bk.className = "absolute pointer-events-none";
-          Object.assign(bk.style, { left: `${a.x - 25}px`, top: `${a.y - 20}px`, width: "50px", height: "40px" });
-          bk.innerHTML = BOOK_SVG;
-          fx.current.appendChild(bk);
-          const frames = Array.from({ length: 11 }, (_, k) => { const t = k / 10; return { transform: `translate(${(b.x - a.x) * t}px, ${(b.y - a.y) * t - Math.sin(Math.PI * t) * 130}px) rotate(${-t * 540}deg) scale(${1 + t * 0.3})` }; });
-          bk.animate(frames, { duration: 620, easing: "cubic-bezier(.3,.1,.6,1)", fill: "forwards" }).onfinish = () =>
-            bk.animate([{ transform: `translate(${b.x - a.x}px, ${b.y - a.y}px) rotate(0) scale(1.3)`, opacity: 1 }, { transform: `translate(${b.x - a.x - 30}px, ${b.y - a.y + 90}px) rotate(-200deg) scale(1.1)`, opacity: 0 }], { duration: 700, fill: "forwards" }).onfinish = () => bk.remove();
-          return;
-        }
-        if (BOSS_ATTACK[chapter] === "bite") return; // la mordida se dibuja sobre Axo (ver abajo)
-        if (BOSS_ATTACK[chapter] === "bomb") {
-          // Invento-bomba: sale en arco girando y explota sobre Axo.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.35);
-          const bm = document.createElement("i");
-          bm.className = "absolute pointer-events-none";
-          Object.assign(bm.style, { left: `${a.x - 20}px`, top: `${a.y - 21}px`, width: "40px", height: "42px" });
-          bm.innerHTML = BOMB_SVG;
-          fx.current.appendChild(bm);
-          const frames = Array.from({ length: 11 }, (_, k) => { const t = k / 10; return { transform: `translate(${(b.x - a.x) * t}px, ${(b.y - a.y) * t - Math.sin(Math.PI * t) * 120}px) rotate(${-t * 400}deg)` }; });
-          bm.animate(frames, { duration: 600, easing: "cubic-bezier(.3,.1,.6,1)", fill: "forwards" }).onfinish = () => {
-            bm.remove();
-            for (let i = 0; i < 7; i++) {
-              const p = document.createElement("i"); p.className = "boss-smoke";
-              const ang = (i / 7) * Math.PI * 2, r = 26 + (i % 3) * 8;
-              Object.assign(p.style, { left: `${b.x - 18}px`, top: `${b.y - 18}px` });
-              fx.current.appendChild(p);
-              p.animate([{ transform: "translate(0,0) scale(.3)", opacity: 1 }, { transform: `translate(${Math.cos(ang) * r}px, ${Math.sin(ang) * r - 10}px) scale(1.3)`, opacity: 0 }], { duration: 900, easing: "ease-out", fill: "forwards" }).onfinish = () => p.remove();
-            }
-          };
-          return;
-        }
-        if (BOSS_ATTACK[chapter] === "vines") return; // las enredaderas salen del suelo y atrapan a Axo (ver abajo)
-        if (BOSS_ATTACK[chapter] === "venom") {
-          // Disparo de veneno: tres gotas verdes salen del aguijón en arco hacia Axo.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.35);
-          for (let i = 0; i < 3; i++) {
-            const v = document.createElement("i");
-            v.className = "absolute pointer-events-none boss-venomball";
-            const sz = 26 - i * 6;
-            Object.assign(v.style, { left: `${a.x - sz / 2}px`, top: `${a.y - sz / 2}px`, width: `${sz}px`, height: `${sz}px` });
-            fx.current.appendChild(v);
-            const dx = b.x - a.x + (i - 1) * 10, dy = b.y - a.y + i * 8;
-            const frames = Array.from({ length: 9 }, (_, k) => { const t = k / 8; return { transform: `translate(${dx * t}px, ${dy * t - Math.sin(Math.PI * t) * 70}px) scale(${1 + t * 0.2})` }; });
-            v.animate(frames, { duration: 560, delay: i * 90, easing: "cubic-bezier(.3,.1,.6,1)", fill: "both" }).onfinish = () => v.remove();
-          }
-          return;
-        }
-        if (BOSS_ATTACK[chapter] === "freeze") {
-          // Ventisca: copos de nieve girando del hacha hacia Axo.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.45);
-          for (let i = 0; i < 14; i++) {
-            const fl = document.createElement("i");
-            fl.className = "absolute pointer-events-none";
-            const sz = 14 + (i % 4) * 5;
-            Object.assign(fl.style, { left: `${a.x - sz / 2}px`, top: `${a.y - sz / 2}px`, width: `${sz}px`, height: `${sz}px` });
-            fl.innerHTML = FLAKE_SVG.replace('width="22" height="22"', `width="${sz}" height="${sz}"`);
-            fx.current.appendChild(fl);
-            const dx = b.x - a.x + ((i * 37) % 50 - 25), dy = b.y - a.y + ((i * 53) % 60 - 30), w = ((i * 29) % 40) - 20;
-            fl.animate([{ transform: "translate(0,0) rotate(0)", opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + w}px) rotate(180deg)`, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) rotate(360deg)`, opacity: 1, offset: 0.9 }, { transform: `translate(${dx}px, ${dy}px) rotate(400deg)`, opacity: 0 }],
-              { duration: 650, delay: i * 30, easing: "ease-in", fill: "both" }).onfinish = () => fl.remove();
-          }
-          return;
-        }
-        if (BOSS_ATTACK[chapter] === "rocks") {
-          // Golpe de columna: el suelo truena y salen rocas volando hacia Axo.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "feet")), b = rel(axoRef.current, 0.5, 0.4);
-          for (let i = 0; i < 5; i++) {
-            const rk = document.createElement("i");
-            rk.className = "absolute pointer-events-none";
-            const sz = 20 + (i % 3) * 10;
-            Object.assign(rk.style, { left: `${a.x - 40 - sz / 2}px`, top: `${a.y - sz}px`, width: `${sz}px`, height: `${sz}px` });
-            rk.innerHTML = ROCK_SVG.replace('width="30" height="26"', `width="${sz}" height="${sz}"`);
-            fx.current.appendChild(rk);
-            const dx = b.x - a.x + 40 + (i % 3 - 1) * 18, dy = b.y - a.y + (i % 2 ? 10 : -12), h = 90 + (i % 3) * 30;
-            const frames = Array.from({ length: 9 }, (_, k) => { const t = k / 8; return { transform: `translate(${dx * t}px, ${dy * t - Math.sin(Math.PI * t) * h}px) rotate(${t * (i % 2 ? 300 : -300)}deg)` }; });
-            rk.animate(frames, { duration: 600, delay: i * 60, easing: "cubic-bezier(.3,.1,.6,1)", fill: "both" }).onfinish = () =>
-              rk.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 1 }, { transform: `translate(${dx - 20 + i * 10}px, ${dy + 70}px) rotate(160deg)`, opacity: 0 }], { duration: 600, fill: "forwards" }).onfinish = () => rk.remove();
-          }
-          const crack = document.createElement("i"); crack.className = "boss-quake"; Object.assign(crack.style, { left: `${b.x}px`, top: `${a.y - 4}px`, width: `${a.x - b.x}px` });
-          fx.current.appendChild(crack); setTimeout(() => crack.remove(), 1200);
-          return;
-        }
-        if (BOSS_ATTACK[chapter] === "gears") {
-          // Lanza tuercas y engranes girando desde la tenaza.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.35);
-          for (let i = 0; i < 6; i++) {
-            const gr = document.createElement("i");
-            gr.className = "absolute pointer-events-none";
-            const sz = 22 + (i % 3) * 8;
-            Object.assign(gr.style, { left: `${a.x - sz / 2}px`, top: `${a.y - sz / 2}px`, width: `${sz}px`, height: `${sz}px` });
-            gr.innerHTML = GEAR_SVG.replace('width="30" height="30"', `width="${sz}" height="${sz}"`);
-            fx.current.appendChild(gr);
-            const dx = b.x - a.x + (i % 3 - 1) * 16, dy = b.y - a.y + (i % 2 ? 12 : -10), h = 60 + (i % 3) * 30;
-            const frames = Array.from({ length: 9 }, (_, k) => { const t = k / 8; return { transform: `translate(${dx * t}px, ${dy * t - Math.sin(Math.PI * t) * h}px) rotate(${-t * 720}deg)` }; });
-            gr.animate(frames, { duration: 520, delay: i * 70, easing: "cubic-bezier(.3,.1,.6,1)", fill: "both" }).onfinish = () =>
-              gr.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 1 }, { transform: `translate(${dx - 30 + i * 10}px, ${dy + 70}px) rotate(200deg)`, opacity: 0 }], { duration: 600, fill: "forwards" }).onfinish = () => gr.remove();
-          }
-          return;
-        }
-        if (BOSS_ATTACK[chapter] === "cash") {
-          // Lluvia de billetes: el león los avienta en abanico y caen sobre Axo.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.3);
-          for (let i = 0; i < 9; i++) {
-            const bill = document.createElement("i");
-            bill.className = "absolute pointer-events-none";
-            Object.assign(bill.style, { left: `${a.x - 20}px`, top: `${a.y - 11}px`, width: "40px", height: "22px" });
-            bill.innerHTML = BILL_SVG;
-            fx.current.appendChild(bill);
-            const dx = b.x - a.x + (i % 3 - 1) * 24, dy = b.y - a.y + (Math.floor(i / 3) - 1) * 20, h = 70 + (i % 4) * 20;
-            const frames = Array.from({ length: 9 }, (_, k) => { const t = k / 8; return { transform: `translate(${dx * t}px, ${dy * t - Math.sin(Math.PI * t) * h}px) rotate(${(i % 2 ? 1 : -1) * t * 420}deg)` }; });
-            bill.animate(frames, { duration: 560, delay: i * 40, easing: "cubic-bezier(.3,.1,.6,1)", fill: "both" }).onfinish = () =>
-              bill.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 1 }, { transform: `translate(${dx + (i % 3 - 1) * 20}px, ${dy + 60}px) rotate(${i * 40}deg)`, opacity: 0 }], { duration: 700, fill: "forwards" }).onfinish = () => bill.remove();
-          }
-          return;
-        }
-        if (BOSS_ATTACK[chapter] === "anchor") {
-          // El ancla sale girando en arco con su cadena y cae sobre Axo.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.2);
-          const an = document.createElement("i");
-          an.className = "absolute pointer-events-none";
-          Object.assign(an.style, { left: `${a.x - 23}px`, top: `${a.y - 32}px`, width: "46px", height: "64px" });
-          an.innerHTML = ANCHOR_SVG;
-          fx.current.appendChild(an);
-          const frames = Array.from({ length: 11 }, (_, i) => { const k = i / 10; return { transform: `translate(${(b.x - a.x) * k}px, ${(b.y - a.y) * k - Math.sin(Math.PI * k) * 110}px) rotate(${-k * 540}deg)` }; });
-          an.animate(frames, { duration: 600, easing: "cubic-bezier(.3,.1,.6,1)", fill: "forwards" }).onfinish = () => an.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).onfinish = () => an.remove();
-          return;
-        }
-        if (fire) {
-          // Llamarada: un chorro de fuego que sale de la boca del dragón hasta Axo.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "mouth")), b = rel(axoRef.current, 0.55, 0.45);
-          const len = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
-          const f = document.createElement("i");
-          f.className = BOSS_ATTACK[chapter] === "ink" ? "boss-fire boss-ink" : "boss-fire";
-          Object.assign(f.style, { left: `${a.x}px`, top: `${a.y - 26}px`, width: `${len + 30}px`, transform: `rotate(${ang}rad)` });
-          fx.current.appendChild(f);
-          f.animate([{ clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 0 0 0)", opacity: 1, offset: 0.45 }, { clipPath: "inset(0 0 0 0)", opacity: 1, offset: 0.8 }, { clipPath: "inset(0 0 0 0)", opacity: 0 }],
-            { duration: 1000, easing: "ease-out", fill: "forwards" }).onfinish = () => f.remove();
-          return;
-        }
-        if (BOSS_ATTACK[chapter] === "bolt") {
-          // Rayo en zigzag del arma del jefe a Axo, con destello de pantalla.
-          const a = rel(bossRef.current, ...bossPoint(chapter, "weapon")), b = rel(axoRef.current, 0.5, 0.3);
-          const W = fx.current.clientWidth, H = fx.current.clientHeight;
-          const pts = Array.from({ length: 8 }, (_, i) => { const k = i / 7; return [a.x + (b.x - a.x) * k + (i % 2 ? 14 : -14) * (i && i < 7 ? 1 : 0), a.y + (b.y - a.y) * k]; });
-          const d = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
-          const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          sv.setAttribute("class", "boss-bolt"); sv.setAttribute("width", W); sv.setAttribute("height", H); sv.style.left = "0"; sv.style.top = "0";
-          sv.innerHTML = `<path d="${d}" stroke="#7FFBFF" stroke-width="14" fill="none" opacity=".35" stroke-linejoin="round"/><path d="${d}" stroke="#E8FFFF" stroke-width="5" fill="none" stroke-linejoin="round"/>`;
-          fx.current.appendChild(sv);
-          sv.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }, { opacity: 0.6 }, { opacity: 0 }], { duration: 650, fill: "forwards" }).onfinish = () => sv.remove();
-          const fl = document.createElement("i"); fl.className = "boss-flash"; stage.current.appendChild(fl); setTimeout(() => fl.remove(), 500);
-          return;
-        }
-        // Ola verde que corre del tridente hacia Axo.
-        const from = rel(bossRef.current, ...bossPoint(chapter, "feet")), to = rel(axoRef.current, 0.5, 0.7);
-        const w = document.createElement("i");
-        w.className = "absolute pointer-events-none boss-wave";
-        Object.assign(w.style, { left: `${from.x - 50}px`, top: `${from.y - 60}px` });
-        fx.current.appendChild(w);
-        const an = w.animate([
-          { transform: "translateX(0) scale(.4,.3)", opacity: 0.2 },
-          { transform: `translateX(${(to.x - from.x) * 0.5}px) scale(1,1)`, opacity: 1, offset: 0.4 },
-          { transform: `translateX(${to.x - from.x}px) scale(1.25,1.15)`, opacity: 1 },
-        ], { duration: 600, easing: "cubic-bezier(.4,0,.7,1)", fill: "forwards" });
-        an.onfinish = () => w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = () => w.remove();
+        attackFx(chapter, { layer: fx.current, stage: stage.current, from: (name) => rel(bossRef.current, ...bossPoint(chapter, name)), to: (x, y) => rel(axoRef.current, x, y) });
       });
       if (BOSS_ATTACK[chapter] === "bite") {
         // Mordida gigante: unas mandíbulas aparecen sobre Axo y se cierran de golpe.
@@ -337,7 +154,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
       if (BOSS_ATTACK[chapter] === "venom") at(5200, () => set({ poisoned: true }));
       if (BOSS_ATTACK[chapter] === "book") at(5250, () => axoRef.current?.animate([{ transform: "scale(1,1)" }, { transform: "scale(1.25,.7) translateY(20px)" }, { transform: "scale(.95,1.05)" }, { transform: "scale(1,1)" }], { duration: 600, easing: "ease-out" }));
       at(5200, () => {
-        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, text: { bolt: $t("¡ZAS!"), fire: $t("¡FUAAA!"), anchor: $t("¡CLONC!"), ink: $t("¡SPLOTCH!"), cash: $t("¡PLAF!"), gears: $t("¡CLANG!"), rocks: $t("¡CRASH!"), venom: $t("¡PIC!"), bomb: $t("¡KABUM!"), book: $t("¡PUM!"), stars: $t("¡ESTRELLADO!") }[BOSS_ATTACK[chapter]] || $t("¡SPLASH!"), drop: { fire: "bb-ember", ink: "bb-inkdrop", cash: "bb-coin", gears: "bb-ember", rocks: "bb-dust", venom: "bb-venom", bomb: "bb-ember", book: "bb-paper", stars: "bb-coin" }[BOSS_ATTACK[chapter]] || "bb-drop" }); sfx("pop"); shake();
+        splash(fx.current, rel(axoRef.current, 0.5, 0.35), -1, { scale: 1.5, ...attackHit(chapter) }); sfx("pop"); shake();
         set({ axoFace: "dizzy", stars: true });
         axoRef.current?.animate([{ transform: "none" }, { transform: "translateX(22px) rotate(-12deg)" }, { transform: "translateX(14px) rotate(-6deg)" }], { duration: 500, easing: "ease-out", fill: "forwards" });
       });
