@@ -36,6 +36,8 @@ import StatsScreen from "./screens/StatsScreen";
 import FriendProfile from "./screens/FriendProfile";
 import InviteBanner from "./components/InviteBanner";
 import FriendsScreen, { FriendInvite } from "./screens/FriendsScreen";
+import LiveDuelScreen from "./screens/LiveDuelScreen";
+import { useFriendCalls, readDuelFromUrl } from "./lib/liveDuel";
 import { readFriendInvite, clearFriendInvite, syncFriends } from "./lib/friends";
 
 const TABS = [
@@ -64,6 +66,8 @@ export default function App() {
   const [inboxAll, setInbox] = useState([]); // retos que un amigo mandó directo a la app
   const [bannerOff, setBannerOff] = useState(() => { try { return JSON.parse(localStorage.getItem("vocaflow.invitesseen.v1") || "[]"); } catch (e) { return []; } });
   const [profile, setProfile] = useState(null); // perfil de un amigo: { n, u }
+  const [liveDuel, setLiveDuel] = useState(readDuelFromUrl); // duelo en vivo abierto
+  const [liveBusy, setLiveBusy] = useState(false);
   const storeRef = useRef(store);
   storeRef.current = store;
   const refreshFriends = async () => {
@@ -79,6 +83,8 @@ export default function App() {
   // Los que ya jugué (también si fue por enlace) no se muestran aunque el servidor aún no lo sepa.
   const inbox = inboxAll.filter((c) => (c.k ? !store.groups[c.i]?.players?.some((p) => p.me) : !store.challenges.played[String(c.seed)]));
   const [account, setAccount] = useState(null); // pantalla "Guardar mi progreso": null | "normal" | "afterOAuth"
+  const { call, clearCall, online } = useFriendCalls(store, !!(splash || overlay || challenge || group || dailyOpen || account || (liveDuel && liveBusy)));
+  const openLive = (d) => { clearCall(); setLiveBusy(false); setLiveDuel(d); };
   const [, setMethods] = useState(0); // se vuelve a dibujar cuando el servidor dice qué formas de entrar están activadas
   useEffect(() => { loadAuthMethods().then((changed) => changed && setMethods((n) => n + 1)); }, []);
   const [statsOpen, setStatsOpen] = useState(false); // reporte del dueño
@@ -236,7 +242,7 @@ export default function App() {
   }, []);
 
   // Música: aventura en el lago y menús; otra pista al entrar a una lección o prueba.
-  const inStage = overlay?.type === "lesson" || overlay?.type === "exam" || overlay?.type === "boss" || !!challenge || !!group || dailyOpen;
+  const inStage = overlay?.type === "lesson" || overlay?.type === "exam" || overlay?.type === "boss" || !!challenge || !!group || dailyOpen || !!liveDuel;
   useEffect(() => { playMusic(inStage ? "lesson" : "lake"); }, [inStage]);
 
   // Fanfarria al subir de nivel.
@@ -280,8 +286,10 @@ export default function App() {
   };
 
   // Aviso de reto nuevo: solo en las pestañas (nunca encima de una lección, prueba o reto).
-  const banner = store.onboarded && !splash && !overlay && !challenge && !group && !dailyOpen && !account && !friendsOpen && !profile && !invite && tab !== "retos"
-    ? inbox.find((c) => !bannerOff.includes(c.i)) : null;
+  const freeNow = store.onboarded && !splash && !overlay && !challenge && !group && !dailyOpen && !account && !friendsOpen && !profile && !invite && !liveDuel;
+  const banner = freeNow && tab !== "retos" ? inbox.find((c) => !bannerOff.includes(c.i)) : null;
+  const liveCall = freeNow ? call : null; // un amigo me espera en su sala ahora mismo
+  useEffect(() => { if (liveCall) sfx("reveal"); }, [liveCall]);
 
   return (
     <div className="h-full" style={{ fontFamily: `${teaches() === "ja" ? "'VF JP', " : ""}'Inter', system-ui, sans-serif` }}>
@@ -296,7 +304,7 @@ export default function App() {
           <ChallengesScreen store={store} requests={friendInfo?.requests.length || 0} onOpenFriends={() => setFriendsOpen(true)}
             inbox={inbox} onOpenInvite={openInvite} onDecline={declineInvite} onOpenProfile={(r) => setProfile({ n: r.name, u: r.u })}
             onResume={(seed, s) => setChallenge({ mode: "create", seed, words: s.words, x: s.x || null, l: s.l, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined, fromList: true })}
-            onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={() => openPaywall("retos")}
+            onLive={() => openLive({ mode: "host" })} onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={() => openPaywall("retos")}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
             onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
         )}
@@ -377,7 +385,12 @@ export default function App() {
             setChallenge({ mode: sent ? "reply" : "incoming", seed: Number(key), words: p.words || sent?.words || [], rival: p.them, me: p.me, rec: findRival(store.rivals, p.them), fromList: true });
           }} />
       )}
-      {banner && <InviteBanner invite={banner} onOpen={() => openInvite(banner)} onClose={() => hideBanner(banner)} />}
+      {liveDuel && (
+        <LiveDuelScreen key={liveDuel.code || "host"} data={liveDuel} store={store} online={online} call={call} onBusy={setLiveBusy}
+          onJoin={(c) => openLive({ mode: "join", code: c.code, from: c.from })} onClose={() => { setLiveDuel(null); if (store.onboarded) goTab("retos"); }} />
+      )}
+      {liveCall && <InviteBanner invite={{ live: true, by: liveCall.from }} onOpen={() => openLive({ mode: "join", code: liveCall.code, from: liveCall.from })} onClose={clearCall} />}
+      {banner && !liveCall && <InviteBanner invite={banner} onOpen={() => openInvite(banner)} onClose={() => hideBanner(banner)} />}
       {invite && store.onboarded && (
         <FriendInvite store={store} from={invite} onDone={(added) => { clearFriendInvite(); setInvite(null); if (added) { goTab("retos"); setFriendsOpen(false); } }} />
       )}

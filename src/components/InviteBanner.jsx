@@ -5,7 +5,7 @@ import { GROUP_KINDS } from "../lib/challenge";
 import { langTag } from "../lib/course";
 import { $t } from "../lib/i18n";
 
-export const inviteText = (c) => (c.k ? $t("te invita: {0}", GROUP_KINDS[c.k].label) : $t("te reta a un 1 vs 1")) + (c.l ? ` · ${langTag(c.l)}` : "");
+export const inviteText = (c) => (c.live ? $t("te reta a un duelo EN VIVO") : c.k ? $t("te invita: {0}", GROUP_KINDS[c.k].label) : $t("te reta a un 1 vs 1")) + (c.l ? ` · ${langTag(c.l)}` : "");
 
 // Aviso de un reto que acaba de llegar de un amigo (una vez por reto).
 export default function InviteBanner({ invite, onOpen, onClose }) {
@@ -18,7 +18,7 @@ export default function InviteBanner({ invite, onOpen, onClose }) {
             <span className="block text-[15px] font-black text-white truncate">⚔️ {invite.by.n}</span>
             <span className="block text-[13px] text-[#D9D4F2] leading-tight">{inviteText(invite)}</span>
           </span>
-          <span className="text-[12.5px] font-extrabold rounded-full px-3 py-1.5" style={{ background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" }}>{$t("Jugar")}</span>
+          <span className="text-[12.5px] font-extrabold rounded-full px-3 py-1.5" style={{ background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" }}>{invite.live ? $t("Entrar") : $t("Jugar")}</span>
         </button>
         <button onClick={onClose} aria-label={$t("Cerrar")} className="w-9 h-9 flex items-center justify-center"><X size={17} color="#9FB3C2" /></button>
       </div>
