@@ -26,7 +26,7 @@ export function slipPuck(t, ms, i) {
 export const goalPuck = (t) => ({ ...t, k: t.k + 1, h: 1 - t.h, q: t.q + 1, n: 0, p: 0, l: FIRST, x: [], s: add(t.s, 1 - t.h), ev: "goal" });
 
 // Burbu: cuánto tarda (ms) y qué tanto atina. Cuando la burbuja va más rápido que él, se le va.
-export const BOT_PUCK = { easy: [1900, 5000, 0.78], normal: [1300, 3500, 0.88], hard: [850, 2350, 0.95] };
+export const BOT_PUCK = { easy: [1900, 5000, 0.78], normal: [850, 2500, 0.93], hard: [650, 1850, 0.96] };
 export function botPuck(level, rnd = Math.random) {
   const [min, max, acc] = BOT_PUCK[level];
   return { ms: Math.round(min + rnd() * (max - min)), ok: rnd() < acc };

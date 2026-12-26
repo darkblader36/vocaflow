@@ -36,8 +36,9 @@ export function makeDeck(store) {
   };
 }
 
-// Burbu en vivo: cada cuánto acierta (ms, al azar entre los dos) según su nivel.
-export const BOT_LIVE = { easy: [5000, 10000], normal: [3200, 6400], hard: [2200, 4200] };
+// Burbu en vivo: cada cuánto acierta (ms, al azar entre los dos) según su nivel. Cada partida va un poco más rápido o más lento (BOT_FORM).
+export const BOT_LIVE = { easy: [5000, 10000], normal: [1650, 3350], hard: [1200, 2450] };
+export const BOT_FORM = 0.15;
 
 // ----- Invitaciones -----
 const CODE = /^[a-z0-9]{12}$/;

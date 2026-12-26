@@ -311,8 +311,8 @@ export function badgesFor({ me, won, mode, bot, place, total, kind, streak, dail
 // ----- Burbu: ajolote robot para entrenar (sin amigos, sin servidor) -----
 export const BOT_LEVELS = {
   easy: { label: $t("Fácil"), acc: 0.5, min: 3200, max: 7000, skin: "classic" },
-  normal: { label: $t("Normal"), acc: 0.72, min: 1800, max: 4800, skin: "candy" },
-  hard: { label: $t("Difícil"), acc: 0.9, min: 900, max: 2800, skin: "fire" },
+  normal: { label: $t("Normal"), acc: 0.9, min: 1000, max: 2900, skin: "candy" },
+  hard: { label: $t("Difícil"), acc: 0.96, min: 700, max: 2000, skin: "fire" },
 };
 export const BOT_NAME = "Burbu";
 // Respuestas de Burbu para estas preguntas (con la misma semilla siempre salen iguales).

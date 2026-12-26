@@ -41,7 +41,7 @@ export function step(t, dt, acts, gone, { bot = () => false } = {}) {
 }
 export const placeOf = (t, i) => (t.rk || rank(t)).indexOf(i);
 
-export const BOT = { easy: [4300, 7600, 0.25], normal: [2900, 5200, 0.15], hard: [2000, 3700, 0.08] };
+export const BOT = { easy: [4300, 7600, 0.25], normal: [1650, 3350, 0.09], hard: [1250, 2500, 0.05] };
 export const newBot = (t, i) => ({ g: t.g, p: t.pl[i].p, s: t.pl[i].s, f: t.pl[i].f, at: 1200 });
 export function botStep(a, t, i, level, dt, rnd = Math.random) {
   if (a.f) return;
