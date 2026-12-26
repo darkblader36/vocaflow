@@ -5,7 +5,7 @@ import { X, Volume2 } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { pointsFor, QUESTION_MS, loadRun, saveRun } from "../lib/challenge";
-import { $t, target } from "../lib/i18n";
+import { $t, target, lang, LANGS, languageName } from "../lib/i18n";
 
 const PROMPT = { listen: $t("Escucha y elige qué significa"), meaning: $t("¿Qué significa?"), reverse: $t("¿Cómo se dice en inglés?") };
 const OPT = {
@@ -18,9 +18,11 @@ const OPT = {
 // Ronda de 10 preguntas rápidas de un reto (1 vs 1, 2 vs 2 o batalla de 5).
 // runKey: guarda lo contestado para seguir donde iba si sale a medias (retos de un amigo, de grupo y del día).
 // ghost = { n, q } marcador en vivo del rival (solo 1 vs 1). Las palabras premium llevan una estrellita.
-export default function QuestionRound({ questions, ghost, runKey, onClose, onFinish }) {
+export default function QuestionRound({ questions, course = lang, ghost, runKey, onClose, onFinish }) {
   useEffect(() => stopSpeech, []);
-  const [before] = useState(() => loadRun(runKey).slice(0, questions.length));
+  const tg = LANGS[course].teaches; // idioma de las palabras (puede no ser el del curso abierto)
+  const attrs = course === lang ? target() : { lang: tg };
+  const [before] = useState(() => loadRun(runKey, course).slice(0, questions.length));
   const [idx, setIdx] = useState(Math.min(before.length, questions.length - 1));
   const [picked, setPicked] = useState(null);
   const [scores, setScores] = useState(before);
@@ -42,12 +44,12 @@ export default function QuestionRound({ questions, ghost, runKey, onClose, onFin
   useEffect(() => {
     if (count > 0) return undefined;
     startRef.current = performance.now(); setElapsed(0);
-    if (q.kind === "listen") speakLater(q.word.en, idx === 0 ? 400 : NEXT_AUDIO_DELAY);
+    if (q.kind === "listen") speakLater(q.word.en, idx === 0 ? 400 : NEXT_AUDIO_DELAY, undefined, tg);
     const t = setInterval(() => setElapsed(performance.now() - startRef.current), 100);
     return () => clearInterval(t);
   }, [idx, count > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const done = (all) => { saveRun(runKey, null); onFinish(all); };
+  const done = (all) => { saveRun(runKey, null, course); onFinish(all); };
   useEffect(() => { if (before.length >= questions.length) done(before); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = (opt) => {
@@ -59,10 +61,10 @@ export default function QuestionRound({ questions, ghost, runKey, onClose, onFin
     const nextCombo = ok ? combo + 1 : 0;
     setCombo(nextCombo);
     if (nextCombo >= 3 && [3, 5, 7, 10].includes(nextCombo)) setTimeout(() => sfx("claim"), 220);
-    if (q.kind !== "listen") speakLater(q.word.en, 250); // siempre se oye la palabra en inglés
+    if (q.kind !== "listen") speakLater(q.word.en, 250, undefined, tg); // siempre se oye la palabra en el idioma del reto
     const next = [...scores, pts];
     setScores(next);
-    saveRun(runKey, next);
+    saveRun(runKey, next, course);
     setTimeout(() => {
       setPicked(null); setGain(null);
       if (idx + 1 < questions.length) { stopSpeech(); setIdx(idx + 1); return; }
@@ -75,7 +77,7 @@ export default function QuestionRound({ questions, ghost, runKey, onClose, onFin
   const left = Math.max(0, 1 - elapsed / QUESTION_MS);
   const showEs = q.kind !== "reverse";
   return (
-    <div className="flex-1 flex flex-col px-5 pt-3 pb-6 relative">
+    <div className="flex-1 flex flex-col px-5 pt-3 pb-6 relative" style={course === lang ? undefined : { fontFamily: tg === "ja" ? "'VF JP', 'Inter', system-ui, sans-serif" : undefined, wordBreak: tg === "ko" ? "keep-all" : undefined }}>
       <div className="flex items-center gap-3">
         <button onClick={onClose} aria-label={$t("Cerrar")} className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>
         <div className="flex-1 h-2.5 rounded-full bg-white/10 overflow-hidden">
@@ -101,15 +103,15 @@ export default function QuestionRound({ questions, ghost, runKey, onClose, onFin
         {!q.word.free && (
           <span className="mb-2 text-[11px] font-extrabold tracking-[.12em] px-2.5 py-1 rounded-full bg-[#F5B83D]/15 text-[#F5B83D] border border-[#F5B83D]/40">{$t("⭐ PALABRA PREMIUM")}</span>
         )}
-        <p className="text-[15px] font-bold text-[#9FB3C2]">{PROMPT[q.kind]}</p>
+        <p className="text-[15px] font-bold text-[#9FB3C2]">{q.kind === "reverse" && tg !== LANGS[lang].teaches ? $t("¿Cómo se dice en {0}?", languageName(tg)) : PROMPT[q.kind]}</p>
         {q.kind === "listen" && (
-          <button data-nosfx onClick={() => speakWord(q.word.en)} aria-label={$t("Escuchar otra vez")}
+          <button data-nosfx onClick={() => speakWord(q.word.en, undefined, tg)} aria-label={$t("Escuchar otra vez")}
             className="mt-4 w-24 h-24 rounded-full flex items-center justify-center"
             style={{ background: "linear-gradient(160deg,#3FD0A8,#2BA886)", boxShadow: "0 0 30px rgba(63,208,168,.35)" }}>
             <Volume2 size={42} color="#08322A" strokeWidth={2.4} />
           </button>
         )}
-        {q.kind === "meaning" && <p {...target()} {...fit(q.word.en, 44, 310, 0.4)} className="text-[44px] font-black mt-3 leading-tight">{q.word.en}</p>}
+        {q.kind === "meaning" && <p {...attrs} {...fit(q.word.en, 44, 310, 0.4)} className="text-[44px] font-black mt-3 leading-tight">{q.word.en}</p>}
         {q.kind === "meaning" && <Roma word={q.word} size={18} />}
         {q.kind === "reverse" && (
           <>
@@ -134,7 +136,7 @@ export default function QuestionRound({ questions, ghost, runKey, onClose, onFin
             <button key={o.id} data-nosfx onClick={() => answer(o)}
               className="rounded-[18px] border-2 px-2 py-3 min-h-[78px] flex flex-col items-center justify-center gap-1 transition-colors" style={OPT[st]}>
               {showEs && q.kind === "listen" && <span className="text-2xl leading-none">{o.emoji}</span>}
-              <span {...(showEs ? {} : { ...target(), ...fit(o.en, 15, 142) })} className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>{!showEs && <Roma word={o} />}
+              <span {...(showEs ? {} : { ...attrs, ...fit(o.en, 15, 142) })} className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>{!showEs && <Roma word={o} />}
             </button>
           );
         })}

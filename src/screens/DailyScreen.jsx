@@ -8,7 +8,9 @@ import { buildQuestions, dailyWords, dailySeed, cleanPlayerData, DAILY_XP, badge
 import { cloudEnabled, cloudDailySubmit, cloudDailyBoard } from "../lib/cloud";
 import { playerId } from "../lib/player";
 import Tag from "../components/Tag";
-import { $t, locale, lang } from "../lib/i18n";
+import { langTag } from "../lib/course";
+import { LangPill } from "../components/ChallengeLang";
+import { $t, locale, lang, teaches } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #4A2E56 0%, #1E1A3A 55%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
@@ -21,26 +23,15 @@ const untilTomorrow = () => {
 };
 const niceDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
 
-// Primer resultado de hoy en este celular (el que guarda el servidor, uno por persona). Devuelve algo solo si fue en otro curso.
-const FIRST_KEY = "vocaflow.dailyfirst.v1";
-function firstOfDay(day, me) {
-  try {
-    const f = JSON.parse(localStorage.getItem(FIRST_KEY) || "null");
-    if (f?.day === day) return f.lang === lang ? null : f;
-    if (me) localStorage.setItem(FIRST_KEY, JSON.stringify({ day, lang, p: me.p, c: me.c }));
-  } catch (e) { /* sin almacenamiento */ }
-  return null;
-}
-
-// Reto del día: las mismas 10 palabras para todos hoy. Se juega una vez y se ve el lugar entre todos.
+// Reto del día: las mismas 10 palabras para todos los que aprenden el mismo idioma. Se juega una vez y se ve el lugar entre ellos.
+const T = teaches();
 export default function DailyScreen({ store, onClose }) {
   const [day] = useState(store.today); // el día en que se abrió: si pasa la medianoche jugando, no cambian las preguntas
-  const words = useMemo(() => dailyWords(day), [day]);
-  const seed = useMemo(() => dailySeed(day), [day]);
+  const words = useMemo(() => dailyWords(day, T), [day]);
+  const seed = useMemo(() => dailySeed(day, T), [day]);
   const questions = useMemo(() => buildQuestions(words, seed), [words, seed]);
   const [mine, setMine] = useState(store.daily.me);
   const played = mine;
-  const [first, setFirst] = useState(() => firstOfDay(day)); // si hoy ya jugó en otro curso, en la tabla cuenta aquel resultado
   const [phase, setPhase] = useState(played ? "board" : "intro");
   const [board, setBoard] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -50,14 +41,14 @@ export default function DailyScreen({ store, onClose }) {
   const refresh = async () => {
     if (!cloudEnabled()) { setOffline(true); return; }
     setLoading(true);
-    const b = await cloudDailyBoard(day);
+    const b = await cloudDailyBoard(day, T);
     setLoading(false);
     if (b) { setBoard(b); setOffline(false); } else setOffline(true);
   };
   // Si ya jugó pero su resultado no llegó al servidor (sin internet), se reintenta.
   const send = async (me) => {
     if (!cloudEnabled()) return false;
-    const ok = await cloudDailySubmit(day, me);
+    const ok = await cloudDailySubmit(day, me, T);
     if (ok) store.markDailySent(day);
     return ok;
   };
@@ -72,7 +63,6 @@ export default function DailyScreen({ store, onClose }) {
     const me = { n: store.axo.name || "Axo", m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin, u: playerId().slice(0, 4) }; // la tabla la ven todos: solo los 4 dígitos
     store.recordDaily(me, day);
     setMine(me);
-    setFirst(firstOfDay(day, me));
     setJustXp(true);
     sfx("complete");
     setPhase("board");
@@ -94,7 +84,7 @@ export default function DailyScreen({ store, onClose }) {
   useEffect(() => {
     const me = mine;
     if (!me) return;
-    store.unlockBadges(badgesFor({ me, dailyRank: first ? null : board?.rank, dailyStreak: store.dailyStreak }));
+    store.unlockBadges(badgesFor({ me, dailyRank: board?.rank, dailyStreak: store.dailyStreak }));
   }, [mine, board?.rank, store.dailyStreak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const top = (board?.top || []).map((t) => ({ ...(cleanPlayerData(t.r) || {}), me: t.me }));
@@ -110,7 +100,9 @@ export default function DailyScreen({ store, onClose }) {
             <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={120} full live />
             <p className="text-[26px] font-black mt-1">{$t("Reto del día")}</p>
             <p className="text-[14px] text-[#C9D6E0] first-letter:uppercase">{niceDate(day)}</p>
+            <LangPill l={lang} />
             <p className="text-[14.5px] text-[#C9D6E0] mt-2">{$t("Hoy")} <b className="text-white">{$t("todos")}</b> {$t("juegan las mismas 10 palabras. Tienes")} <b className="text-white">{$t("un solo intento")}</b>{$t(": ¿en qué lugar quedarás?")}</p>
+            <p className="text-[13px] font-bold text-[#BFF3E3] mt-1.5">{$t("Compites solo con quienes aprenden {0}.", langTag(lang))}</p>
           </div>
           <div className="mt-4 rounded-[18px] bg-white/[.06] border border-white/10 px-4 py-3">
             {board ? (
@@ -136,7 +128,7 @@ export default function DailyScreen({ store, onClose }) {
   }
 
   // ----- Tabla del día -----
-  const me = mine && first ? { ...mine, p: first.p, c: first.c } : mine;
+  const me = mine;
   const rank = board?.rank, total = board?.total;
   const meInTop = top.some((p) => p.me);
   return shell(
@@ -155,7 +147,6 @@ export default function DailyScreen({ store, onClose }) {
             <p className="text-[14px] text-[#C9D6E0] mt-1">{loading ? $t("Buscando tu lugar…") : offline ? $t("Tu lugar aparecerá cuando haya conexión.") : $t("puntos")}</p>
           </>
         )}
-        {first && <p className="text-[13px] font-bold text-[#FFC37A] mt-2">{$t("Hoy ya jugaste en otro curso: en la tabla cuenta tu primer resultado. Aquí hiciste {0} puntos.", mine?.p ?? 0)}</p>}
         <div className="flex items-center gap-3 mt-2 text-[13px] text-[#C9D6E0]">
           {justXp && <span className="flex items-center gap-1.5"><Zap size={14} color="#6CC4FF" fill="#6CC4FF" /> <b className="text-white">+{DAILY_XP}</b> XP</span>}
           {store.dailyStreak > 0 && <span>🔥 <b className="text-white">{store.dailyStreak}</b> {store.dailyStreak === 1 ? $t("día") : $t("días seguidos")}</span>}
@@ -164,7 +155,7 @@ export default function DailyScreen({ store, onClose }) {
         {board && (
           <div className="w-full mt-4 rounded-[18px] bg-white/[.05] border border-white/10 px-3 py-2 text-left">
             <div className="flex items-center">
-              <p className="flex-1 text-[12px] font-extrabold tracking-[.12em] text-[#9FB3C2]">{$t("LOS MEJORES DE HOY")}</p>
+              <p className="flex-1 text-[12px] font-extrabold tracking-[.12em] text-[#9FB3C2]">{$t("LOS MEJORES DE HOY")} · {langTag(lang)}</p>
               <button onClick={refresh} aria-label={$t("Actualizar")} className="w-8 h-8 flex items-center justify-center"><RefreshCw size={15} color="#9FB3C2" className={loading ? "animate-spin" : ""} /></button>
             </div>
             {top.map((p, i) => (
@@ -191,7 +182,7 @@ export default function DailyScreen({ store, onClose }) {
         {me && (
           <BattleShareCard key={`${rank || 0}-${total || 0}`} className="mt-3"
             data={{ kind: "daily", label: $t("Reto del día"), players: [{ ...me, me: true }], rank, total, title: rank ? (rank === 1 ? $t("¡Primer lugar del día!") : $t("Quedé #{0} en el reto del día", rank)) : $t("Reto del día"),
-              detail: niceDate(day) }}
+              detail: `${langTag(lang)} · ${niceDate(day)}` }}
             text={rank ? $t("🌅 Quedé #{0} de {1} en el reto del día de VocaFlow ({2} puntos). ¿Me ganas hoy?", rank, total, me.p) : $t("🌅 Hice {0} puntos en el reto del día de VocaFlow. ¿Me ganas?", me.p)} />
         )}
         <p className="text-[13px] text-[#9FB3C2] mt-3">{$t("Nuevo reto en {0}", untilTomorrow())}</p>

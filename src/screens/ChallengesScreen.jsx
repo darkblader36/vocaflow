@@ -7,11 +7,12 @@ import {
   BUBBLE_SKINS, skinUnlocked, skinDef, CHAPTER_SKIN_IDS, titleFor, BOT_LEVELS, BOT_NAME, BADGES,
 } from "../lib/challenge";
 import { bubbleSvg } from "../components/BubbleBattle";
-import { $t } from "../lib/i18n";
+import { $t, lang } from "../lib/i18n";
 import { addDuel } from "../hooks/useProgress";
 import { findRival } from "../lib/player";
 import Tag from "../components/Tag";
 import { inviteText } from "../components/InviteBanner";
+import { langTag } from "../lib/course";
 
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
 const FRESH_CARD = { background: "linear-gradient(160deg, rgba(245,184,61,.16), rgba(255,143,171,.06))" };
@@ -200,7 +201,7 @@ function DailyCard({ store, onOpenDaily }) {
       style={me ? { background: "rgba(255,255,255,.05)", borderColor: "rgba(255,255,255,.12)" } : { background: "linear-gradient(160deg, rgba(255,143,171,.22), rgba(245,184,61,.16))", borderColor: "rgba(255,170,120,.55)" }}>
       <span className="text-[34px] leading-none">🌅</span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[15.5px] font-extrabold">{$t("Reto del día")}</span>
+        <span className="block text-[15.5px] font-extrabold">{$t("Reto del día")} · {langTag(lang)}</span>
         <span className="block text-[12.5px] text-[#E9DCEB] leading-snug">{me ? $t("Hiciste {0} puntos hoy. Mira en qué lugar vas.", me.p) : $t("Las mismas 10 palabras para todos. Un intento. ¿Qué lugar sacas?")}</span>
         {store.dailyStreak > 0 && <span className="block text-[12px] font-bold text-[#FFC37A] mt-0.5">🔥 {store.dailyStreak} {store.dailyStreak === 1 ? $t("día") : $t("días seguidos")}{me ? "" : $t(" · ¡no la rompas!")}</span>}
       </span>
@@ -233,7 +234,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
     if (!me || !entry.words) return flash($t("Este reto es de una versión anterior; manda uno nuevo"));
     const x = entry.x;
     const text = $t("{0}⚔️ Te reto en VocaFlow: hice {1} puntos ({2}/{3}) con {4}. ¿Me ganas?", x ? `${PHRASES[x]} ` : "", me.p, me.c, CHALLENGE_SIZE, topicOf(entry.words));
-    share(text, challengeUrl({ seed: Number(key), words: entry.words, from: me, h: entry.h || undefined, x: x || undefined, at: entry.at, i: entry.cloud || undefined }));
+    share(text, challengeUrl({ seed: Number(key), words: entry.words, from: me, h: entry.h || undefined, x: x || undefined, at: entry.at, i: entry.cloud || undefined, l: entry.l }));
   };
   const openBattle = (key) => {
     const p = played[key];
@@ -391,7 +392,7 @@ export default function ChallengesScreen({ store, onNewDuel, onNewGroup, onOpen,
               <div key={key} className="rounded-[18px] bg-white/[.05] border border-white/10 px-3.5 py-3">
                 <div className="flex items-start gap-2">
                   <span className="flex-1 min-w-0 text-[14px] font-bold leading-snug">
-                    {entry.rival ? $t("Para {0}", entry.rival) : $t("Reto abierto")} · {entry.words ? topicOf(entry.words) : $t("palabras variadas")}
+                    {entry.rival ? $t("Para {0}", entry.rival) : $t("Reto abierto")} · {entry.words ? topicOf(entry.words) : $t("palabras variadas")}{entry.l ? ` · ${langTag(entry.l)}` : ""}
                   </span>
                   <button onClick={() => store.deleteChallenge(key)} aria-label={$t("Borrar reto")} className="w-8 h-8 -mt-1 -mr-1 rounded-full bg-white/[.07] flex-none flex items-center justify-center">
                     <Trash2 size={14} color="#9FB3C2" />

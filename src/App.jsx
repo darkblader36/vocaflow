@@ -123,7 +123,7 @@ export default function App() {
       setChallenge({ mode: "reply", seed: c.seed, words: c.words, rival: c.vs, me: played?.me || c.from, rec, x: c.x });
     } else if (store.challenges.sent[key]) { // abrió su propio enlace
       const s = store.challenges.sent[key];
-      setChallenge({ mode: "create", seed: c.seed, words: c.words, x: s.x || null, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined });
+      setChallenge({ mode: "create", seed: c.seed, words: c.words, x: s.x || null, l: s.l, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined });
     }
     else if (!store.challenges.played[key] && isExpired(c.at)) setChallenge({ mode: "expired", seed: c.seed, words: c.words, rival: c.from, h: c.h });
     else setChallenge({ mode: "incoming", seed: c.seed, words: c.words, rival: c.from, h: c.h, x: c.x, i: c.i, l: c.l });
@@ -286,7 +286,7 @@ export default function App() {
         {tab === "retos" && (
           <ChallengesScreen store={store} requests={friendInfo?.requests.length || 0} onOpenFriends={() => setFriendsOpen(true)}
             inbox={inbox} onOpenInvite={openInvite} onDecline={declineInvite} onOpenProfile={(r) => setProfile({ n: r.name, u: r.u })}
-            onResume={(seed, s) => setChallenge({ mode: "create", seed, words: s.words, x: s.x || null, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined, fromList: true })}
+            onResume={(seed, s) => setChallenge({ mode: "create", seed, words: s.words, x: s.x || null, l: s.l, rec: s.h ? { w: s.h[0], l: s.h[1], t: s.h[2] } : undefined, fromList: true })}
             onPlayBot={startBot} onOpenDaily={() => setDailyOpen(true)} onNewDuel={() => startChallenge(undefined, true)} onNewGroup={startGroup} onOpenPaywall={openPaywall}
             onOpen={(d) => setChallenge({ ...d, seed: d.mode === "create" ? newSeed() : d.seed, words: d.words?.length ? d.words : pickWords(store), fromList: true })}
             onOpenGroup={(id) => setGroup({ mode: "gresult", id })} />
@@ -350,7 +350,7 @@ export default function App() {
       {challenge && (
         <ChallengeScreen key={`${challenge.mode}:${challenge.seed}`} data={challenge} store={store}
           onClose={() => { const back = challenge.fromList; setChallenge(null); if (!back && store.onboarded) finishToMap(); }}
-          onRematch={({ words, rival, rec, x }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, fromList: challenge.fromList })}
+          onRematch={({ words, rival, rec, x, l }) => setChallenge({ mode: "create", seed: newSeed(), words, rival, rec, x, l, fromList: challenge.fromList })}
           onPlayBot={startBot} />
       )}
       {friendsOpen && <FriendsScreen store={store} info={friendInfo} onSync={refreshFriends} onClose={() => setFriendsOpen(false)} onOpenProfile={(r) => setProfile({ n: r.name, u: r.u })} />}

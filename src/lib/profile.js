@@ -3,7 +3,7 @@
 import { putRival } from "./player";
 
 export const SHARED = ["named", "axo", "owned", "shells", "isPremium", "topXp", "chaptersWon", "rivals", "friendsOf", "duelStats", "winAwards", "bubbleSkin",
-  "badges", "dailyDuel", "dailyStreak", "challenges", "groups"];
+  "badges", "dailyDuel", "dailyDuels", "dailyStreak", "challenges", "groups"];
 export const pickShared = (s) => {
   const out = Object.fromEntries(SHARED.filter((k) => s[k] !== undefined).map((k) => [k, s[k]]));
   out.topXp = Math.max(s.topXp || 0, s.xp || 0); // el nivel más alto de sus cursos: abre colores, accesorios y trucos de Axo
@@ -51,6 +51,7 @@ export function mergeProfiles(list) {
     bubbleSkin: all.map((s) => s.bubbleSkin).find((b) => b && b !== "classic") || "classic",
     badges: join((s) => s.badges),
     dailyDuel: latest((s) => s.dailyDuel || (s.daily?.me ? { day: s.daily.day, me: s.daily.me, sent: !!s.daily.sent } : null), "day") || { day: null, me: null, sent: false },
+    dailyDuels: join((s) => s.dailyDuels),
     dailyStreak: latest((s) => s.dailyStreak, "lastDay") || { count: 0, lastDay: null },
     challenges: { played: join((s) => s.challenges?.played), sent: join((s) => s.challenges?.sent), reward: latest((s) => s.challenges?.reward, "day") || { day: null, count: 0 } },
     groups: join((s) => s.groups),

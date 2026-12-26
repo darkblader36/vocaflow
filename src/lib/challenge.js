@@ -2,7 +2,7 @@
 // Quien reta juega 10 preguntas rápidas y manda un enlace. El reto viaja DENTRO del enlace
 // (palabras, semilla, puntos y su Axo), así que el amigo recibe exactamente las mismas preguntas,
 // en el mismo orden y con las mismas opciones. Al terminar puede responder con otro enlace.
-import { WORDS, wordsInCategory, FREE_WORDS, soundOf } from "../data/words";
+import { WORDS, FREE_WORDS, soundOf } from "../data/words";
 import { regionForCat, CHAPTERS } from "../data/regions";
 import { MORPHS } from "./axo";
 import { itemById } from "../data/items";
@@ -39,12 +39,13 @@ export const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 const byId = new Map(WORDS.map((w) => [w.id, w]));
 
 // Preguntas del reto: tipo (escuchar / qué significa / cómo se dice) y 4 opciones de la misma categoría.
-export function buildQuestions(wordIds, seed) {
+// list = palabras del curso en que se juega (lib/course.js).
+export function buildQuestions(wordIds, seed, list = WORDS) {
   const rand = rng(seed);
   const kinds = ["listen", "meaning", "reverse"];
   return wordIds.map((id) => {
-    const word = byId.get(id);
-    const pool = wordsInCategory(word.cat).filter((w) => w.id !== id);
+    const word = list[byId.get(id).id - 1];
+    const pool = list.filter((w) => w.cat === word.cat && w.id !== id);
     // En español hay palabras iguales con otro significado (mañana): nunca dos en la misma pregunta.
     const others = shuffled(pool, rand).filter((w, i, a) => w.en !== word.en && soundOf(w) !== soundOf(word) && !(w.roma && (w.roma === word.roma || a.findIndex((x) => x.roma === w.roma) !== i)) && a.findIndex((x) => x.en === w.en) === i).slice(0, 3);
     const options = shuffled([word, ...others], rand);
@@ -115,15 +116,16 @@ export function pickGroupWords() {
 
 // ----- Reto del día: las mismas 10 palabras para todos (salen de la fecha) -----
 export const DAILY_XP = 20;
-export function dailySeed(day) {
+// Cada idioma que se aprende tiene su reto y su tabla (t = "en", "fr"…).
+export function dailySeed(day, t) {
   let h = 2166136261;
-  for (const ch of `vocaflow-${day}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  for (const ch of `vocaflow-${day}${t === "en" ? "" : `-${t}`}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
   return h >>> 0;
 }
-export function dailyWords(day) {
+export function dailyWords(day, t) {
   const free = FREE_WORDS;
   const premium = WORDS.filter((w) => !w.free && [2, 3, 4].includes(regionForCat(w.cat)?.chapter));
-  const rand = rng(dailySeed(day));
+  const rand = rng(dailySeed(day, t));
   return shuffled([...shuffled(free, rand).slice(0, 7), ...shuffled(premium, rand).slice(0, 3)], rand).map((w) => w.id);
 }
 
@@ -154,7 +156,7 @@ export function groupStatus(g, now = Date.now()) {
 }
 // Enlace de invitación a un reto de grupo (tm = equipo al que se invita, en 2 vs 2).
 export function groupInviteUrl(id, g, tm) {
-  return challengeUrl({ seed: g.seed, words: g.words, from: g.from, i: id, k: g.kind, tm: g.kind === "team" ? tm : undefined, at: g.at });
+  return challengeUrl({ seed: g.seed, words: g.words, from: g.from, i: id, k: g.kind, tm: g.kind === "team" ? tm : undefined, at: g.at, l: g.l });
 }
 export function groupInviteText(g, tm, myTeam) {
   const who = g.from?.n || $t("Tu amigo");
@@ -193,23 +195,20 @@ export function topicOf(wordIds) {
 
 // Bandera del idioma que se aprende en un curso.
 export const FLAG = { en: "🇺🇸", es: "🇲🇽", fr: "🇫🇷", de: "🇩🇪", ja: "🇯🇵", it: "🇮🇹", ko: "🇰🇷" };
-// Aviso cuando el amigo aprende otro idioma: las mismas palabras, cada quien en el suyo (null si es el mismo).
-export const otherCourseNote = (l, name) => (LANGS[l] && LANGS[l].teaches !== LANGS[lang].teaches
-  ? $t("{0} juega en {1} y tú en {2}: son las mismas palabras, cada quien en el idioma que aprende.", name, FLAG[LANGS[l].teaches], FLAG[LANGS[lang].teaches]) : null);
 
 // ----- Partida a medias -----
 // Las respuestas ya dadas se guardan: salir con la ✕ (o recargar) y volver a entrar sigue donde iba,
 // así nadie repite preguntas que ya vio para sacar más puntos.
 const RUNS_KEY = "vocaflow.runs.v1";
 const readRuns = () => { try { return JSON.parse(localStorage.getItem(RUNS_KEY) || "{}") || {}; } catch (e) { return {}; } };
-export function loadRun(key) {
-  const s = key && readRuns()[`${lang}:${key}`]?.s;
+export function loadRun(key, course = lang) {
+  const s = key && readRuns()[`${course}:${key}`]?.s;
   return Array.isArray(s) ? s.map(Number) : [];
 }
-export function saveRun(key, scores) { // scores = null: terminó
+export function saveRun(key, scores, course = lang) { // scores = null: terminó
   if (!key) return;
   try {
-    const all = readRuns(), k = `${lang}:${key}`;
+    const all = readRuns(), k = `${course}:${key}`;
     delete all[k];
     if (scores) all[k] = { s: scores, at: Date.now() };
     localStorage.setItem(RUNS_KEY, JSON.stringify(Object.fromEntries(Object.entries(all).slice(-12))));
@@ -221,6 +220,7 @@ const toB64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").r
 const fromB64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
 
 const cleanName = (n) => String(n || "").replace(/[\u0000-\u001f<>#]/g, "").trim().slice(0, 16) || $t("Tu amigo");
+const isCourse = (l) => typeof l === "string" && Object.hasOwn(LANGS, l);
 const cleanPlayer = (p) => p && typeof p === "object" ? {
   n: cleanName(p.n),
   m: MORPHS[p.m] ? p.m : "leucistico",
@@ -229,6 +229,7 @@ const cleanPlayer = (p) => p && typeof p === "object" ? {
   c: Math.max(0, Math.min(CHALLENGE_SIZE, Math.round(Number(p.c) || 0))),
   q: Array.isArray(p.q) ? p.q.slice(0, CHALLENGE_SIZE).map((x) => Math.max(0, Math.min(150, Math.round(Number(x) || 0)))) : [],
   b: skinDef(p.b, true) ? p.b : "classic",
+  ...(isCourse(p.l) ? { l: p.l } : {}), // curso en el que jugó
   ...(cleanId(p.u) ? { u: p.u } : {}), // código del jugador (lib/player.js)
 } : null;
 
