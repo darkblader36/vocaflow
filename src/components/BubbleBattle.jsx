@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { iconUrl } from "../lib/icons";
 import { RotateCcw } from "lucide-react";
 import Axo from "./Axo";
 import { sfx } from "../lib/sound";
@@ -41,6 +42,8 @@ export function bubbleSvg(skinId = "classic") {
 function bubbleCenter(k, u) {
   const face = k.chapter ? bossBadgeSvg(k.chapter, { x: 9, y: 9, size: 42 }) : "";
   if (face) return `<clipPath id="${u}c"><circle cx="30" cy="30" r="25.6"/></clipPath><g clip-path="url(#${u}c)">${face}</g>`;
+  const icon = k.emoji && iconUrl(k.emoji);
+  if (icon) return `<image x="18" y="18" width="24" height="24" href="${icon}"/>`;
   return k.emoji ? `<text x="30" y="38" font-size="22" text-anchor="middle">${k.emoji}</text>` : "";
 }
 export const bubbleGlow = (skinId) => (skinDef(skinId) || BUBBLE_SKINS.classic).glow;

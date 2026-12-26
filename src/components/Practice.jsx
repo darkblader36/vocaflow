@@ -67,7 +67,7 @@ function ChoiceExercise({ ex, status, picked, setPicked }) {
         <div className="py-6"><SpeakButtons word={ex.word} big /></div>
       ) : (
         <div className="flex flex-col items-center py-4">
-          <span className="text-[64px] leading-none">{ex.word.emoji}</span>
+          <span className="text-[84px] leading-none">{ex.word.emoji}</span>
           <p className="text-[26px] font-extrabold mt-2">{ex.word.es}</p>
         </div>
       )}
@@ -76,7 +76,7 @@ function ChoiceExercise({ ex, status, picked, setPicked }) {
           <Option key={o.id} state={stateOf(o)} onClick={() => { if (status) return; setPicked(o.id); if (!listen) speakWord(o.en); }}>
             {listen ? (
               <>
-                <span className="text-[30px] leading-none">{o.emoji}</span>
+                <span className="text-[42px] leading-none">{o.emoji}</span>
                 <span className="text-[15px] font-bold">{o.es}</span>
               </>
             ) : (
@@ -133,7 +133,7 @@ function BuildExercise({ ex, status, picked, setPicked }) {
   return (
     <>
       <div className="flex flex-col items-center py-2">
-        <span className="text-[60px] leading-none">{ex.word.emoji}</span>
+        <span className="text-[80px] leading-none">{ex.word.emoji}</span>
         <p className="text-[24px] font-extrabold mt-2">{ex.word.es}</p>
         <div className="mt-3"><SpeakButtons word={ex.word} /></div>
       </div>
@@ -205,7 +205,7 @@ function PairsExercise({ ex, status, onSolved }) {
         {ex.left.map((w) => cell(w.id, "l", <><span {...fit(w.en, 18, 142)} className="text-[18px] font-extrabold">{w.en}</span><Roma word={w} /></>))}
       </div>
       <div className="flex flex-col gap-2.5">
-        {ex.right.map((w) => cell(w.id, "r", <span className="text-[15px] font-bold flex items-center gap-1.5"><span className="text-[20px]">{w.emoji}</span>{w.es}</span>))}
+        {ex.right.map((w) => cell(w.id, "r", <span className="text-[15px] font-bold flex items-center gap-1.5"><span className="text-[26px]">{w.emoji}</span>{w.es}</span>))}
       </div>
     </div>
   );

@@ -129,7 +129,7 @@ export default function OnboardingScreen({ store, onStart, onExplore, onLogin })
             <input value={name} onChange={(e) => setName(e.target.value.slice(0, 14))} maxLength={14} autoComplete="off"
               className="w-full rounded-2xl bg-white/[.06] border border-white/15 px-4 py-4 text-center text-2xl font-bold text-white outline-none focus:border-[#3FD0A8]"
               placeholder="Axo" aria-label={$t("Nombre de tu ajolote")} />
-            <p className="text-center text-[17px] font-extrabold mt-3">{cleanAxoName(name) || "Axo"}<Tag u={playerId()} /></p>
+            <p className="text-center text-[17px] font-extrabold text-white mt-3">{cleanAxoName(name) || "Axo"}<Tag u={playerId()} /></p>
             </>
           )}
 

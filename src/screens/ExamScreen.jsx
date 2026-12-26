@@ -223,7 +223,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
       <div className="flex-1 overflow-y-auto px-6 pt-5">
         <div className="rounded-3xl px-4 py-5 bg-white/[.06] border border-white/10 flex flex-col items-center">
           <p className="text-xs font-bold text-[#9FB3C2]">{$t("Escribe en inglés · {0} de {1}", idx + 1, questions.length)}</p>
-          <p className="text-[48px] leading-none mt-3">{word.emoji}</p>
+          <p className="text-[68px] leading-none mt-3">{word.emoji}</p>
           <p className="text-[34px] font-black mt-2 text-center leading-tight">{word.es}</p>
         </div>
         <input

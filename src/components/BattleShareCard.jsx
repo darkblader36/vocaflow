@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import { axo } from "../lib/axo";
+import { iconCanvas } from "../lib/icons";
 import { bubbleSvg } from "./BubbleBattle";
 import { rankPlayers, teamScores } from "../lib/challenge";
 import { $t, spaced } from "../lib/i18n";
@@ -50,6 +51,7 @@ async function drawAxo(ctx, p, x, y, size, { expr = "happy", crown, wet, medal, 
 async function draw(canvas, d) {
   const ctx = canvas.getContext("2d");
   canvas.width = W; canvas.height = H;
+  await iconCanvas(ctx, `👑🥈💧${[d.label, d.title, d.detail, d.tally, d.dueler].join(" ")}`);
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, "#2A2456"); bg.addColorStop(0.55, "#141A33"); bg.addColorStop(1, "#0A1A27");
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);

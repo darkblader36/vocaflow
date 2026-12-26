@@ -5,6 +5,7 @@ import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
 import { WORDS, CERTIFICATES } from "../data/words";
 import { starsFor } from "../lib/game";
+import { bossSvg } from "../lib/bosses";
 import { CHAPTERS, PREMIUM_SUMMARY, bossAl, bossEl } from "../data/regions";
 import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
 import { accountInfo } from "../lib/cloud";
@@ -108,7 +109,7 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
               style={{ background: unlocked ? "rgba(255,143,171,.1)" : "rgba(255,255,255,.05)", borderColor: unlocked ? "rgba(255,143,171,.5)" : "rgba(255,255,255,.1)" }}>
               <button onClick={() => unlocked && setOpenCert(open ? null : key)} className="w-full flex items-center gap-3 px-3 py-3 text-left">
                 <div className="w-[42px] h-[42px] rounded-[14px] flex items-center justify-center flex-none text-[22px]" style={{ background: unlocked ? "rgba(255,143,171,.2)" : "rgba(255,255,255,.07)" }}>
-                  {unlocked ? ch.boss.emoji : <Lock size={17} color="#7F95A6" strokeWidth={2.4} />}
+                  {unlocked ? <span className="block w-[36px] h-[36px]" dangerouslySetInnerHTML={{ __html: bossSvg(ch.id, { size: 36, head: true }) }} /> : <Lock size={17} color="#7F95A6" strokeWidth={2.4} />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[15px] font-bold truncate">{$t("Capítulo {0} · {1}", ch.id, ch.title)}</p>

@@ -70,7 +70,7 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
       </div>
       <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{passed ? $t("¡JEFE VENCIDO!") : $t("EL JEFE RESISTIÓ")}</p>
       <p className="text-[56px] font-black leading-none mt-1">{pct}%</p>
-      <p className="text-base font-extrabold mt-2">{passed ? $t("Venciste {0}", bossAl(boss.name)) : `${boss.emoji} ${boss.name}`}</p>
+      <p className="text-base font-extrabold mt-2">{passed ? $t("Venciste {0}", bossAl(boss.name)) : boss.name}</p>
       <p className="text-[13px] font-bold text-[#C9D6E0] mt-0.5">{$t("Tú {0}% · {1} {2}%", pct, boss.name, BOSS_SCORE)}</p>
       <p className="text-sm text-[#9FB3C2] mt-1">
         {passed ? $t("Dominas el capítulo {0}: {1}.", chapter.id, chapter.title) : $t("Necesitas {0}% para abrir el capítulo {1}.", PASS_PCT, chapter.id + 1)}
@@ -239,7 +239,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
           <p className="text-xs font-bold text-[#9FB3C2]">{KIND_LABEL[q.kind]}</p>
           {q.kind === "write" && (
             <>
-              <p className="text-[48px] leading-none mt-3">{q.word.emoji}</p>
+              <p className="text-[68px] leading-none mt-3">{q.word.emoji}</p>
               <p className="text-[34px] font-black mt-2 text-center leading-tight">{q.word.es}</p>
             </>
           )}

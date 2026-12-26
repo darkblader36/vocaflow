@@ -115,7 +115,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
         {q.kind === "meaning" && <Roma word={q.word} size={18} />}
         {q.kind === "reverse" && (
           <>
-            <span className="text-[54px] leading-none mt-3">{q.word.emoji}</span>
+            <span className="text-[72px] leading-none mt-3">{q.word.emoji}</span>
             <p className="text-[32px] font-black mt-2 leading-tight">{q.word.es}</p>
           </>
         )}
@@ -135,7 +135,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
           return (
             <button key={o.id} data-nosfx onClick={() => answer(o)}
               className="rounded-[18px] border-2 px-2 py-3 min-h-[78px] flex flex-col items-center justify-center gap-1 transition-colors" style={OPT[st]}>
-              {showEs && q.kind === "listen" && <span className="text-2xl leading-none">{o.emoji}</span>}
+              {showEs && q.kind === "listen" && <span className="text-[34px] leading-none">{o.emoji}</span>}
               <span {...(showEs ? {} : { ...attrs, ...fit(o.en, 15, 142) })} className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>{!showEs && <Roma word={o} />}
             </button>
           );
