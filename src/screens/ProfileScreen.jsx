@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown, BarChart3 } from "lucide-react";
+import { Flame, Zap, Shell, Star, Crown, Layers, Lock, Music, Volume2, Trophy, ChevronDown, BarChart3, Wrench } from "lucide-react";
 import Axo from "../components/Axo";
 import { DAILY_GOALS } from "./OnboardingScreen";
 import ShareCard from "../components/ShareCard";
@@ -7,6 +7,7 @@ import { WORDS, CERTIFICATES } from "../data/words";
 import { starsFor } from "../lib/game";
 import { bossSvg } from "../lib/bosses";
 import { CHAPTERS, PREMIUM_SUMMARY, bossAl, bossEl } from "../data/regions";
+import { repairSound } from "../lib/audio";
 import { getSettings, setSetting, onSettings, sfx } from "../lib/sound";
 import { accountInfo, cloudIsStatsOwner } from "../lib/cloud";
 import LangPicker from "../components/LangPicker";
@@ -40,6 +41,7 @@ function Stat({ icon: Icon, color, value, label }) {
 export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, onOpenAccount, onOpenStats }) {
   const { cards, isPremium, level, axo } = store;
   const [settings, setSettings] = useState(getSettings);
+  const [repaired, setRepaired] = useState(false);
   const [openCert, setOpenCert] = useState(null);
   useEffect(() => onSettings(setSettings), []);
 
@@ -195,6 +197,18 @@ export default function ProfileScreen({ store, onOpenPaywall, onResetProgress, o
       <div className="rounded-[20px] bg-white/[.05] border border-white/10 divide-y divide-white/10">
         <Toggle icon={Music} label={$t("Música")} on={settings.music} onChange={(v) => setSetting("music", v)} />
         <Toggle icon={Volume2} label={$t("Efectos de sonido")} on={settings.sfx} onChange={(v) => { setSetting("sfx", v); if (v) sfx("tap"); }} />
+        <div>
+          <button data-nosfx data-testid="repair-sound" onClick={() => { repairSound(); setRepaired(true); }} className="w-full flex items-center gap-3 px-4 py-3.5 text-left">
+            <Wrench size={19} color="#9FB3C2" strokeWidth={2.2} />
+            <span className="flex-1 text-[15px] font-semibold">{$t("¿No se oye nada?")}</span>
+            <span className="rounded-xl px-3 py-1.5 text-[13px] font-bold bg-[#3FD0A8] text-[#0B1C29]">{$t("Reparar sonido")}</span>
+          </button>
+          {repaired && (
+            <p className="text-[12.5px] text-[#9FB3C2] px-4 pb-3.5 -mt-1">
+              {$t("Listo, ya debe oírse.")} <a href="./sonido.html" className="font-bold underline text-[#6CC4FF]">{$t("¿Sigue sin oírse? Haz la prueba de sonido")}</a>
+            </p>
+          )}
+        </div>
         <div>
           <Toggle icon={BarChart3} label={$t("Ayudar a mejorar la app")} on={settings.stats} onChange={(v) => setSetting("stats", v)} />
           <p className="text-[12px] text-[#9FB3C2] px-4 pb-3.5 -mt-1.5">{$t("Manda datos de uso anónimos, sin tu nombre ni tu correo.")}</p>

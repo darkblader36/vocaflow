@@ -1550,4 +1550,8 @@ export default {
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 Tiap jawaban benar adalah satu tarikan. Kalau rekanmu benar hampir bersamaan, tarikannya ganda.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 Tim yang menarik lawan ke air menang, atau yang unggul saat waktu habis.",
   "Ya habías visto esta pregunta: sin puntos por rapidez.": "Kamu sudah melihat soal ini: tanpa poin kecepatan.",
+  "¿No se oye nada?": "Tidak ada suara?",
+  "Reparar sonido": "Perbaiki suara",
+  "Listo, ya debe oírse.": "Selesai, sekarang seharusnya terdengar.",
+  "¿Sigue sin oírse? Haz la prueba de sonido": "Masih tidak ada suara? Coba tes suara",
 };

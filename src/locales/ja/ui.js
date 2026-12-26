@@ -1550,4 +1550,8 @@ export default {
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 正解するとつなを引きます。仲間もほぼ同時に正解すると2倍！",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 相手を水に落とすか、時間切れのときに勝っているチームの勝ち。",
   "Ya habías visto esta pregunta: sin puntos por rapidez.": "この問題は一度見たので、スピード点はありません。",
+  "¿No se oye nada?": "音が出ませんか？",
+  "Reparar sonido": "音を直す",
+  "Listo, ya debe oírse.": "直しました。もう聞こえるはずです。",
+  "¿Sigue sin oírse? Haz la prueba de sonido": "まだ聞こえませんか？音のテストをする",
 };

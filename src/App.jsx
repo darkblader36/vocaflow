@@ -226,9 +226,9 @@ export default function App() {
   // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
   useEffect(() => {
     preloadSfx(); // se descargan durante la pantalla de carga
-    const unlock = (e) => { if (e?.type === "click") unlockVoice(); if (unlockAudio()) resumeMusic(); };
+    const unlock = (e) => { if (e.type === "click") unlockVoice(); if (unlockAudio()) resumeMusic(); };
     const onDown = (e) => {
-      unlock();
+      unlock(e);
       const el = e.target.closest?.("button, a, summary, [role=button]");
       if (el && !el.disabled && !el.closest("[data-nosfx]")) sfx("tap");
     };

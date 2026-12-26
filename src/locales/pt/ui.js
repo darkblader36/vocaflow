@@ -1550,4 +1550,8 @@ export default {
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 Cada acerto é um puxão. Se seu parceiro acertar quase ao mesmo tempo, vocês puxam o dobro.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 Vence o time que derrubar o outro na água, ou quem estiver ganhando quando o tempo acabar.",
   "Ya habías visto esta pregunta: sin puntos por rapidez.": "Você já tinha visto esta pergunta: sem pontos de rapidez.",
+  "¿No se oye nada?": "Não ouve nada?",
+  "Reparar sonido": "Reparar som",
+  "Listo, ya debe oírse.": "Pronto, já deve dar para ouvir.",
+  "¿Sigue sin oírse? Haz la prueba de sonido": "Continua sem som? Faça o teste de som",
 };

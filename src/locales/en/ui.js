@@ -1550,4 +1550,8 @@ export default {
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 Every right answer is a pull. If your teammate gets one at nearly the same time, you pull double.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 Pull the other team into the water to win, or be ahead when time runs out.",
   "Ya habías visto esta pregunta: sin puntos por rapidez.": "You’d already seen this question: no speed points.",
+  "¿No se oye nada?": "Can’t hear anything?",
+  "Reparar sonido": "Fix sound",
+  "Listo, ya debe oírse.": "Done, you should hear it now.",
+  "¿Sigue sin oírse? Haz la prueba de sonido": "Still no sound? Run the sound test",
 };
