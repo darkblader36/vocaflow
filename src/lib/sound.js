@@ -39,20 +39,69 @@ export function audio() {
   voiceBus = ctx.createGain(); voiceBus.gain.value = 1.3; voiceBus.connect(master); // palabras grabadas (lib/voice.js)
   return ctx;
 }
-// iOS a veces deja el AudioContext atorado ("interrupted") y resume() ya no lo revive: en el siguiente toque se crea otro.
-let stuckSince = 0;
+// El motor que ya existe, sin crearlo: en iPhone solo debe nacer dentro de un toque (creado antes puede quedarse mudo).
+export const liveAudio = () => ctx;
+
+// "playback" = suena aunque el iPhone esté en silencio. Se pide antes de crear cualquier sonido.
+function session() {
+  try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch { /* no soportado */ }
+}
+session();
+
+// iOS a veces deja el AudioContext atorado: "interrupted" (resume() no lo revive) o "running" con el reloj congelado.
+// Tras cada toque se comprueba que el reloj avance; si no, el siguiente toque crea otro motor.
+let broken = false;
+let stuckAt = 0; // reloj del motor cuando se vio atorado
+let checking = null;
 const rebuilt = new Set();
 export const onAudioRebuilt = (fn) => rebuilt.add(fn);
-function rebuildIfStuck() {
-  if (!ctx || !unlocked) return;
-  if (ctx.state === "running") { stuckSince = 0; return; }
-  if (!stuckSince) { stuckSince = Date.now(); return; }
-  if (Date.now() - stuckSince < 1200) return;
-  stuckSince = 0;
+const notes = new Set();
+export const onAudioNote = (fn) => notes.add(fn); // para el registro de public/sonido.html
+const note = (how) => notes.forEach((fn) => fn(how));
+let healthy = false;
+function checkClock() {
+  if (checking) return;
+  const c = ctx, t0 = c.currentTime;
+  checking = setTimeout(() => {
+    checking = null;
+    if (c !== ctx || document.hidden) return;
+    const ok = c.state === "running" && c.currentTime - t0 > 0.05;
+    if (ok !== healthy || !ok) note(ok ? "motor bien" : "motor atorado");
+    healthy = ok; broken = !ok; stuckAt = c.currentTime;
+  }, 900);
+}
+function rebuild() {
   const old = ctx;
-  ctx = null; unlocked = false;
-  try { old.close(); } catch { /* ya estaba cerrado */ }
+  clearTimeout(checking); checking = null;
+  ctx = null; unlocked = false; broken = false; healthy = false;
   rebuilt.forEach((fn) => fn());
+  audio(); // primero nace el nuevo: si no queda ninguno, iOS apaga el sonido de la página
+  try { old?.close()?.catch?.(() => {}); } catch { /* ya estaba cerrado */ }
+}
+// Reinicio completo desde Perfil → Ajustes. Llamar dentro de un toque.
+export function resetAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "auto"; } catch { /* no soportado */ }
+  note("reinicio a mano");
+  rebuild();
+  return unlockAudio();
+}
+if (typeof document !== "undefined") {
+  // Al salir se pausa todo; al volver se intenta revivir y, si no pudo, el primer toque crea otro motor.
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx || !unlocked) return;
+    clearTimeout(checking); checking = null;
+    if (document.hidden) ctx.suspend().catch(() => {});
+    else { session(); ctx.resume().catch(() => {}); checkClock(); }
+  });
+  // Al cerrar la app se suelta el audio para que la siguiente vez empiece limpio.
+  window.addEventListener("pagehide", () => {
+    if (!ctx) return;
+    const old = ctx;
+    clearTimeout(checking); checking = null;
+    ctx = null; unlocked = false; broken = false; healthy = false;
+    rebuilt.forEach((fn) => fn());
+    try { old.close().catch(() => {}); } catch { /* ya estaba cerrado */ }
+  });
 }
 export const voiceOut = () => (audio() ? voiceBus : null);
 export const buses = () => (audio() ? { music: musicBus, sfx: sfxBus } : null);
@@ -62,18 +111,24 @@ onSettings((s) => {
   musicBus.gain.setTargetAtTime(s.music ? 1 : 0, ctx.currentTime, 0.15);
 });
 
-// Primer toque: activa el audio (iOS) y deja sonar aunque el iPhone esté en silencio.
+// ¿El navegador cuenta este momento como un toque de verdad? Deslizar la pantalla no cuenta y ahí el audio no arranca.
+const inGesture = () => (navigator.userActivation ? navigator.userActivation.isActive : true);
+
+// Cada toque: enciende el audio (iOS) o lo revive si se atoró.
 export function unlockAudio() {
-  rebuildIfStuck();
+  if (!inGesture()) return false;
+  session();
+  if (broken && ctx?.state === "running" && ctx.currentTime - stuckAt > 0.05) broken = false; // solo tardó en arrancar
+  if (ctx && (broken || ctx.state === "closed")) rebuild();
   const c = audio(); if (!c) return false;
-  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* no soportado */ }
   if (c.state !== "running") c.resume().catch(() => {});
   if (!unlocked) {
     const src = c.createBufferSource(); src.buffer = c.createBuffer(1, 1, 22050);
     src.connect(c.destination); src.start(0);
     unlocked = true;
-    preloadSfx();
+    decodeSfx();
   }
+  checkClock();
   return true;
 }
 export const isUnlocked = () => unlocked;
@@ -82,22 +137,31 @@ export const isUnlocked = () => unlocked;
 export const SFX_NAMES = ["tap", "correct", "wrong", "reveal", "collect", "levelup", "complete", "claim", "chest", "whoosh", "throw", "pop", "boing"];
 const VOLUME = { tap: 0.4, correct: 0.75, wrong: 0.7, reveal: 0.6, collect: 0.75, levelup: 0.85, complete: 0.85, claim: 0.9, chest: 0.85, whoosh: 0.55, throw: 0.6, pop: 0.85, boing: 0.6 };
 const buffers = {};
-let preloading = null;
+const files = {}; // descargas: empiezan al abrir la app, sin crear todavía el motor de sonido
 
 function decode(c, data) {
   return new Promise((resolve, reject) => c.decodeAudioData(data, resolve, reject));
 }
 export function preloadSfx() {
-  const c = audio(); if (!c || preloading) return preloading;
   const base = import.meta.env.BASE_URL || "./";
-  preloading = Promise.all(SFX_NAMES.map(async (name) => {
+  SFX_NAMES.forEach((name) => {
+    if (files[name] || buffers[name]) return;
+    files[name] = fetch(`${base}sfx/${name}.mp3`)
+      .then((res) => (res.ok && (res.headers.get("content-type") || "").includes("audio") ? res.arrayBuffer() : null))
+      .catch(() => { delete files[name]; return null; });
+  });
+}
+function decodeSfx() {
+  const c = ctx;
+  preloadSfx();
+  SFX_NAMES.forEach(async (name) => {
+    if (buffers[name]) return;
     try {
-      const res = await fetch(`${base}sfx/${name}.mp3`);
-      if (!res.ok || !(res.headers.get("content-type") || "").includes("audio")) return;
-      buffers[name] = await decode(c, await res.arrayBuffer());
-    } catch { /* sin archivo: se usa el sonido sintetizado */ }
-  }));
-  return preloading;
+      const data = await files[name];
+      if (data) buffers[name] = await decode(c, data.slice(0)); // copia: si el motor se cambia a la mitad, se decodifica otra vez
+      if (buffers[name]) delete files[name];
+    } catch { /* se usa el sonido sintetizado */ }
+  });
 }
 
 // Respaldo sintetizado por si falta un archivo.
@@ -130,7 +194,7 @@ const FALLBACK = {
 let lastTap = 0;
 export function sfx(name) {
   if (!settings.sfx) return;
-  const c = audio(); if (!c || c.state !== "running") return;
+  const c = ctx; if (!c || c.state !== "running") return;
   if (name === "tap") { const now = performance.now(); if (now - lastTap < 60) return; lastTap = now; }
   const t = c.currentTime + 0.005;
   if (buffers[name]) {

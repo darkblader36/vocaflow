@@ -1550,4 +1550,8 @@ export default {
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 Ogni risposta giusta è uno strattone. Se anche il compagno risponde quasi insieme, tirate il doppio.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 Vince la squadra che butta l’altra in acqua, o quella in vantaggio allo scadere del tempo.",
   "Ya habías visto esta pregunta: sin puntos por rapidez.": "Avevi già visto questa domanda: niente punti velocità.",
+  "¿No se oye nada?": "Non senti nulla?",
+  "Reparar sonido": "Ripara audio",
+  "Listo, ya debe oírse.": "Fatto, ora dovresti sentire.",
+  "¿Sigue sin oírse? Haz la prueba de sonido": "Ancora niente? Fai la prova audio",
 };

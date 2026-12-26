@@ -1550,4 +1550,8 @@ export default {
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 Jede richtige Antwort ist ein Zug. Antwortet dein Partner fast gleichzeitig richtig, zieht ihr doppelt.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 Es gewinnt, wer das andere Team ins Wasser zieht oder bei Zeitablauf vorne liegt.",
   "Ya habías visto esta pregunta: sin puntos por rapidez.": "Diese Frage hast du schon gesehen: keine Tempopunkte.",
+  "¿No se oye nada?": "Hörst du nichts?",
+  "Reparar sonido": "Ton reparieren",
+  "Listo, ya debe oírse.": "Fertig, jetzt solltest du etwas hören.",
+  "¿Sigue sin oírse? Haz la prueba de sonido": "Immer noch kein Ton? Mach den Tontest",
 };

@@ -1550,4 +1550,8 @@ export default {
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 정답마다 줄을 당겨요. 팀원도 거의 동시에 맞히면 두 배로 당겨요.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 상대 팀을 물에 빠뜨리거나, 시간이 끝날 때 앞선 팀이 이겨요.",
   "Ya habías visto esta pregunta: sin puntos por rapidez.": "이미 본 문제라 스피드 점수는 없어요.",
+  "¿No se oye nada?": "소리가 안 들리나요?",
+  "Reparar sonido": "소리 고치기",
+  "Listo, ya debe oírse.": "됐어요. 이제 들릴 거예요.",
+  "¿Sigue sin oírse? Haz la prueba de sonido": "아직 안 들리나요? 소리 테스트 하기",
 };

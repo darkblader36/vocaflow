@@ -1550,4 +1550,8 @@ export default {
   "🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.": "🪢 Mỗi câu đúng là một lượt kéo. Nếu đồng đội đúng gần như cùng lúc thì kéo gấp đôi.",
   "💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.": "💦 Đội nào kéo được đội kia xuống nước, hoặc đang dẫn trước khi hết giờ, sẽ thắng.",
   "Ya habías visto esta pregunta: sin puntos por rapidez.": "Bạn đã xem câu này rồi: không có điểm tốc độ.",
+  "¿No se oye nada?": "Không nghe thấy gì?",
+  "Reparar sonido": "Sửa âm thanh",
+  "Listo, ya debe oírse.": "Xong, giờ bạn sẽ nghe được.",
+  "¿Sigue sin oírse? Haz la prueba de sonido": "Vẫn không nghe thấy? Thử kiểm tra âm thanh",
 };

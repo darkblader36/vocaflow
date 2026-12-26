@@ -3,7 +3,7 @@
 // puede quedarse mudo aunque diga "running" (al volver de WhatsApp o al cerrar otra pestaña con sonido; WebKit 291892
 // y 276687) y el reproductor sigue funcionando. Si falla, se intenta por el AudioContext y al final habla el teléfono.
 // Los archivos se graban con scripts/make-voice.py. Lo que no está grabado usa la voz del teléfono (lib/audio.js).
-import { audio, voiceOut } from "./sound";
+import { liveAudio, voiceOut, onAudioNote } from "./sound";
 
 export const RECORDED = ["en"]; // idiomas con audios
 const MAX = 80; // audios listos en memoria
@@ -15,9 +15,11 @@ const BUILD = (import.meta.url.match(/([\w-]+)\.js/) || [])[1] || "dev";
 export function logSound(entry) {
   try {
     const old = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
-    localStorage.setItem(LOG_KEY, JSON.stringify([...old.slice(-24), { t: Date.now(), b: BUILD, ctx: audio()?.state, ...entry }]));
+    localStorage.setItem(LOG_KEY, JSON.stringify([...old.slice(-24), { t: Date.now(), b: BUILD, ctx: liveAudio()?.state, ...entry }]));
   } catch (e) { /* sin espacio */ }
 }
+
+onAudioNote((how) => logSound({ w: "—", how }));
 
 // Mismo nombre que voice_name() de scripts/make-voice.py.
 function hash(text, seed) {
@@ -58,11 +60,11 @@ export function preloadVoice(texts, tg) {
 // Un solo reproductor: el iPhone solo deja sonar sin toque al que ya sonó dentro de uno, así que se "abre" en el primero.
 let player = null;
 let playerOpen = false;
-function silence() { // WAV mudo de 0.1 s
-  const n = 800, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer);
+function silence() { // WAV mudo de 0.1 s, a 44.1 kHz como los demás sonidos (otra frecuencia obliga al iPhone a reconfigurar el audio)
+  const n = 4410, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer);
   [[0, "RIFF"], [8, "WAVEfmt "], [36, "data"]].forEach(([at, s]) => [...s].forEach((c, k) => { b[at + k] = c.charCodeAt(0); }));
   v.setUint32(4, 36 + n, true); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); v.setUint32(40, n, true);
+  v.setUint32(24, 44100, true); v.setUint32(28, 44100, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); v.setUint32(40, n, true);
   return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
 }
 function getPlayer() {
@@ -74,6 +76,12 @@ export function unlockPlayer() {
   if (!el || playerOpen || !el.paused) return;
   el.src = silence();
   el.play()?.then(() => { playerOpen = true; }, () => {});
+}
+
+// Reproductor atorado: el siguiente toque abre otro (unlockPlayer).
+export function resetPlayer() {
+  try { player?.pause(); } catch (e) { /* nada */ }
+  player = null; playerOpen = false;
 }
 
 let source = null; // respaldo por AudioContext
@@ -98,7 +106,7 @@ async function withPlayer(url, rate) {
 }
 
 async function withContext(clip, rate, mine) {
-  const c = audio();
+  const c = liveAudio(); // sin un toque todavía, un motor nuevo nacería mudo
   if (!c) return null;
   if (c.state !== "running") c.resume().catch(() => {});
   const data = await clip.data.arrayBuffer();
@@ -126,11 +134,16 @@ export async function playVoice(text, tg, rate = 1) {
   if (!clip.url) { logSound({ w: text, how: "sin archivo" }); return null; }
   try {
     const seconds = await withPlayer(clip.url, rate);
-    if (mine === turn) setTimeout(() => mine === turn && logSound({ w: text, how: "reproductor", at: +player.currentTime.toFixed(2) }), 350);
+    const el = player;
+    if (mine === turn) setTimeout(() => {
+      if (mine !== turn || el !== player) return;
+      logSound({ w: text, how: "reproductor", at: +el.currentTime.toFixed(2) });
+      if (!el.currentTime && !document.hidden) resetPlayer(); // dice que suena pero no avanza
+    }, 700);
     return seconds;
   } catch (e) {
     if (mine !== turn) return 0;
-    player?.pause();
+    resetPlayer();
     let seconds = null;
     try { seconds = await withContext(clip, rate, mine); } catch (e2) { /* habla el teléfono */ }
     logSound({ w: text, how: seconds === null ? "nada" : "respaldo", err: `${e?.name || ""} ${e?.message || ""}`.trim().slice(0, 90) });

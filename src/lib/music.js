@@ -1,7 +1,7 @@
 // Música de fondo: archivos ya grabados (public/music/*.mp3) que se repiten en bucle.
 // Antes se creaba con código en el teléfono y en algunos iPhone fallaba al entrar; ahora solo se reproduce.
 // Para cambiarla por otra: poner los mp3 nuevos y su duración en TRACKS (la propia se graba con "npm run music").
-import { audio, buses, isUnlocked, getSettings, onSettings, onAudioRebuilt } from "./sound";
+import { audio, liveAudio, buses, isUnlocked, getSettings, onSettings, onAudioRebuilt } from "./sound";
 
 // loop = segundos de una vuelta. pad = margen repetido al inicio y al final del archivo: el mp3 agrega un
 // silencio que cambia según el teléfono, y con el margen el bucle siempre cierra sin corte.
@@ -89,7 +89,7 @@ onSettings(() => sync());
 
 // Baja la música mientras suena la voz.
 export function duckMusic(seconds = 1.4) {
-  const c = audio(); if (!c || !duck) return;
+  const c = liveAudio(); if (!c || !duck) return;
   const t = c.currentTime;
   duck.gain.cancelScheduledValues(t);
   duck.gain.setTargetAtTime(0.3, t, 0.05);
@@ -97,11 +97,3 @@ export function duckMusic(seconds = 1.4) {
 }
 
 onAudioRebuilt(() => { duck = null; current = null; }); // audio nuevo: la música vuelve a empezar con resumeMusic()
-
-// Al salir de la app se pausa todo el audio.
-if (typeof document !== "undefined") {
-  document.addEventListener("visibilitychange", () => {
-    const c = audio(); if (!c || !isUnlocked()) return;
-    if (document.hidden) c.suspend(); else c.resume().catch(() => {}); // si no revive, el siguiente toque lo arregla (unlockAudio)
-  });
-}

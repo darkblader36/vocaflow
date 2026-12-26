@@ -1,9 +1,9 @@
 // Voz en el idioma que se aprende: primero el audio grabado (lib/voice.js) y, si no hay, la voz del teléfono
 // (speechSynthesis). También atajos a los efectos de sonido.
-import { sfx } from "./sound";
-import { duckMusic } from "./music";
+import { sfx, resetAudio } from "./sound";
+import { duckMusic, resumeMusic } from "./music";
 import { teaches } from "./i18n";
-import { playVoice, stopVoice, preloadVoice, unlockPlayer, logSound, RECORDED } from "./voice";
+import { playVoice, stopVoice, preloadVoice, unlockPlayer, resetPlayer, logSound, RECORDED } from "./voice";
 
 export const NORMAL_RATE = 0.85;
 export const SLOW_RATE = 0.5;
@@ -114,6 +114,14 @@ export function unlockVoice() {
     u.volume = 0;
     window.speechSynthesis?.speak(u);
   } catch (e) { /* sin voz en el teléfono */ }
+}
+
+// "Reparar sonido" (Perfil → Ajustes): empieza de cero la música, los efectos y la voz. Llamar dentro de un toque.
+export function repairSound() {
+  stopSpeech();
+  resetPlayer(); unlockPlayer();
+  if (resetAudio()) resumeMusic();
+  setTimeout(() => sfx("correct"), 500);
 }
 
 const talking = []; // Safari corta la voz si nadie guarda la frase
