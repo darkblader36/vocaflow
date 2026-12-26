@@ -18,29 +18,29 @@ export const NEXT_AUDIO_DELAY = 600;
 const NO_RATE_KEY = "vocaflow.voice.norate.v1";
 const TARGET = teaches();
 // Acento preferido: inglés de EE. UU.; español de México y luego otro de América; francés de Francia…
-const ACCENT = { en: "en-US", es: "es-MX", fr: "fr-FR", de: "de-DE", ja: "ja-JP", it: "it-IT", ko: "ko-KR" }[TARGET];
-const accent = (l) => (l.replace("_", "-").toLowerCase() === ACCENT.toLowerCase() ? 0 : TARGET !== "es" ? 2 : /^es[-_](US|419)$/i.test(l) ? 2 : /^es[-_]ES$/i.test(l) ? 5 : 3);
-let voices = [];
+const ACCENTS = { en: "en-US", es: "es-MX", fr: "fr-FR", de: "de-DE", ja: "ja-JP", it: "it-IT", ko: "ko-KR" };
+const accent = (l, tg) => (l.replace("_", "-").toLowerCase() === ACCENTS[tg].toLowerCase() ? 0 : tg !== "es" ? 2 : /^es[-_](US|419)$/i.test(l) ? 2 : /^es[-_]ES$/i.test(l) ? 5 : 3);
+let voicesOf = {}; // por idioma: un reto puede ser en otro idioma que el del curso abierto
 let noRate = new Set();
 try { noRate = new Set(JSON.parse(localStorage.getItem(NO_RATE_KEY) || "[]")); } catch (e) { /* nada */ }
 
-function loadVoices() {
+function voicesFor(tg) {
+  if (voicesOf[tg]?.length) return voicesOf[tg];
   try {
     const all = window.speechSynthesis?.getVoices() || [];
-    const own = all.filter((v) => new RegExp(`^${TARGET}([-_]|$)`, "i").test(v.lang));
+    const own = all.filter((v) => new RegExp(`^${tg}([-_]|$)`, "i").test(v.lang));
     const score = (v) =>
-      accent(v.lang) + (v.localService ? 0 : 1) + (/novelty|whisper|bells|bad news|jester|zarvox|trinoids|albert|bubbles|boing|cellos|organ|superstar|wobble/i.test(v.name) ? 10 : 0);
-    voices = own.sort((a, b) => score(a) - score(b));
-  } catch (e) { voices = []; }
+      accent(v.lang, tg) + (v.localService ? 0 : 1) + (/novelty|whisper|bells|bad news|jester|zarvox|trinoids|albert|bubbles|boing|cellos|organ|superstar|wobble/i.test(v.name) ? 10 : 0);
+    return (voicesOf[tg] = own.sort((a, b) => score(a) - score(b)));
+  } catch (e) { return []; }
 }
 if (typeof window !== "undefined" && window.speechSynthesis) {
-  loadVoices();
-  window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
+  voicesFor(TARGET);
+  window.speechSynthesis.addEventListener?.("voiceschanged", () => { voicesOf = {}; });
 }
 
 const keyOf = (v) => (v ? v.voiceURI || v.name : "default");
-function pickVoice(slow) {
-  if (!voices.length) loadVoices();
+function pickVoice(slow, voices) {
   if (!slow) return voices[0] || null;
   return voices.find((v) => !noRate.has(keyOf(v))) || voices[0] || null;
 }
@@ -68,22 +68,23 @@ function measure(u, voice, text, slow) {
 // Voz programada (p. ej. repetir la palabra tras comprobar). Se cancela al pasar al siguiente ejercicio
 // para que el audio de uno no suene encima del siguiente.
 let pending = null;
-export function speakLater(text, ms = 300, rate) {
+export function speakLater(text, ms = 300, rate, tg) {
   clearTimeout(pending);
-  pending = setTimeout(() => speakWord(text, rate), ms);
+  pending = setTimeout(() => speakWord(text, rate, tg), ms);
 }
 export function stopSpeech() {
   clearTimeout(pending); pending = null;
   try { window.speechSynthesis?.cancel(); } catch (e) { /* nada */ }
 }
 
-export function speakWord(text, rate = NORMAL_RATE) {
+export function speakWord(text, rate = NORMAL_RATE, tg = TARGET) {
   clearTimeout(pending); pending = null;
   try {
     const synth = window.speechSynthesis;
     if (!synth || !text) return;
     const slow = rate < 0.7;
-    const voice = pickVoice(slow);
+    const voices = voicesFor(tg);
+    const voice = pickVoice(slow, voices);
     // Si ninguna voz respeta la velocidad, en frases se separan las palabras con pausas.
     const allIgnore = slow && voices.length > 0 && voices.every((v) => noRate.has(keyOf(v)));
     const parts = allIgnore && /\s/.test(text.trim()) ? text.trim().split(/\s+/) : [text];
@@ -93,7 +94,7 @@ export function speakWord(text, rate = NORMAL_RATE) {
     const go = () => parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
       if (voice) u.voice = voice;
-      u.lang = voice?.lang || ACCENT;
+      u.lang = voice?.lang || ACCENTS[tg];
       u.rate = rate;
       if (parts.length === 1) measure(u, voice, text, slow);
       synth.speak(u);

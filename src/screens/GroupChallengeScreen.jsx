@@ -7,14 +7,16 @@ import BattleShareCard from "../components/BattleShareCard";
 import { sfx } from "../lib/sound";
 import {
   buildQuestions, shareLink, GROUP_KINDS, GROUP_DEADLINE_MS, groupStatus, groupInviteUrl, groupInviteText,
-  rankPlayers, teamScores, badgesFor, otherCourseNote,
+  rankPlayers, teamScores, badgesFor,
 } from "../lib/challenge";
 import { cloudEnabled, cloudCreateChallenge, cloudSubmitResult, cloudGroupSlots } from "../lib/cloud";
 import { CHALLENGE_XP } from "../hooks/useProgress";
 import { playerId } from "../lib/player";
 import Tag from "../components/Tag";
 import SendToFriends from "../components/SendToFriends";
-import { $t, locale } from "../lib/i18n";
+import { $t, locale, lang, LANGS } from "../lib/i18n";
+import { joinPlan, useCourseWords } from "../lib/course";
+import { JoinLang, PickLang } from "../components/ChallengeLang";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
 
@@ -70,7 +72,11 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   const info = GROUP_KINDS[kind];
   const seed = data.seed ?? g?.seed;
   const words = data.words || g?.words || [];
-  const questions = useMemo(() => buildQuestions(words, seed), [words, seed]);
+  // Se juega en el idioma de quien creó el reto (data.l), sin cambiar el curso abierto.
+  const [plan] = useState(() => (mode === "gjoin" ? joinPlan(data.l) : { course: lang, kind: "same" }));
+  const [course, setCourse] = useState(plan.course);
+  const { list, failed, retry } = useCourseWords(course);
+  const questions = useMemo(() => (list ? buildQuestions(words, seed, list) : []), [words, seed, list]);
   // Equipo (2 vs 2): el del enlace, pero se puede cambiar al otro si el del enlace ya está lleno.
   const [team, setTeam] = useState(mode === "gcreate" ? "A" : (data.tm || g?.team || "A"));
   const myTeam = team;
@@ -84,7 +90,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
     const stop = setTimeout(() => setChecking(false), 3500); // si tarda, se deja jugar
     cloudGroupSlots(data.id).then((r) => {
       setSlots(r);
-      if (r?.mine) { store.saveGroup(data.id, { kind, seed, words, team: kind === "team" ? team : null, at: data.at || Date.now(), creator: false, from: data.from, players: [] }); setPhase("waiting"); onSync?.(); } // ya lo jugó con esta cuenta (p. ej. en otro curso)
+      if (r?.mine) { store.saveGroup(data.id, { kind, seed, words, l: data.l, team: kind === "team" ? team : null, at: data.at || Date.now(), creator: false, from: data.from, players: [] }); setPhase("waiting"); onSync?.(); } // ya lo jugó con esta cuenta (p. ej. en otro curso)
     }).finally(() => { clearTimeout(stop); setChecking(false); });
     return () => clearTimeout(stop);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -126,7 +132,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
     if (mode === "gcreate") {
       const newId = cloudEnabled() ? await cloudCreateChallenge({ seed, words, result }) : null;
       if (!newId) { setBusy(false); setError($t("No se pudo crear el reto. Revisa tu internet e intenta otra vez.")); return; }
-      store.saveGroup(newId, { kind, seed, words, team: "A", at: Date.now(), creator: true, from: me, players: [{ ...me, t: kind === "team" ? "A" : null, me: true }] });
+      store.saveGroup(newId, { kind, seed, words, l: course, team: "A", at: Date.now(), creator: true, from: me, players: [{ ...me, t: kind === "team" ? "A" : null, me: true }] });
       setId(newId);
       setPhase("invite");
     } else {
@@ -152,7 +158,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
       }
       const prev = store.groups[data.id];
       store.saveGroup(data.id, {
-        kind, seed, words, team: myTeam, at: data.at || prev?.at || Date.now(), creator: false, from: data.from,
+        kind, seed, words, l: data.l, team: myTeam, at: data.at || prev?.at || Date.now(), creator: false, from: data.from,
         players: [...(prev?.players || []).filter((p) => !p.me), { ...me, t: kind === "team" ? myTeam : null, me: true }],
       });
       setPhase("waiting");
@@ -164,7 +170,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
   const finish = (scores) => {
     if (!store.onboarded && name.trim()) store.setAxoName(name);
     const finalName = (!store.onboarded && name.trim()) ? name.trim().slice(0, 14) : (store.axo.name || "Axo");
-    const me = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin, u: playerId() };
+    const me = { n: finalName, m: store.axo.morph, a: store.axo.acc, p: scores.reduce((a, b) => a + b, 0), c: scores.filter((x) => x > 0).length, q: scores, b: store.bubbleSkin, u: playerId(), l: course };
     setMine(me);
     setReward(store.challengeRewardsLeft > 0);
     store.recordChallenge({ seed, me, them: null, sent: null, words });
@@ -240,6 +246,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
             <>
               <p className="text-2xl font-black mt-1">{$t("Arma tu {0}", info.label)}</p>
               <p className="text-[14.5px] text-[#C9D6E0] mt-1.5">{$t("Juega primero y luego invita a tus amigos{0}. Tienen", kind === "team" ? $t(": uno a tu equipo y dos rivales") : $t(" (hasta {0})", info.size - 1))} <b className="text-white">{$t("24 horas")}</b> {$t("para jugar las mismas preguntas.")}</p>
+              <PickLang value={course} onChange={setCourse} />
             </>
           ) : (
             <>
@@ -248,7 +255,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
                 {kind === "team" ? <>{$t("Reto")} <b className="text-white">{$t("2 vs 2")}</b> {$t("· juegas en el")} <b className="text-white">{teamName(myTeam)}</b>{$t(".")}</> : <>{$t("Batalla de hasta")} <b className="text-white">{$t("{0} jugadores", info.size)}</b>{$t(".")}</>}
                 {/^(ja|zh)/.test(locale()) ? "" : " "}{$t("Los puntos se ven al final, cuando jueguen todos.")}
               </p>
-              {otherCourseNote(data.l, data.from.n) && <p className="text-[13px] text-[#FFC37A] font-bold mt-1.5">{otherCourseNote(data.l, data.from.n)}</p>}
+              <JoinLang l={data.l} plan={plan} name={data.from.n} />
               {slots && !linkTeamFull && (
                 <p className="mt-2 text-[12.5px] font-bold text-[#9FB3C2]">
                   {kind === "team" ? $t("Equipo de {0}: {1}/2 · Rivales: {2}/2", data.from.n, count("A"), count("B")) : $t("Van {0} de {1} jugadores", slots.total, info.size)}
@@ -322,7 +329,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         <p className="text-sm text-[#9FB3C2] mt-1">{$t("puntos · {0}/10 correctas · nadie verá tus puntos hasta el final", mine?.c)}</p>
         {rewardLine}
         <p className="text-[14px] text-[#C9D6E0] mt-4">{$t("{0} Tienen 24 horas.", kind === "team" ? $t("Invita a 1 amigo a tu equipo y a 2 rivales.") : $t("Invita hasta {0} amigos. Puedes mandar el enlace a varios.", info.size - 1))}</p>
-        <SendToFriends store={store} id={id} to={g.to} team={kind === "team" ? "A" : null} onSent={(r, t) => store.markSentTo(id, r, t)} />
+        <SendToFriends store={store} id={id} course={g.l} to={g.to} team={kind === "team" ? "A" : null} onSent={(r, t) => store.markSentTo(id, r, t)} />
         <div className="flex-1" />
         {kind === "team" ? (
           <>
@@ -349,7 +356,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         {mine && <p className="text-sm text-[#9FB3C2] mt-2">{$t("Hiciste {0} puntos · {1}/10 correctas", mine.p, mine.c)}</p>}
         {rewardLine}
         <p className="flex items-center gap-1 text-[12.5px] text-[#9FB3C2] mt-3"><Clock size={12} /> {$t("{0}/{1} jugaron", players.length, info.size)}</p>
-        {g && groupStatus(g) === "open" && <SendToFriends store={store} id={id} to={g.to} team={kind === "team" ? myTeam : null} onSent={(r, t) => store.markSentTo(id, r, t)} />}
+        {g && groupStatus(g) === "open" && <SendToFriends store={store} id={id} course={g.l} to={g.to} team={kind === "team" ? myTeam : null} onSent={(r, t) => store.markSentTo(id, r, t)} />}
         <div className="flex-1" />
         {kind !== "team" && g && (
           <button onClick={() => share(groupInviteText(g), groupInviteUrl(id, g))} className="w-full mt-5 h-14 rounded-[18px] font-extrabold text-[16px] flex items-center justify-center gap-2" style={GOLD}><Share2 size={19} /> {$t("Invitar a más amigos")}</button>

@@ -4,7 +4,7 @@ import { newCard, countsAsReview, reviewCorrect, demoteAfterExamFailure } from "
 import { daysBetween, dayNumber, weekKey } from "../lib/dates";
 import { loadProgress, saveProgress, clearProgress, unpackSnapshot, storeCourses, openCourse } from "../lib/storage";
 import { pickShared, chaptersWonOf } from "../lib/profile";
-import { lang } from "../lib/i18n";
+import { lang, LANGS, teaches } from "../lib/i18n";
 import { XP_PER_WORD, XP_EXAM_PASS, SHELLS_FIRST_PASS, levelFromXp } from "../lib/game";
 import { PASS_PCT, CHAPTERS, BOSS_XP, BOSS_SHELLS } from "../data/regions";
 import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
@@ -73,7 +73,7 @@ function emptyState() {
     badges: {}, // logros de retos: { id: día en que se ganó }
     badgeToast: [], // logros recién ganados (para el aviso)
     dailyStreak: { count: 0, lastDay: null }, // días seguidos jugando el reto del día
-    dailyDuel: { day: null, me: null, sent: false }, // reto del día: el de hoy (resultado y si ya llegó al servidor)
+    dailyDuels: {}, // reto del día por idioma que se aprende: { en: { day, me, sent } } (sent: ya llegó al servidor)
     groups: {}, // retos de grupo (clave = id del servidor): { kind, seed, words, team, at, creator, from, players, seen }
     rivals: {}, // historial de retos por amigo (clave = "#código" del amigo; ver lib/player.js): { name, u, was, w, l, t, at }
     challenges: { played: {}, sent: {}, reward: { day: null, count: 0 } }, // retos por enlace (clave = semilla)
@@ -92,6 +92,14 @@ function initialState() {
   return hydrate(loadProgress());
 }
 
+function dailyFirstLang(day) {
+  try {
+    const f = JSON.parse(localStorage.getItem("vocaflow.dailyfirst.v1") || "null");
+    if (f?.day === day && LANGS[f.lang]) return LANGS[f.lang].teaches;
+  } catch (e) { /* nada */ }
+  return teaches();
+}
+
 // Arma el estado a partir de lo guardado (en este celular o en la cuenta).
 function hydrate(saved) {
   const base = emptyState();
@@ -105,6 +113,12 @@ function hydrate(saved) {
     if (!saved.dailyDuel) state.dailyDuel = { day: state.daily.day, me: state.daily.me, sent: !!state.daily.sent };
     state.daily = { day: state.daily.day, count: 0 };
   }
+  // Antes había un solo reto del día para todos los idiomas: pasa al idioma en que se jugó.
+  if (state.dailyDuel?.me) {
+    const t = dailyFirstLang(state.dailyDuel.day);
+    if (!((state.dailyDuels || {})[t]?.day >= state.dailyDuel.day)) state.dailyDuels = { ...state.dailyDuels, [t]: state.dailyDuel };
+  }
+  state.dailyDuel = null;
   return { ...state, chaptersWon: chaptersWonOf(state), cards: withAllCards(state.cards), challenges: cleanChallenges(state.challenges, state.duelStats?.seen) };
 }
 
@@ -388,14 +402,18 @@ export function useProgress() {
   // day = el día en que empezó a jugar (aunque termine pasada la medianoche).
   const recordDaily = useCallback((me, day = today) => {
     setState((prev) => {
-      if (prev.dailyDuel?.day === day && prev.dailyDuel?.me) return prev;
+      const T = teaches();
+      if (prev.dailyDuels?.[T]?.day === day && prev.dailyDuels[T].me) return prev;
       const ds = prev.dailyStreak || { count: 0, lastDay: null };
       const count = ds.lastDay && daysBetween(ds.lastDay, day) === 1 ? ds.count + 1 : ds.lastDay === day ? ds.count : 1;
-      const next = bump({ ...prev, xp: prev.xp + DAILY_XP, dailyDuel: { day, me, sent: false }, dailyStreak: { count, lastDay: day } }, today, { challenges: 1 });
+      const next = bump({ ...prev, xp: prev.xp + DAILY_XP, dailyDuels: { ...prev.dailyDuels, [T]: { day, me, sent: false } }, dailyStreak: { count, lastDay: day } }, today, { challenges: 1 });
       return next;
     });
   }, [today]);
-  const markDailySent = useCallback((day) => setState((prev) => (prev.dailyDuel?.day === day ? { ...prev, dailyDuel: { ...prev.dailyDuel, sent: true } } : prev)), []);
+  const markDailySent = useCallback((day) => setState((prev) => {
+    const d = prev.dailyDuels?.[teaches()];
+    return d?.day === day ? { ...prev, dailyDuels: { ...prev.dailyDuels, [teaches()]: { ...d, sent: true } } } : prev;
+  }), []);
   // Logros: guarda los nuevos y los deja listos para el aviso.
   const unlockBadges = useCallback((ids) => {
     setState((prev) => {
@@ -590,7 +608,7 @@ export function useProgress() {
     recordOutcome,
     bubbleSkin: state.bubbleSkin || "classic",
     setBubbleSkin,
-    daily: state.dailyDuel?.day === today ? state.dailyDuel : { day: today, me: null, sent: false },
+    daily: state.dailyDuels?.[teaches()]?.day === today ? state.dailyDuels[teaches()] : { day: today, me: null, sent: false },
     dailyStreak: (() => { const d = state.dailyStreak || { count: 0, lastDay: null }; return d.lastDay && daysBetween(d.lastDay, today) <= 1 ? d.count : 0; })(),
     badges: state.badges || {},
     badgeToast: state.badgeToast || [],

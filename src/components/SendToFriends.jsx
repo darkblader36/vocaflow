@@ -5,6 +5,7 @@ import Tag from "./Tag";
 import { friendList } from "../lib/friends";
 import { cloudChallengeSend } from "../lib/cloud";
 import { sfx } from "../lib/sound";
+import { friendNote } from "./ChallengeLang";
 import { $t, lang } from "../lib/i18n";
 
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
@@ -12,7 +13,7 @@ const JADE = { background: "#3FD0A8", color: "#08322A" };
 
 // Mandar un reto directo a la app de un amigo (sin enlace).
 // to = { código: equipo o true } ya mandados; team = mi equipo en 2 vs 2 (se elige a cuál invitar); single: solo a uno (1 vs 1).
-export default function SendToFriends({ store, id, to = {}, team = null, single = false, phrase = null, only = null, onSent }) {
+export default function SendToFriends({ store, id, course = lang, to = {}, team = null, single = false, phrase = null, only = null, onSent }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
   const done = Object.keys(to);
@@ -24,7 +25,7 @@ export default function SendToFriends({ store, id, to = {}, team = null, single 
   const send = async (r, t) => {
     if (busy) return;
     setBusy(r.u); setError("");
-    const res = await cloudChallengeSend(id, r.u, { l: lang, tm: t, x: phrase });
+    const res = await cloudChallengeSend(id, r.u, { l: course, tm: t, x: phrase });
     setBusy(null);
     if (res === "sent") { sfx("throw"); onSent(r, t); }
     else setError(res === "gone" ? $t("Este reto ya venció.") : res === "not_friends" ? $t("{0} ya no está en tu lista de amigos.", r.name) : $t("No se pudo mandar. Usa el enlace o intenta otra vez."));
@@ -41,7 +42,10 @@ export default function SendToFriends({ store, id, to = {}, team = null, single 
         {friends.map((r) => (
           <div key={r.u} className="flex items-center gap-2.5 rounded-[18px] bg-white/[.06] border border-white/10 px-3 py-2">
             <Axo morph={r.m} acc={r.a} size={40} />
-            <span className="flex-1 min-w-0 text-[14.5px] font-extrabold truncate">{r.name}<Tag u={r.u} /></span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[14.5px] font-extrabold truncate">{r.name}<Tag u={r.u} /></span>
+              {!to[r.u] && friendNote(r, course) && <span className="block text-[11.5px] font-semibold text-[#FFC37A] leading-tight">{friendNote(r, course)}</span>}
+            </span>
             {to[r.u] ? (
               <span className="flex items-center gap-1 text-[12.5px] font-extrabold text-[#7FE8CB]"><Check size={15} strokeWidth={3} /> {$t("Enviado")}</span>
             ) : team ? (

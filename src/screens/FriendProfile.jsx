@@ -9,14 +9,11 @@ import { daysBetween } from "../lib/dates";
 import { cloudFriendRemove, cloudFriendByCode } from "../lib/cloud";
 import { findRival } from "../lib/player";
 import { sfx } from "../lib/sound";
-import { $t, LANGS, locale } from "../lib/i18n";
+import { $t, LANGS, locale, languageName } from "../lib/i18n";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
-// Nombre del idioma que se aprende, en el idioma de quien mira.
-function languageName(code) {
-  try { const n = new Intl.DisplayNames([locale()], { type: "language" }).of(code); return n.charAt(0).toLocaleUpperCase(locale()) + n.slice(1); } catch (e) { return code.toUpperCase(); }
-}
+const bigName = (code) => { const n = languageName(code); return n.charAt(0).toLocaleUpperCase(locale()) + n.slice(1); };
 const Title = ({ children }) => <p className="text-[12px] font-extrabold tracking-[.14em] text-[#9FB3C2] mt-5 mb-2">{children}</p>;
 
 // Perfil de un amigo (o de un rival): su Axo, marcador contigo, lo que aprende, su récord y sus logros.
@@ -78,7 +75,7 @@ export default function FriendProfile({ store, who, onClose, onChallenge, onOpen
                 <div key={l} className="flex items-center gap-3 rounded-[18px] bg-white/[.05] border border-white/10 px-3.5 py-2.5">
                   <span className="text-[28px] leading-none">{FLAG[LANGS[l].teaches]}</span>
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[15px] font-extrabold">{languageName(LANGS[l].teaches)}</span>
+                    <span className="block text-[15px] font-extrabold">{bigName(LANGS[l].teaches)}</span>
                     <span className="block text-[12.5px] text-[#C9D6E0]">{$t("Palabras: {0} · Dominadas: {1}", words, mastered)}</span>
                   </span>
                   <span className="text-[12.5px] font-extrabold rounded-full px-2.5 py-1 bg-[#6CC4FF]/15 text-[#9FD8FF] whitespace-nowrap">{$t("Nv {0}", levelFromXp(xp).level)}</span>

@@ -106,6 +106,10 @@ export const teaches = () => LANGS[lang].teaches;
 // Atributos de los textos coreanos en el curso para japoneses: que el renglón se corte entre palabras y no a media palabra.
 export const target = () => (lang === "ja-ko" ? { lang: "ko" } : {});
 export const locale = () => LANGS[lang].locale;
+// Nombre de un idioma en el idioma del usuario ("japonés", "Japanese").
+export function languageName(code) {
+  try { return new Intl.DisplayNames([locale()], { type: "language" }).of(code); } catch (e) { return code.toUpperCase(); }
+}
 
 export function $t(key, ...args) {
   const s = pack?.ui[key] ?? key;

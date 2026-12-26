@@ -241,12 +241,14 @@ export async function cloudLoadProgress() {
 }
 
 // ----- Reto del día -----
-export async function cloudDailySubmit(day, result) {
-  return (await rpc("submit_daily", { p_day: day, p_result: result })) === true;
+// Una tabla por idioma que se aprende (supabase/008). Sin ese cambio en el servidor solo hay tabla de inglés.
+const dailyRpc = async (name, args, t) => (await rpc(name, { ...args, p_lang: t })) ?? (t === "en" ? rpc(name, args) : null);
+export async function cloudDailySubmit(day, result, t) {
+  return (await dailyRpc("submit_daily", { p_day: day, p_result: result }, t)) === true;
 }
 // { total, rank, top: [{ r: jugador, me }] } o null (sin internet o sin la función en el servidor).
-export async function cloudDailyBoard(day) {
-  const r = await rpc("daily_board", { p_day: day });
+export async function cloudDailyBoard(day, t) {
+  const r = await dailyRpc("daily_board", { p_day: day }, t);
   return r && typeof r === "object" && Array.isArray(r.top) ? r : null;
 }
 

@@ -2,9 +2,10 @@ import React from "react";
 import { X } from "lucide-react";
 import Axo from "./Axo";
 import { GROUP_KINDS } from "../lib/challenge";
+import { langTag } from "../lib/course";
 import { $t } from "../lib/i18n";
 
-export const inviteText = (c) => (c.k ? $t("te invita: {0}", GROUP_KINDS[c.k].label) : $t("te reta a un 1 vs 1"));
+export const inviteText = (c) => (c.k ? $t("te invita: {0}", GROUP_KINDS[c.k].label) : $t("te reta a un 1 vs 1")) + (c.l ? ` · ${langTag(c.l)}` : "");
 
 // Aviso de un reto que acaba de llegar de un amigo (una vez por reto).
 export default function InviteBanner({ invite, onOpen, onClose }) {
