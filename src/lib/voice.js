@@ -3,7 +3,7 @@
 // puede quedarse mudo aunque diga "running" (al volver de WhatsApp o al cerrar otra pestaña con sonido; WebKit 291892
 // y 276687) y el reproductor sigue funcionando. Si falla, se intenta por el AudioContext y al final habla el teléfono.
 // Los archivos se graban con scripts/make-voice.py. Lo que no está grabado usa la voz del teléfono (lib/audio.js).
-import { liveAudio, voiceOut, onAudioNote } from "./sound";
+import { liveAudio, voiceOut, onAudioNote, audioDead } from "./sound";
 
 export const RECORDED = ["en"]; // idiomas con audios
 const MAX = 80; // audios listos en memoria
@@ -15,11 +15,16 @@ const BUILD = (import.meta.url.match(/([\w-]+)\.js/) || [])[1] || "dev";
 export function logSound(entry) {
   try {
     const old = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
-    localStorage.setItem(LOG_KEY, JSON.stringify([...old.slice(-24), { t: Date.now(), b: BUILD, ctx: liveAudio()?.state, ...entry }]));
+    localStorage.setItem(LOG_KEY, JSON.stringify([...old.slice(-39), { t: Date.now(), b: BUILD, ctx: liveAudio()?.state, ...entry }]));
   } catch (e) { /* sin espacio */ }
 }
 
 onAudioNote((how) => logSound({ w: "—", how }));
+if (typeof document !== "undefined") {
+  logSound({ w: "—", how: navigator.standalone ? "abrió (pantalla de inicio)" : "abrió (navegador)" });
+  // Al salir también se suelta el reproductor (ver release en lib/sound.js).
+  document.addEventListener("visibilitychange", () => { if (document.hidden && player) { turn += 1; player.pause(); } });
+}
 
 // Mismo nombre que voice_name() de scripts/make-voice.py.
 function hash(text, seed) {
@@ -125,6 +130,7 @@ async function withContext(clip, rate, mine) {
 export async function playVoice(text, tg, rate = 1) {
   if (!RECORDED.includes(tg)) return null;
   stopVoice();
+  if (audioDead()) { logSound({ w: text, how: "sin sonido: habla el teléfono" }); return null; }
   const mine = turn;
   const clip = load(text, tg);
   if (clip.url === undefined) {

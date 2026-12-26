@@ -1,6 +1,6 @@
 // Voz en el idioma que se aprende: primero el audio grabado (lib/voice.js) y, si no hay, la voz del teléfono
 // (speechSynthesis). También atajos a los efectos de sonido.
-import { sfx, resetAudio } from "./sound";
+import { sfx, resetAudio, audioDead } from "./sound";
 import { duckMusic, resumeMusic } from "./music";
 import { teaches } from "./i18n";
 import { playVoice, stopVoice, preloadVoice, unlockPlayer, resetPlayer, logSound, RECORDED } from "./voice";
@@ -107,7 +107,7 @@ let opened = false;
 let phoneNeeded = !RECORDED.includes(TARGET);
 export function unlockVoice() {
   unlockPlayer();
-  if (opened || !phoneNeeded) return;
+  if (opened || !(phoneNeeded || audioDead())) return;
   opened = true;
   try {
     const u = new SpeechSynthesisUtterance(" ");
