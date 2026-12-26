@@ -101,7 +101,7 @@ export async function speakWord(text, rate = NORMAL_RATE, tg = TARGET) {
 // El iPhone solo deja hablar al teléfono si la primera vez fue dentro de un toque: se "abre" con una frase muda.
 let opened = false;
 export function unlockVoice() {
-  if (opened || RECORDED.includes(TARGET)) return;
+  if (opened) return; // también en inglés: un reto puede ser en otro idioma o faltar un audio
   opened = true;
   try {
     const u = new SpeechSynthesisUtterance(" ");
