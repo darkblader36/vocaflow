@@ -1554,4 +1554,7 @@ export default {
   "Reparar sonido": "Perbaiki suara",
   "Listo, ya debe oírse.": "Selesai, sekarang seharusnya terdengar.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "Masih tidak ada suara? Coba tes suara",
+  "¡Hola de nuevo, {0}!": "Halo lagi, {0}!",
+  "¡Te damos la bienvenida!": "Selamat datang!",
+  "Tu lago te espera con palabras nuevas.": "Danaumu menunggu dengan kata-kata baru.",
 };
