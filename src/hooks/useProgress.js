@@ -345,6 +345,28 @@ export function useProgress() {
       };
     });
   }, [today]);
+  // Duelo en vivo terminado (key: una vez por partida). rival = jugador, o null contra Burbu (solo XP).
+  // Las falladas que ya estaba estudiando vuelven a Repaso.
+  const recordLive = useCallback(({ key, rival, won, missed }) => {
+    setState((prev) => {
+      const st = { wins: 0, losses: 0, ties: 0, streak: 0, best: 0, seen: {}, ...(prev.duelStats || {}) };
+      if (st.seen[key]) return prev;
+      const ch = { played: {}, sent: {}, reward: { day: null, count: 0 }, ...(prev.challenges || {}) };
+      const used = ch.reward.day === today ? ch.reward.count : 0;
+      const cards = { ...prev.cards };
+      missed.forEach((id) => { if (cards[id] && cards[id].stage !== "new") cards[id] = demoteAfterExamFailure(cards[id]); });
+      let next = bump({
+        ...prev, cards, xp: prev.xp + (used < CHALLENGE_DAILY ? CHALLENGE_XP : 0),
+        challenges: { ...ch, reward: { day: today, count: used + (used < CHALLENGE_DAILY ? 1 : 0) } },
+      }, today, { challenges: 1 });
+      if (!rival) return next;
+      const streak = won ? st.streak + 1 : 0;
+      next.duelStats = { ...st, wins: st.wins + (won ? 1 : 0), losses: st.losses + (won ? 0 : 1), streak, best: Math.max(st.best, streak), seen: { ...st.seen, [key]: won ? "win" : "loss" } };
+      next.rivals = putRival(prev.rivals || {}, rival, addDuel(findRival(prev.rivals || {}, rival), won ? 1 : -1));
+      if (won) next = bump({ ...next, shells: next.shells + 1, winAwards: { ...(prev.winAwards || {}), [key]: 1 } }, today, { wins: 1 });
+      return next;
+    });
+  }, [today]);
   // Cuando llega la respuesta de un amigo a un reto propio, se guarda su resultado.
   const saveChallengeReply = useCallback((seed, them) => {
     setState((prev) => {
@@ -602,6 +624,7 @@ export function useProgress() {
     challenges: { played: {}, sent: {}, ...(state.challenges || {}) },
     challengeRewardsLeft: Math.max(0, CHALLENGE_DAILY - (state.challenges?.reward?.day === today ? state.challenges.reward.count : 0)),
     recordChallenge,
+    recordLive,
     saveChallengeReply,
     markChallengeSeen,
     groups: state.groups || {},

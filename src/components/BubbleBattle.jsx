@@ -83,7 +83,7 @@ function Side({ p, side, face, cls, crown, foam, dizzy, wet, innerRef, label, wi
       <p className="text-[15px] font-extrabold mt-1.5 truncate max-w-full">{p.n}</p>
       <p className="text-[11px] font-bold tracking-[.12em] text-[#9FB3C2]">{label}</p>
       <p className="text-[30px] font-black leading-none mt-1 tabular-nums" style={{ color: win ? "#F5B83D" : "#EAF2F7" }}>{started ? shown : 0}</p>
-      <p className="text-[12px] font-semibold text-[#9FB3C2]">{$t("{0}/10 correctas", p.c)}</p>
+      <p className="text-[12px] font-semibold text-[#9FB3C2]">{p.note ?? $t("{0}/10 correctas", p.c)}</p>
     </div>
   );
 }

@@ -99,7 +99,7 @@ async function draw(canvas, d) {
     [[me, 70 + size / 2, iWon], [rival, W - 70 - size / 2, !iWon && !tie]].forEach(([p, cx, win]) => {
       ctx.fillStyle = "#fff"; fit(ctx, p.me ? $t("Yo") : p.n, 400, 800, 56); ctx.fillText(p.me ? $t("Yo") : p.n, cx, 970);
       ctx.fillStyle = win ? "#F5B83D" : "#EAF2F7"; ctx.font = `900 120px ${FONT}`; ctx.fillText(String(p.p), cx, 1100);
-      ctx.fillStyle = "#9FB3C2"; ctx.font = `600 38px ${FONT}`; ctx.fillText($t("{0}/10 correctas", p.c), cx, 1155);
+      ctx.fillStyle = "#9FB3C2"; ctx.font = `600 38px ${FONT}`; ctx.fillText(p.note ?? $t("{0}/10 correctas", p.c), cx, 1155);
     });
   } else if (d.kind === "team") {
     const sc = teamScores(players);
