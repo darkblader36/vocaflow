@@ -1554,4 +1554,5 @@ export default {
   "Reparar sonido": "소리 고치기",
   "Listo, ya debe oírse.": "됐어요. 이제 들릴 거예요.",
   "¿Sigue sin oírse? Haz la prueba de sonido": "아직 안 들리나요? 소리 테스트 하기",
+  "🎵 Toca para empezar con música": "🎵 화면을 누르면 음악과 함께 시작해요",
 };

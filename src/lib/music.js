@@ -13,31 +13,48 @@ const TRACKS = {
 let wanted = null;
 let current = null;
 let duck = null;
-const files = {}; // descargas en curso o listas
 const ready = {}; // pistas listas para sonar
 
-function download(name) {
-  if (!files[name]) {
-    files[name] = fetch(`${import.meta.env.BASE_URL || "./"}music/${name}.mp3`)
-      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
-    files[name].catch(() => { delete files[name]; }); // sin internet: se intenta otra vez la próxima vez
-  }
-  return files[name];
+// La música se guarda en el teléfono: desde la segunda vez que se abre la app ya no se descarga.
+// Si cambia algún mp3, subir el número.
+const CACHE = "vf-music-1";
+async function fetchTrack(name) {
+  const url = `${import.meta.env.BASE_URL || "./"}music/${name}.mp3`;
+  let cache = null;
+  try {
+    cache = await caches.open(CACHE);
+    const hit = await cache.match(url);
+    if (hit) return await hit.arrayBuffer();
+  } catch { /* sin caché (navegación privada): se descarga */ }
+  const res = await fetch(url);
+  if (!res.ok || !(res.headers.get("content-type") || "").includes("audio")) throw new Error(res.status);
+  const copy = res.clone();
+  const data = await res.arrayBuffer();
+  cache?.put(url, copy).then(() => caches.keys())
+    .then((keys) => keys.forEach((k) => { if (k.startsWith("vf-music-") && k !== CACHE) caches.delete(k); }))
+    .catch(() => {}); // sin espacio
+  return data;
+}
+// Decodificar tarda: se hace aparte (OfflineAudioContext no suena y no necesita un toque), antes de que la persona toque.
+let decoder = null;
+function decode(data) {
+  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  decoder = decoder || (O ? new O(2, 1, 48000) : audio());
+  return new Promise((ok, no) => decoder.decodeAudioData(data, ok, no));
 }
 const loading = {};
 function load(name) {
-  const c = audio();
+  if (ready[name]) return Promise.resolve();
   if (!loading[name]) {
-    loading[name] = download(name)
-      .then((data) => new Promise((ok, no) => c.decodeAudioData(data, ok, no)))
+    loading[name] = fetchTrack(name).then(decode)
       .then((buf) => { ready[name] = buf; })
-      .catch(() => {})
-      .finally(() => { delete loading[name]; delete files[name]; });
+      .catch(() => {}) // sin internet: se intenta otra vez después
+      .finally(() => { delete loading[name]; });
   }
   return loading[name];
 }
-// Se descarga desde que abre la app para que suene en cuanto se toque la pantalla.
-if (typeof window !== "undefined" && getSettings().music) download("lake").catch(() => {});
+// Queda lista desde que abre la app para que suene en cuanto se toque la pantalla.
+if (typeof window !== "undefined" && getSettings().music) load("lake").then(() => load("lesson"));
 
 function startTrack(name) {
   const c = audio(); const b = buses();
@@ -56,7 +73,7 @@ function play(tr) {
   const c = audio(), t = c.currentTime, def = TRACKS[tr.name];
   tr.out = c.createGain();
   tr.out.gain.setValueAtTime(0.0001, t);
-  tr.out.gain.exponentialRampToValueAtTime(def.gain, t + 1.2);
+  tr.out.gain.linearRampToValueAtTime(def.gain, t + 0.3); // corta: que se oiga desde el primer toque
   tr.out.connect(duck);
   tr.src = c.createBufferSource();
   tr.src.buffer = ready[tr.name];
