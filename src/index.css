@@ -4,6 +4,13 @@
 
 /* Fondo oscuro detrás de la app (evita destellos blancos al hacer scroll en iPhone). */
 html, body { background: #0D2131; }
+/* La página nunca se desliza: solo la zona .app-page y las pantallas de encima. Si se deslizara la página, el iPhone
+   movería también el menú de abajo y se vería lo de atrás al arrastrar una pantalla. */
+html { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; }
+#root { height: 100%; }
+.overflow-y-auto { overscroll-behavior: contain; }
+.app-page:has(.fixed.inset-0) { overflow: hidden; } /* con una ventana abierta, lo de atrás se queda quieto */
 /* Japonés: corta las líneas entre frases, no a mitad de palabra (donde el navegador lo permite). */
 :lang(ja) { line-break: strict; word-break: auto-phrase; }
 :lang(zh) { line-break: strict; }

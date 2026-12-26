@@ -50,6 +50,7 @@ const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0
 
 export default function App() {
   const store = useProgress();
+  const pageRef = useRef(null); // zona que se desliza (la página completa está fija)
   const [tab, setTab] = useState("lake");
   const [overlay, setOverlay] = useState(null); // { type: 'region'|'lesson'|'exam'|'paywall', ... }
   const [splash, setSplash] = useState(true);
@@ -211,7 +212,7 @@ export default function App() {
   };
   const goTab = (key) => {
     if (key === "lake") return goLake();
-    setTab(key); window.scrollTo(0, 0);
+    setTab(key); pageRef.current?.scrollTo(0, 0);
     if (key === "retos") { syncCloud(); refreshFriends(); refreshInbox(); }
   };
 
@@ -267,7 +268,7 @@ export default function App() {
   const finishToMap = () => { setOverlay(null); goLake(); };
 
   const openBoss = (chapterId) => { sfx("whoosh"); setOverlay({ type: "boss", chapterId }); };
-  const goReview = () => { setOverlay(null); setTab("review"); window.scrollTo(0, 0); };
+  const goReview = () => { setOverlay(null); setTab("review"); pageRef.current?.scrollTo(0, 0); };
 
   // "Jugar" en la misión principal: siguiente lección pendiente o, si ya no hay, la prueba de la región.
   // Si toca el examen final del capítulo: retarlo, o ir a Repaso si primero hay que repasar las falladas.
@@ -283,10 +284,12 @@ export default function App() {
     ? inbox.find((c) => !bannerOff.includes(c.i)) : null;
 
   return (
-    <div className="min-h-screen pb-24" style={{ fontFamily: `${teaches() === "ja" ? "'VF JP', " : ""}'Inter', system-ui, sans-serif`, background: DARK_BG }}>
+    <div className="h-full" style={{ fontFamily: `${teaches() === "ja" ? "'VF JP', " : ""}'Inter', system-ui, sans-serif` }}>
       <style>{`@keyframes fadeIn { from { opacity:0; transform:translateY(-4px);} to { opacity:1; transform:translateY(0);} }`}</style>
 
-      <div className="max-w-sm mx-auto">
+      {/* Solo se desliza esta zona, nunca la página: así el menú y las pantallas de encima no se mueven en iPhone. */}
+      <div ref={pageRef} className="app-page h-full overflow-y-auto">
+      <div className="min-h-full pb-24" style={{ background: DARK_BG }}><div className="max-w-sm mx-auto">
         {tab === "lake" && <LakeMapScreen store={store} onOpenRegion={openRegion} onPlay={play} onOpenPaywall={() => openPaywall("lake")} onOpenBoss={openBoss} />}
         {tab === "review" && <ReviewScreen store={store} onStudy={studyChunk} onGoLake={goLake} />}
         {tab === "retos" && (
@@ -300,6 +303,7 @@ export default function App() {
         {tab === "quests" && <QuestsScreen store={store} onPlay={play} />}
         {tab === "axo" && <AxoScreen store={store} />}
         {tab === "profile" && <ProfileScreen store={store} onOpenAccount={accountsOn ? () => setAccount("normal") : undefined} onOpenPaywall={() => openPaywall("profile")} onOpenStats={() => setStatsOpen(true)} onResetProgress={store.resetProgress} />}
+      </div></div>
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 max-w-sm mx-auto border-t border-white/10 z-10" style={{ background: "rgba(8,22,33,.95)" }}>
