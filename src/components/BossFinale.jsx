@@ -367,7 +367,7 @@ export default function BossFinale({ chapter, boss, axo, skin = "classic", pct, 
         <div className="absolute left-1 bottom-4" style={{ width: 130, height: 140 }}>
           <div style={{ transform: "scaleX(-1)", width: 130, height: 140 }}>
             <div ref={axoRef} className={`relative ${s.poisoned ? "boss-poisoned" : ""}`} style={{ width: 130, height: 140 }}>
-              <Axo morph={axo.morph} acc={axo.acc} expr={s.axoFace} size={130} full live={!s.frozen} />
+              <Axo morph={axo.morph} acc={axo.acc} expr={s.axoFace} size={130} full live={!s.frozen} mirror />
               {s.frozen && <span className="boss-iceblock" />}
               {s.biting && <svg className="boss-jaws" viewBox="0 0 160 170" width="160" height="170">
                 <g className="boss-jaw-top"><path d="M6 76 Q80 -10 154 76 Q80 40 6 76Z" fill="#3A3E48" stroke="#08101A" strokeWidth="3" />{Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${14 + i * 15} ${70 - Math.sin(Math.PI * i / 8) * 20} l7 18 l7 -18Z`} fill="#FFF" stroke="#08101A" strokeWidth="1.4" />)}</g>

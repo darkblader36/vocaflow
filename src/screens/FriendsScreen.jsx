@@ -159,8 +159,8 @@ export function FriendInvite({ store, from, onDone }) {
   return (
     <div className="fixed inset-0 z-[43] flex flex-col items-center justify-center text-center text-[#EAF2F7] max-w-sm mx-auto px-6" style={{ background: DARK_BG }}>
       <div className="flex items-end justify-center">
-        <Axo morph={from.m} acc={from.a} expr={step === "ask" ? "wink" : "celebrate"} size={130} />
-        {step !== "ask" && <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={130} />}
+        <Axo morph={from.m} acc={from.a} expr={step === "ask" ? "wink" : "celebrate"} size={130} full live />
+        {step !== "ask" && <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={130} full live />}
       </div>
       <p className="text-2xl font-black mt-3">{from.n}<Tag u={from.u} /></p>
       <p className="text-[16px] font-bold mt-1">{step === "ask" ? $t("quiere ser tu amigo") : $t("¡Ya son amigos!")}</p>

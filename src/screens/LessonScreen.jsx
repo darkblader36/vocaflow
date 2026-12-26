@@ -66,7 +66,7 @@ export default function LessonScreen({ words, title, store, onAdvanceWord, onCom
         <Practice plan={plan} words={words} onExit={() => setLeaving(true)} onFinish={setPractice} />
       ) : phase === "done" ? (
         <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-2 overflow-y-auto">
-          <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={150} />
+          <Axo morph={store.axo.morph} acc={store.axo.acc} expr="celebrate" size={150} full live />
           <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{$t("LECCIÓN COMPLETADA")}</p>
           <p className="text-2xl font-extrabold">{title}</p>
           {newIds.length > 0 && (

@@ -42,7 +42,7 @@ function Result({ region, title, stats, store, startLevel, prevBest, failed, onR
 
   return (
     <div className="flex-1 overflow-y-auto px-5 pt-6 pb-8 flex flex-col items-center text-center">
-      <Axo morph={store.axo.morph} acc={store.axo.acc} expr={passed ? "celebrate" : "happy"} size={130} />
+      <Axo morph={store.axo.morph} acc={store.axo.acc} expr={passed ? "celebrate" : "happy"} size={130} full live />
       <p className="text-[11px] font-extrabold tracking-[.18em] text-[#F5B83D] mt-2">{passed ? $t("PRUEBA SUPERADA") : $t("¡CASI LO LOGRAS!")}</p>
       <p className="text-[56px] font-black leading-none mt-1">{pct}%</p>
       <div className="mt-2"><Stars n={stars} /></div>
@@ -150,7 +150,7 @@ export default function ExamScreen({ title, catKey, candidates, store, onCorrect
     return (
       <div className="fixed inset-0 z-30 flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
         <div className="flex-1 flex flex-col items-center justify-center gap-4 p-6 text-center">
-          <Axo morph={store.axo.morph} acc={store.axo.acc} size={120} />
+          <Axo morph={store.axo.morph} acc={store.axo.acc} size={120} full live />
           <p className="text-[#C9D6E0]">{$t("Primero completa una lección de esta región.")}</p>
           <button onClick={onClose} className="px-6 h-12 rounded-2xl bg-[#3FD0A8] text-[#08322A] font-extrabold">{$t("Volver")}</button>
         </div>

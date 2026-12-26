@@ -80,7 +80,7 @@ export default function OnboardingScreen({ store, onStart, onExplore, onLogin })
 
         <div className="flex flex-col items-center mt-4" key={step}>
           <div className="vf-bob">
-            <Axo morph={store.axo.morph} acc={store.axo.acc} expr={step === 0 || step === 4 ? "celebrate" : "happy"} size={step === 0 ? 170 : 120} />
+            <Axo morph={store.axo.morph} acc={store.axo.acc} expr={step === 0 || step === 4 ? "celebrate" : "happy"} size={step === 0 ? 170 : 120} full live />
           </div>
           <div className="relative mt-3 rounded-2xl bg-white/[.07] border border-white/10 px-4 py-3 text-[15px] leading-snug font-semibold text-white text-center vf-rise">
             {step === 3 ? <>{$t("¿Cómo me quieres llamar?")} <span className="text-[#9FB3C2] font-medium">{$t("(puedes cambiarlo después)")}</span></> : bubble}

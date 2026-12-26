@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { headRise, crowned } from "../lib/axo";
 import { RotateCcw } from "lucide-react";
 import Axo from "./Axo";
 import Tag from "./Tag";
@@ -76,10 +77,10 @@ function Seat({ seat, W, st, innerRef, revealed, started, kind, mvp }) {
       <div className="h-7" />
       <div className="relative" style={{ width: seat.size, height: seat.size * 1.02, transform: seat.flip ? "scaleX(-1)" : undefined }}>
         <div ref={innerRef} className={`bb-a ${st.cls || ""}`} style={{ width: seat.size, height: seat.size * 1.02, "--kb": `${seat.kb}px`, "--kb2": `${st.kb2 || 3}px` }}>
-          <Axo morph={seat.p.m} acc={seat.p.a} expr={st.face || "happy"} size={seat.size} full live />
-          {st.crown && <span className="bb-crown" style={{ fontSize: Math.round(seat.size * 0.26) }}>👑</span>}
+          <Axo morph={seat.p.m} acc={st.crown ? crowned(seat.p.a) : seat.p.a} expr={st.face || "happy"} size={seat.size} full live mirror={seat.flip} />
+          {st.crown && <span className="bb-crown" style={{ fontSize: Math.round(seat.size * 0.26), marginTop: -headRise(crowned(seat.p.a)) * seat.size / 248 }}>👑</span>}
           {st.medal && <span className="bb-medal" style={{ fontSize: Math.round(seat.size * 0.24) }}>🥈</span>}
-          {st.foam && <span className="bb-foam" style={{ transform: `scale(${seat.size / 118})` }}><i /><i /><i /><i /><i /></span>}
+          {st.foam && <span className="bb-foam" style={{ transform: `scale(${seat.size / 118})`, marginTop: -headRise(seat.p.a) * seat.size / 248 }}><i /><i /><i /><i /><i /></span>}
           {st.dizzy && <span className="bb-stars" style={{ transform: `scale(${seat.size / 118})` }}><i>⭐</i><i>💫</i><i>⭐</i></span>}
           {st.wet && <span className="bb-drips" style={{ transform: `scale(${seat.size / 118})` }}><i>💧</i><i>💧</i></span>}
           {st.sweat && <span key={st.sweat} className="bb-sweat">💦</span>}

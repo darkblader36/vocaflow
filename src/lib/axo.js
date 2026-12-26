@@ -130,20 +130,28 @@ function face(expr, m) {
 }
 
 // Partes con clase CSS (axo-head, axo-arm-l/r, axo-leg-l/r, axo-tail, axo-eyes, axo-gills, axo-pupils, axo-prop-*)
-// para animarlas desde index.css. full: cuerpo completo; si no, solo cabeza y tronco (para iconos pequeños).
+// para animarlas desde index.css. full: cuerpo completo; si no, cabeza grande y cuerpo chico (iconos), con la misma ropa.
 // En modo full se dibujan todas las caras y se elige una con data-face en el contenedor (ver Axo.jsx),
 // así la cara puede cambiar a mitad de un truco sin reiniciar la animación.
-export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120, sparkles = expr === 'celebrate', full = false } = {}) {
+const SMALL = 0.62; // tamaño del cuerpo en el Axo pequeño
+
+// Cuánto sube la coronilla con lo que lleva en la cabeza (unidades del dibujo): para poner encima la corona o la espuma.
+const HEAD_TOP = { hat: 26, cap: 16, crown: 30, captain: 18, explorer: 22, flowers: 6, headphones: 14, laurel: 12, beanie: 36, strawhat: 24, gradcap: 28, starhalo: 36, dino: 24 };
+// Al ganador que ya lleva corona se le cambia por la de la victoria (no dos).
+export const crowned = (acc = []) => acc.filter((a) => a !== 'crown');
+export const headRise = (acc = []) => Math.max(0, ...acc.map((a) => HEAD_TOP[a] || 0));
+
+export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120, sparkles = expr === 'celebrate', full = false, mirror = false } = {}) {
   const m = MORPHS[morph];
   const spots = m.spots ? [[70, 62, 5], [128, 58, 4], [146, 80, 3.5], [56, 78, 3.5], [112, 70, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${m.spots}" opacity=".7"/>`).join('') : '';
   const front = ['hat', 'cap', 'crown', 'captain', 'explorer', 'flowers', 'headphones', 'glasses', 'starglasses', 'aviator', 'visor', 'laurel', 'beanie', 'sandgoggles', 'hibiscus', 'brassgoggles', 'strawhat', 'gradcap', 'starhalo'].filter(a => acc.includes(a)).map(a => ACC[a]).join('');
   const o = outfitLayers(acc); // ropa y disfraces (lib/outfits.js)
+  if (mirror) o.torso = o.torso.replace('<text ', '<text transform="matrix(-1 0 0 1 200 0)" '); // Axo volteado: el número se sigue leyendo
   const faces = full
     ? FACES.map(f => { const x = face(f, m); return `<g class="axo-face axo-face-${f}"><g class="axo-eyes">${x.eyes}</g><g class="axo-mouth">${x.mouth}</g></g>`; }).join('')
     : (() => { const x = face(expr, m); return `<g class="axo-eyes">${x.eyes}</g>${x.mouth}`; })();
   const headInner = `
     <g class="axo-gills">${gills(m.gill)}</g>
-    ${acc.includes('scarf') && !full ? ACC.scarf : ''}${acc.includes('medal') && !full ? `<g transform="translate(20 30) scale(.8)">${ACC.medal}</g>` : ''}
     <ellipse cx="100" cy="92" rx="66" ry="54" fill="${m.body}"/>
     <ellipse cx="80" cy="60" rx="20" ry="8" transform="rotate(-18 80 60)" fill="#fff" opacity=".3"/>
     ${spots}
@@ -151,20 +159,7 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
     <ellipse cx="144" cy="110" rx="11" ry="6" fill="${m.blush}" opacity=".5"/>
     ${faces}${o.head}${front}`;
 
-  if (!full) {
-    const arms = expr === 'celebrate'
-      ? `<ellipse cx="52" cy="140" rx="9" ry="16" transform="rotate(35 52 140)" fill="${m.body}"/>
-         <ellipse cx="148" cy="140" rx="9" ry="16" transform="rotate(-35 148 140)" fill="${m.body}"/>`
-      : `<ellipse cx="64" cy="166" rx="10" ry="7" fill="${m.body}"/><ellipse cx="136" cy="166" rx="10" ry="7" fill="${m.body}"/>`;
-    const extra = sparkles ? sparkle(12, 12, 1.1, '#F5B83D') + sparkle(188, 22, 0.9, '#3FD0A8') + sparkle(180, 170, 0.7, '#6CC4FF') + sparkle(18, 172, 0.8, '#A88BFF') : '';
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size * 0.95}" viewBox="0 0 200 190" overflow="visible">
-      <ellipse cx="100" cy="160" rx="46" ry="26" fill="${m.body}"/>
-      <ellipse cx="100" cy="165" rx="28" ry="15" fill="${m.belly}"/>
-      ${o.mini}${arms}${headInner}${extra}
-    </svg>`;
-  }
-
-  // ----- Cuerpo completo -----
+  // ----- Cuerpo -----
   const toes = (pts) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="${m.body}"/>`).join('');
   const shade = m.dark ? 'rgba(255,255,255,.12)' : 'rgba(30,33,64,.12)';
   const armLine = m.dark ? "rgba(255,255,255,.2)" : "rgba(30,33,64,.2)";
@@ -173,10 +168,12 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
       <path d="M156 199 C166 199 170 207 166 215 C163 221 159 224 156 225 C153 224 149 221 146 215 C142 207 146 199 156 199 Z" fill="#FF4D6A"/>
       <circle cx="152" cy="207" r="1.3" fill="#FFE08A"/><circle cx="159" cy="206" r="1.3" fill="#FFE08A"/><circle cx="156" cy="214" r="1.3" fill="#FFE08A"/><circle cx="161" cy="213" r="1.3" fill="#FFE08A"/>
       <path d="M148 200 L156 196 L164 200 L158 202 L156 206 L154 202 Z" fill="#3FB56A"/></g></g>`;
-  const armL = `<g class="axo-arm-l"><g class="axo-pose">
+  // Brazos arriba al celebrar: en modo full lo hace index.css (data-pose="up"); en el pequeño va en el dibujo.
+  const up = (side) => (!full && expr === 'celebrate' ? ` transform="${side ? 'translate(4 0) rotate(-120 142 170)' : 'translate(-4 0) rotate(120 58 170)'}"` : '');
+  const armL = `<g class="axo-arm-l">${full ? `<g class="axo-pose">` : `<g${up(0)}>`}
       <ellipse cx="50" cy="186" rx="9.5" ry="19" transform="rotate(24 50 186)" fill="${m.body}" stroke="${armLine}" stroke-width="3"/>${toes([[39, 200], [45, 205], [52, 205]])}${o.armL}</g></g>`;
-  const armR = `<g class="axo-arm-r"><g class="axo-pose">
-      <ellipse cx="150" cy="186" rx="9.5" ry="19" transform="rotate(-24 150 186)" fill="${m.body}" stroke="${armLine}" stroke-width="3"/>${toes([[161, 200], [155, 205], [148, 205]])}${o.armR}${berry}</g></g>`;
+  const armR = `<g class="axo-arm-r">${full ? `<g class="axo-pose">` : `<g${up(1)}>`}
+      <ellipse cx="150" cy="186" rx="9.5" ry="19" transform="rotate(-24 150 186)" fill="${m.body}" stroke="${armLine}" stroke-width="3"/>${toes([[161, 200], [155, 205], [148, 205]])}${o.armR}${full ? berry : ''}</g></g>`;
   const tailSpots = m.spots ? [[176, 216, 4], [200, 210, 3.5], [218, 198, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${m.spots}" opacity=".7"/>`).join('') : '';
   const tail = `<g class="axo-tail">
       <path d="M128 200 C160 204 196 206 224 176 C236 164 244 172 236 186 C218 222 170 236 124 228 Z" fill="${m.body}"/>
@@ -195,6 +192,14 @@ export function axo({ expr = 'happy', morph = 'leucistico', acc = [], size = 120
       <path d="M79 186 L95 189 M79 192 L95 195 M79 198 L92 200.5 M105 189 L121 186 M105 195 L121 192" stroke="#C9BFA8" stroke-width="2" stroke-linecap="round"/>
       <g class="axo-page"><path d="M101 183 L125 178 L125 207 L101 212 Z" fill="#FFFDF5" stroke="#E6DCC4" stroke-width="1"/></g></g>`;
   const scarf = (acc.includes('scarf') ? `<g transform="translate(0 6)">${ACC.scarf}</g>` : '') + (acc.includes('medal') ? `<g transform="translate(0 6)">${ACC.medal}</g>` : '');
+  // Axo pequeño (iconos, tarjetas e imágenes para compartir): el mismo cuerpo con la misma ropa, más chico bajo la cabeza.
+  if (!full) {
+    const extra = sparkles ? sparkle(12, 12, 1.1, '#F5B83D') + sparkle(188, 22, 0.9, '#3FD0A8') + sparkle(186, 170, 0.7, '#6CC4FF') + sparkle(14, 172, 0.8, '#A88BFF') : '';
+    const small = (s) => `<g transform="translate(${100 - 100 * SMALL} ${142 - 140 * SMALL}) scale(${SMALL})">${s}</g>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size * 0.95}" viewBox="-8 0 216 205.2" overflow="visible">
+      ${small(tail + legs + o.back + body + scarf)}<g class="axo-head">${headInner}</g>${small(armL + armR)}${extra}
+    </svg>`;
+  }
   const extra = sparkles ? sparkle(10, 14, 1.1, '#F5B83D') + sparkle(196, 22, 0.9, '#3FD0A8') + sparkle(226, 130, 0.7, '#6CC4FF') + sparkle(14, 200, 0.8, '#A88BFF') : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size * 252 / 248}" viewBox="0 0 248 252" overflow="visible">
     ${tail}${legs}${o.back}${body}${scarf}<g class="axo-head">${headInner}</g>${armL}${armR}${book}${extra}

@@ -47,7 +47,7 @@ export default function ReviewScreen({ store, onStudy, onGoLake }) {
 
       {introduced.length === 0 ? (
         <div className="mt-5 rounded-[22px] border border-white/10 bg-white/[.05] p-6 flex flex-col items-center text-center">
-          <Axo morph={store.axo.morph} acc={store.axo.acc} size={120} />
+          <Axo morph={store.axo.morph} acc={store.axo.acc} size={120} full live />
           <p className="text-lg font-extrabold mt-2">{$t("Aún no tienes cartas")}</p>
           <p className="text-sm text-[#9FB3C2] mt-1">{$t("Juega tu primera lección en el lago y aquí aparecerán las palabras para repasar.")}</p>
           <button onClick={onGoLake} className="mt-4 h-12 px-5 rounded-2xl bg-[#3FD0A8] text-[#08322A] font-extrabold flex items-center gap-2">
