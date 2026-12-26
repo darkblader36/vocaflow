@@ -5,7 +5,7 @@ import { X, Zap, Volume2, Shell, Crown, RotateCcw, Gift } from "lucide-react";
 import Axo from "../components/Axo";
 import ShareCard from "../components/ShareCard";
 import StageIntro from "../components/StageIntro";
-import { playPositive, playNegative, speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
+import { playPositive, playNegative, speakWord, speakLater, stopSpeech, preloadWords, NEXT_AUDIO_DELAY, SLOW_RATE, SHOW_SLOW_AUDIO } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { checkAnswer } from "../lib/answers";
 import { XP_EXAM_PASS } from "../lib/game";
@@ -13,7 +13,7 @@ import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, BOSS_SCORE, bossQuestions, bo
 import { itemById, equip } from "../data/items";
 import { bubbleSvg } from "../components/BubbleBattle";
 import Boss from "../components/Boss";
-import { Roma } from "../components/Practice";
+import { Roma, CantHear } from "../components/Practice";
 import BossFinale from "../components/BossFinale";
 import { hasBossArt } from "../lib/bosses";
 import { WORDS, withRoma } from "../data/words";
@@ -148,6 +148,7 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
 
 // Examen final del capítulo: 30 preguntas mezcladas (escribir, escuchar y escribir, elegir la traducción).
 export default function BossExamScreen({ chapterId, store, onClose, onDone, onGoReview }) {
+  const [reading, setReading] = useState(null); // pregunta en la que no pudo escuchar: se le muestra el significado
   useEffect(() => stopSpeech, []); // al salir, que no siga sonando la voz
   const chapter = CHAPTERS.find((c) => c.id === chapterId);
   const boss = useMemo(() => ({ ...chapter.boss, chapter: chapter.id }), [chapter]);
@@ -171,6 +172,7 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
 
   useEffect(() => {
     if (intro || finished || check) return;
+    preloadWords([questions[idx + 1]?.word.en]);
     if (q.kind !== "write") speakLater(q.word.en, idx === 0 ? 250 : NEXT_AUDIO_DELAY);
     if (q.kind !== "choose") inputRef.current?.focus();
   }, [idx, intro, round]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -255,6 +257,9 @@ export default function BossExamScreen({ chapterId, store, onClose, onDone, onGo
                 className="w-12 h-12 rounded-full bg-white/10 border border-white/15 text-[22px]">🐌</button>}
             </div>
           )}
+          {q.kind === "listen" && (reading === q
+            ? <p className="text-[24px] font-black mt-3 leading-tight">{q.word.es}</p>
+            : !check && <CantHear onClick={() => setReading(q)} />)}
           {q.kind === "choose" && (
             <button data-nosfx onClick={() => speakWord(q.word.en)} className="flex items-center gap-2 mt-3">
               <span {...target()} {...fit(q.word.en, 38, 260, 0.4)} className="text-[38px] font-black leading-tight">{q.word.en}</span>

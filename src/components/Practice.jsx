@@ -33,6 +33,11 @@ function SpeakButtons({ word, big = false }) {
   );
 }
 
+// Salida para quien no puede oír (sin volumen, en un lugar público o un teléfono sin voz): se muestra una pista escrita.
+export const CantHear = ({ onClick }) => (
+  <button onClick={onClick} className="mt-3 px-3 py-1 text-[13.5px] font-semibold text-[#9FB3C2] underline underline-offset-4">{$t("No puedo escuchar ahora")}</button>
+);
+
 // Lectura en letras normales bajo una palabra japonesa.
 export const Roma = ({ word, size = 12 }) => (word.roma ? <span className="font-semibold text-[#9FB3C2] leading-tight" style={{ fontSize: size }}>{word.roma}</span> : null);
 
@@ -67,8 +72,7 @@ function ChoiceExercise({ ex, status, picked, setPicked }) {
       {listen ? (
         <div className="py-6 flex flex-col items-center">
           <SpeakButtons word={ex.word} big />
-          {reading ? <p {...target()} className="text-[24px] font-extrabold mt-3">{ex.word.en}</p>
-            : !status && <button onClick={() => setReading(true)} className="mt-3 px-3 py-1 text-[13.5px] font-semibold text-[#9FB3C2] underline underline-offset-4">{$t("No puedo escuchar ahora")}</button>}
+          {reading ? <p {...target()} className="text-[24px] font-extrabold mt-3">{ex.word.en}</p> : !status && <CantHear onClick={() => setReading(true)} />}
         </div>
       ) : (
         <div className="flex flex-col items-center py-4">

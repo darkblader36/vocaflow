@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { fit } from "../lib/fit";
-import { Roma } from "./Practice";
+import { Roma, CantHear } from "./Practice";
 import { X, Volume2 } from "lucide-react";
 import { speakWord, speakLater, stopSpeech, preloadWords, NEXT_AUDIO_DELAY } from "../lib/audio";
 import { sfx } from "../lib/sound";
@@ -30,6 +30,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
   const [elapsed, setElapsed] = useState(0);
   const [count, setCount] = useState(4); // cuenta regresiva: 4 → "3", 3 → "2", 2 → "1", 1 → "¡Ya!" (0 = jugando)
   const [combo, setCombo] = useState(0); // aciertos seguidos (solo se celebra; no cambia los puntos)
+  const [reading, setReading] = useState(-1); // pregunta en la que no pudo escuchar: se le muestra la palabra escrita
   const startRef = useRef(0);
   const q = questions[idx];
 
@@ -111,6 +112,9 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
             <Volume2 size={42} color="#08322A" strokeWidth={2.4} />
           </button>
         )}
+        {q.kind === "listen" && (reading === idx
+          ? <><p {...attrs} {...fit(q.word.en, 30, 310, 0.4)} className="text-[30px] font-black mt-3 leading-tight">{q.word.en}</p><Roma word={q.word} size={16} /></>
+          : !picked && <CantHear onClick={() => setReading(idx)} />)}
         {q.kind === "meaning" && <p {...attrs} {...fit(q.word.en, 44, 310, 0.4)} className="text-[44px] font-black mt-3 leading-tight">{q.word.en}</p>}
         {q.kind === "meaning" && <Roma word={q.word} size={18} />}
         {q.kind === "reverse" && (
