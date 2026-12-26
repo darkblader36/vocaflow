@@ -1,4 +1,4 @@
-import { stopSpeech } from "../lib/audio";
+import { stopSpeech, preloadWords } from "../lib/audio";
 import React, { useEffect, useState } from "react";
 import { X, Sparkles, Zap } from "lucide-react";
 import WordCard from "../components/WordCard";
@@ -10,7 +10,7 @@ import Practice from "../components/Practice";
 import { buildPractice, PRACTICE_BONUS_XP } from "../lib/practice";
 import { countsAsReview } from "../lib/srs";
 import { XP_PER_WORD } from "../lib/game";
-import { WORDS, withRoma } from "../data/words";
+import { WORDS, withRoma, withArt } from "../data/words";
 import { track } from "../lib/track";
 import { $t } from "../lib/i18n";
 
@@ -19,7 +19,7 @@ const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0
 // Lección: cada palabra es una carta ("Mostrar significado" → "Guardar en mi colección"),
 // luego una ronda de práctica (escuchar, elegir, armar, unir) y el resumen.
 export default function LessonScreen({ words, title, statKey, store, onAdvanceWord, onComplete, onClose, onDone }) {
-  useEffect(() => stopSpeech, []); // al salir, que no siga sonando la voz
+  useEffect(() => { preloadWords(words.flatMap((w) => [withArt(w), w.en, w.exEn])); return stopSpeech; }, []); // al salir, que no siga sonando la voz // eslint-disable-line react-hooks/exhaustive-deps
   // Lo que cuenta para XP se decide al empezar (repetir antes de tiempo no suma).
   const [counting] = useState(() => words.filter((w) => countsAsReview(store.cards[w.id])).map((w) => w.id));
   const [newIds] = useState(() => words.filter((w) => store.cards[w.id].stage === "new").map((w) => w.id));

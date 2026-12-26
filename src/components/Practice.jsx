@@ -55,7 +55,8 @@ function Option({ children, state, onClick }) {
 // Escucha y elige (significado) o elige la palabra en inglés.
 function ChoiceExercise({ ex, status, picked, setPicked }) {
   const listen = ex.type === "listen";
-  useEffect(() => { if (listen) speakLater(ex.word.en, NEXT_AUDIO_DELAY); }, [ex.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [reading, setReading] = useState(false); // no puede escuchar ahora: se muestra la palabra escrita
+  useEffect(() => { setReading(false); if (listen) speakLater(ex.word.en, NEXT_AUDIO_DELAY); }, [ex.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const stateOf = (o) => {
     if (!status) return picked === o.id ? "sel" : "idle";
     if (o.id === ex.word.id) return "ok";
@@ -64,7 +65,11 @@ function ChoiceExercise({ ex, status, picked, setPicked }) {
   return (
     <>
       {listen ? (
-        <div className="py-6"><SpeakButtons word={ex.word} big /></div>
+        <div className="py-6 flex flex-col items-center">
+          <SpeakButtons word={ex.word} big />
+          {reading ? <p {...target()} className="text-[24px] font-extrabold mt-3">{ex.word.en}</p>
+            : !status && <button onClick={() => setReading(true)} className="mt-3 px-3 py-1 text-[13.5px] font-semibold text-[#9FB3C2] underline underline-offset-4">{$t("No puedo escuchar ahora")}</button>}
+        </div>
       ) : (
         <div className="flex flex-col items-center py-4">
           <span className="text-[84px] leading-none">{ex.word.emoji}</span>

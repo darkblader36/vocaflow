@@ -27,6 +27,7 @@ import DailyScreen from "./screens/DailyScreen";
 import BadgeToast from "./components/BadgeToast";
 import { regionStates, PASS_PCT } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
+import { unlockVoice } from "./lib/audio";
 import { playMusic, resumeMusic } from "./lib/music";
 import { $t, teaches, lang } from "./lib/i18n";
 import { findRival } from "./lib/player";
@@ -217,7 +218,7 @@ export default function App() {
   // Audio: se activa con el primer toque (requisito de iPhone). Cada botón suena al tocarlo.
   useEffect(() => {
     preloadSfx(); // se descargan durante la pantalla de carga
-    const unlock = () => { if (unlockAudio()) resumeMusic(); };
+    const unlock = (e) => { if (e?.type === "click") unlockVoice(); if (unlockAudio()) resumeMusic(); };
     const onDown = (e) => {
       unlock();
       const el = e.target.closest?.("button, a, summary, [role=button]");

@@ -1,7 +1,9 @@
-// Voz en el idioma que se aprende (speechSynthesis del navegador) y atajos a los efectos de sonido.
+// Voz en el idioma que se aprende: primero el audio grabado (lib/voice.js) y, si no hay, la voz del teléfono
+// (speechSynthesis). También atajos a los efectos de sonido.
 import { sfx } from "./sound";
 import { duckMusic } from "./music";
 import { teaches } from "./i18n";
+import { playVoice, stopVoice, preloadVoice, RECORDED } from "./voice";
 
 export const NORMAL_RATE = 0.85;
 export const SLOW_RATE = 0.5;
@@ -70,33 +72,68 @@ function measure(u, voice, text, slow) {
 let pending = null;
 export function speakLater(text, ms = 300, rate, tg) {
   clearTimeout(pending);
+  preloadVoice([text], tg || TARGET);
   pending = setTimeout(() => speakWord(text, rate, tg), ms);
 }
 export function stopSpeech() {
   clearTimeout(pending); pending = null;
+  spoken += 1;
+  stopVoice();
   try { window.speechSynthesis?.cancel(); } catch (e) { /* nada */ }
 }
 
-export function speakWord(text, rate = NORMAL_RATE, tg = TARGET) {
+// Calienta los audios de una lección, prueba o reto.
+export const preloadWords = (texts, tg = TARGET) => preloadVoice(texts, tg);
+
+let spoken = 0; // número de audio: si se pide otro, los reintentos del anterior se cancelan
+export async function speakWord(text, rate = NORMAL_RATE, tg = TARGET) {
   clearTimeout(pending); pending = null;
+  const mine = ++spoken;
+  if (!text) return;
+  const slow = rate < 0.7;
+  if (!RECORDED.includes(tg)) { phoneVoice(text, rate, tg, mine); return; } // sin esperas: sigue siendo parte del toque
+  const seconds = await playVoice(text, tg, slow ? 0.75 : 1);
+  if (mine !== spoken) return;
+  if (seconds !== null) { if (seconds) duckMusic(seconds + 0.2); return; }
+  phoneVoice(text, rate, tg, mine);
+}
+
+// El iPhone solo deja hablar al teléfono si la primera vez fue dentro de un toque: se "abre" con una frase muda.
+let opened = false;
+export function unlockVoice() {
+  if (opened || RECORDED.includes(TARGET)) return;
+  opened = true;
+  try {
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    window.speechSynthesis?.speak(u);
+  } catch (e) { /* sin voz en el teléfono */ }
+}
+
+const talking = []; // Safari corta la voz si nadie guarda la frase
+function phoneVoice(text, rate, tg, mine, retry = false) {
   try {
     const synth = window.speechSynthesis;
-    if (!synth || !text) return;
+    if (!synth) return;
     const slow = rate < 0.7;
     const voices = voicesFor(tg);
-    const voice = pickVoice(slow, voices);
+    const voice = retry ? null : pickVoice(slow, voices); // si esa voz no sonó, la que el teléfono elija
     // Si ninguna voz respeta la velocidad, en frases se separan las palabras con pausas.
     const allIgnore = slow && voices.length > 0 && voices.every((v) => noRate.has(keyOf(v)));
     const parts = allIgnore && /\s/.test(text.trim()) ? text.trim().split(/\s+/) : [text];
     const busy = synth.speaking || synth.pending;
-    synth.cancel();
+    if (busy || retry) synth.cancel();
+    if (synth.paused) synth.resume();
     duckMusic(slow ? 2.2 + parts.length * 0.3 : 1.4);
-    const go = () => parts.forEach((p, i) => {
+    let started = false;
+    const go = () => mine === spoken && parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
       if (voice) u.voice = voice;
       u.lang = voice?.lang || ACCENTS[tg];
       u.rate = rate;
       if (parts.length === 1) measure(u, voice, text, slow);
+      u.addEventListener("start", () => { started = true; });
+      talking.push(u); if (talking.length > 12) talking.shift();
       synth.speak(u);
       if (i < parts.length - 1) { // pausa breve entre palabras
         const gap = new SpeechSynthesisUtterance(" ");
@@ -105,7 +142,9 @@ export function speakWord(text, rate = NORMAL_RATE, tg = TARGET) {
       }
     });
     // Algunos navegadores descartan el audio (o su velocidad) si se habla justo después de cancelar.
-    if (busy) setTimeout(go, 60); else go();
+    if (busy || retry) setTimeout(go, 80); else go();
+    // A veces se queda callado sin avisar: si no empezó, un segundo intento.
+    if (!retry) setTimeout(() => { if (!started && mine === spoken) phoneVoice(text, rate, tg, mine, true); }, 1500);
   } catch (e) { console.warn(e); }
 }
 
