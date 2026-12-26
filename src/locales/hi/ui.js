@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "पक्का? प्रगति मिटाने के लिए फिर से टैप करो",
   "Empezar desde el jefe 1": "बॉस 1 से शुरू करो",
   "🫧 Aciertos para liberarte: {0}": "🫧 छुड़ाने के लिए सही जवाब: {0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "तुमने अभी नहीं खेला। टॉप 3 को सीपियाँ मिलती हैं!",
+  "Reto del día de ayer": "कल का चैलेंज",
+  "Reto del día · {0}": "चैलेंज · {0}",
+  "¡Primer lugar!": "पहला स्थान!",
+  "¡Segundo lugar!": "दूसरा स्थान!",
+  "¡Tercer lugar!": "तीसरा स्थान!",
+  "Fuiste la única persona que jugó.": "सिर्फ़ तुमने खेला।",
+  "Entre {0} jugadores": "{0} खिलाड़ियों में से",
+  "Recibir conchas": "सीपियाँ लो",
 };

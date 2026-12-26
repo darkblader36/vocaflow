@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "Certeza? Toque de novo para apagar o avanço",
   "Empezar desde el jefe 1": "Começar do chefe 1",
   "🫧 Aciertos para liberarte: {0}": "🫧 Acertos para libertar você: {0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "Você ainda não jogou. Os 3 melhores ganham conchas!",
+  "Reto del día de ayer": "Desafio do dia de ontem",
+  "Reto del día · {0}": "Desafio do dia · {0}",
+  "¡Primer lugar!": "Primeiro lugar!",
+  "¡Segundo lugar!": "Segundo lugar!",
+  "¡Tercer lugar!": "Terceiro lugar!",
+  "Fuiste la única persona que jugó.": "Só você jogou.",
+  "Entre {0} jugadores": "Entre {0} jogadores",
+  "Recibir conchas": "Receber conchas",
 };

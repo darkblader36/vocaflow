@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "Sicher? Tippe noch einmal, um den Fortschritt zu löschen",
   "Empezar desde el jefe 1": "Bei Boss 1 neu anfangen",
   "🫧 Aciertos para liberarte: {0}": "🫧 Treffer bis zur Befreiung: {0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "Du hast noch nicht gespielt. Die besten 3 gewinnen Muscheln!",
+  "Reto del día de ayer": "Tages-Challenge von gestern",
+  "Reto del día · {0}": "Tages-Challenge · {0}",
+  "¡Primer lugar!": "Erster Platz!",
+  "¡Segundo lugar!": "Zweiter Platz!",
+  "¡Tercer lugar!": "Dritter Platz!",
+  "Fuiste la única persona que jugó.": "Nur du hast gespielt.",
+  "Entre {0} jugadores": "Von {0} Spielern",
+  "Recibir conchas": "Muscheln erhalten",
 };

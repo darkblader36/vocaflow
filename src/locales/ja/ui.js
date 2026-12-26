@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "本当に？もう一度タップすると進み具合が消えます",
   "Empezar desde el jefe 1": "ボス1からやり直す",
   "🫧 Aciertos para liberarte: {0}": "🫧 助かるまでの正解数：{0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "まだ遊んでいません。上位3人は貝がらがもらえます！",
+  "Reto del día de ayer": "昨日のチャレンジ",
+  "Reto del día · {0}": "チャレンジ · {0}",
+  "¡Primer lugar!": "1位！",
+  "¡Segundo lugar!": "2位！",
+  "¡Tercer lugar!": "3位！",
+  "Fuiste la única persona que jugó.": "遊んだのはあなただけでした。",
+  "Entre {0} jugadores": "{0}人中",
+  "Recibir conchas": "貝がらを受け取る",
 };

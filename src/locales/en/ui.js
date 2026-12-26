@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "Sure? Tap again to erase your progress",
   "Empezar desde el jefe 1": "Start over from boss 1",
   "🫧 Aciertos para liberarte: {0}": "🫧 Right answers to free you: {0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "You haven't played yet. The top 3 win shells!",
+  "Reto del día de ayer": "Yesterday's daily challenge",
+  "Reto del día · {0}": "Daily challenge · {0}",
+  "¡Primer lugar!": "First place!",
+  "¡Segundo lugar!": "Second place!",
+  "¡Tercer lugar!": "Third place!",
+  "Fuiste la única persona que jugó.": "You were the only one who played.",
+  "Entre {0} jugadores": "Out of {0} players",
+  "Recibir conchas": "Get my shells",
 };

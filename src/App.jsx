@@ -21,9 +21,11 @@ import { readChallengeFromUrl, newSeed, pickWords, isExpired, cleanInbox, rematc
 import ChallengesScreen from "./screens/ChallengesScreen";
 import { cloudEnabled, cloudMyChallenges, cloudChallengeInbox, cloudChallengeDecline, AUTH_METHODS, loadAuthMethods, accountInfo, finishOAuthFromUrl, cloudSaveProgress } from "./lib/cloud";
 import AccountScreen, { LAST_SYNC_KEY } from "./screens/AccountScreen";
-import { cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS, buildQuestions, makeBot } from "./lib/challenge";
+import { badgesFor, cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS, buildQuestions, makeBot } from "./lib/challenge";
 import GroupChallengeScreen from "./screens/GroupChallengeScreen";
 import DailyScreen from "./screens/DailyScreen";
+import { DailyReminder, DailyPrize } from "./components/DailyNotices";
+import { checkDaily, isClosed } from "./lib/daily";
 import BadgeToast from "./components/BadgeToast";
 import { regionStates, PASS_PCT } from "./data/regions";
 import { unlockAudio, preloadSfx, sfx } from "./lib/sound";
@@ -51,6 +53,7 @@ const TABS = [
 ];
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #17405A 0%, #0D2131 60%, #0A1A27 100%)";
 
+const DAILY_OFF_KEY = "vocaflow.dailyoff.v1";
 export default function App() {
   const store = useProgress();
   const pageRef = useRef(null); // zona que se desliza (la página completa está fija)
@@ -61,6 +64,9 @@ export default function App() {
   const [challenge, setChallenge] = useState(null);
   const [group, setGroup] = useState(null); // reto de grupo abierto (crear, unirse o ver)
   const [dailyOpen, setDailyOpen] = useState(false); // reto del día
+  const [dailyOff, setDailyOff] = useState(() => localStorage.getItem(DAILY_OFF_KEY)); // día en que quitó el recordatorio
+  const hideReminder = () => { localStorage.setItem(DAILY_OFF_KEY, store.today); setDailyOff(store.today); };
+  const [prizes, setPrizes] = useState([]); // retos del día ganados sin cobrar
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [friendInfo, setFriendInfo] = useState(null); // solicitudes de amistad (null: sin servidor)
   const [invite, setInvite] = useState(readFriendInvite); // enlace de amigo (?amigo=...) sin contestar
@@ -80,6 +86,20 @@ export default function App() {
     if (!cloudEnabled() || !storeRef.current.onboarded) return;
     const rows = await cloudChallengeInbox();
     if (Array.isArray(rows)) setInbox(cleanInbox(rows));
+  };
+  // Retos del día que ya cerraron: ¿quedé entre los 3 mejores?
+  const checking = useRef(false);
+  const refreshPrizes = async () => {
+    const st = storeRef.current;
+    if (!cloudEnabled() || !st.onboarded || checking.current) return;
+    checking.current = true;
+    const found = [];
+    for (const key of Object.keys(st.dailyWait).filter((k) => isClosed(k.split(":")[0])).sort()) {
+      const r = await checkDaily(key, st.dailyDuels[key.split(":")[1]]);
+      if (r?.shells) found.push(r); else if (r) st.settleDaily(key);
+    }
+    checking.current = false;
+    setPrizes(found);
   };
   // Los que ya jugué (también si fue por enlace) no se muestran aunque el servidor aún no lo sepa.
   const inbox = inboxAll.filter((c) => (c.k ? !store.groups[c.i]?.players?.some((p) => p.me) : !store.challenges.played[String(c.seed)]));
@@ -165,11 +185,11 @@ export default function App() {
     });
   };
   // También al volver a la app (en iPhone se queda abierta de fondo por días).
-  useEffect(() => { refreshFriends(); refreshInbox(); }, [store.onboarded, store.axo.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { refreshFriends(); refreshInbox(); refreshPrizes(); }, [store.onboarded, store.axo.name]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     syncCloud();
     let last = Date.now();
-    const onShow = () => { if (document.visibilityState === "visible" && Date.now() - last > 30000) { last = Date.now(); syncCloud(); refreshFriends(); refreshInbox(); } };
+    const onShow = () => { if (document.visibilityState === "visible" && Date.now() - last > 30000) { last = Date.now(); syncCloud(); refreshFriends(); refreshInbox(); refreshPrizes(); } };
     document.addEventListener("visibilitychange", onShow);
     return () => document.removeEventListener("visibilitychange", onShow);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -290,6 +310,9 @@ export default function App() {
   const freeNow = store.onboarded && !splash && !overlay && !challenge && !group && !dailyOpen && !account && !friendsOpen && !profile && !invite && !liveDuel;
   const banner = freeNow && tab !== "retos" ? inbox.find((c) => !bannerOff.includes(c.i)) : null;
   const liveCall = freeNow ? call : null; // un amigo me espera en su sala ahora mismo
+  const prize = freeNow && !liveCall ? prizes.find((p) => store.dailyWait[p.key]) : null;
+  // Recordatorio del reto del día: en el lago, una vez al día, si ya aprendió algo y todavía no lo juega.
+  const remind = freeNow && tab === "lake" && !liveCall && !banner && !prize && store.xp > 0 && !store.daily.me && dailyOff !== store.today;
   useEffect(() => { if (liveCall) sfx("reveal"); }, [liveCall]);
 
   return (
@@ -392,6 +415,8 @@ export default function App() {
       })}
       {liveCall && <InviteBanner invite={{ live: true, game: liveCall.game, by: liveCall.from }} onOpen={() => openLive({ mode: "join", game: liveCall.game, code: liveCall.code, from: liveCall.from })} onClose={clearCall} />}
       {banner && !liveCall && <InviteBanner invite={banner} onOpen={() => openInvite(banner)} onClose={() => hideBanner(banner)} />}
+      {remind && <DailyReminder store={store} onOpen={() => { hideReminder(); setDailyOpen(true); }} onClose={hideReminder} />}
+      {prize && <DailyPrize key={prize.key} store={store} prize={prize} onClaim={() => { store.settleDaily(prize.key, prize.shells); store.unlockBadges(badgesFor({ dailyRank: prize.rank })); }} />}
       {invite && store.onboarded && (
         <FriendInvite store={store} from={invite} onDone={(added) => { clearFriendInvite(); setInvite(null); if (added) { goTab("retos"); setFriendsOpen(false); } }} />
       )}
