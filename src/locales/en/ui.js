@@ -1071,6 +1071,7 @@ export default {
   "Ajustes": "Settings",
   "Música": "Music",
   "Efectos de sonido": "Sound effects",
+  "No puedo escuchar ahora": "I can't listen right now",
   "Ayudar a mejorar la app": "Help improve the app",
   "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "Sends anonymous usage data, without your name or email.",
   "🎯 Meta diaria": "🎯 Daily goal",

@@ -21,6 +21,7 @@ export function onSettings(fn) { listeners.add(fn); return () => listeners.delet
 let ctx = null;
 let sfxBus = null;
 let musicBus = null;
+let voiceBus = null;
 
 export function audio() {
   if (ctx) return ctx;
@@ -34,8 +35,10 @@ export function audio() {
   master.connect(ctx.destination);
   sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
   musicBus = ctx.createGain(); musicBus.gain.value = settings.music ? 1 : 0; musicBus.connect(master);
+  voiceBus = ctx.createGain(); voiceBus.gain.value = 1.3; voiceBus.connect(master); // palabras grabadas (lib/voice.js)
   return ctx;
 }
+export const voiceOut = () => (audio() ? voiceBus : null);
 export const buses = () => (audio() ? { music: musicBus, sfx: sfxBus } : null);
 
 onSettings((s) => {

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { fit } from "../lib/fit";
 import { Roma } from "./Practice";
 import { X, Volume2 } from "lucide-react";
-import { speakWord, speakLater, stopSpeech, NEXT_AUDIO_DELAY } from "../lib/audio";
+import { speakWord, speakLater, stopSpeech, preloadWords, NEXT_AUDIO_DELAY } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { pointsFor, QUESTION_MS, loadRun, saveRun } from "../lib/challenge";
 import { $t, target, lang, LANGS, languageName } from "../lib/i18n";
@@ -19,7 +19,7 @@ const OPT = {
 // runKey: guarda lo contestado para seguir donde iba si sale a medias (retos de un amigo, de grupo y del día).
 // ghost = { n, q } marcador en vivo del rival (solo 1 vs 1). Las palabras premium llevan una estrellita.
 export default function QuestionRound({ questions, course = lang, ghost, runKey, onClose, onFinish }) {
-  useEffect(() => stopSpeech, []);
+  useEffect(() => { preloadWords(questions.map((x) => x.word.en), tg); return stopSpeech; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const tg = LANGS[course].teaches; // idioma de las palabras (puede no ser el del curso abierto)
   const attrs = course === lang ? target() : { lang: tg };
   const [before] = useState(() => loadRun(runKey, course).slice(0, questions.length));

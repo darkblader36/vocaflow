@@ -1071,6 +1071,7 @@ export default {
   "Ajustes": "設定",
   "Música": "音楽",
   "Efectos de sonido": "効果音",
+  "No puedo escuchar ahora": "今は音を聞けません",
   "Ayudar a mejorar la app": "アプリの改善に協力する",
   "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "匿名の利用データを送ります。名前やメールアドレスは含まれません。",
   "🎯 Meta diaria": "🎯 1日の目標",

@@ -1071,6 +1071,7 @@ export default {
   "Ajustes": "设置",
   "Música": "音乐",
   "Efectos de sonido": "音效",
+  "No puedo escuchar ahora": "现在不方便听",
   "Ayudar a mejorar la app": "帮助改进应用",
   "Manda datos de uso anónimos, sin tu nombre ni tu correo.": "发送匿名使用数据，不包含你的名字和邮箱。",
   "🎯 Meta diaria": "🎯 每日目标",
