@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "Yakin? Ketuk lagi untuk menghapus kemajuan",
   "Empezar desde el jefe 1": "Mulai dari bos 1",
   "🫧 Aciertos para liberarte: {0}": "🫧 Jawaban benar untuk membebaskanmu: {0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "Kamu belum main. 3 terbaik dapat kerang!",
+  "Reto del día de ayer": "Tantangan harian kemarin",
+  "Reto del día · {0}": "Tantangan harian · {0}",
+  "¡Primer lugar!": "Juara pertama!",
+  "¡Segundo lugar!": "Juara kedua!",
+  "¡Tercer lugar!": "Juara ketiga!",
+  "Fuiste la única persona que jugó.": "Hanya kamu yang main.",
+  "Entre {0} jugadores": "Dari {0} pemain",
+  "Recibir conchas": "Ambil kerang",
 };

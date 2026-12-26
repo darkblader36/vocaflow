@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "Sicuro? Tocca di nuovo per cancellare i progressi",
   "Empezar desde el jefe 1": "Ricomincia dal boss 1",
   "🫧 Aciertos para liberarte: {0}": "🫧 Risposte giuste per liberarti: {0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "Non hai ancora giocato. I 3 migliori vincono conchiglie!",
+  "Reto del día de ayer": "Sfida del giorno di ieri",
+  "Reto del día · {0}": "Sfida del giorno · {0}",
+  "¡Primer lugar!": "Primo posto!",
+  "¡Segundo lugar!": "Secondo posto!",
+  "¡Tercer lugar!": "Terzo posto!",
+  "Fuiste la única persona que jugó.": "Hai giocato solo tu.",
+  "Entre {0} jugadores": "Su {0} giocatori",
+  "Recibir conchas": "Ricevi le conchiglie",
 };

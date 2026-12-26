@@ -8,6 +8,7 @@ import { pickShared, chaptersWonOf } from "../lib/profile";
 import { lang, LANGS, teaches } from "../lib/i18n";
 import { XP_PER_WORD, XP_EXAM_PASS, SHELLS_FIRST_PASS, levelFromXp } from "../lib/game";
 import { PASS_PCT, CHAPTERS, BOSS_XP, BOSS_SHELLS } from "../data/regions";
+import { waitKey } from "../lib/daily";
 import { dailyQuests, WEEKLY, emptyCounters, progressOf } from "../lib/quests";
 import { itemById, isOwned, chestReward, MORPH_UNLOCKS, equip } from "../data/items";
 import { useToday } from "./useToday";
@@ -120,6 +121,8 @@ function hydrate(saved) {
     if (!((state.dailyDuels || {})[t]?.day >= state.dailyDuel.day)) state.dailyDuels = { ...state.dailyDuels, [t]: state.dailyDuel };
   }
   state.dailyDuel = null;
+  // Retos del día que esperan su resultado final (premio a los 3 mejores). La primera vez entra el último que jugó de cada idioma.
+  if (!state.dailyWait) state.dailyWait = Object.fromEntries(Object.entries(state.dailyDuels || {}).filter(([, d]) => d?.me && d.day).map(([t, d]) => [waitKey(d.day, t), 1]));
   return { ...state, chaptersWon: chaptersWonOf(state), cards: withAllCards(state.cards), challenges: cleanChallenges(state.challenges, state.duelStats?.seen) };
 }
 
@@ -430,13 +433,20 @@ export function useProgress() {
       if (prev.dailyDuels?.[T]?.day === day && prev.dailyDuels[T].me) return prev;
       const ds = prev.dailyStreak || { count: 0, lastDay: null };
       const count = ds.lastDay && daysBetween(ds.lastDay, day) === 1 ? ds.count + 1 : ds.lastDay === day ? ds.count : 1;
-      const next = bump({ ...prev, xp: prev.xp + DAILY_XP, dailyDuels: { ...prev.dailyDuels, [T]: { day, me, sent: false } }, dailyStreak: { count, lastDay: day } }, today, { challenges: 1 });
+      const next = bump({ ...prev, xp: prev.xp + DAILY_XP, dailyDuels: { ...prev.dailyDuels, [T]: { day, me, sent: false } }, dailyWait: { ...(prev.dailyWait || {}), [waitKey(day, T)]: 1 }, dailyStreak: { count, lastDay: day } }, today, { challenges: 1 });
       return next;
     });
   }, [today]);
   const markDailySent = useCallback((day) => setState((prev) => {
     const d = prev.dailyDuels?.[teaches()];
     return d?.day === day ? { ...prev, dailyDuels: { ...prev.dailyDuels, [teaches()]: { ...d, sent: true } } } : prev;
+  }), []);
+  // Ya se supo el lugar final de un reto del día: deja de esperar y, si hubo premio, suma sus conchas (una sola vez).
+  const settleDaily = useCallback((key, shells = 0) => setState((prev) => {
+    const { [key]: was, ...dailyWait } = prev.dailyWait || {};
+    if (!was) return prev;
+    const id = `daily:${key}`, won = prev.winAwards || {}, pay = shells > 0 && won[id] === undefined;
+    return { ...prev, dailyWait, ...(pay ? { shells: prev.shells + shells, winAwards: { ...won, [id]: shells } } : {}) };
   }), []);
   // Logros: guarda los nuevos y los deja listos para el aviso.
   const unlockBadges = useCallback((ids) => {
@@ -644,6 +654,9 @@ export function useProgress() {
     unlockBadges,
     clearBadgeToast,
     recordDaily,
+    dailyWait: state.dailyWait || {},
+    dailyDuels: state.dailyDuels || {},
+    settleDaily,
     markDailySent,
     awardWin,
     saveGroup,

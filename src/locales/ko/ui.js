@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "정말요? 다시 누르면 진행 상황이 지워져요",
   "Empezar desde el jefe 1": "보스 1부터 다시 시작",
   "🫧 Aciertos para liberarte: {0}": "🫧 풀려나기까지 남은 정답: {0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "아직 안 했어요. 상위 3명은 조개를 받아요!",
+  "Reto del día de ayer": "어제의 도전",
+  "Reto del día · {0}": "하루 도전 · {0}",
+  "¡Primer lugar!": "1등!",
+  "¡Segundo lugar!": "2등!",
+  "¡Tercer lugar!": "3등!",
+  "Fuiste la única persona que jugó.": "혼자 플레이했어요.",
+  "Entre {0} jugadores": "{0}명 중",
+  "Recibir conchas": "조개 받기",
 };

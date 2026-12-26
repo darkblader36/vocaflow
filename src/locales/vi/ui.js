@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "Chắc chưa? Chạm lần nữa để xóa tiến trình",
   "Empezar desde el jefe 1": "Bắt đầu lại từ trùm 1",
   "🫧 Aciertos para liberarte: {0}": "🫧 Số câu đúng để cứu bạn: {0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "Bạn chưa chơi. 3 người giỏi nhất được vỏ sò!",
+  "Reto del día de ayer": "Thử thách hôm qua",
+  "Reto del día · {0}": "Thử thách ngày · {0}",
+  "¡Primer lugar!": "Hạng nhất!",
+  "¡Segundo lugar!": "Hạng nhì!",
+  "¡Tercer lugar!": "Hạng ba!",
+  "Fuiste la única persona que jugó.": "Chỉ có mình bạn chơi.",
+  "Entre {0} jugadores": "Trong {0} người chơi",
+  "Recibir conchas": "Nhận vỏ sò",
 };

@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "确定吗？再点一次就会清除进度",
   "Empezar desde el jefe 1": "从首领1重新开始",
   "🫧 Aciertos para liberarte: {0}": "🫧 救你还需答对：{0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "你还没玩。前三名可以赢得贝壳！",
+  "Reto del día de ayer": "昨天的每日挑战",
+  "Reto del día · {0}": "每日挑战 · {0}",
+  "¡Primer lugar!": "第一名！",
+  "¡Segundo lugar!": "第二名！",
+  "¡Tercer lugar!": "第三名！",
+  "Fuiste la única persona que jugó.": "只有你一个人玩了。",
+  "Entre {0} jugadores": "共{0}名玩家",
+  "Recibir conchas": "领取贝壳",
 };

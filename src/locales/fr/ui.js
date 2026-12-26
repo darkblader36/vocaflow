@@ -1579,4 +1579,13 @@ export default {
   "¿Seguro? Toca otra vez para borrar su avance": "Sûr ? Touche encore pour effacer la progression",
   "Empezar desde el jefe 1": "Recommencer au boss 1",
   "🫧 Aciertos para liberarte: {0}": "🫧 Bonnes réponses pour te libérer : {0}",
+  "Aún no lo juegas. ¡Los 3 mejores ganan conchas!": "Tu n’as pas encore joué. Les 3 meilleurs gagnent des coquillages !",
+  "Reto del día de ayer": "Défi du jour d’hier",
+  "Reto del día · {0}": "Défi du jour · {0}",
+  "¡Primer lugar!": "Première place !",
+  "¡Segundo lugar!": "Deuxième place !",
+  "¡Tercer lugar!": "Troisième place !",
+  "Fuiste la única persona que jugó.": "Personne d’autre n’a joué.",
+  "Entre {0} jugadores": "Sur {0} joueurs",
+  "Recibir conchas": "Recevoir les coquillages",
 };
