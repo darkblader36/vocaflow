@@ -77,6 +77,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
   const ghostTotal = ghost ? (ghost.q || []).slice(0, scores.length).reduce((a, b) => a + b, 0) : null;
   const left = Math.max(0, 1 - elapsed / QUESTION_MS);
   const showEs = q.kind !== "reverse";
+  const veil = count > 0 ? "invisible" : ""; // en la cuenta regresiva no se ve la pregunta ni las opciones (guardan su lugar)
   return (
     <div className="flex-1 flex flex-col px-5 pt-3 pb-6 relative" style={course === lang ? undefined : { fontFamily: tg === "ja" ? "'VF JP', 'Inter', system-ui, sans-serif" : undefined, wordBreak: tg === "ko" ? "keep-all" : undefined }}>
       <div className="flex items-center gap-3">
@@ -100,7 +101,7 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
           <p key={count} className="bb-banner text-[120px] font-black leading-none text-white">{count === 1 ? $t("¡Ya!") : count - 1}</p>
         </div>
       )}
-      <div className="flex-1 flex flex-col items-center justify-center text-center relative">
+      <div className={`${veil} flex-1 flex flex-col items-center justify-center text-center relative`} data-testid="question">
         {!q.word.free && (
           <span className="mb-2 text-[11px] font-extrabold tracking-[.12em] px-2.5 py-1 rounded-full bg-[#F5B83D]/15 text-[#F5B83D] border border-[#F5B83D]/40">{$t("⭐ PALABRA PREMIUM")}</span>
         )}
@@ -133,14 +134,14 @@ export default function QuestionRound({ questions, course = lang, ghost, runKey,
       <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3" title={$t("Bono de rapidez")}>
         <div className="h-full rounded-full" style={{ width: `${(picked ? 0 : left) * 100}%`, background: "linear-gradient(90deg,#F5B83D,#FF8FAB)", transition: "width .1s linear" }} />
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2.5" data-testid="options">
         {q.options.map((o) => {
           const st = !picked ? "idle" : o.id === q.word.id ? "ok" : o.id === picked ? "bad" : "dim";
           return (
             <button key={o.id} data-nosfx onClick={() => answer(o)}
               className="rounded-[18px] border-2 px-2 py-3 min-h-[78px] flex flex-col items-center justify-center gap-1 transition-colors" style={OPT[st]}>
-              {showEs && q.kind === "listen" && <span className="text-[34px] leading-none">{o.emoji}</span>}
-              <span {...(showEs ? {} : { ...attrs, ...fit(o.en, 15, 142) })} className="text-[15px] font-bold leading-tight">{showEs ? o.es : o.en}</span>{!showEs && <Roma word={o} />}
+              {showEs && q.kind === "listen" && <span className={`${veil} text-[34px] leading-none`}>{o.emoji}</span>}
+              <span {...(showEs ? {} : { ...attrs, ...fit(o.en, 15, 142) })} className={`${veil} text-[15px] font-bold leading-tight`}>{showEs ? o.es : o.en}</span>{!showEs && !veil && <Roma word={o} />}
             </button>
           );
         })}

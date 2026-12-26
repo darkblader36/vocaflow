@@ -35,12 +35,13 @@ export default function QuestionPad({ store, frozen, onGo, onHit, onMiss, small,
     if (ok) onHit(); else { stopSpeech(); sfx("wrong"); onMiss(q.word); deck.again(q); speakLater(q.word.en, 200); }
     timer.current = setTimeout(() => { stopSpeech(); setPicked(null); setQ(deck.next()); setN((x) => x + 1); }, ok ? OK_MS : WRONG_MS);
   };
+  const veil = going ? "" : "invisible"; // en la cuenta regresiva no se ve la palabra ni las opciones (guardan su lugar)
   return (
     <div className={`${small ? "flex-none pb-[max(14px,env(safe-area-inset-bottom))]" : "flex-1 min-h-0 pb-[max(20px,env(safe-area-inset-bottom))]"} flex flex-col px-5`}>
       <div className={`${small ? "h-[92px] flex-none" : "flex-1 min-h-0"} flex flex-col items-center justify-center text-center relative`}>
         {tip || <p className={`${small ? "text-[12.5px]" : "text-[14px]"} font-bold text-[#9FB3C2]`}>{$t("¿Qué significa?")}</p>}
-        <p {...target()} {...fit(q.word.en, small ? 38 : 44, 310, 0.4)} data-testid="word" className={`${small ? "text-[38px]" : "text-[44px] mt-2"} font-black leading-tight`}>{q.word.en}</p>
-        <Roma word={q.word} size={small ? 15 : 18} />
+        <p {...target()} {...fit(q.word.en, small ? 38 : 44, 310, 0.4)} data-testid="word" className={`${veil} ${small ? "text-[38px]" : "text-[44px] mt-2"} font-black leading-tight`}>{q.word.en}</p>
+        {going && <Roma word={q.word} size={small ? 15 : 18} />}
         {!small && combo >= 3 && <span key={combo} className="bb-banner absolute top-2 right-0 px-2.5 py-1 rounded-full bg-[#FF8F3D]/20 text-[#FFB070] text-[12.5px] font-bold">{$t("🔥 Racha x{0}", combo)}</span>}
       </div>
       <div className="grid grid-cols-2 gap-2.5 transition-opacity" style={{ opacity: frozen && !picked ? 0.4 : 1 }} data-testid="options" data-answer={window.__vfTest ? q.options.findIndex((o) => o.id === q.word.id) : undefined}>
@@ -48,8 +49,8 @@ export default function QuestionPad({ store, frozen, onGo, onHit, onMiss, small,
           const st = !picked ? "idle" : o.id === q.word.id ? "ok" : o.id === picked ? "bad" : "dim";
           return (
             <button key={`${n}:${o.id}`} data-nosfx onClick={() => answer(o)} className={`rounded-[18px] border-2 px-2 ${small ? "py-1.5 min-h-[62px]" : "py-2 min-h-[72px]"} flex flex-col items-center justify-center gap-0.5`} style={OPT[st]}>
-              <span className={`${small ? "text-[23px]" : "text-[26px]"} leading-none`}>{o.emoji}</span>
-              <span className={`${small ? "text-[14px]" : "text-[15px]"} font-bold leading-tight`}>{o.es}</span>
+              <span className={`${veil} ${small ? "text-[23px]" : "text-[26px]"} leading-none`}>{o.emoji}</span>
+              <span className={`${veil} ${small ? "text-[14px]" : "text-[15px]"} font-bold leading-tight`}>{o.es}</span>
             </button>
           );
         })}
