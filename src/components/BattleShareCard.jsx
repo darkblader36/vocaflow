@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
-import { axo } from "../lib/axo";
+import { axo, headRise, crowned } from "../lib/axo";
 import { iconCanvas } from "../lib/icons";
 import { bubbleSvg } from "./BubbleBattle";
 import { rankPlayers, teamScores } from "../lib/challenge";
@@ -29,19 +29,21 @@ const fit = (ctx, text, max, weight, size) => { // achica la letra si el texto n
 
 // Un Axo con su cara, y si toca: corona, espuma y gotas (perdedor), medalla (2.º).
 async function drawAxo(ctx, p, x, y, size, { expr = "happy", crown, wet, medal, flip } = {}) {
-  const img = await loadSvg(axo({ morph: p.m, acc: p.a, expr, size, sparkles: expr === "celebrate" }));
+  const acc = crown ? crowned(p.a) : p.a;
+  const img = await loadSvg(axo({ morph: p.m, acc, expr, size, mirror: !!flip, sparkles: expr === "celebrate" }));
   ctx.save();
   if (flip) { ctx.translate(x + size / 2, 0); ctx.scale(-1, 1); ctx.translate(-(x + size / 2), 0); }
   ctx.drawImage(img, x, y, size, size * 0.95);
   ctx.restore();
+  const rise = size * headRise(acc) / 216; // la corona y la espuma van encima del sombrero
   ctx.textAlign = "center";
-  if (crown) { ctx.font = `${Math.round(size * 0.3)}px ${FONT}`; ctx.fillText("👑", x + size / 2, y + size * 0.04); }
+  if (crown) { ctx.font = `${Math.round(size * 0.3)}px ${FONT}`; ctx.fillText("👑", x + size / 2, y + size * 0.12 - rise); }
   if (medal) { ctx.font = `${Math.round(size * 0.22)}px ${FONT}`; ctx.fillText("🥈", x + size / 2, y + size * 0.88); }
   if (wet) {
     [[-0.12, 0.02, 0.09], [0, -0.03, 0.11], [0.12, 0.02, 0.08], [-0.05, 0.07, 0.06], [0.07, -0.08, 0.05]].forEach(([dx, dy, r]) => {
-      const g = ctx.createRadialGradient(x + size * (0.5 + dx - r / 3), y + size * (0.08 + dy - r / 3), 1, x + size * (0.5 + dx), y + size * (0.08 + dy), size * r);
+      const g = ctx.createRadialGradient(x + size * (0.5 + dx - r / 3), y - rise + size * (0.14 + dy - r / 3), 1, x + size * (0.5 + dx), y - rise + size * (0.14 + dy), size * r);
       g.addColorStop(0, "#fff"); g.addColorStop(0.7, "#DDF3FF"); g.addColorStop(1, "#A9DCF5");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x + size * (0.5 + dx), y + size * (0.08 + dy), size * r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x + size * (0.5 + dx), y - rise + size * (0.14 + dy), size * r, 0, Math.PI * 2); ctx.fill();
     });
     ctx.font = `${Math.round(size * 0.12)}px ${FONT}`;
     ctx.fillText("💧", x + size * 0.12, y + size * 0.45); ctx.fillText("💧", x + size * 0.88, y + size * 0.55);
@@ -71,7 +73,7 @@ async function draw(canvas, d) {
 
   if (d.kind === "daily") {
     // Reto del día: mi Axo grande y mi lugar entre todos.
-    await drawAxo(ctx, me, (W - 520) / 2, 340, 520, { expr: d.rank && d.rank <= 3 ? "celebrate" : "content", crown: d.rank === 1, medal: d.rank === 2 });
+    await drawAxo(ctx, me, (W - 460) / 2, 410, 460, { expr: d.rank && d.rank <= 3 ? "celebrate" : "content", crown: d.rank === 1, medal: d.rank === 2 });
     ctx.fillStyle = "#FFFFFF"; ctx.font = `900 220px ${FONT}`;
     ctx.fillText(d.rank ? `#${d.rank}` : `${me.p}`, W / 2, 1080);
     ctx.fillStyle = "#C9D6E0"; ctx.font = `700 52px ${FONT}`;
@@ -121,7 +123,7 @@ async function draw(canvas, d) {
       ctx.fillStyle = "#9FB3C2"; ctx.font = `700 38px ${FONT}`; ctx.fillText(me.t === t ? $t("Mi equipo") : $t("Rivales"), cx, 1020);
       ctx.fillStyle = won ? "#F5B83D" : "#EAF2F7"; ctx.font = `900 96px ${FONT}`; ctx.fillText(String(sc[t]), cx, 1115);
     }
-    ctx.fillStyle = "#9FB3C2"; ctx.font = `900 60px ${FONT}`; ctx.fillText("VS", W / 2, 720);
+    ctx.fillStyle = "#9FB3C2"; ctx.font = `900 40px ${FONT}`; ctx.fillText("VS", W / 2, 720);
   } else {
     // Batallas (3 o 5): podio, el 1.º al centro y más alto.
     const ranked = rankPlayers(players);
@@ -141,7 +143,7 @@ async function draw(canvas, d) {
       ctx.fillStyle = place < 3 ? "#3A2400" : "#fff";
       if (place < 3) { ctx.font = `900 56px ${FONT}`; ctx.fillText($t("{0}°", place + 1), cx, baseY - ph + 66); }
       else { ctx.font = `900 30px ${FONT}`; ctx.fillText($t("{0}°", place + 1), cx, baseY - 9); } // base baja: el número adentro
-      await drawAxo(ctx, p, cx - size / 2, baseY - ph - size * 0.9, size, {
+      await drawAxo(ctx, p, cx - size / 2, baseY - ph - size * 0.94, size, {
         expr: place === 0 ? "celebrate" : place === n - 1 ? "sad" : n >= 4 && place === n - 2 ? "grumpy" : "content",
         crown: place === 0, medal: place === 1 && n >= 3, wet: place === n - 1 || (n >= 4 && place === n - 2),
       });

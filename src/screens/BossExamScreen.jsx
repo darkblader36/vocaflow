@@ -10,7 +10,7 @@ import { sfx } from "../lib/sound";
 import { checkAnswer } from "../lib/answers";
 import { XP_EXAM_PASS } from "../lib/game";
 import { CHAPTERS, PASS_PCT, BOSS_XP, BOSS_SHELLS, BOSS_SCORE, bossQuestions, bossAl, bossDe } from "../data/regions";
-import { itemById } from "../data/items";
+import { itemById, equip } from "../data/items";
 import { bubbleSvg } from "../components/BubbleBattle";
 import Boss from "../components/Boss";
 import { Roma } from "../components/Practice";
@@ -60,7 +60,7 @@ function Result({ chapter, boss, stats, failed, store, firstPass, startLevel, on
   const leveledUp = store.level.level > startLevel;
   const collected = WORDS.filter((w) => store.cards[w.id].stage !== "new").length;
   // Axo se pone el premio para la foto de la victoria.
-  const acc = passed && item ? [...store.axo.acc.filter((a) => itemById(a)?.slot !== item.slot), item.id] : store.axo.acc;
+  const acc = passed && item ? equip(store.axo.acc, item.id) : store.axo.acc;
 
   return (
     <div className="flex-1 overflow-y-auto px-5 pt-6 pb-8 flex flex-col items-center text-center">

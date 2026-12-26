@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { headRise, crowned } from "../lib/axo";
 import { iconUrl } from "../lib/icons";
 import { RotateCcw } from "lucide-react";
 import Axo from "./Axo";
@@ -72,9 +73,9 @@ function Side({ p, side, face, cls, crown, foam, dizzy, wet, innerRef, label, wi
     <div className="flex flex-col items-center" style={{ width: "46%" }}>
       <div className="relative" style={{ width: 118, height: 122, transform: side === "left" ? "scaleX(-1)" : undefined }}>
         <div ref={innerRef} className={`bb-a ${cls}`} style={{ width: 118, height: 122 }}>
-          <Axo morph={p.m} acc={p.a} expr={face} size={118} full live />
-          {crown && <span className="bb-crown">👑</span>}
-          {foam && <span className="bb-foam"><i /><i /><i /><i /><i /></span>}
+          <Axo morph={p.m} acc={crown ? crowned(p.a) : p.a} expr={face} size={118} full live mirror={side === "left"} />
+          {crown && <span className="bb-crown" style={{ marginTop: -headRise(crowned(p.a)) * 118 / 248 }}>👑</span>}
+          {foam && <span className="bb-foam" style={{ marginTop: -headRise(p.a) * 118 / 248 }}><i /><i /><i /><i /><i /></span>}
           {dizzy && <span className="bb-stars"><i>⭐</i><i>💫</i><i>⭐</i></span>}
           {wet && <span className="bb-drips"><i>💧</i><i>💧</i></span>}
         </div>
