@@ -48,6 +48,9 @@ export const LIVE_GAMES = {
   goal: { icon: "⚽", name: $t("Penales"), invite: $t("te reta a unos penales EN VIVO"), share: $t("⚽ ¡Te reto a unos penales EN VIVO en VocaFlow! Entra ahora, te espero:") },
   hockey: { icon: "🏒", name: $t("Hockey de burbuja"), invite: $t("te reta a un hockey EN VIVO"), share: $t("🏒 ¡Te reto a un hockey de burbuja EN VIVO en VocaFlow! Entra ahora, te espero:") },
   hot: { icon: "🔥", name: $t("Burbuja caliente"), group: true, invite: $t("te invita a Burbuja caliente EN VIVO"), share: $t("🔥 ¡Únete a mi Burbuja caliente EN VIVO en VocaFlow! Entra ahora, te espero:") },
+  lily: { icon: "🪷", name: $t("Último nenúfar"), group: true, invite: $t("te invita a Último nenúfar EN VIVO"), share: $t("🪷 ¡Únete a mi Último nenúfar EN VIVO en VocaFlow! Entra ahora, te espero:") },
+  race: { icon: "🚣", name: $t("Carrera en el lago"), group: true, invite: $t("te invita a una carrera EN VIVO"), share: $t("🚣 ¡Únete a mi carrera en el lago EN VIVO en VocaFlow! Entra ahora, te espero:") },
+  rope: { icon: "🪢", name: $t("Jalón de cuerda"), group: true, invite: $t("te invita a un jalón de cuerda EN VIVO"), share: $t("🪢 ¡Únete a mi jalón de cuerda EN VIVO en VocaFlow! Entra ahora, te espero:") },
   raid: { icon: "🐉", name: $t("Jefe en equipo"), group: true, invite: $t("te invita a vencer a un jefe EN VIVO"), share: $t("🐉 ¡Ayúdame a vencer a un jefe EN VIVO en VocaFlow! Entra ahora, te espero:") },
 };
 export const cleanGame = (g) => (Object.hasOwn(LIVE_GAMES, g) ? g : "duel");

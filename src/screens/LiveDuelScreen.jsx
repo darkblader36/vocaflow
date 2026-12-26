@@ -7,21 +7,19 @@ import BattleShareCard from "../components/BattleShareCard";
 import DuelArena from "../components/DuelArena";
 import PenaltyGame from "../components/PenaltyGame";
 import HockeyGame from "../components/HockeyGame";
-import Countdown from "../components/Countdown";
+import QuestionPad from "../components/QuestionPad";
 import LiveInvites from "../components/LiveInvites";
 import ConfirmExit from "../components/ConfirmExit";
-import { Roma } from "../components/Practice";
-import { fit } from "../lib/fit";
-import { speakWord, speakLater, stopSpeech, preloadWords } from "../lib/audio";
+import { speakWord, stopSpeech } from "../lib/audio";
 import { sfx } from "../lib/sound";
 import { track } from "../lib/track";
-import { $t, target, lang, LANGS } from "../lib/i18n";
+import { $t, target, lang } from "../lib/i18n";
 import { langTag } from "../lib/course";
 import { BOT_LEVELS, BOT_NAME, badgesFor, shareLink } from "../lib/challenge";
 import { playerId, findRival } from "../lib/player";
 import { joinChannel, isLive, onLive } from "../lib/live";
 import {
-  LIFE, WRONG_MS, OK_MS, BEAT, GONE_MS, BOT_LIVE, makeDeck, newCode, duelUrl, cleanState, verdict, LIVE_GAMES,
+  LIFE, BEAT, GONE_MS, BOT_LIVE, newCode, duelUrl, cleanState, verdict, LIVE_GAMES,
 } from "../lib/liveDuel";
 import { SHOTS, KICKS, myPool, commonKicks, tally } from "../lib/penalty";
 import { GOALS, QUESTIONS, startPuck, isOver as puckOver } from "../lib/puck";
@@ -29,12 +27,6 @@ import { CHALLENGE_XP } from "../hooks/useProgress";
 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #2A2456 0%, #141A33 60%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
-const OPT = {
-  idle: { background: "rgba(255,255,255,.07)", borderColor: "rgba(255,255,255,.13)" },
-  ok: { background: "rgba(63,208,168,.2)", borderColor: "#3FD0A8" },
-  bad: { background: "rgba(255,143,171,.16)", borderColor: "#FF8FAB" },
-  dim: { background: "rgba(255,255,255,.03)", borderColor: "rgba(255,255,255,.06)", opacity: 0.45 },
-};
 const FRESH = { rd: 0, r: 0, c: 0, a: 0, f: null, e: false, bye: false, n: 0, q: [] };
 const newSession = () => Math.random().toString(36).slice(2, 12);
 const makeRival = (lv) => ({ n: BOT_NAME, m: "lavanda", a: ["visor"], b: BOT_LEVELS[lv].skin });
@@ -394,7 +386,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
           <DuelArena key={mine.r} ref={arena} left={me} right={them.p} max={LIFE} before={<div className="-mr-1 flex-none">{closeBtn}</div>}
             notice={quiet && (live ? $t("Esperando a {0}…", them.p.n) : $t("Conectando…"))} />
         </div>
-        <Round key={`q${mine.r}`} store={store} frozen={mine.e || mine.c >= LIFE} onGo={() => { R.current.t0 = performance.now(); R.current.seen = Date.now(); if (botRef.current) botGo(); }} onHit={onHit} onMiss={onMiss} />
+        <QuestionPad key={`q${mine.r}`} store={store} frozen={mine.e || mine.c >= LIFE} onGo={() => { R.current.t0 = performance.now(); R.current.seen = Date.now(); if (botRef.current) botGo(); }} onHit={onHit} onMiss={onMiss} />
       </>
     );
   }
@@ -453,48 +445,4 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
     );
   }
   return shell(null);
-}
-
-// Preguntas sin fin: la palabra siempre sale escrita y con su audio; se elige su significado. Fallar enseña la respuesta y cuesta 1.5 s.
-function Round({ store, frozen, onGo, onHit, onMiss }) {
-  const [deck] = useState(() => makeDeck(store));
-  const [q, setQ] = useState(() => deck.next());
-  const [n, setN] = useState(0);
-  const [picked, setPicked] = useState(null);
-  const [going, setGoing] = useState(false);
-  const [combo, setCombo] = useState(0);
-  const tg = LANGS[lang].teaches;
-  const timer = useRef(null);
-  useEffect(() => { preloadWords(deck.words.map((w) => w.en), tg); return () => { clearTimeout(timer.current); stopSpeech(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (going) speakLater(q.word.en, 60); }, [n, going]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const answer = (o) => {
-    if (picked || !going || frozen) return;
-    const ok = o.id === q.word.id;
-    setPicked(o.id); setCombo(ok ? combo + 1 : 0);
-    if (ok) onHit(); else { stopSpeech(); sfx("wrong"); onMiss(q.word); deck.again(q); speakLater(q.word.en, 200); }
-    timer.current = setTimeout(() => { stopSpeech(); setPicked(null); setQ(deck.next()); setN((x) => x + 1); }, ok ? OK_MS : WRONG_MS);
-  };
-  return (
-    <div className="flex-1 min-h-0 flex flex-col px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center relative">
-        <p className="text-[14px] font-bold text-[#9FB3C2]">{$t("¿Qué significa?")}</p>
-        <p {...target()} {...fit(q.word.en, 44, 310, 0.4)} data-testid="word" className="text-[44px] font-black mt-2 leading-tight">{q.word.en}</p>
-        <Roma word={q.word} size={18} />
-        {combo >= 3 && <span key={combo} className="bb-banner absolute top-2 right-0 px-2.5 py-1 rounded-full bg-[#FF8F3D]/20 text-[#FFB070] text-[12.5px] font-bold">{$t("🔥 Racha x{0}", combo)}</span>}
-      </div>
-      <div className="grid grid-cols-2 gap-2.5" data-testid="options" data-answer={window.__vfTest ? q.options.findIndex((o) => o.id === q.word.id) : undefined}>
-        {q.options.map((o) => {
-          const st = !picked ? "idle" : o.id === q.word.id ? "ok" : o.id === picked ? "bad" : "dim";
-          return (
-            <button key={`${n}:${o.id}`} data-nosfx onClick={() => answer(o)} className="rounded-[18px] border-2 px-2 py-2 min-h-[72px] flex flex-col items-center justify-center gap-0.5" style={OPT[st]}>
-              <span className="text-[26px] leading-none">{o.emoji}</span>
-              <span className="text-[15px] font-bold leading-tight">{o.es}</span>
-            </button>
-          );
-        })}
-      </div>
-      <Countdown onDone={() => { onGo(); setGoing(true); }} />
-    </div>
-  );
 }

@@ -8,6 +8,9 @@ import ConfirmExit from "../components/ConfirmExit";
 import LiveInvites from "../components/LiveInvites";
 import HotBubble from "../components/HotBubble";
 import RaidGame from "../components/RaidGame";
+import LilyGame from "../components/LilyGame";
+import RaceGame from "../components/RaceGame";
+import RopeGame from "../components/RopeGame";
 import Boss from "../components/Boss";
 import { speakWord, stopSpeech } from "../lib/audio";
 import { WORDS } from "../data/words";
@@ -22,13 +25,16 @@ import { BEAT, GONE_MS, LIVE_GAMES, newCode, duelUrl } from "../lib/liveDuel";
 import { myPool, cleanPool, cleanKicks, commonKicks } from "../lib/penalty";
 import * as hot from "../lib/hotBubble";
 import * as raid from "../lib/raid";
+import * as lily from "../lib/lily";
+import * as race from "../lib/race";
+import * as rope from "../lib/rope";
 import { CHAPTERS, bossAl, bossEl } from "../data/regions";
 import { QUESTIONS, DELAY, LATE_MS, startToken, answerToken, popToken, placeOf, botMove } from "../lib/hotBubble";
 
-// Sala en vivo de grupo: Burbuja caliente (3 a 5) y Jefe en equipo (2 a 4). Solo Premium la abre (se revisa en App); los invitados pueden ser gratis.
+// Sala en vivo de grupo: Burbuja caliente, Último nenúfar (3 a 5), Carrera (2 a 5), Jefe en equipo (2 a 4) y Jalón de cuerda (2 vs 2). Solo Premium la abre (se revisa en App); los invitados pueden ser gratis.
 // Quien la abre ve quién llega, llena lugares con bots y empieza. Ya jugando nadie manda: la burbuja (ficha) la mueve quien la tiene,
 // y si alguien se va, los demás siguen. A los bots los mueve el celular de la primera persona presente.
-// En Jefe en equipo la pelea (S.t) la lleva esa misma persona (S.ref); los demás mandan lo que van haciendo (S.act).
+// En los demás juegos (led) la partida (S.t) la lleva esa misma persona (S.ref); los demás mandan lo que van haciendo (S.act).
 // data: { mode: "host", game } · { mode: "join", game, code, from }
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #46243A 0%, #1C1A33 58%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
@@ -40,7 +46,8 @@ const BOTS = [
 // Lo que cambia de un juego a otro: cuántos juegan y cómo se revisa y compara su estado.
 const RULES = {
   hot: { MIN: hot.MIN, MAX: hot.MAX, clean: hot.cleanToken, newer: hot.newer, isOver: hot.isOver, size: (t) => t.ps.length },
-  raid: { MIN: raid.MIN, MAX: raid.MAX, clean: raid.cleanRaid, newer: raid.newer, isOver: raid.isOver, size: (t) => t.pl.length },
+  raid: { ...raid, clean: raid.cleanRaid, size: (t) => t.pl.length, newAct: (g) => ({ g, r: 0, f: 0, b: 0 }), newBot: (t, i) => ({ ...raid.newBot(), r: t.pl[i].r, f: t.pl[i].f }) },
+  lily, race, rope,
 };
 const COUNTDOWN = 2500; // 3, 2, 1, ¡Ya!
 const bossOf = (c) => CHAPTERS.find((x) => x.id === c)?.boss || CHAPTERS[0].boss;
@@ -53,7 +60,8 @@ const cleanSeats = (l, MAX) => {
 export default function LiveRoomScreen({ data, store, online = {}, call, onJoin, onBusy, onClose }) {
   const host = data.mode === "host", G = LIVE_GAMES[data.game];
   const [code] = useState(() => data.code || newCode());
-  const isRaid = data.game === "raid", { MIN, MAX, clean, newer, isOver, size } = RULES[data.game];
+  const game = data.game, isRaid = game === "raid", led = game !== "hot", isRope = game === "rope", shared = game === "hot" || game === "lily"; // shared: todos ven la misma palabra
+  const M = RULES[game], { MIN, MAX, clean, newer, isOver, size } = M;
   const room = `${data.game}:${code}`;
   const [name, setName] = useState("");
   const myName = (!store.onboarded && name.trim()) ? name.trim().slice(0, 14) : store.axo.name || "Axo";
@@ -70,6 +78,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
   const [note, setNote] = useState(null); // aviso durante la partida
   const [hostGone, setHostGone] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [begun, setBegun] = useState(false); // ya pasó el 3, 2, 1
   const [toast, setToast] = useState("");
 
   // Lo que necesitan los mensajes y relojes sin esperar a que se vuelva a dibujar.
@@ -82,7 +91,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
 
   const say = (bye) => {
     const S = R.current;
-    chan.current?.send("s", { s: S.s, p: cardRef.current, h: host, bye: !!bye, t: S.t, ...(isRaid ? { a: S.act, ...(host ? { o: S.fight, seats: S.seats } : {}) } : host ? { seats: S.seats, qs: S.qs } : S.over ? S.pool : {}) });
+    chan.current?.send("s", { s: S.s, p: cardRef.current, h: host, bye: !!bye, t: S.t, ...(led ? { a: S.act } : {}), ...(host ? { seats: S.seats, ...(isRaid ? { o: S.fight } : {}), ...(shared ? { qs: S.qs } : {}) } : shared && S.over ? S.pool : {}) });
   };
   const setSeats = (l) => { R.current.seats = l; setSeatsState(l); };
 
@@ -103,7 +112,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     const S = R.current;
     if (!newer(t, S.t)) return;
     S.t = t; S.at = Date.now();
-    if (isRaid) { if (!mine) { S.ref = false; S.step = Math.max(S.step, S.at); } setToken({ ...t, at: Math.max(S.at, S.step) }); if (mine) say(); return; }
+    if (led) { if (!mine) { S.ref = false; S.step = Math.max(S.step, S.at); } setToken({ ...t, at: Math.max(S.at, S.step) }); if (mine) say(); return; }
     S.plan = isBot(t.h) && !isOver(t) ? { ...botMove(S.seats[t.h].b, S.qs[t.q % S.qs.length][1].indexOf(S.qs[t.q % S.qs.length][0])) } : null;
     setToken(t);
     if (mine) say();
@@ -113,9 +122,10 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     S.over = false; S.missed = new Set();
     setEnd(null); setNote(null); setHostGone(false); setAsking(false);
     S.t = null;
-    if (isRaid) { S.act = { g: t.g, r: 0, f: 0, b: 0 }; S.acts = new Map(); S.bots = []; S.step = Date.now() + COUNTDOWN; }
+    if (led) { S.act = M.newAct(t.g); S.acts = new Map(); S.bots = []; S.step = Date.now() + COUNTDOWN; }
     take(t, host);
-    if (isRaid && host) S.ref = true;
+    if (led && host) S.ref = true;
+    setBegun(false); clearTimeout(S.cd); if (led) S.cd = setTimeout(() => setBegun(true), COUNTDOWN);
     setPhase("play");
   };
   const right = (t) => { const [w, o] = R.current.qs[t.q % R.current.qs.length]; return o.indexOf(w); };
@@ -127,6 +137,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     if (isRaid) { finishRaid(t, why); return; }
     const st = storeRef.current, seat = S.seats.findIndex((x) => x.s === S.s), N = S.seats.length;
     // Si me salgo todavía vivo, quedo último de los que siguen.
+    if (led) { finishLed(t, why, seat); return; }
     const out = why === "left" && t.al.includes(seat) ? { ...t, al: t.al.filter((x) => x !== seat), out: [...t.out, seat] } : t;
     const place = placeOf(out, seat), key = `r:${code}:${t.g}`;
     const people = S.seats.map((x, i) => i).filter((i) => i !== seat && !S.seats[i].b);
@@ -145,6 +156,35 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     if (why === "left") return;
     // rk = lugar (ArenaBattle ordena por puntos; aquí manda quién aguantó más).
     const players = S.seats.map((x, i) => ({ ...x.p, me: i === seat, rk: placeOf(out, i), p: out.ps[i], c: 0, note: $t("Pases: {0}", out.ps[i]) }));
+    setEnd({ why, place, N, beaten, reward, missed, players });
+    setPhase("result"); setNote(null);
+  };
+
+  // Último nenúfar, Carrera (lugares) y Jalón de cuerda (equipos).
+  const finishLed = (tk, why, seat) => {
+    const S = R.current, t = game === "race" && S.act.f && !tk.pl[seat].f ? { ...tk, pl: tk.pl.map((x, i) => (i === seat ? { ...x, f: S.act.f, p: S.act.p } : x)) } : tk;
+    // Irse cuando ya terminé (o ya quedé fuera) no cambia mi lugar.
+    const quitting = why === "left" && !isOver(t) && (game === "race" ? !S.act.f : !t.al || t.al.includes(seat));
+    const st = storeRef.current, N = S.seats.length, key = `r:${code}:${t.g}`, left = quitting || !!t.pl?.[seat]?.x;
+    const place = left ? N - 1 : isRope ? (t.end === rope.teamOf(seat) ? 0 : N - 1) : M.placeOf(t, seat);
+    const people = S.seats.map((x, i) => i).filter((i) => i !== seat && !S.seats[i].b);
+    const beaten = left ? 0 : people.filter((i) => (isRope ? place === 0 && rope.teamOf(i) !== rope.teamOf(seat) : M.placeOf(t, i) > place)).length;
+    const missed = [...S.missed].map((id) => WORDS[id - 1]);
+    const reward = why !== "net" && st.challengeRewardsLeft > 0;
+    if (why !== "net") {
+      st.recordLive({ key, rival: null, won: place === 0, missed: missed.map((w) => w.id) });
+      if (people.length) {
+        if (beaten) st.awardWin(key, beaten);
+        if (place === 0) st.recordOutcome(key, "win"); else if (place === N - 1) st.recordOutcome(key, "loss");
+        if (place === 0 && people.length >= 2) setTimeout(() => st.unlockBadges(badgesFor(isRope ? { kind: "team", won: true } : { kind: "group", place: 0, total: N })), 7000);
+      }
+      track("duel", people.length ? game : `${game}_bot`);
+    }
+    if (why === "left") return;
+    const info = (i) => (isRope ? { t: rope.teamOf(i), ts: rope.scoreOf({ ...t, end: t.end || "A" }), p: t.pl[i].h, note: $t("Jalones: {0}", t.pl[i].h) }
+      : game === "race" ? { rk: M.placeOf(t, i), p: t.pl[i].p, note: t.pl[i].x ? $t("Se fue") : t.pl[i].f ? $t("{0} s", (t.pl[i].f / 1000).toFixed(1)) : `${Math.round((t.pl[i].p / race.GOAL) * 100)} %` }
+      : { rk: M.placeOf(t, i), p: t.jp[i], note: $t("Se salvó: {0}", t.jp[i]) });
+    const players = S.seats.map((x, i) => ({ ...x.p, me: i === seat, c: 0, ...info(i) }));
     setEnd({ why, place, N, beaten, reward, missed, players });
     setPhase("result"); setNote(null);
   };
@@ -192,7 +232,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
         const t = clean(d.t), list = cleanSeats(d.seats, MAX);
         if (isRaid && S.over && Number.isInteger(d.o?.c) && d.o.c >= 1 && d.o.c <= CHAPTERS.length && raid.LEVELS[d.o.lv] && (d.o.c !== S.fight.c || d.o.lv !== S.fight.lv)) { S.fight = { c: d.o.c, lv: d.o.lv }; setFight(S.fight); }
         if (list && (S.over || !t)) {
-          const qs = isRaid ? [] : cleanKicks(d.qs, QUESTIONS);
+          const qs = !shared ? [] : cleanKicks(d.qs, QUESTIONS);
           // Empezó una partida nueva conmigo adentro.
           if (t && qs && !isOver(t) && size(t) === list.length && list.some((x) => x.s === S.s) && t.g > (S.t?.g || 0)) { setSeats(list); S.qs = qs; S.busy = false; begin(t); return; }
           S.busy = !!t && !isOver(t) && !list.some((x) => x.s === S.s);
@@ -203,7 +243,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     if (!S.over && S.t) {
       const t = clean(d.t);
       if (t && t.g === S.t.g && size(t) === S.seats.length) take(t);
-      const a = isRaid && raid.cleanAct(d.a);
+      const a = led && M.cleanAct(d.a);
       if (a && a.g === S.t.g) S.acts.set(d.s, a);
     }
   };
@@ -233,10 +273,10 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
       S.down = S.down || now;
       if (now - S.down > 3000) setNote($t("Conectando…"));
       if (now - S.down > GONE_MS) { finish(S.t, "net"); return; }
-    } else if (S.down) { S.down = 0; setNote(null); if (isRaid) S.step = Math.max(S.step, now); else S.at = Math.max(S.at, now - DELAY[S.t.ev]); }
+    } else if (S.down) { S.down = 0; setNote(null); if (led) S.step = Math.max(S.step, now); else S.at = Math.max(S.at, now - DELAY[S.t.ev]); }
     const t = S.t;
     if (isOver(t) || S.down) return;
-    if (isRaid) { fightTick(now); return; }
+    if (led) { fightTick(now); return; }
     const asked = now - S.at - DELAY[t.ev]; // ms con la pregunta a la vista
     if (S.plan && driving()) {
       if (asked >= t.l) take(popToken(t, gone, isBot), true);
@@ -257,10 +297,10 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     if (!S.ref) { S.ref = true; t.e += 1; news = true; }
     S.step = now;
     const acts = S.seats.map((x, i) => {
-      if (x.b) { S.bots[i] = S.bots[i] || { ...raid.newBot(), r: t.pl[i].r, f: t.pl[i].f }; raid.botStep(S.bots[i], t, i, x.b, dt); return S.bots[i]; }
+      if (x.b) { S.bots[i] = S.bots[i] || M.newBot(t, i); M.botStep(S.bots[i], t, i, x.b, dt); return S.bots[i]; }
       return x.s === S.s ? S.act : S.acts.get(x.s) || null;
     });
-    news = raid.step(t, dt, acts, gone) || news;
+    news = M.step(t, dt, acts, gone, isRaid ? undefined : { bot: isBot }) || news;
     if (news) { t.k += 1; take(t, true); } else { S.t = t; S.at = now; }
   };
   const tickRef = useRef(tick);
@@ -284,6 +324,8 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     S.act = { ...S.act, [kind]: kind === "b" ? x : S.act[kind] + 1 };
     say();
   };
+  const onLed = (a) => { const S = R.current; if (S.over || !S.act) return; S.act = { ...a, g: S.act.g }; say(); }; // nenúfar, carrera y cuerda
+  const swapTeams = () => { const [a, b, ...l] = R.current.seats; setSeats([a, ...l, b]); sfx("tap"); say(); }; // otra pareja para quien abrió la sala
   const chooseFight = (p) => { const S = R.current; S.fight = { ...S.fight, ...p }; setFight(S.fight); sfx("tap"); say(); };
   const addBot = () => {
     const S = R.current, used = S.seats.filter((x) => x.b).map((x) => x.p.n), b = BOTS.find((x) => !used.includes(x.n));
@@ -299,8 +341,8 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     sfx("whoosh");
     setSeats(S.seats.map((x) => (x.s === S.s ? { ...x, p: cardRef.current } : x)));
     if (isRaid) { begin(raid.startRaid((S.t?.g || 0) + 1, S.seats.length, S.fight.c, S.fight.lv)); return; }
-    S.qs = commonKicks(S.seats.filter((x) => !x.b).map((x) => (x.s === S.s ? S.pool : S.people.get(x.s)?.pool || { w: "", x: [] })), QUESTIONS);
-    begin(startToken((S.t?.g || 0) + 1, S.seats.length));
+    if (shared) S.qs = commonKicks(S.seats.filter((x) => !x.b).map((x) => (x.s === S.s ? S.pool : S.people.get(x.s)?.pool || { w: "", x: [] })), QUESTIONS);
+    begin((led ? M.start : startToken)((S.t?.g || 0) + 1, S.seats.length));
   };
   const again = () => { // quien abrió la sala vuelve a ella con los que siguen aquí y los mismos bots
     if (host) {
@@ -319,7 +361,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
   };
   const close = () => {
     const S = R.current;
-    if (!S.over && !isOver(S.t) && (isRaid || S.t.al.includes(mySeat))) { setAsking(true); return; }
+    if (!S.over && !isOver(S.t) && (game === "race" ? !S.act.f : !S.t.al || S.t.al.includes(mySeat))) { setAsking(true); return; }
     quit();
   };
   const quit = () => { if (!R.current.over) finish(R.current.t, "left"); onClose(); };
@@ -328,7 +370,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     <div className="fixed inset-0 z-[45] flex flex-col text-[#EAF2F7] max-w-sm mx-auto" style={{ background: DARK_BG }}>
       {children}
       {toast && <div className="fixed bottom-8 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-2xl bg-[#0B1C29] border border-white/15 text-sm font-bold shadow-xl whitespace-nowrap z-10">{toast}</div>}
-      {asking && phase === "play" && <ConfirmExit axo={store.axo} title={$t("¿Salir de la partida?")} text={isRaid ? $t("Si sales, tu equipo se queda con uno menos contra el jefe.") : $t("Si sales, quedas fuera y los demás siguen jugando.")} onStay={() => setAsking(false)} onLeave={quit} />}
+      {asking && phase === "play" && <ConfirmExit axo={store.axo} title={$t("¿Salir de la partida?")} text={isRaid ? $t("Si sales, tu equipo se queda con uno menos contra el jefe.") : isRope ? $t("Si sales, tu equipo se queda con uno menos.") : $t("Si sales, quedas fuera y los demás siguen jugando.")} onStay={() => setAsking(false)} onLeave={quit} />}
     </div>
   );
   const closeBtn = <button onClick={close} aria-label={$t("Cerrar")} className="w-10 h-10 -ml-1 flex items-center justify-center"><X size={24} color="#9FB3C2" /></button>;
@@ -339,6 +381,13 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     return shell(
       <RaidGame key={token.g} token={token} seats={R.current.seats} mySeat={mySeat} store={store} bossName={bossOf(token.c).name} notice={note}
         before={<div className="-ml-1 -mt-1 -mb-1 flex-none">{closeBtn}</div>} onAct={onAct} onEnd={() => finish(R.current.t)} />
+    );
+  }
+  if (phase === "play" && token && led) {
+    const Game = { lily: LilyGame, race: RaceGame, rope: RopeGame }[game];
+    return shell(
+      <Game key={token.g} token={token} qs={R.current.qs} seats={R.current.seats} mySeat={mySeat} store={store} notice={note} ready={begun}
+        before={<div className="-ml-1 -mt-1 -mb-1 flex-none">{closeBtn}</div>} onAct={onLed} onMiss={(w) => R.current.missed.add(w.id)} onEnd={() => finish(R.current.t)} />
     );
   }
   if (phase === "play" && token) {
@@ -399,7 +448,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
   }
   if (phase === "result" && end) {
     const { why, place, N, beaten, reward, missed, players } = end;
-    const title = place === 0 ? $t("¡PRIMER LUGAR!") : place === N - 1 ? $t("¡ÚLTIMO LUGAR!") : $t("¡{0}.º LUGAR!", place + 1);
+    const title = isRope ? (place === 0 ? $t("¡GANÓ TU EQUIPO!") : $t("¡TU EQUIPO SE MOJÓ!")) : place === 0 ? $t("¡PRIMER LUGAR!") : place === N - 1 ? $t("¡ÚLTIMO LUGAR!") : $t("¡{0}.º LUGAR!", place + 1);
     const color = place === 0 ? "#F5B83D" : place === N - 1 ? "#FF8FAB" : "#fff";
     return shell(
       <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8 flex flex-col [&>*]:shrink-0 items-center text-center" data-testid="room-result" data-place={place}>
@@ -407,17 +456,17 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
         {why === "net" ? (
           <div className="mt-6 flex flex-col items-center"><Axo morph={me.m} acc={me.a} expr="sad" size={124} full live /><p className="text-2xl font-black mt-2">{$t("Se perdió la conexión")}</p><p className="text-[14px] font-bold text-[#C9D6E0] mt-1">{$t("Este duelo no cuenta.")}</p></div>
         ) : (
-          <ArenaBattle kind="group" players={players} banner={<>
+          <ArenaBattle kind={isRope ? "team" : "group"} players={players} banner={<>
             <p className="bb-banner text-[28px] font-black" style={{ color }}>{title}</p>
-            {beaten > 0 && <p className="bb-banner text-[14px] font-extrabold text-[#F5B83D] -mt-1">{$t("🐚 +{0} {1} por ganar{2}", beaten, beaten === 1 ? $t("concha") : $t("conchas"), $t(" (le ganaste a {0})", beaten))}</p>}
+            {beaten > 0 && <p className="bb-banner text-[14px] font-extrabold text-[#F5B83D] -mt-1">{$t("🐚 +{0} {1} por ganar{2}", beaten, beaten === 1 ? $t("concha") : $t("conchas"), isRope ? "" : $t(" (le ganaste a {0})", beaten))}</p>}
           </>} />
         )}
         {reward && xpRow}
         {againBtn}
         {words(missed)}
         {why !== "net" && (
-          <BattleShareCard className="mt-3" data={{ kind: "battle", label: G.name, players, title, titleColor: color, detail: $t("Quedé en {0}.º lugar de {1}", place + 1, N) }}
-            text={$t("{0} Quedé en {1}.º lugar en una {2} de VocaFlow. ¿Te unes a la próxima?", G.icon, place + 1, G.name)} />
+          <BattleShareCard className="mt-3" data={{ kind: isRope ? "team" : "battle", label: G.name, players, title, titleColor: color, detail: isRope ? $t("Mi equipo {0} – {1} rivales", ...(players.find((p) => p.me).t === "A" ? [players[0].ts.A, players[0].ts.B] : [players[0].ts.B, players[0].ts.A])) : $t("Quedé en {0}.º lugar de {1}", place + 1, N) }}
+            text={isRope ? $t("🤝 {0} en un 2 vs 2 de VocaFlow. ¿Te animas a la revancha?", title.replace(/[¡!！]/g, "").trim()) : $t("{0} Quedé en {1}.º lugar en {2}, en VocaFlow. ¿Te unes a la próxima?", G.icon, place + 1, G.name)} />
         )}
         {exitBtn}
       </div>
@@ -442,21 +491,25 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
       {isRaid && (host ? <BossPicker won={store.chaptersWon} fight={fight} onPick={chooseFight} /> : (
         <div className="mt-3 flex flex-col items-center"><Boss chapter={fight.c} size={120} live /><p className="text-[14px] font-extrabold text-[#FF8FAB]">{bossOf(fight.c).name} · {BOT_LEVELS[fight.lv].label}</p></div>
       ))}
-      <div className="w-full flex flex-wrap justify-center gap-2 mt-4">
+      {isRope && host && seats.length === 4 && <button onClick={swapTeams} data-testid="swap" className="mt-3 h-9 px-4 rounded-full border border-white/20 bg-white/[.06] text-[13px] font-extrabold flex items-center gap-1.5"><RotateCcw size={14} /> {$t("Cambiar equipos")}</button>}
+      <div className={`w-full flex flex-wrap justify-center gap-2 ${isRope ? "mt-3" : "mt-4"}`}>
+        {isRope && <p className="w-full text-[12.5px] font-extrabold text-[#3FD0A8] -mb-1">{$t("Equipo {0}", 1)}</p>}
         {Array.from({ length: MAX }, (_, i) => {
           const x = seats[i], mine = x?.s === R.current.s, p = mine ? me : x?.p;
-          return x ? (
-            <div key={x.s} data-testid="seat" className="relative w-[30%] rounded-[18px] border px-1 pt-2 pb-2 flex flex-col items-center" style={{ background: mine ? "rgba(63,208,168,.12)" : "rgba(255,255,255,.06)", borderColor: mine ? "rgba(63,208,168,.5)" : "rgba(255,255,255,.13)" }}>
+          const wide = isRope ? "w-[46%]" : "w-[30%]";
+          const cell = x ? (
+            <div key={x.s} data-testid="seat" className={`relative ${wide} rounded-[18px] border px-1 pt-2 pb-2 flex flex-col items-center`} style={{ background: mine ? "rgba(63,208,168,.12)" : "rgba(255,255,255,.06)", borderColor: mine ? "rgba(63,208,168,.5)" : "rgba(255,255,255,.13)" }}>
               <Axo morph={p.m} acc={p.a} expr={mine ? "celebrate" : "happy"} size={68} full live />
               <span className="text-[13px] font-extrabold truncate max-w-full mt-0.5">{mine ? $t("Tú") : p.n}</span>
               <span className="text-[11px] font-bold leading-tight" style={{ color: x.b ? "#C9B8F7" : "#3FD0A8" }}>{x.b ? $t("Bot · {0}", BOT_LEVELS[x.b].label) : $t("✅ Listo")}</span>
               {host && x.b && <button onClick={() => dropBot(x.s)} aria-label={$t("Quitar a {0}", p.n)} className="absolute -top-1 -right-1 w-8 h-8 rounded-full bg-[#0B1C29] border border-white/25 flex items-center justify-center"><X size={14} /></button>}
             </div>
           ) : (
-            <button key={i} disabled={!host} onClick={addBot} data-testid="add-bot" className="w-[30%] min-h-[122px] rounded-[18px] border-2 border-dashed border-white/20 flex flex-col items-center justify-center gap-1 text-[#9FB3C2]">
+            <button key={i} disabled={!host} onClick={addBot} data-testid="add-bot" className={`${wide} min-h-[122px] rounded-[18px] border-2 border-dashed border-white/20 flex flex-col items-center justify-center gap-1 text-[#9FB3C2]`}>
               {host ? <><Plus size={20} /><span className="text-[12px] font-bold leading-tight">{$t("Agregar bot")}</span></> : <span className="text-[12px] font-bold">{$t("Lugar libre")}</span>}
             </button>
           );
+          return isRope && i === 2 ? <React.Fragment key="t2"><p className="w-full text-[12.5px] font-extrabold text-[#FF8FAB] -mb-1 mt-1">{$t("Equipo {0}", 2)}</p>{cell}</React.Fragment> : cell;
         })}
       </div>
       {host && seats.some((x) => x.b) && (
@@ -479,6 +532,19 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
           {$t("💚 A veces se cura: golpéenlo rápido para detenerlo.")}<br />
           {$t("🆘 Sin corazones quedas atrapado; el equipo te libera con aciertos.")}<br />
           {$t("🐉 El jefe gana si atrapa a todos o se acaba el tiempo. Con poca vida se enfurece.")}
+        </> : game === "lily" ? <>
+          {$t("🪷 Sale una palabra: elige el nenúfar con su significado. Todos saltan a la vez.")}<br />
+          {$t("💦 No caben todos: quien falla o llega al último cae al agua y pierde un corazón.")}<br />
+          {$t("🏆 Gana el último que quede.")}
+        </> : game === "race" ? <>
+          {$t("🚣 Cada acierto empuja tu bote. 3 seguidos: ¡turbo!")}<br />
+          {$t("🌀 Si fallas, caes en un remolino y pierdes la racha.")}<br />
+          {$t("💨 Si te quedas atrás, te empuja el viento.")}<br />
+          {$t("📚 A cada quien le tocan sus propias palabras.")}
+        </> : isRope ? <>
+          {$t("🪢 Cada acierto es un jalón. Si tu compañero acierta casi al mismo tiempo, jalan el doble.")}<br />
+          {$t("💦 Gana el equipo que tire al otro al agua, o el que vaya ganando al acabarse el tiempo.")}<br />
+          {$t("📚 A cada quien le tocan sus propias palabras.")}
         </> : <>
           {$t("🔥 Si tienes la burbuja, toca el significado correcto para pasarla.")}<br />
           {$t("🫧 Crece y nadie sabe cuándo truena: a quien le truene, sale.")}<br />
