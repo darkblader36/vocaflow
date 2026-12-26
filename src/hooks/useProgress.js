@@ -448,6 +448,8 @@ export function useProgress() {
       return { ...prev, badges: { ...have, ...add }, badgeToast: [...(prev.badgeToast || []), ...fresh] };
     });
   }, [today]);
+  // Los 15 jefes en equipo: por dónde va quien abre la sala, uno por dificultad. { c: jefe que sigue, n: peleas, ms, done: veces vencidos, best }
+  const saveRaidRun = useCallback((lv, run) => setState((prev) => ({ ...prev, raidRuns: { ...(prev.raidRuns || {}), [lv]: run } })), []);
   const clearBadgeToast = useCallback(() => setState((prev) => ({ ...prev, badgeToast: [] })), []);
   const setBubbleSkin = useCallback((id) => setState((prev) => ({ ...prev, bubbleSkin: id })), []);
 
@@ -636,6 +638,8 @@ export function useProgress() {
     daily: state.dailyDuels?.[teaches()]?.day === today ? state.dailyDuels[teaches()] : { day: today, me: null, sent: false },
     dailyStreak: (() => { const d = state.dailyStreak || { count: 0, lastDay: null }; return d.lastDay && daysBetween(d.lastDay, today) <= 1 ? d.count : 0; })(),
     badges: state.badges || {},
+    raidRuns: state.raidRuns || {},
+    saveRaidRun,
     badgeToast: state.badgeToast || [],
     unlockBadges,
     clearBadgeToast,

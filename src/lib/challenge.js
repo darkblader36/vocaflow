@@ -292,6 +292,7 @@ export const BADGES = [
   { id: "group_win", emoji: "👑", name: $t("Rey del lago"), text: $t("Queda en 1.er lugar en una batalla de 3 o de 5.") },
   { id: "daily_top3", emoji: "🌅", name: $t("Podio del día"), text: $t("Queda entre los 3 mejores del reto del día.") },
   { id: "daily_streak7", emoji: "📅", name: $t("Constante"), text: $t("Juega el reto del día 7 días seguidos.") },
+  { id: "raid15", emoji: "🏆", name: $t("Leyenda de los 15"), text: $t("Vence a los 15 jefes en equipo con un amigo.") },
 ];
 export const badgeById = (id) => BADGES.find((b) => b.id === id);
 // Logros que da un resultado (los nuevos se filtran después contra los que ya tiene).

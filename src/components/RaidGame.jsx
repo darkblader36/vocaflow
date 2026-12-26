@@ -29,7 +29,7 @@ const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Ma
 
 export default function RaidGame({ token: T, seats, mySeat, store, bossName, onAct, onEnd, before, notice }) {
   const n = seats.length, tg = LANGS[lang].teaches;
-  const deck = useMemo(() => makeDeck(store), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const deck = useMemo(() => makeDeck(store, T.c), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [q, setQ] = useState(() => deck.next());
   const [picked, setPicked] = useState(null);
   const [go, setGo] = useState(false);
@@ -50,7 +50,9 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
     const t = setInterval(() => setNow(Date.now()), 200);
     return () => { clearInterval(t); timers.current.forEach(clearTimeout); stopSpeech(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (go && !isOver(live.current)) speakLater(q.word.en, 60); }, [q, go]);
+  const trapped = T.pl[mySeat].h <= 0; // sin corazones: no se puede contestar hasta que el equipo me libere
+  useEffect(() => { if (go && !trapped && !isOver(live.current)) speakLater(q.word.en, 60); }, [q, go, trapped]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (trapped) { stopSpeech(); setPicked(null); setQ(deck.next()); } }, [trapped]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ----- Dibujo -----
   const rel = (el, x, y) => { const a = el.getBoundingClientRect(), b = fx.current.getBoundingClientRect(); return { x: a.left - b.left + a.width * x, y: a.top - b.top + a.height * y }; };
@@ -169,20 +171,20 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
   const M = T.mv, over = isOver(T), mePl = T.pl[mySeat], passed = Math.max(0, now - T.at);
   const inDanger = M && M.to.includes(mySeat) && !M.b.includes(mySeat) && blocked.current !== M.i && mePl.h > 0;
   const tap = (o) => {
-    if (picked || over || !go) return;
+    if (picked || over || !go || trapped) return;
     const ok = o.id === q.word.id, cur = live.current, m = cur.mv;
     setPicked(o.id);
     if (ok) {
       sfx("correct");
       if (m && m.to.includes(mySeat) && !m.b.includes(mySeat) && blocked.current !== m.i && m.u + Date.now() - cur.at < m.d + 150) { blocked.current = m.i; onAct("b", m.i); } else { onAct("r"); shoot(mySeat); }
     } else { stopSpeech(); sfx("wrong"); onAct("f", q.word.id); deck.again(q); speakLater(q.word.en, 200); }
-    later(ok ? OK_MS : WRONG_MS, () => { if (isOver(live.current)) return; stopSpeech(); setPicked(null); setQ(deck.next()); });
+    later(ok ? OK_MS : WRONG_MS, () => { if (isOver(live.current) || live.current.pl[mySeat].h <= 0) return; stopSpeech(); setPicked(null); setQ(deck.next()); });
   };
 
   const left = Math.max(0, T.tl - (go && !over ? passed : 0)), ph = phaseOf({ ...T, hp }), alive = T.pl.filter((p) => !p.x).length;
   const tall = window.innerHeight > 740, size = (n > 3 ? 74 : n > 2 ? 84 : 94) + (tall ? 8 : 0), bs = window.innerHeight > 800 ? 226 : tall ? 200 : 158;
   const word = q.word, gi = Math.min(1, T.gi / giantNeed(alive || 1));
-  const tip = over ? null : mePl.dn ? { c: "#6CC4FF", t: $t("🫧 Atrapado: faltan {0} aciertos del equipo", mePl.dn) }
+  const tip = over ? null : mePl.dn ? { c: "#6CC4FF", t: $t("🫧 Aciertos para liberarte: {0}", mePl.dn) }
     : !M ? { c: "#C9D6E0", t: $t("🫧 Acierta para lanzarle burbujas") }
     : M.t === "heal" ? { c: "#7CFFB2", t: $t("💚 ¡Se está curando! Golpes para detenerlo: {0}", M.need) }
     : inDanger ? { c: "#FF8FAB", t: M.w > 1 ? $t("🛡️ ¡Golpe furioso contra ti! ¡Defiéndete!") : $t("🛡️ ¡Te va a atacar! Acierta para defenderte") }
@@ -239,19 +241,27 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
         {M && !over && <Charge key={M.i} m={M} at={T.at} color={M.t === "heal" ? "#7CFFB2" : inDanger ? "#FF5A7A" : "#FFC37A"} />}
         <p className="absolute inset-0 flex items-center justify-center px-2 text-[13px] font-extrabold whitespace-nowrap" style={{ color: tip?.c }}>{tip?.t}</p>
       </div>
+      <div className="relative flex-none" data-testid="raid-pad" data-trapped={trapped ? 1 : 0}>
       <div className="h-[62px] flex flex-col items-center justify-center text-center flex-none">
-        <p {...target()} {...fit(word.en, 36, 330, 0.4)} data-testid="word" className="text-[36px] font-black leading-tight">{go ? word.en : "…"}</p>
-        {go && <Roma word={word} size={14} />}
+        <p {...target()} {...fit(word.en, 36, 330, 0.4)} data-testid="word" className="text-[36px] font-black leading-tight">{go && !trapped ? word.en : "…"}</p>
+        {go && !trapped && <Roma word={word} size={14} />}
       </div>
       <div className="grid grid-cols-2 gap-2 flex-none" data-testid="options">
         {q.options.map((o, i) => {
           const st = picked ? (o.id === word.id ? "ok" : o.id === picked ? "bad" : "dim") : inDanger ? "def" : "idle";
           return (
-            <button key={`${word.id}:${i}`} data-nosfx disabled={!!picked || over || !go} onClick={() => tap(o)} className="rounded-[16px] border-2 px-2 h-[60px] flex items-center justify-center gap-2" style={OPT[st]}>
-              {go && <><span className="text-[25px] leading-none flex-none">{o.emoji}</span><span className="text-[14.5px] font-bold leading-tight min-w-0 break-words">{o.es}</span></>}
+            <button key={`${word.id}:${i}`} data-nosfx disabled={!!picked || over || !go || trapped} onClick={() => tap(o)} className="rounded-[16px] border-2 px-2 h-[60px] flex items-center justify-center gap-2" style={OPT[st]}>
+              {go && !trapped && <><span className="text-[25px] leading-none flex-none">{o.emoji}</span><span className="text-[14.5px] font-bold leading-tight min-w-0 break-words">{o.es}</span></>}
             </button>
           );
         })}
+      </div>
+      {trapped && !over && (
+        <div className="absolute inset-0 rounded-[20px] border-2 border-[#6CC4FF]/50 flex flex-col items-center justify-center text-center px-5" style={{ background: "linear-gradient(180deg,#16384F,#0F2636)" }}>
+          <p className="text-[21px] font-black text-[#BFE6FF] leading-tight">{$t("¡Estás atrapado!")}</p>
+          <p className="text-[14.5px] font-bold text-[#C9D6E0] mt-1.5 leading-snug">{alive > 1 ? $t("No puedes atacar hasta que tu equipo te libere.") : $t("Te quedaste sin corazones.")}</p>
+        </div>
+      )}
       </div>
       {!go && <Countdown key={T.g} onDone={() => setGo(true)} />}
     </div>
