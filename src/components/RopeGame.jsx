@@ -78,7 +78,7 @@ export default function RopeGame({ token: T, seats, mySeat, store, onAct, onMiss
         {notice && <div className="absolute top-2 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-[#0B1C29] border border-[#FFC37A]/60 text-[13px] font-bold text-[#FFC37A] whitespace-nowrap z-10">{notice}</div>}
         <div ref={fx} className="absolute inset-0 pointer-events-none z-[4]" />
       </div>
-      <QuestionPad small store={store} frozen={over} onHit={hit} onMiss={miss} tip={<p className="text-[12.5px] font-bold text-[#9FB3C2]">{$t("Si aciertan los dos a la vez, jalan el doble")}</p>} />
+      <QuestionPad small store={store} frozen={over || (!tl && !!r)} onHit={hit} onMiss={miss} tip={<p className="text-[12.5px] font-bold text-[#9FB3C2]">{$t("Si aciertan los dos a la vez, jalan el doble")}</p>} />
     </div>
   );
 }

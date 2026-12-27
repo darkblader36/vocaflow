@@ -137,7 +137,12 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
       setId(newId);
       setPhase("invite");
     } else {
-      const ok = cloudEnabled() ? await cloudSubmitResult(data.id, result, null) : false;
+      const prev = store.groups[data.id];
+      const info = {
+        kind, seed, words, l: data.l, team: myTeam, at: data.at || prev?.at || Date.now(), creator: false, from: data.from,
+        players: [...(prev?.players || []).filter((p) => !p.me), { ...me, t: kind === "team" ? myTeam : null, me: true }],
+      };
+      const ok = cloudEnabled() ? await cloudSubmitResult(data.id, result, null, info) : false;
       if (!ok) {
         // ¿Se llenó mientras jugaba? (o solo falló el internet)
         const now = await cloudGroupSlots(data.id);
@@ -157,11 +162,7 @@ export default function GroupChallengeScreen({ data, store, onClose, onAgain, on
         setError($t("No se pudo enviar tu resultado. Revisa tu internet e intenta otra vez."));
         return;
       }
-      const prev = store.groups[data.id];
-      store.saveGroup(data.id, {
-        kind, seed, words, l: data.l, team: myTeam, at: data.at || prev?.at || Date.now(), creator: false, from: data.from,
-        players: [...(prev?.players || []).filter((p) => !p.me), { ...me, t: kind === "team" ? myTeam : null, me: true }],
-      });
+      store.saveGroup(data.id, info);
       setPhase("waiting");
       onSync?.(); // trae del servidor a los demás jugadores (para ver cuántos van)
     }

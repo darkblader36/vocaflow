@@ -5,7 +5,7 @@
 export const MIN = 2, MAX = 5;
 export const GOAL = 40, PUSH = 2, TURBO = 3, EVERY = 3, WIND = 1;
 const BEHIND = 7; // a partir de aquí sopla el viento
-const REST = 15000, GRACE = 900; // tras llegar el primero, los demás tienen 15 s
+const REST = 15000, GRACE = 900, FAR = 2000; // tras llegar el primero, los demás tienen 15 s · FAR: si falta una persona, su llegada puede venir en camino
 export { newer } from "./raid.js";
 export const size = (t) => t.pl.length;
 export const isOver = (t) => !!t.rk;
@@ -22,7 +22,7 @@ export function step(t, dt, acts, gone, { bot = () => false } = {}) {
   let news = false;
   t.u += dt;
   t.pl.forEach((x, i) => {
-    if (!x.x && gone(i)) { x.x = 1; news = true; }
+    if (!!x.x !== !!gone(i)) { x.x = x.x ? 0 : 1; news = true; } // se fue, o volvió
     const a = acts[i];
     if (!a || x.x) return;
     if (a.p > x.p || a.s !== x.s) { x.p = Math.max(x.p, a.p); x.s = a.s; news = true; }
@@ -35,7 +35,7 @@ export function step(t, dt, acts, gone, { bot = () => false } = {}) {
     t.w += dt;
     const done = going.length <= 1 || going.every(bot);
     t.d = done ? (t.d || 0) + dt : 0;
-    if (t.w >= REST || t.d >= GRACE) { t.rk = rank(t); return true; }
+    if (t.w >= REST || t.d >= (going.every(bot) ? GRACE : FAR)) { t.rk = rank(t); return true; }
   } else if (on.length <= 1) { t.rk = rank(t); return true; }
   return news;
 }

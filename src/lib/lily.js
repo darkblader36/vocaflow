@@ -6,7 +6,7 @@
 // Cada quien mide su propio tiempo desde que ve la palabra: un internet lento no perjudica.
 export const MIN = 3, MAX = 5, QUESTIONS = 40;
 export const LIMIT = 6000; // para elegir
-export const GRACE = 1300; // espera por respuestas que vienen en camino
+export const GRACE = 3000; // espera por respuestas que vienen en camino (solo si falta alguien: quien no elige también avisa)
 export const SHOW = 3500; // se ve el salto
 export const livesFor = (n) => (n > 3 ? 2 : 3);
 export { newer } from "./raid.js";

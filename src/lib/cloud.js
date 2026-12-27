@@ -106,9 +106,32 @@ export async function cloudCreateChallenge({ seed, words, result, phrase, tally 
   return isCloudId(id) ? id : null;
 }
 
-export async function cloudSubmitResult(id, result, phrase) {
+// Mi resultado en el reto de alguien más. Queda anotado en el teléfono hasta que el servidor conteste: si falla el internet
+// (o se cierra la app), se manda solo después. info: datos del reto de grupo, para mostrarlo en Retos cuando por fin llegue.
+// El servidor cuenta un solo resultado por persona, así que mandarlo dos veces no hace daño.
+const OUTBOX = "vocaflow.outbox.v1", OUTBOX_MS = 5 * 864e5;
+const readBox = () => { try { return JSON.parse(localStorage.getItem(OUTBOX)) || {}; } catch (e) { return {}; } };
+const setBox = (id, v) => { const b = readBox(); if (v) b[id] = v; else delete b[id]; try { localStorage.setItem(OUTBOX, JSON.stringify(b)); } catch (e) { /* sin espacio */ } };
+export async function cloudSubmitResult(id, result, phrase, info) {
   if (!isCloudId(id)) return false;
-  return (await rpc("submit_result", { p_id: id, p_result: result, p_phrase: phrase || null })) === true;
+  const args = { p_id: id, p_result: result, p_phrase: phrase || null };
+  setBox(id, { args, info: info || null, at: Date.now() });
+  let ok = await rpc("submit_result", args);
+  if (ok === null) { await new Promise((r) => setTimeout(r, 1500)); ok = await rpc("submit_result", args); }
+  if (ok !== null) setBox(id, null); // contestó: contado, o ya no cabía
+  return ok === true;
+}
+// Manda lo que se quedó pendiente. Devuelve los que sí llegaron: [{ id, info }].
+export async function cloudFlushResults() {
+  const sent = [];
+  for (const [id, x] of Object.entries(readBox())) {
+    if (!isCloudId(id) || !x?.args || !(Date.now() - x.at < OUTBOX_MS)) { setBox(id, null); continue; }
+    const ok = await rpc("submit_result", x.args);
+    if (ok === null) break; // sigue sin internet
+    setBox(id, null);
+    if (ok === true) sent.push({ id, info: x.info });
+  }
+  return sent;
 }
 
 // Mis retos en el servidor: [{ id, seed, words, mine, results: [{ player_is_me, result, phrase }] }] o null.

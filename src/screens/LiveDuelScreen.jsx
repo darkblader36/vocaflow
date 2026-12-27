@@ -98,6 +98,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
     setTimeout(() => { setEnd(res); setPhase("result"); setQuiet(false); }, why || goal ? 0 : hockey ? 1700 : 900);
   };
 
+  const decided = () => { const S = R.current, t = tally(S.kicks, S.me.q, S.them.q, host === (S.me.r % 2 === 1), host); return t.over ? t : null; };
   const begin = () => { // empieza una partida (los dos están listos)
     const S = R.current;
     S.me = { ...FRESH, r: S.me.rd, rd: S.me.rd }; S.over = false; S.seen = Date.now(); S.t0 = 0; S.missed = new Set();
@@ -146,8 +147,10 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
         if (hockey) { if (d.t) movePuck(d.t); if (S.over) return; } else if (d.c > before.c && !d.bye) arena.current?.hit("right", LIFE - d.c);
         if (d.f != null && !S.me.e) { S.me = { ...S.me, e: true }; setMine(S.me); say(); }
       }
-      const v = d.bye ? "win" : verdict(S.me, d, host);
-      if (v) finish(v, d.bye ? "left" : null);
+      // Penales: si con lo que ya tiró cada quien está decidido, irse no cambia quién ganó.
+      const t = goal && d.bye && d.r === S.me.r ? decided() : null;
+      const v = t ? (t.won ? "win" : "lose") : d.bye && d.f == null ? "win" : verdict(S.me, d, host);
+      if (v) finish(v, d.bye && !t && d.f == null ? "left" : null);
     } else if (S.phase !== "play" && !d.bye && S.me.rd > S.me.r && d.rd === S.me.rd) start(d);
   };
   const receiveRef = useRef(receive);
@@ -241,7 +244,7 @@ export default function LiveDuelScreen({ data, store, online = {}, call, onJoin,
   };
   const close = () => { if (phase === "play" && !R.current.over) { setAsking(true); return; } onClose(); };
   const quit = () => {
-    if (!R.current.over) { const S = R.current; S.over = true; if (!bot) store.recordLive({ key: gameKey(), rival: S.them.p, won: false, missed: [...S.missed].map((w) => w.id) }); }
+    if (!R.current.over) { const S = R.current; S.over = true; if (!bot) store.recordLive({ key: gameKey(), rival: S.them.p, won: !!(goal && S.kicks && S.phase === "play" && decided()?.won), missed: [...S.missed].map((w) => w.id) }); }
     onClose();
   };
 
