@@ -1588,4 +1588,5 @@ export default {
   "Fuiste la única persona que jugó.": "Hanya kamu yang main.",
   "Entre {0} jugadores": "Dari {0} pemain",
   "Recibir conchas": "Ambil kerang",
+  "⏱️ ¡Se acabó el tiempo para defenderte!": "⏱️ Terlambat untuk bertahan!",
 };

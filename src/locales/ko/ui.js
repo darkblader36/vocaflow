@@ -1588,4 +1588,5 @@ export default {
   "Fuiste la única persona que jugó.": "혼자 플레이했어요.",
   "Entre {0} jugadores": "{0}명 중",
   "Recibir conchas": "조개 받기",
+  "⏱️ ¡Se acabó el tiempo para defenderte!": "⏱️ 방어할 시간이 끝났어요!",
 };

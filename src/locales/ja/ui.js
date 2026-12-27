@@ -1588,4 +1588,5 @@ export default {
   "Fuiste la única persona que jugó.": "遊んだのはあなただけでした。",
   "Entre {0} jugadores": "{0}人中",
   "Recibir conchas": "貝がらを受け取る",
+  "⏱️ ¡Se acabó el tiempo para defenderte!": "⏱️ 防御が間に合わなかった！",
 };
