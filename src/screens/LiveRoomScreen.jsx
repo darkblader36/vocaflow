@@ -46,7 +46,7 @@ const BOTS = [
 // Lo que cambia de un juego a otro: cuántos juegan y cómo se revisa y compara su estado.
 const RULES = {
   hot: { MIN: hot.MIN, MAX: hot.MAX, clean: hot.cleanToken, newer: hot.newer, isOver: hot.isOver, size: (t) => t.ps.length },
-  raid: { ...raid, clean: raid.cleanRaid, size: (t) => t.pl.length, newAct: (g) => ({ g, r: 0, f: 0, b: 0 }), newBot: (t, i) => ({ ...raid.newBot(), r: t.pl[i].r, f: t.pl[i].f }) },
+  raid: { ...raid, clean: raid.cleanRaid, size: (t) => t.pl.length, newAct: (g) => ({ g, r: 0, f: 0, b: 0, w: 0 }), newBot: (t, i) => ({ ...raid.newBot(), r: t.pl[i].r, f: t.pl[i].f }) },
   lily, race, rope,
 };
 const COUNTDOWN = 2500; // 3, 2, 1, ¡Ya!
@@ -334,12 +334,13 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     take(answerToken(t, x, ms, ok, gone), true);
   };
   const onPop = (k) => { const S = R.current; if (S.t.k === k && S.t.h === mySeat && !S.over) take(popToken(S.t, gone, isBot), true); };
-  const onAct = (kind, x) => { // jefe en equipo: "r" golpe · "b" defensa del ataque x · "f" fallé la palabra x
+  const onAct = (kind, x) => { // jefe en equipo: "r" golpe · "b" defensa del ataque x · "w" no alcancé a defenderme del x · "f" fallé la palabra x
     const S = R.current;
     if (S.over || !S.act) return;
     if (kind === "f") S.missed.add(x);
-    S.act = { ...S.act, [kind]: kind === "b" ? x : S.act[kind] + 1 };
+    S.act = { ...S.act, [kind]: kind === "b" || kind === "w" ? x : S.act[kind] + 1 };
     say();
+    if (kind === "b") [250, 700].forEach((ms) => setTimeout(() => !S.over && say(), ms)); // si ese mensaje se pierde, el golpe caería: se repite
   };
   const onLed = (a) => { const S = R.current; if (S.over || !S.act) return; S.act = { ...a, g: S.act.g }; say(); }; // nenúfar, carrera y cuerda
   const swapTeams = () => { const [a, b, ...l] = R.current.seats; setSeats([a, ...l, b]); sfx("tap"); say(); }; // otra pareja para quien abrió la sala

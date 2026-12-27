@@ -1588,4 +1588,5 @@ export default {
   "Fuiste la única persona que jugó.": "Chỉ có mình bạn chơi.",
   "Entre {0} jugadores": "Trong {0} người chơi",
   "Recibir conchas": "Nhận vỏ sò",
+  "⏱️ ¡Se acabó el tiempo para defenderte!": "⏱️ Hết giờ phòng thủ!",
 };

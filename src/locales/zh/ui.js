@@ -1588,4 +1588,5 @@ export default {
   "Fuiste la única persona que jugó.": "只有你一个人玩了。",
   "Entre {0} jugadores": "共{0}名玩家",
   "Recibir conchas": "领取贝壳",
+  "⏱️ ¡Se acabó el tiempo para defenderte!": "⏱️ 来不及防御了！",
 };

@@ -1588,4 +1588,5 @@ export default {
   "Fuiste la única persona que jugó.": "सिर्फ़ तुमने खेला।",
   "Entre {0} jugadores": "{0} खिलाड़ियों में से",
   "Recibir conchas": "सीपियाँ लो",
+  "⏱️ ¡Se acabó el tiempo para defenderte!": "⏱️ बचाव का समय ख़त्म!",
 };

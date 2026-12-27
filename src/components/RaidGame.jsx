@@ -11,10 +11,10 @@ import { $t, target, lang, LANGS } from "../lib/i18n";
 import { bossPoint } from "../lib/bosses";
 import { attackFx, attackHit } from "../lib/bossAttack";
 import { makeDeck, OK_MS, WRONG_MS } from "../lib/liveDuel";
-import { HEARTS, HIT, giantNeed, giantHit, phaseOf, isOver } from "../lib/raid";
+import { HEARTS, HIT, giantNeed, giantHit, phaseOf, isOver, LATE } from "../lib/raid";
 
 // Jefe en equipo: el jefe arriba, el equipo abajo y mi pregunta. La pelea (token T) la lleva un solo celular; aquí se dibuja
-// lo que cambió entre un estado y el siguiente. onAct("r" golpe | "b" defensa | "f" fallo, palabra) avisa lo que hago yo.
+// lo que cambió entre un estado y el siguiente. onAct("r" golpe | "b" defensa | "w" no alcancé a defenderme | "f" fallo, palabra) avisa lo que hago yo.
 // T.at = cuándo llegó este estado (para seguir los relojes sin esperar al siguiente).
 const OPT = {
   idle: { background: "rgba(255,255,255,.07)", borderColor: "rgba(255,255,255,.2)" },
@@ -40,9 +40,13 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
   const [shout, setShout] = useState(null); // aviso grande: { id, text, color }
   const [ko, setKo] = useState(false);
   const blocked = useRef(0); // último ataque que ya bloqueé
+  const missed = useRef(0); // último ataque del que ya no alcancé a defenderme
+  const aimed = useRef({ i: 0, at: 0 }); // el ataque de ahora y cuándo empezó en mi pantalla
   const stage = useRef(null), fx = useRef(null), bossEl = useRef(null), axos = useRef([]);
   const timers = useRef([]), prev = useRef(T), live = useRef(T), busy = useRef(null);
   live.current = T;
+  // Mi reloj del ataque nunca se adelanta: si un mensaje llega más rápido que otro, no pierdo tiempo.
+  if (T.mv) { const at = T.at - T.mv.u; aimed.current = aimed.current.i === T.mv.i ? { i: T.mv.i, at: Math.max(aimed.current.at, at) } : { i: T.mv.i, at }; }
   const later = (ms, f) => { const t = setTimeout(() => { if (stage.current) f(); }, ms); timers.current.push(t); return t; };
 
   useEffect(() => {
@@ -110,10 +114,18 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
       pose({ face: "dizzy", cls: "boss-hit-anim" }, 1100);
     });
   };
+  const shield = (i) => { // escudo alrededor de quien se defendió: el golpe rebota
+    const p = axoAt(i, 0.5, 0.5), w = size + 22, el = document.createElement("i");
+    el.className = "vf-shield";
+    Object.assign(el.style, { left: `${p.x - w / 2}px`, top: `${p.y - w / 2}px`, width: `${w}px`, height: `${w}px` });
+    fx.current.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  };
   const strike = (L) => { // el golpe del jefe
     pose({ face: "laugh", rig: "bs-slam bs-glow bs-breath", cls: "boss-step" }, 1500);
     const all = [...L.h, ...L.b];
     if (!all.length) return;
+    L.b.forEach((i) => axos.current[i] && shield(i));
     sfx("throw"); shake();
     all.slice(0, 4).forEach((i, k) => later(k * 90, () => axos.current[i] && attackFx(T.c, { layer: fx.current, stage: stage.current, from: bossAt, to: (x, y) => axoAt(i, x, y), down: true })));
     later(640, () => {
@@ -124,7 +136,7 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
         float({ x: p.x, y: p.y - 26 }, L.w > 1 ? "-2" : "-1", "#FF8FAB", 22);
         move(i, "bb-hit-light"); face(i, "dizzy", 1300);
       });
-      L.b.forEach((i) => { if (axos.current[i]) { float(axoAt(i, 0.5, 0.05), $t("¡Bloqueado!"), "#6CC4FF", 15); face(i, "celebrate", 900); } });
+      L.b.forEach((i) => { if (axos.current[i]) { float(axoAt(i, 0.5, 0.05), $t("¡Bloqueado!"), "#6CC4FF", i === mySeat ? 22 : 15); face(i, "celebrate", 900); } });
       if (L.h.includes(mySeat)) { shake(); sfx("boing"); }
     });
   };
@@ -169,14 +181,20 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
 
   // ----- Mi pregunta -----
   const M = T.mv, over = isOver(T), mePl = T.pl[mySeat], passed = Math.max(0, now - T.at);
-  const inDanger = M && M.to.includes(mySeat) && !M.b.includes(mySeat) && blocked.current !== M.i && mePl.h > 0;
+  const inDanger = M && M.to.includes(mySeat) && !M.b.includes(mySeat) && blocked.current !== M.i && missed.current !== M.i && mePl.h > 0;
+  // Se llenó la barra y no contesté: lo aviso y el jefe da el golpe.
+  useEffect(() => {
+    if (!inDanger || over) return undefined;
+    const id = M.i, t = setTimeout(() => { if (blocked.current === id) return; missed.current = id; onAct("w", id); setNow(Date.now()); }, Math.max(0, aimed.current.at + M.d + LATE - Date.now()));
+    return () => clearTimeout(t);
+  }, [inDanger, over, M?.i, aimed.current.at]); // eslint-disable-line react-hooks/exhaustive-deps
   const tap = (o) => {
     if (picked || over || !go || trapped) return;
     const ok = o.id === q.word.id, cur = live.current, m = cur.mv;
     setPicked(o.id);
     if (ok) {
       sfx("correct");
-      if (m && m.to.includes(mySeat) && !m.b.includes(mySeat) && blocked.current !== m.i && m.u + Date.now() - cur.at < m.d + 150) { blocked.current = m.i; onAct("b", m.i); } else { onAct("r"); shoot(mySeat); }
+      if (m && m.to.includes(mySeat) && !m.b.includes(mySeat) && blocked.current !== m.i && missed.current !== m.i) { blocked.current = m.i; onAct("b", m.i); } else { onAct("r"); shoot(mySeat); }
     } else { stopSpeech(); sfx("wrong"); onAct("f", q.word.id); deck.again(q); speakLater(q.word.en, 200); }
     later(ok ? OK_MS : WRONG_MS, () => { if (isOver(live.current) || live.current.pl[mySeat].h <= 0) return; stopSpeech(); setPicked(null); setQ(deck.next()); });
   };
@@ -188,10 +206,11 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
     : !M ? { c: "#C9D6E0", t: $t("🫧 Acierta para lanzarle burbujas") }
     : M.t === "heal" ? { c: "#7CFFB2", t: $t("💚 ¡Se está curando! Golpes para detenerlo: {0}", M.need) }
     : inDanger ? { c: "#FF8FAB", t: M.w > 1 ? $t("🛡️ ¡Golpe furioso contra ti! ¡Defiéndete!") : $t("🛡️ ¡Te va a atacar! Acierta para defenderte") }
+    : missed.current === M.i ? { c: "#FF8FAB", t: $t("⏱️ ¡Se acabó el tiempo para defenderte!") }
     : M.to.includes(mySeat) ? { c: "#3FD0A8", t: $t("🛡️ ¡Te defendiste!") }
     : { c: "#FFC37A", t: $t("⚠️ Va a atacar a {0}", M.to.map((i) => seats[i].p.n).join(", ")) };
   return (
-    <div className="flex-1 min-h-0 flex flex-col px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))]" data-testid="raid" data-g={T.g} data-e={T.e} data-hp={T.hp} data-end={T.end || ""} data-go={go ? 1 : 0} data-hearts={T.pl.map((p) => p.h).join("")} data-gone={T.pl.map((p) => p.x).join("")} data-mv={M ? `${M.t}:${M.to.join("")}` : ""} data-danger={inDanger ? 1 : 0} data-gn={T.gn} data-answer={window.__vfTest ? q.options.findIndex((o) => o.id === word.id) : undefined}>
+    <div className="flex-1 min-h-0 flex flex-col px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))]" data-testid="raid" data-g={T.g} data-e={T.e} data-hp={T.hp} data-end={T.end || ""} data-go={go ? 1 : 0} data-hearts={T.pl.map((p) => p.h).join("")} data-gone={T.pl.map((p) => p.x).join("")} data-mv={M ? `${M.t}:${M.to.join("")}` : ""} data-mi={M?.i || 0} data-due={M?.d || 0} data-danger={inDanger ? 1 : 0} data-gn={T.gn} data-answer={window.__vfTest ? q.options.findIndex((o) => o.id === word.id) : undefined}>
       <div className="flex items-center gap-2">
         {before}
         <p className="flex-1 min-w-0 truncate text-[15px] font-extrabold text-[#FF8FAB]">{bossName}</p>
@@ -238,7 +257,7 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
         <span className="text-[11.5px] font-extrabold text-[#C9D6E0]">{$t("🫧 Burbuja gigante")}</span>
       </div>
       <div className="relative mt-1.5 h-[30px] rounded-full overflow-hidden flex-none border" data-testid="raid-tip" style={{ borderColor: `${tip?.c || "#C9D6E0"}66`, background: "rgba(255,255,255,.05)" }}>
-        {M && !over && <Charge key={M.i} m={M} at={T.at} color={M.t === "heal" ? "#7CFFB2" : inDanger ? "#FF5A7A" : "#FFC37A"} />}
+        {M && !over && <Charge key={M.i} m={M} at={aimed.current.at} color={M.t === "heal" ? "#7CFFB2" : inDanger ? "#FF5A7A" : "#FFC37A"} />}
         <p className="absolute inset-0 flex items-center justify-center px-2 text-[13px] font-extrabold whitespace-nowrap" style={{ color: tip?.c }}>{tip?.t}</p>
       </div>
       <div className="relative flex-none" data-testid="raid-pad" data-trapped={trapped ? 1 : 0}>
@@ -272,7 +291,7 @@ export default function RaidGame({ token: T, seats, mySeat, store, bossName, onA
 function Charge({ m, at, color }) {
   const ref = useRef(null);
   useEffect(() => {
-    const u = Math.min(m.d, m.u + Date.now() - at);
+    const u = Math.min(m.d, Date.now() - at); // at: cuándo empezó el aviso en esta pantalla
     const a = ref.current.animate([{ width: `${(u / m.d) * 100}%` }, { width: "100%" }], { duration: Math.max(1, m.d - u), fill: "forwards" });
     return () => a.cancel();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

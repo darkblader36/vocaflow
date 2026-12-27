@@ -5,7 +5,7 @@
 // Cada jefe es más fuerte que el anterior (rise): el 1 es la base y el 15 la prueba final.
 //
 // Un solo celular lleva la pelea (la primera persona presente) y manda el estado completo; los demás mandan lo suyo acumulado
-// ({ r: golpes, f: fallos, b: último ataque bloqueado }), así un mensaje perdido no cambia nada. Si ese celular se va, sigue otro.
+// ({ r: golpes, f: fallos, b: último ataque bloqueado, w: último ataque que no alcanzó a bloquear }), así un mensaje perdido no cambia nada. Si ese celular se va, sigue otro.
 export const MIN = 2, MAX = 4;
 export const HEARTS = 3, HIT = 10;
 // Qué tan arriba va el jefe: 0 = el primero, 1 = el último.
@@ -14,7 +14,11 @@ export const timeOf = (c) => Math.round((180 + 120 * rise(c)) / 5) * 5000; // la
 const TIME_MAX = timeOf(15);
 // Lo que crece: más vida, menos descanso, avisos más cortos, se cura más, golpes seguidos (combo) y ataques a dos a la vez.
 const tough = (c) => { const k = rise(c); return { hp: 1 + 0.7 * k, gap: 1 - 0.08 * k, charge: 1 - 0.04 * k, heal: 1 + 0.3 * k, combo: 0.15 * k, duo: c >= 5 ? 0.3 * k : 0, pace: 2600 - 1300 * k, quick: 1.3 * k }; };
-export const GRACE = 600; // espera por las defensas que vienen en camino
+// Si alguien se defendió a tiempo lo decide SU celular (con lo que ve en su pantalla) y avisa: b = lo bloqueé, w = no alcancé.
+// El golpe espera ese aviso hasta GRACE ms, para que una conexión lenta no le quite corazones a quien sí contestó a tiempo.
+export const LATE = 250; // margen para contestar tras llenarse la barra
+const PAUSE = 600; // el golpe nunca cae antes de esto tras llenarse la barra (de esto depende el ritmo del jefe)
+export const GRACE = 2500;
 // Aciertos del equipo para liberar a alguien: cada caída cuesta más que la anterior.
 const BACK = 2; // corazones al volver
 const RESCUE_MAX = 60, rescueNeed = (t) => Math.ceil((1 + 0.15 * t.ko) * Math.max(1, standing(t).length));
@@ -97,7 +101,8 @@ export function step(t, dt, acts, gone, rnd = Math.random) {
     const m = t.mv;
     m.u += dt;
     const stopped = m.t === "heal" ? m.need <= 0 : m.to.every((i) => m.b.includes(i) || t.pl[i].x);
-    if (stopped || m.u >= m.d + GRACE) {
+    const known = m.t === "heal" ? m.u >= m.d + PAUSE : m.u >= m.d + PAUSE && m.to.every((i) => m.b.includes(i) || t.pl[i].x || acts[i]?.w >= m.i);
+    if (stopped || known || m.u >= m.d + GRACE) {
       const hurt = m.t === "heal" ? [] : m.to.filter((i) => !m.b.includes(i) && !t.pl[i].x && t.pl[i].h > 0);
       hurt.forEach((i) => {
         t.pl[i].h = Math.max(0, t.pl[i].h - (m.w || 1));
@@ -110,7 +115,7 @@ export function step(t, dt, acts, gone, rnd = Math.random) {
       news = true;
     }
   } else {
-    t.gap -= dt;
+    t.gap = Math.max(0, t.gap - dt); // nunca negativo: cleanRaid lo rechaza y los invitados no verían el aviso
     if (t.gap <= 0 && up.length) {
       const x = rnd(), hurtBoss = t.hp <= t.max * 0.85;
       const kind = ph === 0 ? (x < 0.65 ? "one" : "all") : ph === 1 ? (x < 0.4 ? "one" : x < 0.75 || !hurtBoss ? "all" : "heal") : x < 0.3 ? "one" : x < 0.82 ? "all" : "heal";
@@ -129,9 +134,10 @@ export function step(t, dt, acts, gone, rnd = Math.random) {
 
 // ----- Bots: cada cuánto contestan (ms) y qué tanto fallan -----
 export const BOT_RAID = { easy: [4200, 8200, 0.28], normal: [3200, 6200, 0.16], hard: [2300, 4300, 0.08] };
-export const newBot = () => ({ r: 0, f: 0, b: 0, at: 1500 });
+export const newBot = () => ({ r: 0, f: 0, b: 0, w: 0, at: 1500 });
 export function botStep(a, t, seat, level, dt, rnd = Math.random) {
   if (!t.pl[seat].h) return; // atrapado
+  if (t.mv && t.mv.u >= t.mv.d) a.w = t.mv.i;
   const [lo, hi, bad] = BOT_RAID[level];
   a.at -= dt;
   if (a.at > 0) return;
@@ -143,7 +149,7 @@ export function botStep(a, t, seat, level, dt, rnd = Math.random) {
 const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
 const num = (v, max) => typeof v === "number" && v >= 0 && v <= max;
 const list = (l, n) => Array.isArray(l) && l.length <= n && l.every((i) => int(i, n - 1));
-export const cleanAct = (a) => (a && int(a.g, 1e6) && int(a.r, 999) && int(a.f, 999) && int(a.b, 999) ? { g: a.g, r: a.r, f: a.f, b: a.b } : null);
+export const cleanAct = (a) => (a && int(a.g, 1e6) && int(a.r, 999) && int(a.f, 999) && int(a.b, 999) ? { g: a.g, r: a.r, f: a.f, b: a.b, w: int(a.w, 999) ? a.w : 0 } : null);
 export function cleanRaid(t) {
   if (!t || !Array.isArray(t.pl) || t.pl.length < MIN || t.pl.length > MAX || !LEVELS[t.lv]) return null;
   const n = t.pl.length, kind = (x) => ["one", "all", "heal"].includes(x);

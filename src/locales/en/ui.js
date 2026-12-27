@@ -1588,4 +1588,5 @@ export default {
   "Fuiste la única persona que jugó.": "You were the only one who played.",
   "Entre {0} jugadores": "Out of {0} players",
   "Recibir conchas": "Get my shells",
+  "⏱️ ¡Se acabó el tiempo para defenderte!": "⏱️ Too late to defend yourself!",
 };
