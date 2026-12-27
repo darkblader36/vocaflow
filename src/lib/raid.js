@@ -67,9 +67,11 @@ export function step(t, dt, acts, gone, rnd = Math.random) {
   t.tl = Math.max(0, t.tl - dt);
   // Quien se va: el jefe pierde la vida que le tocaba.
   t.pl.forEach((p, i) => {
-    if (p.x || !gone(i)) return;
+    if (!!p.x === !!gone(i)) return;
     const n = present(t);
-    p.x = 1; news = true;
+    news = true;
+    if (p.x) { p.x = 0; if (n) { t.max = Math.round((t.max * (n + 1)) / n); t.hp = Math.min(t.max, Math.round((t.hp * (n + 1)) / n / HIT) * HIT); } return; } // volvió: el jefe recupera su parte
+    p.x = 1;
     if (n > 1) { t.hp = Math.max(HIT, Math.round((t.hp * (n - 1)) / n / HIT) * HIT); t.max = Math.round((t.max * (n - 1)) / n); }
   });
   // Aciertos y fallos.

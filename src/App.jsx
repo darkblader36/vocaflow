@@ -19,7 +19,7 @@ import Splash from "./components/Splash";
 import ChallengeScreen from "./screens/ChallengeScreen";
 import { readChallengeFromUrl, newSeed, pickWords, isExpired, cleanInbox, rematchWords } from "./lib/challenge";
 import ChallengesScreen from "./screens/ChallengesScreen";
-import { cloudEnabled, cloudMyChallenges, cloudChallengeInbox, cloudChallengeDecline, AUTH_METHODS, loadAuthMethods, accountInfo, finishOAuthFromUrl, cloudSaveProgress } from "./lib/cloud";
+import { cloudEnabled, cloudMyChallenges, cloudFlushResults, cloudChallengeInbox, cloudChallengeDecline, AUTH_METHODS, loadAuthMethods, accountInfo, finishOAuthFromUrl, cloudSaveProgress } from "./lib/cloud";
 import AccountScreen, { LAST_SYNC_KEY } from "./screens/AccountScreen";
 import { badgesFor, cleanPlayerData, groupPlayers, pickGroupWords, groupStatus, GROUP_KINDS, buildQuestions, makeBot } from "./lib/challenge";
 import GroupChallengeScreen from "./screens/GroupChallengeScreen";
@@ -164,7 +164,8 @@ export default function App() {
   // Resultados de retos que llegaron solos por el servidor (al abrir la app y al abrir "Mis retos").
   const syncCloud = () => {
     if (!cloudEnabled()) return;
-    cloudMyChallenges().then((rows) => {
+    // Primero, los resultados míos que no se pudieron mandar.
+    cloudFlushResults().then((sent) => { sent.forEach(({ id, info }) => info && store.saveGroup(id, info)); return cloudMyChallenges(); }).then((rows) => {
       (rows || []).forEach((row) => {
         if (!Array.isArray(row.results) || !row.results.length) return;
         const kind = row.results[0]?.result?.k; // el creador guarda el tipo de reto de grupo en su resultado

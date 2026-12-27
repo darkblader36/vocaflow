@@ -39,6 +39,7 @@ import { QUESTIONS, DELAY, LATE_MS, startToken, answerToken, popToken, placeOf, 
 const DARK_BG = "radial-gradient(120% 60% at 50% 0%, #46243A 0%, #1C1A33 58%, #0A1A27 100%)";
 const GOLD = { background: "linear-gradient(160deg,#F5B83D,#E39A1E)", color: "#3A2400" };
 const HERE_MS = 6000, LEFT_MS = 12000; // presente · se fue
+const NAP_MS = 3000, WAKE_MS = 2600; // mi celular estuvo en pausa · al volver, espera esto (un latido) antes de decidir quién se fue
 const BOTS = [
   { n: BOT_NAME, m: "lavanda", a: ["visor"] }, { n: "Tuerca", m: "cobre", a: ["brassgoggles"] },
   { n: "Pixel", m: "melanoide", a: ["headphones"] }, { n: "Chispa", m: "dorado", a: ["aviator"] },
@@ -248,6 +249,7 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
         const t = clean(d.t), list = cleanSeats(d.seats, MAX);
         const o = isRaid && S.over ? cleanFight(d.o) : null;
         if (o && Object.keys(o).some((k) => o[k] !== S.fight[k])) { S.fight = o; setFight(o); }
+        if (t && !S.over && t.g > S.t.g && isOver(S.t)) finish(S.t); // ya empezó otra y yo seguía viendo el final de la anterior
         if (list && (S.over || !t)) {
           const qs = !shared ? [] : cleanKicks(d.qs, QUESTIONS);
           // Empezó una partida nueva conmigo adentro.
@@ -277,9 +279,22 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
     return () => { say(true); clearInterval(beat); clearTimeout(t); off(); ch.leave(); stopSpeech(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Mi celular estuvo en pausa o sin internet: el silencio de los demás fue cosa mía. Se les da tiempo de aparecer
+  // y no llevo la partida hasta oír por dónde va.
+  const wake = (now) => {
+    const S = R.current;
+    S.people.forEach((p) => { if (!p.bye) p.at = now; });
+    if (S.hostSeen) S.hostSeen = now;
+    if (S.over || !S.t) return;
+    S.wait = S.seats.some((x) => !x.b && x.s !== S.s) ? now + WAKE_MS : 0;
+    if (led) { S.ref = false; S.step = Math.max(S.step, now); } else S.at = Math.max(S.at, now - DELAY[S.t.ev]);
+    say();
+  };
   // Reloj: mueve a los bots, saca a quien se fue y cuida la conexión.
   const tick = () => {
-    const S = R.current, now = Date.now();
+    const S = R.current, now = Date.now(), nap = now - (S.last || now) > NAP_MS;
+    S.last = now;
+    if (nap) wake(now);
     if (S.over) {
       if (host && S.phase === "lobby") { const l = S.seats.filter((_, i) => !gone(i)); if (l.length !== S.seats.length) { setSeats(l); say(); } }
       if (!host && S.hostSeen && now - S.hostSeen > LEFT_MS && isLive(room)) setHostGone(true);
@@ -290,9 +305,9 @@ export default function LiveRoomScreen({ data, store, online = {}, call, onJoin,
       S.down = S.down || now;
       if (now - S.down > 3000) setNote($t("Conectando…"));
       if (now - S.down > GONE_MS) { finish(S.t, "net"); return; }
-    } else if (S.down) { S.down = 0; setNote(null); if (led) S.step = Math.max(S.step, now); else S.at = Math.max(S.at, now - DELAY[S.t.ev]); }
+    } else if (S.down) { S.down = 0; setNote(null); wake(now); }
     const t = S.t;
-    if (isOver(t) || S.down) return;
+    if (isOver(t) || S.down || now < (S.wait || 0)) return;
     if (led) { fightTick(now); return; }
     const asked = now - S.at - DELAY[t.ev]; // ms con la pregunta a la vista
     if (S.plan && driving()) {

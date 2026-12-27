@@ -138,7 +138,7 @@ export const cleanState = (d) => {
 // Devuelve "win" | "lose" | null (todavía no se sabe).
 export function verdict(me, them, host) {
   if (them.r !== me.r) return null;
-  if (them.bye) return "win";
+  if (them.bye && them.f == null) return "win"; // si terminó antes de irse, cuenta su tiempo
   if (me.f != null && them.f != null) return me.f === them.f ? (host ? "win" : "lose") : me.f < them.f ? "win" : "lose";
   if (them.f != null) return "lose";
   return me.f != null && them.e ? "win" : null;
